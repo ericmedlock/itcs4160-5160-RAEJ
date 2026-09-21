@@ -1,0 +1,34 @@
+<!-- Placeholder translation form. No language auto-detection: the user
+     explicitly picks source language, target language, and (implicitly,
+     via that choice) translation direction. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RAEJ Translator</title>
+</head>
+<body>
+  <h1>RAEJ Translator</h1>
+  <form method="post" action="/translate">
+    <label for="source_text">Text</label>
+    <textarea id="source_text" name="source_text" required></textarea>
+
+    <label for="source_lang">Source language</label>
+    <select id="source_lang" name="source_lang">
+      <option value="en">English</option>
+      <option value="target">Target language</option>
+      <!-- TODO: populate from supported language config -->
+    </select>
+
+    <label for="target_lang">Target language</label>
+    <select id="target_lang" name="target_lang">
+      <option value="target">Target language</option>
+      <option value="en">English</option>
+    </select>
+
+    <button type="submit">Translate</button>
+  </form>
+
+  <!-- TODO: render TranslationResult here, and a round-trip mode toggle -->
+</body>
+</html>

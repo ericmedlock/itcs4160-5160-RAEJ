@@ -1,0 +1,29 @@
+"""
+LM Studio backend adapter (local).
+
+LM Studio exposes an OpenAI-compatible local HTTP endpoint (see
+LMSTUDIO_BASE_URL in .env.example), so this adapter uses the `openai`
+client library pointed at that local base URL rather than a separate
+LM Studio-specific SDK. Implements the common LLMClient interface
+(app.llm.base).
+"""
+
+import os
+
+from app.llm.base import LLMClient
+
+
+class LMStudioAdapter(LLMClient):
+    """LLMClient implementation backed by a local LM Studio server."""
+
+    def __init__(self, base_url: str | None = None, model: str | None = None) -> None:
+        self.base_url = base_url or os.environ.get(
+            "LMSTUDIO_BASE_URL", "http://localhost:1234/v1"
+        )
+        self.model = model or os.environ.get("LMSTUDIO_MODEL", "local-model")
+
+    def generate(self, prompt: str, **kwargs) -> str:
+        raise NotImplementedError
+
+    def embed(self, text: str) -> list[float]:
+        raise NotImplementedError

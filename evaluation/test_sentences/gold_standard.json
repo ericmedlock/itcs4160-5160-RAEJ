@@ -1,0 +1,4 @@
+{
+  "_comment": "Placeholder for the held-out gold-standard test sentence set used by evaluation/held_out_accuracy.py (E2) and evaluation/round_trip.py (E3). TODO: populate with real source/target sentence pairs held out from ingestion.",
+  "sentences": []
+}

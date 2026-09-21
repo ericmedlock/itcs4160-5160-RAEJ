@@ -1,0 +1,218 @@
+# RAEJ Architecture
+
+This document describes the system that was scaffolded in this repository:
+what each piece does, how data flows through it at runtime, and how the
+supporting data stores get populated ahead of time. Code is scaffolding
+only (interfaces, stubs, `NotImplementedError`) — this doc describes the
+intended shape once implemented.
+
+## Goals and constraints
+
+- Bidirectional translation between **English** and a **target language**
+  (a constructed language, or Cherokee), in either direction.
+- The user explicitly selects source language, target language, and
+  (implicitly) direction in the UI — **no language auto-detection**.
+- No trained NLP model exists for the target language, so English and
+  foreign-language parsing use fundamentally different strategies
+  (rule-based vs. LLM-based).
+- The LLM backend is not fixed — the team develops against Ollama,
+  LM Studio, and the OpenAI API interchangeably, switched via config, not
+  code changes.
+- Ingestion (populating the data stores from source dictionary/grammar
+  material) is a separate, idempotent, language-agnostic build-time step —
+  no component should hard-code a specific language.
+
+## Runtime request flow
+
+```
+                     ┌─────────────┐
+                     │   Web UI    │  source text, source lang, target lang
+                     └──────┬──────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │  Direction Router │  plain conditional, no LLM
+                  └─────────┬─────────┘
+              source_lang = en │ source_lang = target
+              ┌────────────────┴────────────────┐
+              ▼                                  ▼
+   ┌─────────────────────┐          ┌─────────────────────────┐
+   │   English Parser     │          │   Foreign Language Parser│
+   │  (rule-based, spaCy) │          │      (LLM-based)         │
+   └──────────┬───────────┘          └─────────────┬─────────────┘
+              │                                     │ morphology query
+              │                                     ▼
+              │                           ┌───────────────────┐
+              │                           │    Grammar DB       │
+              │                           │   (MongoDB)          │
+              │                           └──────────┬───────────┘
+              │                                      │
+              ▼                                      ▼
+   ┌─────────────────────┐              ┌─────────────────────┐
+   │     Vector DB         │◄────────────┤   Dictionary DB       │
+   │ (Postgres/pgvector)   │  linked by   │    (Postgres)          │
+   │ semantic gloss match  │  dict ID     │ word/gloss/POS/roman.  │
+   └──────────┬────────────┘              └───────────┬────────────┘
+              │ no match ──────────┐        no match ──┘
+              │                    ▼
+              │           ┌─────────────────┐
+              │           │ Fallback Handler │
+              │           └─────────────────┘
+              ▼
+   ┌─────────────────────────────────────────────┐
+   │                Main Translator (LLM)          │
+   │  inputs: dictionary entries, grammar rules,    │
+   │  direction flag, source text                   │
+   └───────────────────────┬───────────────────────┘
+                            │
+                            ▼
+                     ┌─────────────┐
+                     │   Web UI    │  translated text
+                     └─────────────┘
+                            │
+                  (round-trip mode: feed output
+                   back through the pipeline in
+                   reverse for consistency eval)
+```
+
+### Step by step
+
+1. **Web UI** (`app/web/`) collects source text, source language, and
+   target language via a plain HTML form (`templates/index.html`),
+   submitted to `POST /translate` (`routes.py`).
+2. **Direction Router** (`app/controller/router.py`) is a plain
+   conditional — no LLM call — that dispatches based on the user's
+   selected source language:
+   - English source → **English Parser**
+   - Foreign-language source → **Foreign Language Parser**
+3. **English Parser** (`app/controller/english_parser.py`) uses spaCy to
+   lemma-segment the source text, since a trained NLP model is available
+   for English. Output feeds directly into the Vector DB / Dictionary DB
+   lookups.
+4. **Foreign Language Parser** (`app/controller/foreign_parser.py`) uses
+   the LLM client (`app/llm/`) instead, since no trained NLP model exists
+   for the target language. It first queries the **Grammar DB** for
+   morphology info to help interpret the source text, then resolves
+   identified terms against the **Dictionary DB**.
+5. **Grammar DB** (`app/services/grammar_service.py`, MongoDB) is queried
+   two distinct ways against the same store:
+   - morphology info, for the Foreign Language Parser
+   - grammar rules, for the Main Translator
+6. **Vector DB** (`app/services/vector_service.py`, Postgres + pgvector)
+   stores embeddings of dictionary glosses and does semantic matching
+   between English terms and target-language words.
+7. **Dictionary DB** (`app/services/dictionary_service.py`, Postgres)
+   stores dictionary entries — word, gloss, part of speech, romanization —
+   linked to the Vector DB by dictionary ID.
+8. **Fallback Handler** (`app/controller/fallback.py`): both the Vector DB
+   and Dictionary DB have a "no match found" path. Rather than failing
+   silently, a miss is routed here and surfaced as an explicit fallback
+   result.
+9. **Main Translator** (`app/controller/translator.py`, LLM) receives the
+   retrieved dictionary entries, grammar rules, a direction flag, and the
+   original source text, and generates the translated sentence.
+10. Output returns to the **Web UI**. In **round-trip mode**, the
+    translated output is fed back through the pipeline in reverse
+    (target → English or vice versa) for consistency testing — this is
+    what the evaluation harness's E3 metric measures.
+
+## Build-time ingestion (offline, separate from runtime)
+
+```
+data/raw/  ──►  parse_dictionary.py  ──►  Dictionary DB (Postgres)
+data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (MongoDB)
+Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector, linked by dict ID)
+```
+
+`app/ingestion/run_ingestion.py` orchestrates all three steps. The whole
+pipeline is idempotent (safe to re-run against unchanged source material
+without duplicating rows) and language-agnostic (every function takes a
+`language` parameter rather than hard-coding one). `db/postgres_schema.sql`
+defines the Postgres tables (`dictionary`, `language_glosses`,
+`dict_2_gloss`); `db/init_db.py` applies that schema before ingestion runs.
+
+## LLM backend abstraction
+
+The team is not committed to a single LLM provider and tests against
+Ollama (local), LM Studio (local, OpenAI-compatible endpoint), and the
+OpenAI API. To keep that swap out of application code:
+
+- `app/llm/base.py` defines the common `LLMClient` interface
+  (`generate()`, `embed()`).
+- `app/llm/ollama_adapter.py`, `lmstudio_adapter.py`, `openai_adapter.py`
+  each implement that interface for one backend.
+- `app/llm/client.py` is a factory: it reads `LLM_PROVIDER`
+  (`ollama` | `lmstudio` | `openai`) from the environment and returns the
+  matching adapter.
+- Every caller — Foreign Language Parser, Main Translator, any future
+  grammar-concept-identification step — depends only on `LLMClient`,
+  never on a provider SDK directly. Switching backends is a `.env` change,
+  not a code change.
+
+## Evaluation harness
+
+`evaluation/` scores the system along three axes, using
+`evaluation/test_sentences/gold_standard.json` as the held-out test set:
+
+- **E1 — retrieval on/off** (`retrieval_toggle.py`): compares translation
+  quality with the Vector DB/Dictionary DB retrieval path enabled vs.
+  disabled, to quantify how much retrieval augmentation helps over the
+  bare LLM.
+- **E2 — held-out dictionary word accuracy** (`held_out_accuracy.py`):
+  scores accuracy on dictionary words/sentences not used during
+  ingestion, to measure generalization rather than rote lookup.
+- **E3 — round-trip consistency** (`round_trip.py`): uses the UI's
+  round-trip mode to translate a sentence and translate it back, scoring
+  similarity against the original as a fidelity proxy.
+
+## Data models
+
+`app/models/schemas.py` defines the shared shapes passed between layers,
+so the web, controller, services, and ingestion layers stay decoupled:
+
+| Model               | Used for                                             |
+|----------------------|-------------------------------------------------------|
+| `DictionaryEntry`    | A row from the Dictionary DB (word, gloss, POS, romanization, language) |
+| `GrammarRule`        | A document from the Grammar DB (concept tags, description) |
+| `ParsedSegment`      | Output of English/Foreign parsers (text, lemma, POS) |
+| `TranslationRequest` | UI-submitted request (source text, source/target lang, round-trip flag) |
+| `TranslationResult`  | Final output, or a flagged fallback/error result     |
+
+## Deployment
+
+- `app/Dockerfile` builds the FastAPI app (build context is the repo
+  root so it can see `requirements.txt`; entrypoint is
+  `uvicorn app.main:app`).
+- `docker-compose.yml` runs the full stack: Postgres (`postgres:16-alpine`
+  + pgvector extension), MongoDB (`mongo:7`), Ollama (`ollama/ollama`),
+  and the `python-app` service built from `app/Dockerfile`.
+- `setup.sh` does one-time Docker + Compose installation on a fresh EC2
+  instance (Amazon Linux 2023 / Ubuntu).
+- `.env.example` documents every environment variable needed: LLM
+  provider selection, per-backend settings, and DB connection strings.
+  Copy it to `.env` and fill in real values before running.
+
+## Directory reference
+
+```
+app/
+├── main.py              FastAPI entrypoint
+├── Dockerfile            container build for the app service
+├── web/                  UI layer: form routes + Jinja2 template
+├── controller/            direction router, parsers, main translator, fallback
+├── services/              query interfaces for Dictionary DB, Vector DB, Grammar DB
+├── ingestion/              build-time parse/embed/index pipeline
+├── models/                 shared pydantic schemas
+└── llm/                    common LLM interface + per-backend adapters
+evaluation/                 E1/E2/E3 scoring scripts + gold-standard test set
+data/raw/, data/processed/  input and output of the ingestion pipeline
+db/                          Postgres schema + init script
+tests/                       unit test stubs, one file per app layer
+```
+
+## Status
+
+Everything above is scaffolding: interfaces, function/class signatures,
+and docstrings are in place, but bodies are `NotImplementedError` or
+`pass  # TODO`. See the module docstrings throughout `app/`, `evaluation/`,
+and `db/` for the contract each piece needs to fulfill.

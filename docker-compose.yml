@@ -83,10 +83,12 @@ services:
 
   python-app:
     build:
-      context: ./app
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: app/Dockerfile
     container_name: python-app
     restart: unless-stopped
+    ports:
+      - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -95,6 +97,7 @@ services:
       ollama:
         condition: service_healthy
     environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER:-admin}
@@ -106,8 +109,10 @@ services:
       MONGO_PASSWORD: ${MONGO_PASSWORD:-changeme}
       OLLAMA_HOST: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
     volumes:
-      - ./app:/app
+      - ./app:/srv/app
     networks:
       - app_net
 
