@@ -16,9 +16,9 @@ there is no language auto-detection.
 - A **Grammar DB** (MongoDB) stores morphology info and grammar rules,
   queried separately by the foreign-language parser and the main
   translator.
-- A **Vector DB** (Postgres + pgvector) stores embeddings of dictionary
-  glosses for semantic matching between English terms and target-language
-  words.
+- A **Vector DB** (Postgres + pgvector, via LangChain's `PGVector` store
+  from `langchain-postgres`) stores embeddings of dictionary glosses for
+  semantic matching between English terms and target-language words.
 - A **Dictionary DB** (Postgres) stores dictionary entries (word, gloss,
   part of speech, romanization), linked to the Vector DB by dictionary ID.
 - A **Main Translator** (LLM) assembles dictionary entries, grammar rules,
@@ -27,6 +27,10 @@ there is no language auto-detection.
 - All LLM calls go through a single client interface
   (`app/llm/client.py`) with one adapter per backend — Ollama, LM Studio,
   or the OpenAI API — selected at runtime via the `LLM_PROVIDER` env var.
+  Each adapter wraps a **LangChain** chat model (`langchain-ollama`,
+  `langchain-openai`) rather than calling a provider SDK directly, and
+  the Main Translator uses LangChain prompt templates to assemble the
+  translation prompt.
 - A build-time **ingestion pipeline** (`app/ingestion/`) parses source
   dictionary and grammar materials, generates embeddings, and populates
   the SQL, vector, and NoSQL stores. It is idempotent and language-agnostic.

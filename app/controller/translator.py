@@ -1,11 +1,11 @@
 """
 Main Translator (LLM).
 
-Assembles a prompt from retrieved dictionary entries, grammar rules, a
-translation direction flag, and the original source text, then calls the
-configured LLM backend (app.llm.client) to generate the translated
-sentence. This is the final step in the runtime pipeline, after parsing
-and retrieval.
+Assembles a prompt (via a LangChain PromptTemplate) from retrieved
+dictionary entries, grammar rules, a translation direction flag, and the
+original source text, then calls the configured LLM backend
+(app.llm.client) to generate the translated sentence. This is the final
+step in the runtime pipeline, after parsing and retrieval.
 """
 
 from app.models.schemas import DictionaryEntry, GrammarRule, TranslationResult

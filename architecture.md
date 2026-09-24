@@ -18,6 +18,12 @@ intended shape once implemented.
 - The LLM backend is not fixed — the team develops against Ollama,
   LM Studio, and the OpenAI API interchangeably, switched via config, not
   code changes.
+- **LangChain** is the orchestration layer for LLM calls (chat model
+  wrappers per backend), prompt assembly (prompt templates for the Main
+  Translator), and retrieval (the Vector DB is accessed through
+  LangChain's `PGVector` store), so the app isn't hand-rolling
+  provider-specific request/response handling or prompt string
+  concatenation.
 - Ingestion (populating the data stores from source dictionary/grammar
   material) is a separate, idempotent, language-agnostic build-time step —
   no component should hard-code a specific language.
@@ -50,8 +56,8 @@ intended shape once implemented.
               ▼                                      ▼
    ┌─────────────────────┐              ┌─────────────────────┐
    │     Vector DB         │◄────────────┤   Dictionary DB       │
-   │ (Postgres/pgvector)   │  linked by   │    (Postgres)          │
-   │ semantic gloss match  │  dict ID     │ word/gloss/POS/roman.  │
+   │ (Postgres/pgvector,   │  linked by   │    (Postgres)          │
+   │  LangChain PGVector)  │  dict ID     │ word/gloss/POS/roman.  │
    └──────────┬────────────┘              └───────────┬────────────┘
               │ no match ──────────┐        no match ──┘
               │                    ▼
@@ -60,9 +66,10 @@ intended shape once implemented.
               │           └─────────────────┘
               ▼
    ┌─────────────────────────────────────────────┐
-   │                Main Translator (LLM)          │
+   │            Main Translator (LangChain LLM)     │
    │  inputs: dictionary entries, grammar rules,    │
    │  direction flag, source text                   │
+   │  (prompt assembled via LangChain PromptTemplate)│
    └───────────────────────┬───────────────────────┘
                             │
                             ▼
@@ -121,7 +128,8 @@ intended shape once implemented.
 ```
 data/raw/  ──►  parse_dictionary.py  ──►  Dictionary DB (Postgres)
 data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (MongoDB)
-Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector, linked by dict ID)
+Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector via LangChain
+                                           PGVector, linked by dict ID)
 ```
 
 `app/ingestion/run_ingestion.py` orchestrates all three steps. The whole
@@ -140,14 +148,26 @@ OpenAI API. To keep that swap out of application code:
 - `app/llm/base.py` defines the common `LLMClient` interface
   (`generate()`, `embed()`).
 - `app/llm/ollama_adapter.py`, `lmstudio_adapter.py`, `openai_adapter.py`
-  each implement that interface for one backend.
+  each implement that interface for one backend, internally wrapping a
+  **LangChain** chat model:
+  - Ollama → `langchain_ollama.ChatOllama`
+  - LM Studio → `langchain_openai.ChatOpenAI` pointed at `LMSTUDIO_BASE_URL`
+    (LM Studio's local server is OpenAI-compatible, so no separate SDK is
+    needed)
+  - OpenAI → `langchain_openai.ChatOpenAI`
 - `app/llm/client.py` is a factory: it reads `LLM_PROVIDER`
   (`ollama` | `lmstudio` | `openai`) from the environment and returns the
   matching adapter.
 - Every caller — Foreign Language Parser, Main Translator, any future
   grammar-concept-identification step — depends only on `LLMClient`,
-  never on a provider SDK directly. Switching backends is a `.env` change,
-  not a code change.
+  never on a provider SDK or a `langchain_*` chat model class directly.
+  Switching backends is a `.env` change, not a code change.
+- Using LangChain's chat model wrappers (instead of each provider's raw
+  SDK) means the adapters get a consistent message/response shape,
+  streaming, and retry behavior for free, and the Main Translator can use
+  LangChain's `PromptTemplate` to assemble the translation prompt from
+  dictionary entries, grammar rules, the direction flag, and source text
+  without hand-built string concatenation.
 
 ## Evaluation harness
 

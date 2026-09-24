@@ -5,7 +5,8 @@ Reads the LLM_PROVIDER env var (ollama | lmstudio | openai) and returns
 the matching adapter. This is the single entry point every other
 component (app.controller.foreign_parser, app.controller.translator,
 grammar concept identification) should use to obtain an LLMClient —
-never call a provider SDK directly from elsewhere.
+never call a provider SDK or a langchain_* chat model class directly
+from elsewhere; go through the adapters in this package instead.
 """
 
 import os
