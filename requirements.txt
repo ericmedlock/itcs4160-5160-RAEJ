@@ -13,3 +13,4 @@ langchain-postgres
 python-dotenv
 requests
 pytest
+scikit-learn

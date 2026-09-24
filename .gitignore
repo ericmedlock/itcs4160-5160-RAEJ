@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LangChain_Example local SQLite database (regenerate with init_db.py)
+LangChain_Example/*.db
+LangChain_Example/*.sqlite
+LangChain_Example/*.sqlite3
