@@ -8,7 +8,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- Core dictionary entries: word, gloss, part of speech, romanization.
 CREATE TABLE IF NOT EXISTS dictionary (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    language        TEXT NOT NULL,
+    lang            TEXT NOT NULL,
     word            TEXT NOT NULL,
     gloss           TEXT NOT NULL,
     part_of_speech  TEXT,
