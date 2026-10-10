@@ -17,7 +17,7 @@
 #   4. Create a local Python virtual environment (./venv) — this is for
 #      running scripts/tools directly on the host against the dockerized
 #      services, separate from the containerized python-app.
-#   5. Install app/requirements.txt into that venv.
+#   5. Install requirements.txt into that venv.
 #
 # Usage:
 #   chmod +x setup.sh
