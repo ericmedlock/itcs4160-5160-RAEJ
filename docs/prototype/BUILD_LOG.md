@@ -93,3 +93,61 @@ Append-only. One entry per significant event (format: build plan section 10.1).
     (11 smoke + 7 lemmatizer; the 8 deselected are the old `pass # TODO` stubs, replaced in later phases).
   - `docker compose up -d --wait postgres` → `Healthy`; `CREATE EXTENSION IF NOT EXISTS vector` → `CREATE EXTENSION`,
     extversion `0.8.7`, `PostgreSQL 16.15 ... aarch64`.
+
+## 2026-10-10 19:05 · Phase 1 · Storage and ingestion built
+- Type: build
+- What: `db/postgres_schema.sql` (replaced with the reference schema), `db/analytics_schema.sql`, `db/init_db.py`
+  (applies both, seeds 12 pos rows, retries the connection), `db/queries.sql` (Q1–Q4),
+  `app/ingestion/parse_dictionary.py` (split_senses, normalize_gloss, source_row_hash, parse_dictionary_source,
+  parse_recipe, recipe_fits, choose_recipe, parse_derivations), `app/ingestion/parse_grammar.py` (flatten_ops,
+  parse_allomorphs, apply_orthography, parse_grammar_editor, parse_grammar_source, compute_collisions),
+  `app/ingestion/load.py` (upsert_lang, load_lexicon, delete_stale_lexemes, load_derivations, load_grammar),
+  `app/ingestion/run_ingestion.py` (one transaction per language, IngestReport, argparse CLI),
+  `app/models/schemas.py` (LexemeRecord, SenseRecord, DerivationRecord, DerivationPart, GrammarRuleRecord, IngestReport;
+  `language` → `lang`).
+- Tests first: `tests/test_ingestion.py` replaced the placeholder. First run → `ImportError: cannot import name
+  'choose_recipe'` (nothing implemented yet). One test (`test_ambiguous_base_prefers_candidate_inside_the_word`) was
+  written right after its code, not before; it passes and covers the divergence below.
+
+## 2026-10-10 19:05 · Phase 1 · Spec gaps found in the real data
+- Type: problem
+- Recipe `interrupt : v = between-break:v` breaks the spec grammar (`chunk := base ("-" AFFIX)*`): `break:v` is not an
+  affix. Fix: a hyphen followed by a non-ALL-CAPS token starts another base (this is what produced 406 base parts in
+  the reference loader).
+- The CSV header's first column is the language name (`Yopowi`). Reading it by name would hard-code the language, so
+  columns are read by position.
+- `articles: none` is not a `.vulgar` setting; it only appears as prose in the `Articles` section
+  ("has no definite article ... or indefinite article"). Derived from that section's text; `unknown` if the section is
+  missing, `see_notes` otherwise.
+- `adjectiveOrder.radioID` / `prePostPosition.radioID` are mapped (`afterAdjOrder` → `after_noun`); unknown values are
+  kept as-is with a warning.
+- Follow-up for the team: Vulgar Lang exports are template-shaped; another language may need new caption/radio mappings.
+
+## 2026-10-10 19:05 · Phase 1 · Divergence: ambiguous derivation bases
+- Type: divergence
+- What: spec 6.4 says an ambiguous base takes the lowest lexeme_id. In the real data 62 bases are ambiguous and
+  "lowest" often picks the wrong word (e.g. `study:v` → `gegch`, a 14-sense hub, instead of `kilt`).
+- Fix: prefer the candidate whose IPA (stress removed) is inside the derived word's IPA; fall back to lowest. Each
+  case is still logged as a warning saying which rule decided it ("form match" or "lowest").
+- Impact: no count changes (406 base parts resolved, 0 unresolved); better data for Yopowi→English explanations.
+- Also: the 3 conflicting recipes are resolved exactly as the spec expects (recently → late-ADVERB,
+  spelling → spell-PRODUCT.OF, logical → logic-RELATING.TO); 4 ambiguous heads as expected.
+
+## 2026-10-10 19:10 · Phase 1 · Gate
+- Type: gate
+- Evidence:
+  - `python -m db.init_db && python -m app.ingestion.run_ingestion --lang-code yopowi --lang-name Yopowi ...` (run twice,
+    identical output both times):
+    ```
+    init_db: applied postgres_schema.sql, analytics_schema.sql; pos seeded (12 rows)
+    IngestReport lang=yopowi
+      lexeme 3015 · sense 4402 · polysemous_hubs 5 · derived_lexemes 347 · derivation 347
+      derivation_part 654 · grammar_rule 68 · distinct_gloss_norm 3676
+      grammar_rule.affix 34 · collision 28 · orthography 1 · particle 2 · possessive_set 1 · pronoun_set 1 · typology 1
+      stale removed: {'lexeme': 0, 'derivation': 0, 'grammar_rule': 0}
+      warnings (66): 4 × ambiguous head (strength, hot, eyeball, citizen), 62 × ambiguous base
+    ```
+  - Q1: khipkhe ˈxipxe v 1 · kult kult v 29. Q2: n 1676/2231, v 789/1395 (4 hubs), adj 336/514 (1 hub) ... 11 rows.
+    Q3: VERB.PAST.1SG `#V → ⁿd, else ⁿdi (prefix)`. Q4: lawyer = likulch = law(lik) + DOER; midnight = ye nal = night(ye) + middle(nal).
+    All match the schema PDF.
+  - `docker compose run --rm --no-deps app pytest -m "unit or db" -q` (built image) → `70 passed, 6 deselected in 1.27s`.
