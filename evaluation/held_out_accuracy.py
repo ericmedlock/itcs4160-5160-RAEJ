@@ -1,18 +1,23 @@
-"""
-E2: Held-out dictionary word accuracy.
+"""E2: dictionary word accuracy. Translate the bare English gloss of sampled single-sense nouns/verbs;
+correct if the output is that word's spelling or the spelling of any word sharing the gloss."""
 
-Scores translation accuracy on a held-out set of dictionary words/sentences
-not used during ingestion, to measure generalization rather than rote
-lookup performance.
-"""
+import random
+import re
 
-def run_held_out_accuracy_eval(gold_standard_path: str) -> dict:
-    """Score held-out dictionary word translation accuracy.
+from app.registry import LanguageRegistry, Lexeme
 
-    Args:
-        gold_standard_path: path to evaluation/test_sentences/gold_standard.json.
 
-    Returns:
-        A dict of accuracy metrics.
-    """
-    raise NotImplementedError
+def sample_e2_lexemes(registry: LanguageRegistry, n: int = 200, seed: int = 4160) -> list[Lexeme]:
+    pool = sorted((lx for lx in registry.lexicon.lexemes.values() if lx.sense_count == 1 and lx.pos_code in ("n", "v")),
+                  key=lambda lx: lx.lexeme_id)
+    return random.Random(seed).sample(pool, min(n, len(pool)))
+
+
+def accepted_spellings(lexeme: Lexeme, registry: LanguageRegistry) -> set[str]:
+    gloss = lexeme.senses[0].gloss_norm
+    return {lx.spelling.lower() for lx, _ in registry.lexicon.by_gloss.get(gloss, [])} | {lexeme.spelling.lower()}
+
+
+def e2_correct(output: str, lexeme: Lexeme, registry: LanguageRegistry) -> bool:
+    cleaned = " ".join(re.findall(r"[^\W\d_]+", (output or "").lower()))
+    return cleaned in accepted_spellings(lexeme, registry)

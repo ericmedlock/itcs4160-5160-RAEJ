@@ -1,34 +1,149 @@
-<!-- Placeholder translation form. No language auto-detection: the user
-     explicitly picks source language, target language, and (implicitly,
-     via that choice) translation direction. -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAEJ Translator</title>
+  <style>
+    :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --muted:#5f6368; --line:#dcdcd8; --accent:#2457c5; --ok:#1e7d3a; --warn:#a15c00; --bad:#b3261e; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#16171a; --card:#1f2024; --ink:#ececec; --muted:#a0a4ab; --line:#33353b; --accent:#7aa2ff; --ok:#6fcf8e; --warn:#f0b35a; --bad:#ff8a80; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .sub { margin: 0 0 20px; color: var(--muted); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+    label { font-weight:600; display:block; margin-bottom:6px; }
+    textarea { width:100%; min-height:96px; padding:10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-top:12px; }
+    .row > div { flex: 1 1 160px; }
+    select { width:100%; padding:8px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+    .check { display:flex; gap:8px; align-items:center; font-weight:400; margin:0; }
+    button { padding:10px 18px; font:inherit; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
+    .translation { font-size:1.5rem; font-weight:600; margin:4px 0 8px; word-break:break-word; }
+    .meta { color:var(--muted); font-size:.9rem; }
+    .error { border-color: var(--bad); }
+    .error strong { color: var(--bad); }
+    .pill { display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid var(--line); font-size:.85rem; margin-right:6px; }
+    .score-good { color: var(--ok); } .score-mid { color: var(--warn); } .score-bad { color: var(--bad); }
+    details { margin-top: 12px; }
+    summary { cursor:pointer; font-weight:600; }
+    h3 { font-size:1rem; margin:16px 0 6px; }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.88rem; }
+    ul { margin: 4px 0; padding-left: 20px; }
+  </style>
 </head>
 <body>
+<main>
   <h1>RAEJ Translator</h1>
-  <form method="post" action="/translate">
+  <p class="sub">English ↔ {{ languages[1][1] }}, translated from a dictionary and a grammar only. Pick the direction yourself: there is no language detection.</p>
+
+  <form class="card" method="post" action="/translate">
     <label for="source_text">Text</label>
-    <textarea id="source_text" name="source_text" required></textarea>
-
-    <label for="source_lang">Source language</label>
-    <select id="source_lang" name="source_lang">
-      <option value="en">English</option>
-      <option value="target">Target language</option>
-      <!-- TODO: populate from supported language config -->
-    </select>
-
-    <label for="target_lang">Target language</label>
-    <select id="target_lang" name="target_lang">
-      <option value="target">Target language</option>
-      <option value="en">English</option>
-    </select>
-
-    <button type="submit">Translate</button>
+    <textarea id="source_text" name="source_text" placeholder="e.g. The dog sleeps in the house.">{{ form.source_text }}</textarea>
+    <div class="row">
+      <div>
+        <label for="source_lang">From</label>
+        <select id="source_lang" name="source_lang">
+          {% for code, name in languages %}<option value="{{ code }}" {% if form.source_lang == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="target_lang">To</label>
+        <select id="target_lang" name="target_lang">
+          {% for code, name in languages %}<option value="{{ code }}" {% if form.target_lang == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="check"><input type="checkbox" name="round_trip" {% if form.round_trip %}checked{% endif %}> Round trip (translate back)</label>
+      </div>
+      <div style="flex:0 0 auto"><button type="submit">Translate</button></div>
+    </div>
   </form>
 
-  <!-- TODO: render TranslationResult here, and a round-trip mode toggle -->
+  {% if error %}
+  <section class="card error" role="alert">
+    <strong>{{ error.error }}</strong>
+    {% if error.oov %}
+      <p class="meta">Words not found:</p>
+      <ul>{% for o in error.oov %}<li><b>{{ o.term }}</b> <span class="meta">({{ o.reason }})</span></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if result %}
+  <section class="card" aria-live="polite">
+    <div class="meta">Translation</div>
+    <div class="translation">{{ result.translation }}</div>
+    {% if result.notes %}<p class="meta">Model note: {{ result.notes }}</p>{% endif %}
+    {% if result.back_translation is not none %}
+      <p><span class="meta">Back translation:</span> {{ result.back_translation }}</p>
+      {% set s = result.round_trip_score %}
+      <p>Round-trip score:
+        <b class="{% if s >= 0.8 %}score-good{% elif s >= 0.5 %}score-mid{% else %}score-bad{% endif %}">{{ '%.2f'|format(s) }}</b>
+        <span class="meta">(1.00 = the meaning came back unchanged)</span></p>
+    {% endif %}
+    <p class="meta">
+      {% if result.validity is not none %}<span class="pill">real-word rate {{ (result.validity * 100)|round|int }}%</span>{% endif %}
+      <span class="pill">{{ result.latency_ms }} ms</span>
+      <span class="pill">{{ result.model }}</span>
+    </p>
+
+    <details>
+      <summary>How we got this</summary>
+
+      {% if result.entries %}
+      <h3>Dictionary entries</h3>
+      <table>
+        <tr><th>English</th><th>{{ languages[1][1] }} candidates (best first)</th></tr>
+        {% for e in result.entries %}
+        <tr>
+          <td><b>{{ e.lemma }}</b>{% if e.match == 'vector' %}<br><span class="meta">closest meaning</span>{% endif %}</td>
+          <td>{% for c in e.candidates %}
+            <div><b>{{ c.spelling }}</b> <span class="meta">{{ c.pos_label }}</span> '{{ c.gloss }}'{% if c.qualifier %} <span class="meta">({{ c.qualifier }})</span>{% endif %}
+              {% if c.similarity is not none %}<span class="pill">match {{ '%.2f'|format(c.similarity) }}</span>{% endif %}
+              {% if c.also %}<span class="meta">also: {{ c.also|join(', ') }}{% if c.more %}, +{{ c.more }} more{% endif %}</span>{% endif %}
+            </div>{% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+
+      {% if result.oov %}
+      <h3>Unknown words</h3>
+      <ul>{% for o in result.oov %}<li><b>{{ o.term }}</b> <span class="meta">({{ o.reason }})</span></li>{% endfor %}</ul>
+      {% endif %}
+
+      {% if result.rules_used %}
+      <h3>Grammar rules given to the model</h3>
+      <ul>{% for r in result.rules_used %}<li class="mono">{{ r.text }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      {% if result.analyses %}
+      <h3>{{ languages[1][1] }} word analyses</h3>
+      <table>
+        <tr><th>Word</th><th>Possible readings</th></tr>
+        {% for t in result.analyses %}
+        <tr>
+          <td><b>{{ t.token }}</b>{% if t.ambiguous %}<br><span class="meta">ambiguous</span>{% endif %}</td>
+          <td>{% if not t.analyses %}<span class="score-bad">not a known word</span>{% endif %}
+            {% for a in t.analyses %}<div>{% if a.kind == 'particle' %}particle {{ a.affixes|join(' + ') }}{% else %}<b>{{ a.spelling }}</b> '{{ a.gloss }}'{% if a.affixes %} + <span class="mono">{{ a.affixes|join(' + ') }}</span>{% endif %}{% endif %}</div>{% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+
+      <h3>Timing</h3>
+      <p class="meta mono">{% for k, v in result.timings.items() %}{{ k }}={{ v }} {% endfor %}· prompt {{ result.prompt_version }}</p>
+    </details>
+  </section>
+  {% endif %}
+
+  <p class="meta">API: <a href="/docs">/docs</a> · Health: <a href="/health">/health</a></p>
+</main>
 </body>
 </html>

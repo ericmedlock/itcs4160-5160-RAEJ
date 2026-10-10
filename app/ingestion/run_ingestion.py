@@ -65,6 +65,9 @@ def run(lang_code: str, lang_name: str, dictionary_path: Path, vulgar_path: Path
                 counts[name] = cur.fetchone()[0]
             cur.execute("SELECT kind, count(*) FROM grammar_rule WHERE lang_id = %s GROUP BY kind ORDER BY kind", (lang_id,))
             counts.update({f"grammar_rule.{kind}": n for kind, n in cur.fetchall()})
+            # The app's LanguageRegistry refuses to start if what it loads differs from this.
+            cur.execute("UPDATE lang SET source_meta = source_meta || jsonb_build_object('counts', %s::jsonb) WHERE lang_id = %s",
+                        (json.dumps(counts), lang_id))
         conn.commit()
     except Exception:
         conn.rollback()

@@ -208,3 +208,115 @@ Append-only. One entry per significant event (format: build plan section 10.1).
   - `pytest -m live tests/test_pipeline.py` → `2 passed` (embedding dim 768; full live embed 4,402 rows in 22.93 s,
     second run embeds 0).
   - `docker compose run --rm --no-deps app pytest -m "unit or db or spark" -q` (built image) → `93 passed, 7 deselected in 39.68s`.
+
+## 2026-10-10 22:40 · Phase 3 · AI layer built
+- Type: build
+- What: `app/registry.py` (LanguageRegistry = LexiconRegistry [by_gloss, by_spelling, by_ipa, multiword, stems] +
+  GrammarRegistry [rules, by_tag, by_form with IPA *and* spelled forms, collisions, rules_for(tag_groups),
+  render_prompt]; refuses to start if empty or if counts differ from `lang.source_meta.counts`, which ingestion now
+  writes), `app/controller/english_parser.py` (spaCy → lookup items + concept-tag groups), `retrieval.py` (exact →
+  vector → OOV, hub trimming), `fallback.py` (OOVWord), `translator.py` (ChatPromptTemplate, JSON reply, one repair
+  retry), `foreign_parser.py` + `router.py` (moved up from Phase 4, see below), `app/services/*` (read the registry;
+  vector_service = Q5 pattern), `app/llm/*` (base with LLMUnavailableError, reasoning.py, LM Studio + OpenAI adapters),
+  `app/analytics.py` (fact_translation rows), `evaluation/*` (metrics, validity, round_trip, retrieval_toggle,
+  held_out_accuracy, recall, run_eval) + `reference_sentences.json` (40, draft) + `oov_probes.json` (30, draft).
+- Tests first: test_registry, test_llm, test_controller, test_services, test_evaluation. First run → 5 collection
+  errors (modules missing). Unit tests use `tests/fakes.py` (FakeLLM) and a registry built from the real files.
+
+## 2026-10-10 22:40 · Phase 3 · Divergence: foreign parser and router built in Phase 3
+- Type: divergence
+- Why: the Phase 3 gate needs the round-trip evaluation, and round trip needs Yopowi → English. Building a throwaway
+  back-translator first would have been wasted work. Phase 4 keeps the API, UI, logging and e2e tests.
+
+## 2026-10-10 22:40 · Phase 3 · Design: concept-tag groups
+- Type: decision
+- The English parser emits tag *groups* (e.g. `["verb","past","1sg","agreement"]`), and a grammar rule is selected only
+  when all its tags sit inside one group. A flat tag set would pull in VERB.PAST.2SG for any sentence mixing past
+  and 2sg. Agreement for future/progressive/perfect uses the present paradigm (the grammar does not say; LLM decides).
+
+## 2026-10-10 22:45 · Phase 3 · LM Studio / LangChain behaviour verified
+- Type: decision
+- `ChatOpenAI(..., reasoning_effort="low")` against LM Studio sends to `/v1/chat/completions` (not the Responses API),
+  and `AIMessage.content` holds only the final answer; the `reasoning` field is dropped. Proven with the recorded P6
+  responses through `httpx.MockTransport` (tests/fixtures/lmstudio_chat_p6*.json) and live (`pong`).
+- `extract_final_answer` still strips `<think>` blocks and Harmony `<|channel|>final<|message|>` in case a model or
+  server setting inlines reasoning.
+
+## 2026-10-10 22:50 · Phase 3 · Problem: noisy Yopowi analyses
+- Type: problem
+- Symptom: `ndikult` got 3 readings including VERB.PAST.1SG + VERB.PRESENT.1PL (two agreement prefixes); `nong`
+  ('apple') got `ong` + ADJ.SUPERLATIVE although `ong` is a noun.
+- Fix (test first): at most one agreement affix per word; a verb/noun/adj affix must match the stem's POS (outer
+  affixes too, unless a DER.* affix is inside); the outer affix's #V/V# condition is checked on the spelled
+  intermediate stem; deeper stacks are dropped when a reading with fewer affixes exists. Result: `ndikult` = kult +
+  VERB.PAST.1SG; `ndatsegegch` = gegch + VERB.QUESTION + VERB.PRESENT.2SG; `nong` = apple only.
+
+## 2026-10-10 22:55 · Phase 3 · Vector threshold and embedding prefixes (measured)
+- Type: decision
+- Probe `devour` → top hit `khitutsne` 'devastate' 0.844 (surface similarity), not 'eat'.
+- Tried nomic task prefixes (`search_query:` / `search_document:`) and `clustering:` on a 10-doc set: devour still
+  ranks 'devastate' first in all variants; no-prefix gives the best margins on 4/5 probes. Kept no prefixes.
+- Measured on the full index: 30 OOV synonym probes → R@5 29/30 (only devour misses); correct-match similarity
+  min 0.740, median 0.850. 10 words with no Yopowi equivalent (xylophone, quantum, espresso, tuxedo, browse, ...) →
+  top similarity 0.749–0.799 (and often a near-meaning: espresso→coffee, tuxedo→suit).
+- Threshold set to **0.80**: rejects all 10 negatives, keeps 22/29 correct matches; below it the word stays OOV and
+  the LLM keeps the English in [brackets]. A wrong meaning is worse than an honest unknown.
+- Test change (explained): my live test asserted devour's top-5 contains khipkhe/kult. The plan only requires "a
+  result above a documented threshold"; the evidence shows the model can't do devour→eat. The test now checks the plan
+  requirement for devour, plus `hound` → `nohisu` (dog) top-1 for meaning.
+- Plan issue: the plan's probe example `purchase→buy` is not OOV ('purchase' is a gloss of `lub`).
+
+## 2026-10-10 23:00 · Phase 3 · Problem: hyphenated affixes from the LLM
+- Type: problem
+- Symptom (live): gpt-oss writes `cha-khipkhe`, `otna-nong`; the tokenizer split them and validity dropped.
+- Fix (test first): letters joined by hyphens form one token with the hyphens removed (no dictionary spelling has a
+  hyphen); prompt rule 3 now says "no hyphen or space". The model still hyphenates sometimes; the parser copes.
+
+## 2026-10-10 23:05 · Phase 3 · Finding: round trip misleads when retrieval is off
+- Type: decision
+- Smoke run (3 sentences): retrieval off → forward `lus [drink] [water]`, back "You drink water.", RT 1.0 but YV 0.33.
+  The LLM leaves English in brackets and the back translation just reads it. Added `english_leak` (share of forward
+  outputs with bracketed English) to the E1 report so this is visible next to RT and YV.
+
+## 2026-10-10 23:55 · Phase 3 · Dependencies trimmed
+- Type: decision
+- Removed from requirements.txt (not imported anywhere): `langchain` (meta package), `langchain-community`,
+  `langchain-postgres` (only the obsolete embed stub used it; we own `sense_embedding` instead of LangChain's PGVector
+  tables), `scikit-learn`, `requests`. `langchain-openai` brings `langchain-core`.
+- Deleted `app/ingestion/embed_and_index.py` (replaced by `app/pipeline/embed.py`) and the empty
+  `evaluation/test_sentences/gold_standard.json` (replaced by `reference_sentences.json`).
+- Re-ran everything on the rebuilt image: `193 passed` (unit/db/spark) and `5 passed` (live).
+
+## 2026-10-11 00:00 · Phase 3 · Gate
+- Type: gate
+- Evidence:
+  - `docker compose run --rm --no-deps app python -m evaluation.run_eval --provider lmstudio --tag phase3` →
+    `evaluation/results/phase3.json` (415.8 s; 40 sentences × on/off round trips + 200 E2 words + 30 probes):
+
+    | ID | Metric | Result |
+    |---|---|---|
+    | RT | Round-trip fuzzy score (retrieval on) | mean 0.911 · median 1.000 · pass rate 80% (≥0.8) · n=40 |
+    | RT-F1 | Lemma-set F1 (retrieval on) | mean 0.894 |
+    | YV | Yopowi validity rate (retrieval on) | mean 0.983 |
+    | E1 | Retrieval on vs off | RT 0.911 vs 0.917 (Δ -0.006) · YV 0.983 vs 0.344 (Δ +0.639) · English left in [brackets] 2% vs 98% |
+    | E2 | Dictionary word accuracy | 184/200 = 92.0% (seed 4160) |
+    | R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |
+    | LAT | End-to-end round trip | p50 3100 ms · p95 4881 ms · parse p50 2 ms · retrieve p50 0 ms · llm p50 1442 ms · back p50 1375 ms |
+
+  - The 8 round trips below 0.80 (retrieval on), with the cause:
+    - s06 "They carry the fish." → `ho nakhild golch` → "They bring meat." (golch = fish *and* meat; back step picked meat)
+    - s09 "He saw the dog." → `wu hegch nohisu` → "He is a dog document." (LLM dropped the stem's `ge`: should be
+      he-+gegch; `hegch` still parses by accident, so YV counted it valid)
+    - s13 "I will eat fish." → `kid mba khipkhe golch` → "I should eat meat." (the mba future/'should' collision)
+    - s24 "Did they eat the fish?" → back "Did they eat meat?" (fish/meat again)
+    - s28 "The child's book is big." → `we-netsisk ge-wa mbani` → "Wenetsisk is big." (possessive placement undocumented)
+    - s30 "This mountain is the tallest." → "...the highest." (synonym; fuzzy score 0.76)
+    - s35 "The dog devours the bread." → `gekhitutsne` = devastate (vector-match limitation, logged earlier)
+    - s38 "They take the fish." → "They get meat."
+  - E1: with retrieval off the round-trip score is just as high (0.917) because 98% of forward outputs keep English in
+    brackets and the back step reads them. YV (0.34) and the leak rate expose it. This is the "where round trip
+    misleads" case for the report.
+  - Tests: `pytest -m "unit or db or spark"` → `193 passed`; `pytest -m live` → `5 passed` (live: 5 sentences, mean
+    validity 0.91 before the hyphen fix).
+- Follow-up for the team: polysemous words (golch fish/meat) need the back translation to see the forward
+  sentence's intended sense, or the evaluation to accept any sense of the same lexeme.

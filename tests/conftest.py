@@ -39,6 +39,22 @@ def pg_params():
     admin_conn.close()
 
 
+@pytest.fixture(scope="session")
+def registry():
+    """LanguageRegistry built from the real source files, no database (ids follow CSV order)."""
+    from pathlib import Path
+
+    from app.ingestion.parse_dictionary import parse_dictionary_source
+    from app.ingestion.parse_grammar import compute_collisions, parse_grammar_source
+    from app.registry import LanguageRegistry
+
+    data = Path(__file__).resolve().parents[1] / "data" / "conlang"
+    lexemes = parse_dictionary_source(data / "YopowiDictionary.csv", "yopowi")
+    rules = parse_grammar_source(data / "Yopowi.vulgar", "yopowi", "Yopowi")
+    rules += compute_collisions(rules, lexemes)
+    return LanguageRegistry.from_records("yopowi", "Yopowi", lexemes, rules)
+
+
 @pytest.fixture
 def pg_conn(pg_params):
     conn = psycopg2.connect(**pg_params)

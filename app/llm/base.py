@@ -1,36 +1,23 @@
-"""
-Abstract base class defining the common LLM interface.
+"""Common LLM interface.
 
-Every component that needs an LLM (app.controller.foreign_parser,
-app.controller.translator, grammar concept identification) should depend
-on this interface only, never on a provider SDK directly, so backends
-can be swapped via the LLM_PROVIDER env var without touching call sites.
-
-Each concrete adapter (lmstudio_adapter.py, openai_adapter.py) wraps a
-LangChain chat model (langchain-openai) rather than calling a provider SDK directly. LangChain
-is used for its provider-agnostic chat model interface, prompt templates
-(app.controller.translator), and vector store integration
-(app.services.vector_service) — this ABC stays the thin, stable surface
-the rest of the app depends on, so swapping or upgrading the LangChain
-integration underneath never touches call sites.
+Callers (translator, router, evaluation) depend on LLMClient only, never on a provider SDK, so the
+backend is a LLM_PROVIDER setting. Each adapter wraps a LangChain chat model (langchain-openai).
 """
 
 from abc import ABC, abstractmethod
 
 
+class LLMUnavailableError(RuntimeError):
+    """The LLM backend could not be reached or refused the request (shown to the user, not a 500)."""
+
+
 class LLMClient(ABC):
-    """Common interface implemented by each backend adapter."""
+    model: str
 
     @abstractmethod
-    def generate(self, prompt: str, **kwargs) -> str:
-        """Generate a text completion for the given prompt."""
-        raise NotImplementedError
+    def generate(self, prompt, **kwargs) -> str:
+        """Return only the model's final answer (no reasoning text). prompt: a string or a list of chat messages."""
 
     @abstractmethod
     def embed(self, text: str) -> list[float]:
-        """Generate an embedding vector for the given text.
-
-        Not every backend may support embeddings well; raise
-        NotImplementedError in adapters where this isn't applicable.
-        """
-        raise NotImplementedError
+        """Return one embedding vector."""

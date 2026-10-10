@@ -4,14 +4,9 @@ pydantic
 jinja2
 spacy
 psycopg2-binary
-langchain
-langchain-community
 langchain-openai
-langchain-postgres
 python-dotenv
-requests
 pytest
-scikit-learn
 python-multipart
 pyspark>=4.2,<5
 pandas>=2.3,<3

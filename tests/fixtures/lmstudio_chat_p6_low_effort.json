@@ -1,0 +1,29 @@
+{
+  "id": "chatcmpl-jlu74zvso49m9q3i7mxju",
+  "object": "chat.completion",
+  "created": 1791667156,
+  "model": "openai/gpt-oss-20b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "pong",
+        "reasoning": "User wants reply \"pong\". Just output that.",
+        "tool_calls": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 74,
+    "completion_tokens": 21,
+    "total_tokens": 95,
+    "completion_tokens_details": {
+      "reasoning_tokens": 10
+    }
+  },
+  "stats": {},
+  "system_fingerprint": "openai/gpt-oss-20b"
+}

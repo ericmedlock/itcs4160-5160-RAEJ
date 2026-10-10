@@ -1,235 +1,153 @@
-# RAEJ Architecture
+# RAEJ Architecture (as built)
 
-This document describes the system that was scaffolded in this repository:
-what each piece does, how data flows through it at runtime, and how the
-supporting data stores get populated ahead of time. Code is scaffolding
-only (interfaces, stubs, `NotImplementedError`) — this doc describes the
-intended shape once implemented.
+This describes the working reference prototype on `finished_prototype`. It differs from the original scaffold in a
+few places; each change and the reason for it is in `docs/prototype/BUILD_LOG.md`, and the summary table at the end
+lists them.
 
 ## Goals and constraints
 
-- Bidirectional translation between **English** and a **target language**
-  (a constructed language, or Cherokee), in either direction.
-- The user explicitly selects source language, target language, and
-  (implicitly) direction in the UI — **no language auto-detection**.
-- No trained NLP model exists for the target language, so English and
-  foreign-language parsing use fundamentally different strategies
-  (rule-based vs. LLM-based).
-- The LLM backend is not fixed — the team develops against LM Studio
-  and the OpenAI API interchangeably, switched via config, not
-  code changes.
-- **LangChain** is the orchestration layer for LLM calls (chat model
-  wrappers per backend), prompt assembly (prompt templates for the Main
-  Translator), and retrieval (the Vector DB is accessed through
-  LangChain's `PGVector` store), so the app isn't hand-rolling
-  provider-specific request/response handling or prompt string
-  concatenation.
-- Ingestion (populating the data stores from source dictionary/grammar
-  material) is a separate, idempotent, language-agnostic build-time step —
-  no component should hard-code a specific language.
+- Translate between **English** and a **constructed language** (Yopowi) in either direction, from a dictionary and a
+  grammar only (no parallel corpus). The user picks the direction; there is no language detection.
+- **Language-agnostic:** nothing names Yopowi in code. The language comes from config or CLI arguments, and every
+  row hangs off `lang.lang_id`.
+- **Runtime services:** Postgres 16 + pgvector, the Python app (FastAPI), LM Studio, and optionally the OpenAI API.
+  MongoDB and Ollama were removed.
+- **LangChain** wraps the chat and embedding models (`langchain_openai.ChatOpenAI` / `OpenAIEmbeddings`, both against
+  LM Studio's OpenAI-compatible server) and builds the prompt (`ChatPromptTemplate`).
 
-## Runtime request flow
+## Containers
 
-```
-                     ┌─────────────┐
-                     │   Web UI    │  source text, source lang, target lang
-                     └──────┬──────┘
-                            │
-                            ▼
-                  ┌───────────────────┐
-                  │  Direction Router │  plain conditional, no LLM
-                  └─────────┬─────────┘
-              source_lang = en │ source_lang = target
-              ┌────────────────┴────────────────┐
-              ▼                                  ▼
-   ┌─────────────────────┐          ┌─────────────────────────┐
-   │   English Parser     │          │   Foreign Language Parser│
-   │  (rule-based, spaCy) │          │      (LLM-based)         │
-   └──────────┬───────────┘          └─────────────┬─────────────┘
-              │                                     │ morphology query
-              │                                     ▼
-              │                           ┌───────────────────┐
-              │                           │    Grammar DB       │
-              │                           │ (Postgres JSONB)     │
-              │                           └──────────┬───────────┘
-              │                                      │
-              ▼                                      ▼
-   ┌─────────────────────┐              ┌─────────────────────┐
-   │     Vector DB         │◄────────────┤   Dictionary DB       │
-   │ (Postgres/pgvector,   │  linked by   │    (Postgres)          │
-   │  LangChain PGVector)  │  dict ID     │ word/gloss/POS/roman.  │
-   └──────────┬────────────┘              └───────────┬────────────┘
-              │ no match ──────────┐        no match ──┘
-              │                    ▼
-              │           ┌─────────────────┐
-              │           │ Fallback Handler │
-              │           └─────────────────┘
-              ▼
-   ┌─────────────────────────────────────────────┐
-   │            Main Translator (LangChain LLM)     │
-   │  inputs: dictionary entries, grammar rules,    │
-   │  direction flag, source text                   │
-   │  (prompt assembled via LangChain PromptTemplate)│
-   └───────────────────────┬───────────────────────┘
-                            │
-                            ▼
-                     ┌─────────────┐
-                     │   Web UI    │  translated text
-                     └─────────────┘
-                            │
-                  (round-trip mode: feed output
-                   back through the pipeline in
-                   reverse for consistency eval)
+```mermaid
+flowchart LR
+  subgraph host[Your machine]
+    LMS[LM Studio :1234<br/>gpt-oss-20b + nomic-embed-text-v1.5]
+    subgraph compose[docker compose]
+      PG[(postgres<br/>pgvector/pg16)]
+      ING[ingest<br/>one-shot]
+      APP[app<br/>FastAPI :8000]
+    end
+  end
+  ING -- schema + pipeline --> PG
+  ING -- embeddings --> LMS
+  APP -- registry load, vector search, fact rows --> PG
+  APP -- chat + query embeddings --> LMS
+  PG -. healthy .-> ING -. exit 0 .-> APP
 ```
 
-### Step by step
+Containers reach LM Studio at `http://host.docker.internal:1234/v1`. Inside a container, `localhost` is the
+container itself.
 
-1. **Web UI** (`app/web/`) collects source text, source language, and
-   target language via a plain HTML form (`templates/index.html`),
-   submitted to `POST /translate` (`routes.py`).
-2. **Direction Router** (`app/controller/router.py`) is a plain
-   conditional — no LLM call — that dispatches based on the user's
-   selected source language:
-   - English source → **English Parser**
-   - Foreign-language source → **Foreign Language Parser**
-3. **English Parser** (`app/controller/english_parser.py`) uses spaCy to
-   lemma-segment the source text, since a trained NLP model is available
-   for English. Output feeds directly into the Vector DB / Dictionary DB
-   lookups.
-4. **Foreign Language Parser** (`app/controller/foreign_parser.py`) uses
-   the LLM client (`app/llm/`) instead, since no trained NLP model exists
-   for the target language. It first queries the **Grammar DB** for
-   morphology info to help interpret the source text, then resolves
-   identified terms against the **Dictionary DB**.
-5. **Grammar DB** (`app/services/grammar_service.py`, Postgres JSONB
-   `grammar_rule` table, loaded into an in-memory registry at startup)
-   is queried two distinct ways against the same store:
-   - morphology info, for the Foreign Language Parser
-   - grammar rules, for the Main Translator
-6. **Vector DB** (`app/services/vector_service.py`, Postgres + pgvector)
-   stores embeddings of dictionary glosses and does semantic matching
-   between English terms and target-language words.
-7. **Dictionary DB** (`app/services/dictionary_service.py`, Postgres)
-   stores dictionary entries — word, gloss, part of speech, romanization —
-   linked to the Vector DB by dictionary ID.
-8. **Fallback Handler** (`app/controller/fallback.py`): both the Vector DB
-   and Dictionary DB have a "no match found" path. Rather than failing
-   silently, a miss is routed here and surfaced as an explicit fallback
-   result.
-9. **Main Translator** (`app/controller/translator.py`, LLM) receives the
-   retrieved dictionary entries, grammar rules, a direction flag, and the
-   original source text, and generates the translated sentence.
-10. Output returns to the **Web UI**. In **round-trip mode**, the
-    translated output is fed back through the pipeline in reverse
-    (target → English or vice versa) for consistency testing — this is
-    what the evaluation harness's E3 metric measures.
+## Data pipeline (medallion), run by the `ingest` service
 
-## Build-time ingestion (offline, separate from runtime)
-
-```
-data/raw/  ──►  parse_dictionary.py  ──►  Dictionary DB (Postgres)
-data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (Postgres JSONB)
-Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector via LangChain
-                                           PGVector, linked by dict ID)
+```mermaid
+flowchart LR
+  SRC[data/conlang<br/>dictionary.csv + .vulgar] --> B[Bronze<br/>data/bronze/lang/date<br/>copy + manifest.json]
+  B --> S[Silver<br/>Postgres lexicon + grammar<br/>idempotent upserts]
+  S --> SP[Silver snapshot<br/>data/silver/lang/*.parquet]
+  SP --> G[Gold - PySpark local mode<br/>data/gold/lang/*]
+  G --> LG[Postgres gold schema]
+  LG --> E[Embed job<br/>sense_embedding vector 768]
 ```
 
-`app/ingestion/run_ingestion.py` orchestrates all three steps. The whole
-pipeline is idempotent (safe to re-run against unchanged source material
-without duplicating rows) and language-agnostic (every function takes a
-`language` parameter rather than hard-coding one). `db/postgres_schema.sql`
-defines the Postgres tables (`dictionary`, `language_glosses`,
-`dict_2_gloss`); `db/init_db.py` applies that schema before ingestion runs.
+| Stage | Code | Notes |
+|---|---|---|
+| Bronze | `app/pipeline/bronze.py` | SHA-256 manifest; files that haven't changed are not copied again |
+| Silver | `app/ingestion/*` (parse → load) | parsers are pure functions; one transaction per language; stale rows deleted; counts saved in `lang.source_meta.counts` |
+| Silver snapshot | `app/pipeline/silver_snapshot.py` | pyarrow with explicit types |
+| Gold | `app/pipeline/gold_spark.py` | `sense_doc` (window over each lexeme's senses: up to 3 sibling glosses), `gloss_lookup` (join + window rank), `grammar_snippet` (explode tags + group, UDF renders spelling/IPA forms), `lexicon_stats`; repartitioned by `lang_id` |
+| Load Gold | `app/pipeline/load_gold.py` | replaces the language's rows in `gold.*` |
+| Embed | `app/pipeline/embed.py` | only missing/changed rows (md5 of `embed_text`); checks the vector dimension against `vector(N)` |
 
-## LLM backend abstraction
+Command: `python -m app.pipeline run --lang-code … --lang-name … --dictionary … --vulgar …`. For the Silver stage
+alone: `python -m app.ingestion.run_ingestion` (same arguments).
 
-The team is not committed to a single LLM provider and tests against
-LM Studio (self-hosted, OpenAI-compatible endpoint) and the OpenAI API. To keep that swap out of application code:
+## Data model
 
-- `app/llm/base.py` defines the common `LLMClient` interface
-  (`generate()`, `embed()`).
-- `app/llm/lmstudio_adapter.py` and `openai_adapter.py` each implement that interface for one backend, internally wrapping a
-  **LangChain** chat model:
-  - LM Studio → `langchain_openai.ChatOpenAI` pointed at `LMSTUDIO_BASE_URL`
-    (LM Studio's local server is OpenAI-compatible, so no separate SDK is
-    needed)
-  - OpenAI → `langchain_openai.ChatOpenAI`
-- `app/llm/client.py` is a factory: it reads `LLM_PROVIDER`
-  (`lmstudio` | `openai`) from the environment and returns the
-  matching adapter.
-- Every caller — Foreign Language Parser, Main Translator, any future
-  grammar-concept-identification step — depends only on `LLMClient`,
-  never on a provider SDK or a `langchain_*` chat model class directly.
-  Switching backends is a `.env` change, not a code change.
-- Using LangChain's chat model wrappers (instead of each provider's raw
-  SDK) means the adapters get a consistent message/response shape,
-  streaming, and retry behavior for free, and the Main Translator can use
-  LangChain's `PromptTemplate` to assemble the translation prompt from
-  dictionary entries, grammar rules, the direction flag, and source text
-  without hand-built string concatenation.
+Core tables (`db/postgres_schema.sql`): `lang`, `pos`, `lexeme` (one row per dictionary entry; homographs are kept),
+`sense` (one row per English meaning), `derivation` + `derivation_part` (how words were built), `grammar_rule`
+(JSONB, one document per rule), `sense_embedding` (one vector per sense per model). Gold tables:
+`db/gold_schema.sql`. Analytics star schema: `db/analytics_schema.sql` (`fact_translation` + `dim_model`,
+`dim_prompt`, `dim_date`, with `lang` reused). The design rationale is in
+`docs/prototype/reference/RAEJ_Schema_Proposal.pdf`.
 
-## Evaluation harness
+## Request flow
 
-`evaluation/` scores the system along three axes, using
-`evaluation/test_sentences/gold_standard.json` as the held-out test set:
-
-- **E1 — retrieval on/off** (`retrieval_toggle.py`): compares translation
-  quality with the Vector DB/Dictionary DB retrieval path enabled vs.
-  disabled, to quantify how much retrieval augmentation helps over the
-  bare LLM.
-- **E2 — held-out dictionary word accuracy** (`held_out_accuracy.py`):
-  scores accuracy on dictionary words/sentences not used during
-  ingestion, to measure generalization rather than rote lookup.
-- **E3 — round-trip consistency** (`round_trip.py`): uses the UI's
-  round-trip mode to translate a sentence and translate it back, scoring
-  similarity against the original as a fidelity proxy.
-
-## Data models
-
-`app/models/schemas.py` defines the shared shapes passed between layers,
-so the web, controller, services, and ingestion layers stay decoupled:
-
-| Model               | Used for                                             |
-|----------------------|-------------------------------------------------------|
-| `DictionaryEntry`    | A row from the Dictionary DB (word, gloss, POS, romanization, language) |
-| `GrammarRule`        | A document from the Grammar DB (concept tags, description) |
-| `ParsedSegment`      | Output of English/Foreign parsers (text, lemma, POS) |
-| `TranslationRequest` | UI-submitted request (source text, source/target lang, round-trip flag) |
-| `TranslationResult`  | Final output, or a flagged fallback/error result     |
-
-## Deployment
-
-- `app/Dockerfile` builds the FastAPI app (build context is the repo
-  root so it can see `requirements.txt`; entrypoint is
-  `uvicorn app.main:app`).
-- `docker-compose.yml` runs the full stack: Postgres (`pgvector/pgvector:pg16`
-  + pgvector extension) and the `python-app` service built from `app/Dockerfile`.
-- `setup.sh` does one-time Docker + Compose installation on a fresh EC2
-  instance (Amazon Linux 2023 / Ubuntu).
-- `.env.example` documents every environment variable needed: LLM
-  provider selection, per-backend settings, and DB connection strings.
-  Copy it to `.env` and fill in real values before running.
-
-## Directory reference
-
-```
-app/
-├── main.py              FastAPI entrypoint
-├── Dockerfile            container build for the app service
-├── web/                  UI layer: form routes + Jinja2 template
-├── controller/            direction router, parsers, main translator, fallback
-├── services/              query interfaces for Dictionary DB, Vector DB, Grammar DB
-├── ingestion/              build-time parse/embed/index pipeline
-├── models/                 shared pydantic schemas
-└── llm/                    common LLM interface + per-backend adapters
-evaluation/                 E1/E2/E3 scoring scripts + gold-standard test set
-data/raw/, data/processed/  input and output of the ingestion pipeline
-db/                          Postgres schema + init script
-tests/                       unit test stubs, one file per app layer
+```mermaid
+flowchart TD
+  UI[Web form / POST /api/translate] --> R{router<br/>source_lang}
+  R -- en --> EP[English parser<br/>spaCy lemmas + concept-tag groups]
+  EP --> RET[Retrieval<br/>1. exact gloss_norm<br/>2. pgvector, sim ≥ 0.80<br/>3. OOV]
+  RET -- nothing known --> E422[422: no dictionary words]
+  RET --> P1[Prompt: rules + selected grammar<br/>+ entries + OOV]
+  R -- target --> FP[Foreign parser<br/>longest-match tokens, affix analysis,<br/>collisions flagged]
+  FP --> P2[Prompt: rules + grammar + word analyses]
+  P1 --> LLM[LLM gpt-oss-20b<br/>JSON reply, 1 repair retry]
+  P2 --> LLM
+  LLM --> OUT[translation + notes]
+  OUT -- round trip --> R2[translate back]
+  OUT --> LOG[(fact_translation)]
 ```
 
-## Status
+**At startup** (`app/main.py` lifespan → `app/state.py`), the `LanguageRegistry` (`app/registry.py`) loads the whole
+lexicon and grammar into memory:
 
-Everything above is scaffolding: interfaces, function/class signatures,
-and docstrings are in place, but bodies are `NotImplementedError` or
-`pass  # TODO`. See the module docstrings throughout `app/`, `evaluation/`,
-and `db/` for the contract each piece needs to fulfill.
+- **Lexicon:** `by_gloss` (most specific word first), `by_spelling`, `by_ipa`, multi-word entries, stems.
+- **Grammar:** `rules`, `by_tag`, `by_form` (IPA *and* spelled forms), `collisions`, and `render_prompt`.
+
+The registry refuses to start if the database is empty or its counts differ from the last ingest. Only semantic
+search goes to the database for each request.
+
+**English → target:**
+1. The parser emits lookup items and **concept-tag groups**, e.g. `["verb","past","1sg","agreement"]`. A grammar
+   rule is selected only when all its tags fall inside one group. TYPOLOGY and ORTHOGRAPHY are always included.
+2. Retrieval finds candidates, best first, and trims hub words (≥10 senses) to the matched sense plus
+   "(also: …, +N more)".
+3. The LLM applies the grammar.
+
+**Target → English:** the parser returns every possible reading of each word:
+
+- a dictionary word, or a stem plus up to two affixes;
+- only one agreement affix per word;
+- each affix must match the stem's word class;
+- the vowel conditions are checked on the stem's IPA;
+- words that are also affix forms are flagged AMBIGUOUS, never guessed.
+
+The LLM picks a reading using the grammar.
+
+**LLM output:** gpt-oss is a reasoning model. LM Studio returns its reasoning in a separate field that LangChain
+drops. `app/llm/reasoning.py` also strips `<think>` and Harmony channel markup in case a server puts them inline.
+
+## HTTP API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` , `POST /translate` | web form and result page with a "How we got this" panel |
+| `POST /api/translate` | JSON in: `text`, `source_lang`, `target_lang`, `round_trip`. JSON out: translation, back translation, round-trip score, entries, rules used, OOV, analyses, validity, latency, timings, model |
+| `GET /health` | database, registry counts, LLM reachability, embeddings, each reported separately (503 if any fails) |
+| `GET /health/live` | liveness only (used by the container healthcheck, so LM Studio being down doesn't restart the app) |
+| `GET /docs` | OpenAPI documentation |
+
+Errors: 400 bad input, 422 no dictionary words, 502 unusable model output, 503 LLM unreachable.
+
+## Evaluation
+
+`python -m evaluation.run_eval --provider lmstudio --tag <name>` runs these metrics over
+`evaluation/test_sentences/` and writes `evaluation/results/<name>.json` plus `fact_translation` rows:
+
+- **RT:** round-trip fuzzy score, the primary metric.
+- **YV:** real-word rate of the target-language output.
+- **E1:** retrieval on vs off, plus the share of outputs with English left in brackets.
+- **E2:** accuracy on 200 dictionary words.
+- **R@5:** vector recall for 30 synonyms not in the dictionary.
+- **LAT:** latency.
+
+## Changes from the original scaffold
+
+| Area | Scaffold | As built | Why |
+|---|---|---|---|
+| Grammar store | MongoDB | Postgres `grammar_rule` JSONB | one database; small, irregular documents |
+| LLM backends | Ollama / LM Studio / OpenAI | LM Studio (tested), OpenAI (kept, untested) | Ollama removed by the team |
+| Vector store | LangChain `PGVector` tables | own `sense_embedding` table + SQL (Q5 pattern) | real foreign keys to `sense`; one vector per sense |
+| Foreign parser | LLM-based | rule-based affix analysis + LLM picks the reading | the grammar is regular; analyses are checkable and feed the validity metric |
+| Python | 3.12 planned | 3.14 | everything (incl. PySpark 4.2, spaCy 3.8) verified on 3.14 |
+| Java | OpenJDK 17 planned | OpenJDK 21 | Debian trixie slim images have no 17 |
