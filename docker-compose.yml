@@ -1,6 +1,8 @@
 # docker-compose.yml
 #
-# Stack: PostgreSQL + MongoDB + Ollama + a custom Python app
+# Stack: PostgreSQL (+ pgvector) + a custom Python app.
+# LLMs are external: LM Studio (OpenAI-compatible server on a separate host)
+# or the hosted OpenAI API, selected with LLM_PROVIDER.
 # Intended to run on an EC2 instance (Amazon Linux 2023 / Ubuntu) with
 # Docker + the Docker Compose plugin installed. See setup-ec2.sh for the
 # one-time host setup steps.
@@ -10,14 +12,14 @@
 #   2. docker compose up -d
 #   3. docker compose logs -f
 #
-# NOTE on security groups: only open 5432/27017/11434 to the outside world
+# NOTE on security groups: only open 5432 to the outside world
 # if you actually need external access to those services. For most setups,
 # leave them internal-only (remove the "ports" mappings below) and only
 # expose whatever port your python app serves on, e.g. 80/443/8000.
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16  # Postgres 16 with the pgvector extension available
     container_name: postgres
     restart: unless-stopped
     environment:
@@ -36,51 +38,6 @@ services:
     networks:
       - app_net
 
-  mongodb:
-    image: mongo:7
-    container_name: mongodb
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-changeme}
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app_net
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama
-    restart: unless-stopped
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-    # GPU acceleration: uncomment on a GPU EC2 instance (e.g. g4dn/g5/g6)
-    # that has the NVIDIA driver + NVIDIA Container Toolkit installed on
-    # the host. Without this block Ollama runs fine on CPU only.
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:11434/ || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app_net
-
   python-app:
     build:
       context: .
@@ -92,25 +49,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      ollama:
-        condition: service_healthy
     environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_PROVIDER: ${LLM_PROVIDER:-lmstudio}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
       POSTGRES_DB: ${POSTGRES_DB:-appdb}
-      MONGO_HOST: mongodb
-      MONGO_PORT: 27017
-      MONGO_USER: ${MONGO_USER:-admin}
-      MONGO_PASSWORD: ${MONGO_PASSWORD:-changeme}
-      OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Inside this container "localhost" is the container itself. Point
+      # LMSTUDIO_BASE_URL at the LM Studio host, e.g. its DuckDNS URL, or
+      # http://host.docker.internal:1234/v1 if LM Studio runs on this machine.
       LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
+      LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./app:/srv/app
     networks:
@@ -118,8 +72,6 @@ services:
 
 volumes:
   postgres_data:
-  mongo_data:
-  ollama_data:
 
 networks:
   app_net:

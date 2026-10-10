@@ -4,11 +4,9 @@ pydantic
 jinja2
 spacy
 psycopg2-binary
-pymongo
 langchain
 langchain-community
 langchain-openai
-langchain-ollama
 langchain-postgres
 python-dotenv
 requests

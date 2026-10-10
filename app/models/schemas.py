@@ -21,7 +21,7 @@ class DictionaryEntry(BaseModel):
 
 
 class GrammarRule(BaseModel):
-    """A single grammar rule or morphology record, as stored in the Grammar DB (MongoDB)."""
+    """A single grammar rule or morphology record, as stored in the Grammar DB (Postgres JSONB)."""
 
     id: str
     language: str

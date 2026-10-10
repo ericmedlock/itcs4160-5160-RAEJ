@@ -2,7 +2,7 @@
 Orchestrates the full build-time ingestion pipeline:
 
   1. parse_dictionary.parse_dictionary_source  -> Dictionary DB (Postgres)
-  2. parse_grammar.parse_grammar_source         -> Grammar DB (MongoDB)
+  2. parse_grammar.parse_grammar_source         -> Grammar DB (Postgres JSONB)
   3. embed_and_index.embed_and_index            -> Vector DB (pgvector)
 
 Idempotent and language-agnostic: run with `python -m app.ingestion.run_ingestion`.

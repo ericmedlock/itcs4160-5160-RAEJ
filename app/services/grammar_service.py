@@ -1,12 +1,13 @@
 """
-Grammar DB query interface (MongoDB).
+Grammar DB query interface (Postgres JSONB + in-memory registry).
 
 Supports two distinct query types against the same store:
   - morphology info, used by app.controller.foreign_parser
   - grammar rules, used by app.controller.translator
 
-Settled on pymongo/MongoDB for this store; no need to hedge on the
-backend choice.
+Grammar documents live in the Postgres grammar_rule table (JSONB) and
+are loaded once at app startup into an in-memory registry; these
+functions read from that registry, not from the database per request.
 """
 
 from app.models.schemas import GrammarRule

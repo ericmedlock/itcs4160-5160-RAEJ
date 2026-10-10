@@ -15,8 +15,8 @@ intended shape once implemented.
 - No trained NLP model exists for the target language, so English and
   foreign-language parsing use fundamentally different strategies
   (rule-based vs. LLM-based).
-- The LLM backend is not fixed — the team develops against Ollama,
-  LM Studio, and the OpenAI API interchangeably, switched via config, not
+- The LLM backend is not fixed — the team develops against LM Studio
+  and the OpenAI API interchangeably, switched via config, not
   code changes.
 - **LangChain** is the orchestration layer for LLM calls (chat model
   wrappers per backend), prompt assembly (prompt templates for the Main
@@ -50,7 +50,7 @@ intended shape once implemented.
               │                                     ▼
               │                           ┌───────────────────┐
               │                           │    Grammar DB       │
-              │                           │   (MongoDB)          │
+              │                           │ (Postgres JSONB)     │
               │                           └──────────┬───────────┘
               │                                      │
               ▼                                      ▼
@@ -101,8 +101,9 @@ intended shape once implemented.
    for the target language. It first queries the **Grammar DB** for
    morphology info to help interpret the source text, then resolves
    identified terms against the **Dictionary DB**.
-5. **Grammar DB** (`app/services/grammar_service.py`, MongoDB) is queried
-   two distinct ways against the same store:
+5. **Grammar DB** (`app/services/grammar_service.py`, Postgres JSONB
+   `grammar_rule` table, loaded into an in-memory registry at startup)
+   is queried two distinct ways against the same store:
    - morphology info, for the Foreign Language Parser
    - grammar rules, for the Main Translator
 6. **Vector DB** (`app/services/vector_service.py`, Postgres + pgvector)
@@ -127,7 +128,7 @@ intended shape once implemented.
 
 ```
 data/raw/  ──►  parse_dictionary.py  ──►  Dictionary DB (Postgres)
-data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (MongoDB)
+data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (Postgres JSONB)
 Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector via LangChain
                                            PGVector, linked by dict ID)
 ```
@@ -142,21 +143,18 @@ defines the Postgres tables (`dictionary`, `language_glosses`,
 ## LLM backend abstraction
 
 The team is not committed to a single LLM provider and tests against
-Ollama (local), LM Studio (local, OpenAI-compatible endpoint), and the
-OpenAI API. To keep that swap out of application code:
+LM Studio (self-hosted, OpenAI-compatible endpoint) and the OpenAI API. To keep that swap out of application code:
 
 - `app/llm/base.py` defines the common `LLMClient` interface
   (`generate()`, `embed()`).
-- `app/llm/ollama_adapter.py`, `lmstudio_adapter.py`, `openai_adapter.py`
-  each implement that interface for one backend, internally wrapping a
+- `app/llm/lmstudio_adapter.py` and `openai_adapter.py` each implement that interface for one backend, internally wrapping a
   **LangChain** chat model:
-  - Ollama → `langchain_ollama.ChatOllama`
   - LM Studio → `langchain_openai.ChatOpenAI` pointed at `LMSTUDIO_BASE_URL`
     (LM Studio's local server is OpenAI-compatible, so no separate SDK is
     needed)
   - OpenAI → `langchain_openai.ChatOpenAI`
 - `app/llm/client.py` is a factory: it reads `LLM_PROVIDER`
-  (`ollama` | `lmstudio` | `openai`) from the environment and returns the
+  (`lmstudio` | `openai`) from the environment and returns the
   matching adapter.
 - Every caller — Foreign Language Parser, Main Translator, any future
   grammar-concept-identification step — depends only on `LLMClient`,
@@ -203,9 +201,8 @@ so the web, controller, services, and ingestion layers stay decoupled:
 - `app/Dockerfile` builds the FastAPI app (build context is the repo
   root so it can see `requirements.txt`; entrypoint is
   `uvicorn app.main:app`).
-- `docker-compose.yml` runs the full stack: Postgres (`postgres:16-alpine`
-  + pgvector extension), MongoDB (`mongo:7`), Ollama (`ollama/ollama`),
-  and the `python-app` service built from `app/Dockerfile`.
+- `docker-compose.yml` runs the full stack: Postgres (`pgvector/pgvector:pg16`
+  + pgvector extension) and the `python-app` service built from `app/Dockerfile`.
 - `setup.sh` does one-time Docker + Compose installation on a fresh EC2
   instance (Amazon Linux 2023 / Ubuntu).
 - `.env.example` documents every environment variable needed: LLM

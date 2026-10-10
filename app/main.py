@@ -20,7 +20,7 @@ app = FastAPI(title="RAEJ")
 def health() -> dict:
     """Basic liveness check; does not verify DB/LLM connectivity.
 
-    TODO: extend to optionally check Postgres, MongoDB, and the
+    TODO: extend to optionally check Postgres and the
     configured LLM backend (see app.llm.client) are reachable.
     """
     return {"status": "ok"}

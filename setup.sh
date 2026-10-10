@@ -12,7 +12,7 @@
 #          run from native Windows, or the Ubuntu path when run inside WSL.
 #   2. Check that the GitHub CLI (gh) is installed (installs it if missing),
 #      using the matching package manager for each OS above.
-#   3. Bring up the docker-compose stack (postgres, mongodb, ollama,
+#   3. Bring up the docker-compose stack (postgres,
 #      python-app).
 #   4. Create a local Python virtual environment (./venv) — this is for
 #      running scripts/tools directly on the host against the dockerized
@@ -341,10 +341,9 @@ Setup complete.
 
   - Containers running:      docker compose ps
   - Tail logs:                docker compose logs -f
-  - Pull an Ollama model:     docker compose exec ollama ollama pull llama3.2
   - Use the local venv:       source $VENV_ACTIVATE
   - Authenticate gh:          gh auth login
 
-Reminder: only open ports 5432 (Postgres), 27017 (Mongo), and 11434 (Ollama)
+Reminder: only open port 5432 (Postgres)
 in this instance's Security Group if you actually need external access.
 EOF

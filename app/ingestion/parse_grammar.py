@@ -1,5 +1,6 @@
 """
-Build-time: parse raw grammar documentation into the MongoDB grammar schema.
+Build-time: parse raw grammar documentation into grammar_rule documents
+(Postgres JSONB).
 
 Reads from data/raw/, writes documents queryable by
 app.services.grammar_service (morphology info and grammar rules). Must be
@@ -19,6 +20,6 @@ def parse_grammar_source(raw_path: Path, language: str) -> list[GrammarRule]:
         language: the target language code these rules belong to.
 
     Returns:
-        Parsed grammar rules ready to load into MongoDB.
+        Parsed grammar rules ready to load into the Postgres grammar_rule table.
     """
     raise NotImplementedError
