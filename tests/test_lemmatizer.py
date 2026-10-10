@@ -1,4 +1,8 @@
+import pytest
+
 from app.nlp.lemmatizer import LemmaNormalizer
+
+pytestmark = pytest.mark.unit
 
 normalizer = LemmaNormalizer()
 

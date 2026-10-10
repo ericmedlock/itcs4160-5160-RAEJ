@@ -1,0 +1,47 @@
+import os
+import uuid
+
+import psycopg2
+import pytest
+
+from db.connection import connection_params
+
+
+@pytest.fixture(scope="session")
+def pg_params():
+    """A fresh Postgres database per test session, with the schema applied by db.init_db."""
+    admin = connection_params()
+    try:
+        admin_conn = psycopg2.connect(**admin, connect_timeout=3)
+    except psycopg2.OperationalError as exc:
+        # RAEJ_REQUIRE_DB=1 (set in the app container) turns a missing database into a failure, not a skip.
+        if os.environ.get("RAEJ_REQUIRE_DB") == "1":
+            pytest.fail(f"Postgres unreachable: {exc}")
+        pytest.skip(f"Postgres unreachable: {exc}")
+    admin_conn.autocommit = True
+    name = f"raej_test_{uuid.uuid4().hex[:8]}"
+    with admin_conn.cursor() as cur:
+        cur.execute(f'CREATE DATABASE "{name}"')
+    params = {**admin, "dbname": name}
+
+    from db.init_db import init_db
+
+    conn = psycopg2.connect(**params)
+    try:
+        init_db(conn)
+    finally:
+        conn.close()
+
+    yield params
+
+    with admin_conn.cursor() as cur:
+        cur.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+    admin_conn.close()
+
+
+@pytest.fixture
+def pg_conn(pg_params):
+    conn = psycopg2.connect(**pg_params)
+    yield conn
+    conn.rollback()
+    conn.close()

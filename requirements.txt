@@ -12,3 +12,9 @@ python-dotenv
 requests
 pytest
 scikit-learn
+python-multipart
+pyspark>=4.2,<5
+pandas>=2.3,<3
+pyarrow
+rapidfuzz
+httpx

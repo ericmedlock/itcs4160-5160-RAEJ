@@ -1,0 +1,95 @@
+# RAEJ Prototype Build Log
+
+Append-only. One entry per significant event (format: build plan section 10.1).
+
+---
+
+## 2026-10-10 17:40 · Phase pre · Preflight gate
+- Type: gate
+- What: Ran preflight checks P1–P16 from the build plan section 3 on Eric's Mac.
+- Evidence (trimmed):
+  - P1 git: on `finished_prototype` @ `670ea5a`, level with origin; `docs/` was untracked → committed as `776da15`.
+  - P2 Docker Desktop 29.7.2, `docker compose version` → v5.5.1 (plan says "v2"; v5 is the newer line, works).
+  - P3 `uname -m` → arm64; Docker VM → aarch64.
+  - P4 5432 and 8000 free; 1234 held by LM Studio (expected).
+  - P5 `/api/v0/models`: `openai/gpt-oss-20b` state=loaded; `text-embedding-nomic-embed-text-v1.5` state=loaded.
+    Note: `/v1/models` lists all *downloaded* models (19), so it cannot prove a model is loaded. Use `/api/v0/models` or `lms ps`.
+  - P6 chat: `content: 'pong'`, plus a **separate `message.reasoning` field** (`'User wants just "pong".'`),
+    `usage.completion_tokens_details.reasoning_tokens: 6`. `reasoning_effort: "low"` accepted without error.
+  - P7 embeddings: dimension **N = 768** → matches `vector(768)`; no schema change.
+  - P8 `docker run --rm curlimages/curl -s http://host.docker.internal:1234/v1/models` → model list. Works with and
+    without `--add-host host.docker.internal:host-gateway`. No "Serve on Local Network" needed even though LM Studio
+    listens on localhost only.
+  - P9 gpt-oss-20b loaded context **8,192** (max 131,072); embedding model 2,048.
+  - P10 `pgvector/pgvector:pg16` and `python:3.12-slim` pull as linux/arm64. `python:3.12-slim` is **Debian 13 trixie**.
+  - P11 `apt-get install openjdk-17-jre-headless` → `E: Package 'openjdk-17-jre-headless' has no installation candidate`
+    (trixie only has openjdk-21 and -25). `openjdk-21-jre-headless` → `openjdk version "21.0.12.1"`.
+  - P12 (3.12 image + Java 21): pyspark 4.2.0, pandas 3.0.6, pyarrow 26.0.0, spacy 3.8.16, en_core_web_sm 3.8.0.
+    Local Spark window function + Parquet round-trip OK. Warning: `PySpark does not yet fully support pandas >= 3.0.0`.
+  - P13 CSV: BOM present, 3,015 rows, 4 columns; depth-0 sense split = 4,402 (naive 4,416). `.vulgar` has
+    grammarEditor (227 ops), derivationalAffixes (14), spellingRules (7), derivedWords (353 lines).
+  - P14 84 GiB free on host; Docker VM 1.7 TB free.
+  - P15 host `.venv` (Python 3.14.7): `OSError: [E050] Can't find model 'en_core_web_sm'`. In a container: `7 passed`.
+  - P16 `OPENAI_API_KEY` not set.
+- Follow-up for the team: PySpark 4.x needs Java 17/21; on current Debian slim images it must be 21.
+
+## 2026-10-10 17:55 · Phase pre · Decisions from Eric before starting
+- Type: divergence
+- What / reason:
+  1. **Python 3.14, not 3.12** (plan section 5 locked 3.12). Eric preferred 3.14 unless there was a strong reason.
+     Verified on `python:3.14-slim` + Java 21: pyspark 4.2.0 window + Parquet + `toPandas()` OK, spaCy 3.8.16 OK,
+     `pandas<3` installs (2.3.3). The plan's reason ("3.14 is too new for pyspark/spaCy wheels") did not hold.
+  2. **LM Studio is the only provider used and tested.** The OpenAI adapter is kept (Eric's choice) but is not
+     exercised by any test. P16 is N/A.
+  3. **OpenJDK 21** instead of 17 (P11 result; allowed by "or whatever P11 proved").
+  4. **pandas pinned `<3`** because of the PySpark warning in P12.
+  5. Eric's local `.env`: set `LLM_PROVIDER=lmstudio`, removed stale `MONGO_*` / `OLLAMA_*` lines (backup kept outside the repo).
+- Plan issues recorded (not fixed in the plan):
+  - The schema PDF says "14 present/past agreement prefixes"; the data has 12 (6 persons × 2 tenses). The spec's 34 affix total is right.
+  - Separate grammar tables reuse the Quill row id `row-0000`. The parser must start a new table at each non-table line
+    (spec 7.1), or the Future/Perfect/Passive/... single-row tables merge into the verb matrix.
+
+## 2026-10-10 18:20 · Phase 0 · Environment and skeleton built
+- Type: build
+- What: `app/Dockerfile` (python:3.14-slim, openjdk-21-jre-headless, curl, procps, `JAVA_HOME=/opt/java`,
+  `spacy download en_core_web_sm`), `requirements.txt` (+pyspark>=4.2,<5, pandas>=2.3,<3, pyarrow, rapidfuzz, httpx,
+  python-multipart), `pyproject.toml`, `docker-compose.yml` (postgres → ingest → app), `.env.example`, `.dockerignore`,
+  `pytest.ini` (markers unit/db/spark/live/e2e), `tests/conftest.py` (fresh DB per session, schema via `db.init_db`),
+  `db/connection.py`, `tests/test_smoke.py`.
+- Tests first: `tests/test_smoke.py` run against the OLD image → `7 failed, 4 passed`
+  (ModuleNotFoundError pyspark/pandas/pyarrow/rapidfuzz, OSError E050 spaCy model, FileNotFoundError java, JAVA_HOME None).
+
+## 2026-10-10 18:20 · Phase 0 · Problems found and fixed
+- Type: problem
+- Problem: the old Dockerfile did `WORKDIR /srv` + `COPY . /srv/app`, so the repo root landed at `/srv/app` and
+  `uvicorn app.main:app` would import the repo's top-level hello-world `main.py`, not FastAPI.
+  It only worked because compose bind-mounted `./app:/srv/app` over it.
+  Fix: `WORKDIR /srv/raej` + `COPY . .`; no code bind mount in compose.
+- Problem: no `.dockerignore`, so `COPY . .` would have copied the 482 MB macOS `.venv` and `.env` (secrets) into the image.
+  Fix: added `.dockerignore`.
+- Problem: an existing volume `itcs4160-5160-raej_postgres_data` (old schema, different credentials) would make the
+  new Postgres reject the `.env` credentials. Fix: new volume name `raej_pgdata`; old volume left untouched.
+- Problem: `docker compose run app` starts `ingest` first (depends_on), and `ingest` can't succeed until Phase 2.
+  Workaround until then: `docker compose run --rm --no-deps app pytest ...` with `docker compose up -d postgres`.
+- Follow-up for the team: check what your Dockerfile actually copies; a bind mount can hide a broken image.
+
+## 2026-10-10 18:20 · Phase 0 · Decisions
+- Type: decision
+- `requirements.txt` is the single source of truth; `pyproject.toml` reads it via setuptools `dynamic` dependencies.
+  Removed the stale `uv.lock` (it locked zero dependencies).
+- Compose service renamed `python-app` → `app` (plan commands use `app`). Fixed `container_name`s removed so they
+  can't clash with Eric's other projects.
+- `LMSTUDIO_BASE_URL` is fixed to `http://host.docker.internal:1234/v1` inside compose (Eric's `.env` says localhost for host use).
+- Env name `LMSTUDIO_EMBED_MODEL` (plan name). Eric's `.env` has `LMSTUDIO_EMBEDDING_MODEL`; compose defaults to the same model id.
+- `./data` is bind-mounted into `ingest`/`app`, so Bronze/Silver/Gold files are visible to the team on the host (git-ignored).
+- `RAEJ_REQUIRE_DB=1` in containers: `db` tests fail instead of skipping if Postgres is unreachable.
+- `langchain-community` kept for now; decided in Phase 3.
+
+## 2026-10-10 18:25 · Phase 0 · Gate
+- Type: gate
+- Evidence:
+  - `docker compose config --quiet` → OK; `docker compose build` → `Image raej-app Built`.
+  - `docker compose run --rm --no-deps app pytest -m unit -q` → `18 passed, 8 deselected in 0.91s`
+    (11 smoke + 7 lemmatizer; the 8 deselected are the old `pass # TODO` stubs, replaced in later phases).
+  - `docker compose up -d --wait postgres` → `Healthy`; `CREATE EXTENSION IF NOT EXISTS vector` → `CREATE EXTENSION`,
+    extversion `0.8.7`, `PostgreSQL 16.15 ... aarch64`.

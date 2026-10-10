@@ -28,6 +28,10 @@
 # install path directly.
 #
 # Safe to re-run: each step is idempotent (skips work that's already done).
+#
+# Docker Desktop provides everything the stack needs (Postgres, Java, Spark,
+# Python all run in containers). Java 21 is only needed on the host if you
+# want to run the PySpark Gold job outside Docker. LM Studio runs on the host.
 
 set -euo pipefail
 
