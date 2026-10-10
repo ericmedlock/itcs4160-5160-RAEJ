@@ -151,3 +151,60 @@ Append-only. One entry per significant event (format: build plan section 10.1).
     Q3: VERB.PAST.1SG `#V → ⁿd, else ⁿdi (prefix)`. Q4: lawyer = likulch = law(lik) + DOER; midnight = ye nal = night(ye) + middle(nal).
     All match the schema PDF.
   - `docker compose run --rm --no-deps app pytest -m "unit or db" -q` (built image) → `70 passed, 6 deselected in 1.27s`.
+
+## 2026-10-10 21:30 · Phase 2 · Processing layer built
+- Type: build
+- What: `app/pipeline/bronze.py` (copy to `data/bronze/<lang>/<date>/`, `manifest.json` with sha256/size/row_count,
+  skip unchanged), `silver_snapshot.py` (Silver tables → `data/silver/<lang>/*.parquet` with pyarrow, explicit types for
+  nullable ints), `gold_spark.py` (sense_doc via a window over each lexeme's senses; gloss_lookup via join + window rank;
+  grammar_snippet via explode + group by + a Python UDF that renders rule text; lexicon_stats), `load_gold.py`
+  (Gold Parquet → Postgres `gold` schema, replace per language), `embed.py` (missing/changed only via md5 of embed_text,
+  batches, retries, checks the vector dimension against `vector(N)` read from `pg_attribute`), `__main__.py`
+  (`python -m app.pipeline run ...` with a stage report), `app/llm/embeddings.py`, `app/grammar_text.py` (shared rule
+  renderer: forms shown as `spelling /IPA/`), `app/pipeline/formatting.py`, `db/gold_schema.sql` (applied by init_db).
+- Tests first: `tests/test_pipeline.py` + `tests/fakes.py` (FakeEmbedder, FakeLLM). First run →
+  collection error (modules missing).
+
+## 2026-10-10 21:30 · Phase 2 · LangChain embeddings vs LM Studio
+- Type: problem
+- Symptom: `OpenAIEmbeddings(..., check_embedding_ctx_length=True)` (the default) →
+  `BadRequestError: Error code: 400 - {'error': "'input' field must be a string or an array of strings"}`.
+- Root cause: with the length check on, LangChain tokenizes with tiktoken and sends token-id arrays; LM Studio only
+  accepts strings.
+- Fix: `check_embedding_ctx_length=False`. Verified: dim 768, first value 0.00693 = same as a raw `/v1/embeddings` call.
+- Follow-up for the team: this is the "verify" item from the plan; keep the flag.
+
+## 2026-10-10 21:35 · Phase 2 · Test bug fixed
+- Type: problem
+- `test_gold_tables_loaded` failed with `psycopg2.errors.AmbiguousColumn: common column name "lexeme_id" appears more than
+  once` — my test SQL joined `gold.sense_doc` (which also has lexeme_id) `USING (lexeme_id)`. The test was wrong, not the
+  code; fixed the join to `ON x.lexeme_id = d.lexeme_id`. Assertion unchanged.
+
+## 2026-10-10 21:50 · Phase 2 · Spark partitioning finding
+- Type: decision
+- `frame.repartition("lang_id")` reported 1 partition. The physical plan shows `Exchange SinglePartition` (one language =
+  one key). Changed to `repartition(N, "lang_id")` with N = `spark.sql.shuffle.partitions` (8). Result: 8 partitions,
+  1 non-empty (all 4,402 rows in `part-00005`), plus an empty `part-00000` Spark writes to hold the schema.
+- Follow-up for the team: partitioning by language only pays off with several languages; say so in the Sprint 3 report.
+
+## 2026-10-10 21:55 · Phase 2 · Gate
+- Type: gate
+- Evidence:
+  - `docker compose up ingest` (fresh `gold` tables, real LM Studio embeddings) → exit 0:
+    ```
+    stage             seconds  details
+    bronze               0.01  copied [YopowiDictionary.csv, Yopowi.vulgar] → data/bronze/yopowi/2026-10-10
+    silver               0.18  lexeme 3015 · sense 4402 · derivation 347 · grammar_rule 68 · stale removed 0 · 66 warnings
+    silver_snapshot      0.11  lang 1 · pos 12 · lexeme 3015 · sense 4402 · derivation 347 · derivation_part 654 · grammar_rule 68
+    gold                 6.37  sense_doc 4402 · gloss_lookup 4380 · grammar_snippet 44 · lexicon_stats 25
+                               spark 4.2.0, master local[*], UI http://<container>:4040
+    load_gold            0.12  same counts
+    embed               22.60  text-embedding-nomic-embed-text-v1.5, dim 768, embedded 4402 in 69 batches of 64
+    total               29.39
+    ```
+    (gloss_lookup has 4,380 rows = one row per (gloss_norm, lexeme): 22 lexemes list the same English gloss twice.)
+  - Re-run of `ingest` → bronze `copied: [], skipped: [both]`, stale removed 0, embed `embedded: 0`, gold
+    `partitions: 8`, per-table seconds sense_doc 0.66 · gloss_lookup 0.38 · grammar_snippet 0.90 · lexicon_stats 0.19, total 7.00 s.
+  - `pytest -m live tests/test_pipeline.py` → `2 passed` (embedding dim 768; full live embed 4,402 rows in 22.93 s,
+    second run embeds 0).
+  - `docker compose run --rm --no-deps app pytest -m "unit or db or spark" -q` (built image) → `93 passed, 7 deselected in 39.68s`.

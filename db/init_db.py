@@ -1,4 +1,4 @@
-"""Apply db/postgres_schema.sql + db/analytics_schema.sql and seed the pos table. Safe to re-run.
+"""Apply the core, analytics and gold schemas and seed the pos table. Safe to re-run.
 
 Usage: python -m db.init_db
 """
@@ -11,7 +11,7 @@ import psycopg2
 from db.connection import connect
 
 DB_DIR = Path(__file__).resolve().parent
-SCHEMA_FILES = ("postgres_schema.sql", "analytics_schema.sql")
+SCHEMA_FILES = ("postgres_schema.sql", "analytics_schema.sql", "gold_schema.sql")
 POS_ROWS = [
     ("n", "noun", True), ("v", "verb", True), ("adj", "adjective", True), ("adv", "adverb", True),
     ("prep", "preposition/postposition", False), ("pron", "pronoun", False), ("det", "determiner", False),
