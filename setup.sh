@@ -4,9 +4,14 @@
 #
 # Steps:
 #   1. Check that Docker + the Docker Compose plugin are installed
-#      (installs them automatically on Amazon Linux / Ubuntu if missing —
-#      useful the first time you run this on a fresh EC2 instance).
-#   2. Check that the GitHub CLI (gh) is installed (installs it if missing).
+#      (installs them automatically if missing):
+#        - Amazon Linux / Ubuntu (e.g. a fresh EC2 instance): native package
+#          install of the Docker Engine + Compose plugin.
+#        - macOS (Intel or Apple Silicon): Docker Desktop via Homebrew cask.
+#        - Windows (Git Bash / MSYS, or WSL): Docker Desktop via winget when
+#          run from native Windows, or the Ubuntu path when run inside WSL.
+#   2. Check that the GitHub CLI (gh) is installed (installs it if missing),
+#      using the matching package manager for each OS above.
 #   3. Bring up the docker-compose stack (postgres, mongodb, ollama,
 #      python-app).
 #   4. Create a local Python virtual environment (./venv) — this is for
@@ -18,12 +23,48 @@
 #   chmod +x setup.sh
 #   ./setup.sh
 #
+# On native Windows, run this from Git Bash (not PowerShell/cmd). WSL is
+# recommended instead for the smoothest experience, since it hits the Linux
+# install path directly.
+#
 # Safe to re-run: each step is idempotent (skips work that's already done).
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+# ---------------------------------------------------------------------------
+# Step 0: detect the host OS
+# ---------------------------------------------------------------------------
+# Sets OS_KIND to one of: amzn, ubuntu, macos, windows, other
+detect_os() {
+  case "$(uname -s)" in
+    Darwin)
+      OS_KIND="macos"
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      OS_KIND="windows"
+      ;;
+    Linux)
+      if [ -f /etc/os-release ]; then
+        . /etc/os-release
+        case "$ID" in
+          amzn)   OS_KIND="amzn" ;;
+          ubuntu) OS_KIND="ubuntu" ;;
+          *)      OS_KIND="other" ;;
+        esac
+      else
+        OS_KIND="other"
+      fi
+      ;;
+    *)
+      OS_KIND="other"
+      ;;
+  esac
+}
+
+detect_os
 
 # ---------------------------------------------------------------------------
 # Step 1: check Docker + Docker Compose are installed (install if missing)
@@ -59,6 +100,53 @@ install_docker_ubuntu() {
   sudo systemctl enable --now docker
 }
 
+install_docker_macos() {
+  echo ">>> Installing Docker Desktop on macOS ($(uname -m))..."
+
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "    Homebrew not found — installing it first..."
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [ "$(uname -m)" = "arm64" ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    else
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+  fi
+
+  brew install --cask docker
+
+  echo "    Launching Docker Desktop (first launch may prompt for permissions)..."
+  open -a Docker || true
+
+  echo "    Waiting for the Docker daemon to come up..."
+  for _ in $(seq 1 60); do
+    if docker system info >/dev/null 2>&1; then
+      return
+    fi
+    sleep 2
+  done
+
+  echo "    Docker Desktop did not report ready after two minutes. Open the Docker app"
+  echo "    manually, wait for it to say \"Docker Desktop is running\", then re-run this script."
+}
+
+install_docker_windows() {
+  echo ">>> Installing Docker Desktop on Windows..."
+
+  if command -v winget >/dev/null 2>&1; then
+    winget install -e --id Docker.DockerDesktop --accept-source-agreements --accept-package-agreements
+    echo "    Docker Desktop installed. It needs a manual first launch (and possibly a reboot"
+    echo "    to enable WSL2/virtualization) before 'docker' works from this shell. Launch it"
+    echo "    from the Start menu, wait for it to say \"Docker Desktop is running\", then re-run"
+    echo "    this script."
+  else
+    echo "    winget not found. Install Docker Desktop manually from:"
+    echo "      https://www.docker.com/products/docker-desktop/"
+    echo "    then re-run this script from Git Bash."
+  fi
+  exit 1
+}
+
 check_docker_compose() {
   echo ">>> [1/5] Checking Docker + Docker Compose..."
 
@@ -68,26 +156,27 @@ check_docker_compose() {
   fi
 
   echo "    Docker Compose not found — attempting install..."
-  if [ -f /etc/os-release ]; then
-    . /etc/os-release
-    case "$ID" in
-      amzn)   install_docker_amazon_linux ;;
-      ubuntu) install_docker_ubuntu ;;
-      *)
-        echo "    Unsupported OS: $ID. Install Docker + the Compose plugin manually, then re-run this script."
-        exit 1
-        ;;
-    esac
-  else
-    echo "    Cannot detect OS (/etc/os-release missing). Install Docker manually, then re-run this script."
-    exit 1
-  fi
+  case "$OS_KIND" in
+    amzn)    install_docker_amazon_linux ;;
+    ubuntu)  install_docker_ubuntu ;;
+    macos)   install_docker_macos ;;
+    windows) install_docker_windows ;;
+    *)
+      echo "    Unsupported/undetected OS. Install Docker + the Compose plugin manually, then re-run this script."
+      exit 1
+      ;;
+  esac
 
   # Let the user's current shell use docker without re-login where possible
-  sudo usermod -aG docker "$USER" || true
+  # (only meaningful on Linux; harmless no-op elsewhere since the group won't exist)
+  if [ "$OS_KIND" = "amzn" ] || [ "$OS_KIND" = "ubuntu" ]; then
+    sudo usermod -aG docker "$USER" || true
+  fi
 
   if ! docker compose version >/dev/null 2>&1; then
-    echo "    Docker Compose still not available. You may need to log out/in (or run 'newgrp docker') and re-run this script."
+    echo "    Docker Compose still not available. On Linux you may need to log out/in (or run"
+    echo "    'newgrp docker'); on macOS/Windows make sure Docker Desktop has fully started."
+    echo "    Re-run this script once it is."
     exit 1
   fi
 
@@ -118,6 +207,30 @@ install_gh_ubuntu() {
   sudo apt-get install -y gh
 }
 
+install_gh_macos() {
+  echo ">>> Installing GitHub CLI on macOS..."
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "    Homebrew not found — installing it first..."
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [ "$(uname -m)" = "arm64" ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    else
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+  fi
+  brew install gh
+}
+
+install_gh_windows() {
+  echo ">>> Installing GitHub CLI on Windows..."
+  if command -v winget >/dev/null 2>&1; then
+    winget install -e --id GitHub.cli --accept-source-agreements --accept-package-agreements
+    echo "    Open a new terminal (Git Bash) so PATH picks up gh, then re-run this script if needed."
+  else
+    echo "    winget not found. Install gh manually from https://github.com/cli/cli#installation."
+  fi
+}
+
 check_gh() {
   echo ">>> [2/5] Checking GitHub CLI (gh)..."
 
@@ -127,23 +240,20 @@ check_gh() {
   fi
 
   echo "    gh not found — attempting install..."
-  if [ -f /etc/os-release ]; then
-    . /etc/os-release
-    case "$ID" in
-      amzn)   install_gh_amazon_linux ;;
-      ubuntu) install_gh_ubuntu ;;
-      *)
-        echo "    Unsupported OS: $ID. Install gh manually from https://github.com/cli/cli#installation, then re-run this script."
-        exit 1
-        ;;
-    esac
-  else
-    echo "    Cannot detect OS (/etc/os-release missing). Install gh manually, then re-run this script."
-    exit 1
-  fi
+  case "$OS_KIND" in
+    amzn)    install_gh_amazon_linux ;;
+    ubuntu)  install_gh_ubuntu ;;
+    macos)   install_gh_macos ;;
+    windows) install_gh_windows ;;
+    *)
+      echo "    Unsupported/undetected OS. Install gh manually from https://github.com/cli/cli#installation, then re-run this script."
+      exit 1
+      ;;
+  esac
 
   if ! command -v gh >/dev/null 2>&1; then
-    echo "    gh install appears to have failed. Install it manually from https://github.com/cli/cli#installation."
+    echo "    gh install appears to have failed, or needs a new shell session to appear on PATH."
+    echo "    Install it manually from https://github.com/cli/cli#installation if this persists."
     exit 1
   fi
 
@@ -171,16 +281,35 @@ run_docker_compose() {
 setup_venv() {
   echo ">>> [4/5] Setting up Python virtual environment..."
 
-  if ! command -v python3 >/dev/null 2>&1; then
-    echo "    python3 not found. Install it (e.g. 'sudo dnf install -y python3' or 'sudo apt-get install -y python3-venv') and re-run."
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON_BIN="python3"
+  elif command -v python >/dev/null 2>&1; then
+    # The official python.org / winget build on Windows installs "python",
+    # not "python3".
+    PYTHON_BIN="python"
+  else
+    case "$OS_KIND" in
+      amzn)    echo "    python3 not found. Install it with: sudo dnf install -y python3" ;;
+      ubuntu)  echo "    python3 not found. Install it with: sudo apt-get install -y python3-venv" ;;
+      macos)   echo "    python3 not found. Install it with: brew install python" ;;
+      windows) echo "    python not found. Install it with: winget install -e --id Python.Python.3.12" ;;
+      *)       echo "    python3 not found. Install Python 3 and re-run." ;;
+    esac
     exit 1
   fi
 
   if [ -d venv ]; then
     echo "    venv already exists at ./venv — skipping creation."
   else
-    python3 -m venv venv
+    "$PYTHON_BIN" -m venv venv
     echo "    Created venv at ./venv"
+  fi
+
+  # Native Windows venvs put the activate script under Scripts/, not bin/.
+  if [ -f venv/bin/activate ]; then
+    VENV_ACTIVATE="venv/bin/activate"
+  else
+    VENV_ACTIVATE="venv/Scripts/activate"
   fi
 }
 
@@ -191,13 +320,13 @@ install_requirements() {
   echo ">>> [5/5] Installing Python requirements into venv..."
 
   # shellcheck disable=SC1091
-  source venv/bin/activate
+  source "$VENV_ACTIVATE"
 
   pip install --upgrade pip
-  pip install -r app/requirements.txt
+  pip install -r requirements.txt
 
   deactivate
-  echo "    Requirements installed. Activate with: source venv/bin/activate"
+  echo "    Requirements installed. Activate with: source $VENV_ACTIVATE"
 }
 
 check_docker_compose
@@ -206,14 +335,14 @@ run_docker_compose
 setup_venv
 install_requirements
 
-cat <<'EOF'
+cat <<EOF
 
 Setup complete.
 
   - Containers running:      docker compose ps
   - Tail logs:                docker compose logs -f
   - Pull an Ollama model:     docker compose exec ollama ollama pull llama3.2
-  - Use the local venv:       source venv/bin/activate
+  - Use the local venv:       source $VENV_ACTIVATE
   - Authenticate gh:          gh auth login
 
 Reminder: only open ports 5432 (Postgres), 27017 (Mongo), and 11434 (Ollama)
