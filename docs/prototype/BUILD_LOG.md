@@ -329,3 +329,30 @@ Eric stopped LM Studio; the stack stayed up.
 - `POST /api/translate` → **HTTP 503**, JSON body: `{"error":"The language model is not available right now. LM Studio is not reachable at http://host.docker.internal:1234/v1 (OpenAIConnectionError). Is it running with openai/gpt-oss-20b loaded?"}`. No stack trace.
 - `POST /translate` (web UI) → **HTTP 503**, the page shows the same message in the error card.
 - App container stayed `Up (healthy)`: the healthcheck uses `/health/live`, so LM Studio being down does not restart the app.
+
+## 2026-10-11 12:00 · Phase 4 · Divergence: LM Studio settings from .env (requested by Eric)
+- Type: divergence
+- Divergence: containers no longer hard-code `LMSTUDIO_BASE_URL=http://host.docker.internal:1234/v1`.
+  They read `LMSTUDIO_DOCKER_BASE_URL` (same default), because LM Studio now runs on another LAN machine.
+- `LMSTUDIO_API_KEY` is now sent by the chat adapter, the embedder and the `/health` LLM check (default `lm-studio`).
+  Compose also passes `LMSTUDIO_REASONING_EFFORT` and `LLM_TIMEOUT_SECONDS`.
+- setup.sh failure (`ingest` exit 1, "password authentication failed"): `.env` Postgres credentials no longer
+  matched the ones the `raej_pgdata` volume was created with. Fixed in `.env` only (no schema change).
+- Tests: 3 new unit tests in tests/test_llm.py; full suite in container passes once the stack is up.
+
+## 2026-10-11 12:30 · Phase 4 · Gate
+- Type: gate
+- Evidence:
+  - `docker compose run --rm --no-deps app python -m pytest -q tests/test_e2e.py` (against the running stack) →
+    `5 passed in 19.37s`.
+  - Full suite: `pytest -q` → `205 passed`; `pytest -m live` → `5 passed`.
+  - `GET /health` (LM Studio up, at http://192.168.1.57:1234/v1) → HTTP 200:
+
+    ```json
+    {"status":"ok","checks":{"database":{"ok":true},"registry":{"ok":true,"lang":"yopowi","counts":{"lexeme":3015,"sense":4402,"grammar_rule":68}},"llm":{"ok":true,"model":"openai/gpt-oss-20b","url":"http://192.168.1.57:1234/v1","detail":"reachable"},"embeddings":{"ok":true,"model":"text-embedding-nomic-embed-text-v1.5","count":4402}}}
+    ```
+
+  - LLM-down check: done (entry above): `/health` 503 degraded, `/api/translate` and the UI give a clean 503 message.
+  - UI screenshot: `docs/prototype/screenshots/translate_how_we_got_this.png` ("The dog sleeps in the house." →
+    `nohisu geoche khiknawch ko`, round trip 1.00, "How we got this" open). Taken with headless Chrome from the
+    live `/translate` response; the `<details>` was set open in the saved HTML because headless Chrome cannot click.

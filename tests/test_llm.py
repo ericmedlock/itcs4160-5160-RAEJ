@@ -81,3 +81,41 @@ def test_live_generate_and_embed():
     answer = adapter.generate("Reply with only the word: pong")
     assert answer.strip().lower().strip(".") == "pong"
     assert len(adapter.embed("eat")) == 768
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("env_key, expected", [("secret-123", "Bearer secret-123"), (None, "Bearer lm-studio")])
+def test_lmstudio_adapter_sends_api_key_from_env(monkeypatch, env_key, expected):
+    if env_key:
+        monkeypatch.setenv("LMSTUDIO_API_KEY", env_key)
+    else:
+        monkeypatch.delenv("LMSTUDIO_API_KEY", raising=False)
+    seen = []
+    _adapter_with_recorded("lmstudio_chat_p6.json", seen).generate("ping")
+    assert seen[0].headers["authorization"] == expected
+
+
+@pytest.mark.unit
+def test_lmstudio_embedder_uses_api_key_from_env(monkeypatch):
+    from app.llm.embeddings import get_embedder
+
+    monkeypatch.setenv("LMSTUDIO_API_KEY", "secret-123")
+    embedder = get_embedder("lmstudio")
+    assert embedder._client.openai_api_key.get_secret_value() == "secret-123"
+
+
+@pytest.mark.unit
+def test_llm_health_check_sends_api_key(monkeypatch):
+    from app import state
+
+    monkeypatch.setenv("LMSTUDIO_API_KEY", "secret-123")
+    seen = {}
+
+    def fake_get(url, headers=None, timeout=None):
+        seen["headers"] = headers or {}
+        return httpx.Response(200, json={"data": [{"id": "m"}]}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(state.httpx, "get", fake_get)
+    llm = type("L", (), {"provider": "lmstudio", "model": "m", "base_url": "http://lmstudio.test/v1"})()
+    assert state.llm_check(llm)()["ok"] is True
+    assert seen["headers"]["Authorization"] == "Bearer secret-123"

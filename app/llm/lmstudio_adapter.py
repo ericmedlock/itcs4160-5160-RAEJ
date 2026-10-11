@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
 from app.llm.base import LLMClient, LLMUnavailableError
+from app.llm.embeddings import lmstudio_api_key
 from app.llm.reasoning import extract_final_answer
 
 
@@ -29,7 +30,7 @@ class LMStudioAdapter(LLMClient):
         self._chat = ChatOpenAI(
             model=self.model,
             base_url=self.base_url,
-            api_key="lm-studio",
+            api_key=lmstudio_api_key(),
             temperature=temperature,
             timeout=timeout or float(os.environ.get("LLM_TIMEOUT_SECONDS", "120")),
             max_retries=max_retries,

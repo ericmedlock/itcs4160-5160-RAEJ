@@ -13,7 +13,7 @@ from app.analytics import log_translation
 from app.controller.router import TranslationEngine, TranslationOutcome
 from app.controller.translator import TEMPLATE_HASH
 from app.llm.client import get_llm_client
-from app.llm.embeddings import get_embedder
+from app.llm.embeddings import get_embedder, lmstudio_api_key
 from app.registry import LanguageRegistry
 from app.services.vector_service import PgVectorSearcher
 from db.connection import connect
@@ -71,7 +71,8 @@ def llm_check(llm) -> Callable[[], dict]:
     def run() -> dict:
         if getattr(llm, "provider", "") != "lmstudio":
             return {"ok": bool(os.environ.get("OPENAI_API_KEY")), "model": llm.model, "detail": "OPENAI_API_KEY set" if os.environ.get("OPENAI_API_KEY") else "OPENAI_API_KEY missing"}
-        response = httpx.get(f"{llm.base_url.rstrip('/')}/models", timeout=3)
+        headers = {"Authorization": f"Bearer {lmstudio_api_key()}"}
+        response = httpx.get(f"{llm.base_url.rstrip('/')}/models", headers=headers, timeout=3)
         models = [m["id"] for m in response.json().get("data", [])] if response.status_code == 200 else []
         ok = response.status_code == 200 and llm.model in models
         detail = "reachable" if ok else f"HTTP {response.status_code}; {llm.model!r} not listed" if response.status_code == 200 else f"HTTP {response.status_code}"

@@ -1,8 +1,8 @@
 # docker-compose.yml
 #
 # Stack: Postgres 16 + pgvector, a one-shot ingest job, and the FastAPI app.
-# LM Studio is NOT a container: it runs on the host and is reached at
-# http://host.docker.internal:1234/v1.
+# LM Studio is NOT a container: by default it runs on the host and is reached at
+# http://host.docker.internal:1234/v1 (override with LMSTUDIO_DOCKER_BASE_URL in .env).
 #
 # Usage:
 #   cp .env.example .env        # then edit the passwords
@@ -18,11 +18,14 @@ x-app-env: &app-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
   POSTGRES_DB: ${POSTGRES_DB:-appdb}
   LLM_PROVIDER: ${LLM_PROVIDER:-lmstudio}
-  # Inside a container "localhost" is the container itself, so this is fixed here
-  # rather than read from .env (where it usually says localhost for host-side use).
-  LMSTUDIO_BASE_URL: http://host.docker.internal:1234/v1
+  # Inside a container "localhost" is the container itself, so the containers read
+  # LMSTUDIO_DOCKER_BASE_URL instead of LMSTUDIO_BASE_URL. Default: LM Studio on this host.
+  LMSTUDIO_BASE_URL: ${LMSTUDIO_DOCKER_BASE_URL:-http://host.docker.internal:1234/v1}
+  LMSTUDIO_API_KEY: ${LMSTUDIO_API_KEY:-lm-studio}
   LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-openai/gpt-oss-20b}
   LMSTUDIO_EMBED_MODEL: ${LMSTUDIO_EMBED_MODEL:-text-embedding-nomic-embed-text-v1.5}
+  LMSTUDIO_REASONING_EFFORT: ${LMSTUDIO_REASONING_EFFORT:-low}
+  LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-lmstudio}
   EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
