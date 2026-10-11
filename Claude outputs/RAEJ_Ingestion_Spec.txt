@@ -1,0 +1,545 @@
+RAEJ - INGESTION PIPELINE SPEC (Sprint 2)
+==========================================
+Audience: the team member building the loader, and the coding AI assistant
+they paste this into. Everything below is self-contained. Companion doc with
+the design rationale: RAEJ_Schema_Proposal.pdf.
+
+Revision (Oct 11, 2026): added lexeme.source + optional team supplement
+file (sections 3, 5.2, 5.6, 5.7, 8); embedding model set to Nomic Embed
+(768 dims). No Spark in Sprint 2: plain Python + psycopg2 only.
+
+Status of facts in this spec: every count, example and edge case below was
+verified by running a prototype loader against the real Yopowi files on
+Postgres 16 + pgvector (Oct 10, 2026). Use them as test expectations.
+
+
+------------------------------------------------------------------------
+0. INSTRUCTIONS FOR THE CODING ASSISTANT
+------------------------------------------------------------------------
+- Work in the existing repo (github.com/ericmedlock/itcs4160-5160-RAEJ),
+  on a new feature branch. Python 3, FastAPI app under app/.
+- Implement the build-time ingestion pipeline described here. Fill in the
+  existing stub files; do not invent a new layout.
+- Do NOT add MongoDB or Ollama. The only services are Postgres (+pgvector),
+  the Python app, LM Studio and the OpenAI API. Ingestion needs only Postgres.
+- Do NOT hard-code "Yopowi" anywhere in code. Language identity comes from
+  CLI arguments / config. The same code must load another Vulgar Lang
+  export without edits.
+- Keep parsing (pure functions, no DB) separate from loading (DB writes),
+  so parsers can be unit tested without Postgres.
+- Ask before changing the schema in section 3. If something in the data
+  contradicts this spec, stop and report it rather than guessing.
+
+
+------------------------------------------------------------------------
+1. GOAL / DEFINITION OF DONE
+------------------------------------------------------------------------
+One command loads a language's dictionary and grammar into Postgres:
+
+    python -m db.init_db
+    python -m app.ingestion.run_ingestion --lang-code yopowi --lang-name Yopowi \
+        --dictionary data/conlang/YopowiDictionary.csv \
+        --vulgar data/conlang/Yopowi.vulgar \
+        [--supplement data/conlang/YopowiSupplement.csv]
+
+Done when:
+  [ ] Schema in section 3 is in db/postgres_schema.sql; db/init_db.py
+      applies it and seeds the pos table (section 3.1).
+  [ ] Running ingestion produces exactly the counts in section 8.
+  [ ] Running it a second time changes nothing (same counts, no errors,
+      no duplicate rows).
+  [ ] Spot checks in section 8 pass.
+  [ ] Unit + integration tests in section 9 pass (pytest).
+  [ ] db/queries.sql contains the demo queries in section 10 and they run.
+
+Out of scope this sprint (leave the table empty / leave stubs):
+  - sense_embedding rows. Model is decided: Nomic Embed
+    (nomic-embed-text-v1.5, 768 dims, matches vector(768)). Filling the
+    table is a separate task.
+  - in-memory registries at app startup, services/*, web layer
+  - analytics star schema data
+
+
+------------------------------------------------------------------------
+2. INPUT FILES
+------------------------------------------------------------------------
+Both exported from Vulgar Lang. Located in data/conlang/.
+
+2.1 YopowiDictionary.csv  (lexicon; the source for lexeme + sense)
+  - UTF-8 WITH BOM -> open with encoding="utf-8-sig".
+  - Header: Yopowi,Pronunciation,Part of speech,English
+  - 3,015 data rows, always 4 columns, no quoted fields.
+  - Examples:
+        ab,/ab/,v.,affect; influence; persuade
+        abbig,/ˈabbig/,n.,button (pushbutton); knob
+  - Pronunciation is IPA wrapped in slashes, with stress marks (ˈ ˌ).
+  - POS ends in a period: n. v. adj. adv. prep. pron. det. num. conj.
+    interj. dem.
+  - English holds one or more senses separated by ";". Parentheses hold
+    qualifiers. 59 spellings contain a space (multi-word entries, e.g.
+    "ye nal" = midnight) - keep them as single lexemes.
+
+2.2 Yopowi.vulgar  (JSON; the source for grammar + derivations)
+  Keys used:
+    grammarEditor.ops      Quill "delta" ops (227 ops) - the grammar
+                           document: headers, captions, tables, prose.
+    derivationalAffixes.value   newline list:  NAME = CELL
+                                e.g. "DOER = IF V# THEN -lʧ ELSE -ulʧ"
+    spellingRules.value         newline list:  ipa > spelling   (7 rules)
+                                e.g. "ʧ > ch"
+    derivedWords.value          newline list (353 lines):
+                                "english[, synonyms] : pos = RECIPE"
+                                e.g. "lawyer : n = law-DOER"
+                                     "chef, cook : n = cook:v-DOER"
+                                     "midnight : n = night middle"
+    sentenceWordOrder           "S-V-IO-O"
+    adjectiveOrder.radioID      "afterAdjOrder"
+    prePostPosition.radioID     "postposition"
+    customNumberBase.value      "10"
+  Keys to IGNORE:
+    POSmorphology  (disabled: POSmorphologyCheck = "false")
+    nounGenders, words (duplicates the CSV), generator settings.
+
+
+------------------------------------------------------------------------
+3. TARGET SCHEMA (db/postgres_schema.sql) - use exactly
+------------------------------------------------------------------------
+Docker image must be pgvector/pgvector:pg16 (already set in compose).
+
+-- RAEJ schema (Sprint 2)
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS lang (
+    lang_id      SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code         TEXT NOT NULL UNIQUE,
+    name         TEXT NOT NULL,
+    source_meta  JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS pos (
+    pos_code     TEXT PRIMARY KEY,
+    label        TEXT NOT NULL,
+    open_class   BOOLEAN NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lexeme (
+    lexeme_id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    lang_id           SMALLINT NOT NULL REFERENCES lang(lang_id) ON DELETE CASCADE,
+    spelling          TEXT NOT NULL,
+    ipa               TEXT NOT NULL,
+    pos_code          TEXT NOT NULL REFERENCES pos(pos_code),
+    raw_english       TEXT NOT NULL,
+    sense_count       SMALLINT NOT NULL CHECK (sense_count >= 1),
+    is_polysemous_hub BOOLEAN GENERATED ALWAYS AS (sense_count >= 10) STORED,
+    is_derived        BOOLEAN NOT NULL DEFAULT false,
+    source            TEXT NOT NULL DEFAULT 'vulgar'
+                      CHECK (source IN ('vulgar', 'supplement')),
+    source_row_hash   TEXT NOT NULL,
+    UNIQUE (lang_id, source_row_hash)
+);
+CREATE INDEX IF NOT EXISTS lexeme_spelling_idx ON lexeme (lang_id, spelling);
+CREATE INDEX IF NOT EXISTS lexeme_ipa_idx      ON lexeme (lang_id, ipa);
+CREATE INDEX IF NOT EXISTS lexeme_pos_idx      ON lexeme (lang_id, pos_code);
+
+-- Upgrade path for databases created before lexeme.source existed
+-- (CREATE TABLE IF NOT EXISTS does not add new columns). No-op on fresh DBs.
+ALTER TABLE lexeme ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'vulgar'
+    CHECK (source IN ('vulgar', 'supplement'));
+
+CREATE TABLE IF NOT EXISTS sense (
+    sense_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    lexeme_id    BIGINT NOT NULL REFERENCES lexeme(lexeme_id) ON DELETE CASCADE,
+    sense_order  SMALLINT NOT NULL,
+    gloss        TEXT NOT NULL,
+    gloss_norm   TEXT NOT NULL,
+    qualifier    TEXT,
+    UNIQUE (lexeme_id, sense_order)
+);
+CREATE INDEX IF NOT EXISTS sense_gloss_norm_idx ON sense (gloss_norm);
+
+CREATE TABLE IF NOT EXISTS derivation (
+    derivation_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    derived_lexeme_id BIGINT NOT NULL REFERENCES lexeme(lexeme_id) ON DELETE CASCADE,
+    english_head      TEXT NOT NULL,
+    recipe            TEXT NOT NULL,
+    UNIQUE (derived_lexeme_id, english_head)
+);
+
+CREATE TABLE IF NOT EXISTS derivation_part (
+    derivation_id     BIGINT NOT NULL REFERENCES derivation(derivation_id) ON DELETE CASCADE,
+    part_order        SMALLINT NOT NULL,
+    part_kind         TEXT NOT NULL CHECK (part_kind IN ('base', 'affix')),
+    base_lexeme_id    BIGINT REFERENCES lexeme(lexeme_id),
+    ref_text          TEXT NOT NULL,
+    PRIMARY KEY (derivation_id, part_order),
+    CHECK (part_kind = 'base' OR base_lexeme_id IS NULL)
+);
+
+CREATE TABLE IF NOT EXISTS grammar_rule (
+    rule_id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    lang_id      SMALLINT NOT NULL REFERENCES lang(lang_id) ON DELETE CASCADE,
+    rule_key     TEXT NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN
+                   ('typology','orthography','affix','particle',
+                    'pronoun_set','possessive_set','collision')),
+    concept_tags TEXT[] NOT NULL DEFAULT '{}',
+    doc          JSONB NOT NULL,
+    source_hash  TEXT NOT NULL,
+    UNIQUE (lang_id, rule_key)
+);
+CREATE INDEX IF NOT EXISTS grammar_rule_tags_idx ON grammar_rule USING GIN (concept_tags);
+CREATE INDEX IF NOT EXISTS grammar_rule_doc_idx  ON grammar_rule USING GIN (doc jsonb_path_ops);
+
+-- Created now, filled in a later task. 768 = Nomic Embed v1.5 dimension.
+CREATE TABLE IF NOT EXISTS sense_embedding (
+    sense_id     BIGINT NOT NULL REFERENCES sense(sense_id) ON DELETE CASCADE,
+    model        TEXT NOT NULL,
+    embed_text   TEXT NOT NULL,
+    embedding    vector(768) NOT NULL,
+    PRIMARY KEY (sense_id, model)
+);
+CREATE INDEX IF NOT EXISTS sense_embedding_hnsw_idx
+    ON sense_embedding USING hnsw (embedding vector_cosine_ops);
+
+CREATE OR REPLACE VIEW v_gloss_candidates AS
+SELECT l.code AS lang_code, s.gloss_norm, s.qualifier, x.lexeme_id, x.spelling,
+       x.ipa, x.pos_code, x.sense_count, x.is_polysemous_hub, s.sense_id,
+       x.source
+FROM sense s
+JOIN lexeme x ON x.lexeme_id = s.lexeme_id
+JOIN lang   l ON l.lang_id   = x.lang_id;
+
+3.1 pos seed rows (init_db.py, ON CONFLICT DO NOTHING):
+  n noun T | v verb T | adj adjective T | adv adverb T |
+  prep preposition/postposition F | pron pronoun F | det determiner F |
+  num numeral F | conj conjunction F | interj interjection F |
+  dem demonstrative F | part particle F
+
+
+------------------------------------------------------------------------
+4. CODE LAYOUT (fill existing stubs; signatures may be refined)
+------------------------------------------------------------------------
+db/init_db.py
+    init_db() -> None              apply postgres_schema.sql, seed pos
+app/ingestion/parse_dictionary.py
+    split_senses(english: str) -> list[str]
+    normalize_gloss(gloss: str) -> tuple[str, str | None]   # (gloss_norm, qualifier)
+    parse_dictionary_source(csv_path, lang_code) -> list[LexemeRecord]
+    parse_derivations(vulgar_path, lexemes) -> list[DerivationRecord]
+app/ingestion/parse_grammar.py
+    parse_allomorphs(cell: str) -> list[dict]
+    parse_grammar_source(vulgar_path, lang_code) -> list[GrammarRuleRecord]
+    compute_collisions(rules, lexemes) -> list[GrammarRuleRecord]
+app/ingestion/load.py   (new)
+    upsert_lang / load_lexicon / load_derivations / load_grammar
+app/ingestion/run_ingestion.py
+    run(lang_code, lang_name, dictionary_path, vulgar_path,
+        supplement_path=None) -> IngestReport
+    CLI via argparse (args shown in section 1)
+app/ingestion/embed_and_index.py   leave as stub (out of scope)
+app/models/schemas.py
+    add LexemeRecord, SenseRecord, DerivationRecord, DerivationPart,
+    GrammarRuleRecord (pydantic). Replace DictionaryEntry.language with lang
+    naming; GrammarRule gets rule_key, kind, concept_tags, doc.
+
+DB connection: psycopg2 (already in requirements.txt) using POSTGRES_HOST,
+POSTGRES_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB from .env
+(python-dotenv). One transaction per language ingest; roll back on error.
+
+Print an IngestReport at the end: counts per table plus every warning
+(unresolved base, ambiguous head, conflicting recipe, etc.).
+
+
+------------------------------------------------------------------------
+5. DICTIONARY RULES (CSV -> lang, lexeme, sense)
+------------------------------------------------------------------------
+5.1 lang: upsert by code. source_meta = {"files": [...], "file_sha1": {...},
+    "vulgar_version": <vulgar["version"]>, "ingested_at": <iso time>}.
+
+5.2 lexeme, one per CSV row:
+    spelling        = NFC(Yopowi column), unchanged otherwise
+    ipa             = NFC(Pronunciation.strip("/"))  (keep stress marks)
+    pos_code        = Part of speech with trailing "." removed; must exist
+                      in pos, else fail with a clear error
+    raw_english     = English column, unchanged
+    sense_count     = len(split_senses(English))
+    source          = 'vulgar'  (rows from the Vulgar Lang CSV)
+    source_row_hash = sha1(f"{lang_code}|{spelling}|{pron}|{pos}|{english}")
+                      using the RAW column values
+    Upsert ON CONFLICT (lang_id, source_row_hash).
+    Do NOT dedupe by spelling or by spelling+pos+ipa: 67 spellings are
+    homographs and 10 rows even share spelling+POS+IPA (e.g. "i" /i/ pron.
+    = "them" and "which"). They are distinct lexemes.
+
+5.3 split_senses - CRITICAL EDGE CASE
+    Split on ";" ONLY at parenthesis depth 0. 13 rows have ";" inside
+    parentheses; a naive split breaks them.
+      "station (railroad; bus)"          -> ["station (railroad; bus)"]
+      "keep (save; retain); save"        -> ["keep (save; retain)", "save"]
+      "affect; influence; persuade"      -> 3 senses
+    Strip whitespace, drop empty items. sense_order is 1-based in order.
+
+5.4 normalize_gloss
+    qualifier  = text inside every (...) group, joined with "; ", or None
+    gloss_norm = gloss with all "(...)" groups removed, lower-cased,
+                 whitespace collapsed, stripped
+      "button (pushbutton)" -> ("button", "pushbutton")
+      "Have"                -> ("have", None)
+
+5.5 sense: upsert ON CONFLICT (lexeme_id, sense_order). If a lexeme now
+    has fewer senses than stored, delete the extra sense_order rows.
+
+5.6 Stale rows: after loading, delete lexemes of this lang AND the same
+    source whose source_row_hash is no longer in that source's file
+    (cascade removes children). Never let the CSV pass delete
+    source='supplement' rows, or vice versa.
+    Report how many were removed (0 on a clean re-run).
+
+5.7 Team supplement file (optional): data/conlang/<Lang>Supplement.csv
+    Words the team adds that the Vulgar Lang export lacks (first case:
+    closed-class words like some / these / those). Purpose: a documented,
+    traceable answer to missing words instead of letting the LLM guess.
+    - CLI: --supplement <path>. If omitted or the file doesn't exist,
+      skip this step (not an error).
+    - Same header and format as the dictionary CSV (section 2.1), so the
+      same parser and split_senses / normalize_gloss rules apply.
+    - Load into lexeme + sense exactly as 5.2-5.5, with source='supplement'.
+    - If a supplement row hashes identically to a 'vulgar' row, skip it
+      and warn (it's redundant).
+    - If a supplement gloss_norm already exists on a 'vulgar' sense, load
+      it but warn, so the team can confirm it's intended.
+    - The reasoning for each added word lives in the team's OOV strategy
+      doc, not in this file.
+
+
+------------------------------------------------------------------------
+6. DERIVATION RULES (.vulgar derivedWords -> derivation, derivation_part)
+------------------------------------------------------------------------
+6.1 Line format:  "<english list> : <pos> = <recipe>"
+    english_head = first comma-separated item, lower-cased, stripped.
+    pos          = text after " : " and before " = ".
+
+6.2 Find the derived lexeme: a lexeme with that pos having a sense whose
+    lower-cased gloss == english_head OR whose gloss_norm == english_head.
+    If several match, take the lowest lexeme_id and log a warning
+    (expected: 4 ambiguous heads). All 353 lines find a lexeme.
+
+6.3 Recipe grammar:
+    recipe   := chunk (" " chunk)*          spaces = compound of bases
+    chunk    := base ("-" AFFIX)*
+    base     := word[":" pos]               "_" means space; may contain
+                                            "(...)" e.g. need_(require):v
+    AFFIX    := ALL-CAPS name, dots allowed (RELATING.TO, ACT.OF)
+    Examples:
+      "law-DOER"         -> base law, affix DOER
+      "cook:v-DOER"      -> base cook (pos v), affix DOER
+      "study:v-ACT.OF"   -> base study (pos v), affix ACT.OF
+      "night middle"     -> base night, base middle
+      "this:dem"         -> base this (pos dem)  (POS conversion, no affix)
+    derivation_part rows in order: part_order 1..n, part_kind base|affix,
+    ref_text = raw token, base_lexeme_id resolved for bases (affix -> NULL).
+
+6.4 Resolving a base: match on gloss/gloss_norm (+ pos if given); if no
+    pos given, any pos. Multiple -> lowest lexeme_id + warning.
+    Expected: all 406 base parts resolve; 248 affix parts.
+
+6.5 Duplicates and conflicts in the source (real data problems):
+    - 3 exact duplicate lines (dead, victory, midnight) -> keep one.
+    - 3 heads with two DIFFERENT recipes, but the dictionary has one word:
+        recently : adv = recent-ADVERB   vs  late-ADVERB
+        spelling : n   = spell-PRODUCT.OF vs spell-ACT.OF
+        logical  : adj = logic-RELATING.TO vs logic-HAVING.QUALITY.OF
+      Keep the recipe that FITS the actual word form:
+        w = derived lexeme IPA with stress marks (ˈ ˌ) removed
+        - every affix: one of its allomorph forms (from derivationalAffixes,
+          section 7.4) appears at the right edge of w (suffix -> endswith,
+          prefix -> startswith)
+        - every resolved base: its IPA (stress removed) is a substring of w
+      Expected winners:
+        recently -> late-ADVERB      (tsekhkustisk = tsekhkust 'late' + -isk)
+        spelling -> spell-PRODUCT.OF (itik ends in -ik)
+        logical  -> logic-RELATING.TO (ends in -ujt)
+      If zero or several recipes fit, keep the first and warn.
+    - Result: 347 derivation rows, 654 derivation_part rows.
+
+6.6 Set lexeme.is_derived = true for the 347 derived lexemes.
+6.7 Idempotency: upsert derivation ON CONFLICT (derived_lexeme_id,
+    english_head); then DELETE its parts and re-insert them.
+
+
+------------------------------------------------------------------------
+7. GRAMMAR RULES (.vulgar -> grammar_rule JSONB)
+------------------------------------------------------------------------
+7.1 Flatten grammarEditor.ops into LINES. Each op has "insert" (string or
+    an object = embed/divider; treat objects as a section break) and
+    optional "attributes". A line ends at each "\n"; the attributes of the
+    op containing that "\n" describe the line just ended.
+      attributes.header = 2       -> section title  (Nouns, Pronouns, ...)
+      attributes["code-block"]    -> table caption ("Verb affix table. ...")
+      attributes.table = "row-N"  -> table cell; consecutive cells with the
+                                     same row id form one row
+      no attributes, non-empty    -> prose note for the current section
+    A table ends at the first non-table line.
+
+7.2 Interpreting tables by caption:
+    "Pronoun table"      -> ONE rule  PRON.SET  kind pronoun_set
+        header row: ["", "Nominative", "ACCusative"]
+        doc = {"1SG": {"nom": "kid", "acc": "ⁿdik"}, ... "3PL": {...}}
+    "Determiner table"   -> ONE rule  POSS.DET.SET  kind possessive_set
+        doc = {"1SG": "kigʧ", "2SG": "o", ...}
+    "Noun|Verb|Adjective affix table" -> pos NOUN|VERB|ADJ
+        a) MATRIX (first cell of first row is ""): columns are tenses,
+           rows are persons. One rule per cell:
+             rule_key VERB.<TENSE>.<PERSON>   e.g. VERB.PAST.1SG
+             tags [verb, past, 1sg, agreement]
+        b) LIST (2 cells per row: label, value): one rule per row:
+             rule_key <POS>.<LABEL upper>      e.g. NOUN.PLURAL,
+             ADJ.COMPARATIVE, VERB.PERFECT, VERB.QUESTION
+             tags [<pos>, <label lower>]
+           Skip rows whose value is "-" (e.g. Singular).
+           If the value ends with " -" (space, hyphen) it is a PARTICLE
+           (standalone word before the verb): kind particle,
+           e.g. "ᵐba -" -> VERB.FUTURE, "ᵐbils -" -> VERB.PROGRESSIVE.
+    Person labels -> codes:
+      1st Singular 1SG | 2nd Singular 2SG | 3rd Singular 3SG |
+      3rd Singular Masc 3SG.M | 3rd Singular Fem 3SG.F |
+      1st Plural 1PL | 2nd Plural 2PL | 3rd Plural 3PL
+    Affix doc shape:
+      {"pos": "verb",
+       "features": {"tense": "past", "person_number": "1SG"},   # or {"category": "plural"}
+       "allomorphs": [...],                                    # 7.3
+       "source_section": "Verbs"}
+
+7.3 parse_allomorphs(cell)
+    "IF #V THEN ⁿd- ELSE ⁿdi-" ->
+       [{"if": "#V", "ipa": "ⁿd",  "position": "prefix"},
+        {"else": true, "ipa": "ⁿdi", "position": "prefix"}]
+    "ʧa-"  -> [{"ipa": "ʧa", "position": "prefix"}]
+    "-sk"  -> suffix;  form ending "-" -> prefix; starting "-" -> suffix
+    Particles: [{"ipa": "ᵐba", "position": "before_verb"}]
+    Conditions: #V = stem begins with a vowel; V# = stem ends with a vowel.
+    All forms are IPA - NFC-normalize them.
+
+7.4 derivationalAffixes: one rule per line "NAME = CELL":
+      rule_key DER.<NAME>  (e.g. DER.DOER, DER.RELATING.TO), kind affix,
+      tags [derivation, <name lower>],
+      doc {"features": {"derivation": NAME}, "allomorphs": parse_allomorphs(CELL)}
+    14 rules.
+
+7.5 ORTHOGRAPHY (1 rule, kind orthography):
+      doc {"ipa_to_spelling": [["j","y"],["ⁿd","nd"],["ᵑg","ng"],["ᵐb","mb"],
+                               ["ʧ","ch"],["ʦ","ts"],["x","kh"]],   # ORDER MATTERS
+           "conditions": {"#V": "stem begins with a vowel",
+                          "V#": "stem ends with a vowel"}}
+
+7.6 TYPOLOGY (1 rule, kind typology):
+      doc {"word_order": "S-V-IO-O", "adjective": "after_noun",
+           "adposition": "postposition", "articles": "none",
+           "number_base": 10,
+           "notes": {<section>: [prose lines, "{{Langname}}" -> lang name]}}
+
+7.7 Collisions (kind collision), computed AFTER lexicon + grammar load:
+    For every affix/particle allomorph whose ipa has length <= 3, find
+    lexemes of the same lang whose ipa equals it. One rule per form:
+      rule_key COLLISION.<ipa>,  tags [collision]
+      doc {"ipa": "ᵐba", "affix_rules": ["VERB.FUTURE"],
+           "lexemes": ["mba 'should'"]}
+    Expected: 28 (prototype matched against stored ipa as-is).
+    Examples: ᵐba (future) = mba 'should'; we- (possessive) = we 'most';
+    ʧa- (present 1SG) = cha 'nine'; otn- (plural) = otn 'screw'.
+
+7.8 source_hash = sha1(json.dumps(doc, sort_keys=True, ensure_ascii=False)).
+    Upsert ON CONFLICT (lang_id, rule_key) DO UPDATE kind, tags, doc, hash.
+    Delete rules for this lang whose rule_key was not produced this run.
+
+7.9 Expected grammar_rule totals (68):
+      affix 34 (12 verb agreement: 6 persons x present/past; NOUN.PLURAL, NOUN.POSSESSIVE,
+                ADJ.COMPARATIVE, ADJ.SUPERLATIVE, VERB.PERFECT, VERB.PASSIVE,
+                VERB.IMPERATIVE, VERB.QUESTION, 14 DER.*)
+      particle 2 | pronoun_set 1 | possessive_set 1 | orthography 1 |
+      typology 1 | collision 28
+
+
+------------------------------------------------------------------------
+8. ACCEPTANCE CHECKS (expected values from the verified prototype)
+------------------------------------------------------------------------
+Counts after ingest (and identical after a second run):
+    lexeme where source='vulgar'   3,015
+    lexeme where source='supplement'   = rows in the supplement file (0 if none)
+    sense                          4,402   (NOT 4,416 - see 5.3)
+    lexeme where is_polysemous_hub     5   (kult 29, gegch 14, go 13, cho 10, ik 10)
+    lexeme where is_derived          347
+    derivation                       347
+    derivation_part                  654   (406 base, 248 affix; 0 unresolved bases)
+    grammar_rule                      68
+    distinct sense.gloss_norm      3,676
+    sense where gloss has "(" but no ")"   0
+Spot checks:
+    - kult has 29 senses; "station (railroad; bus)" is ONE sense of chikh.
+    - SELECT spelling, sense_count FROM v_gloss_candidates
+        WHERE lang_code='yopowi' AND gloss_norm='eat' ORDER BY sense_count;
+      -> khipkhe 1, kult 29
+    - grammar_rule VERB.PAST.1SG allomorphs = #V -> ⁿd, else ⁿdi (prefix)
+    - derivation 'lawyer' -> likulch = base law (lik) + affix DOER
+    - derivation 'recently' recipe = late-ADVERB
+    - COLLISION.ᵐba exists and lists mba 'should'
+
+
+------------------------------------------------------------------------
+9. TESTS (pytest)
+------------------------------------------------------------------------
+Unit (no DB): split_senses (cases in 5.3), normalize_gloss (5.4),
+  parse_allomorphs (7.3), recipe parsing (6.3), recipe-fit conflict
+  resolution (6.5), Quill line flattening on a tiny hand-made ops list.
+Integration (mark @pytest.mark.db; skip if Postgres unreachable):
+  ingest -> counts in section 8; ingest again -> identical counts;
+  spot checks in section 8.
+Replace the placeholder tests in tests/test_ingestion.py.
+
+
+------------------------------------------------------------------------
+10. DEMO QUERIES (db/queries.sql - Sprint 2 report deliverable)
+------------------------------------------------------------------------
+-- Q1 join + filter: English -> Yopowi candidates, most specific first
+SELECT spelling, ipa, pos_code, sense_count, qualifier
+FROM v_gloss_candidates
+WHERE lang_code = 'yopowi' AND gloss_norm = 'eat'
+ORDER BY sense_count, spelling;
+
+-- Q2 aggregation: polysemy profile by part of speech
+SELECT pos_code, count(*) AS lexemes, sum(sense_count) AS senses,
+       round(avg(sense_count), 2) AS avg_senses, max(sense_count) AS max_senses,
+       count(*) FILTER (WHERE is_polysemous_hub) AS hubs
+FROM lexeme GROUP BY pos_code ORDER BY lexemes DESC;
+
+-- Q3 JSONB: grammar rules for a concept
+SELECT rule_key, doc->'allomorphs'
+FROM grammar_rule
+WHERE concept_tags @> ARRAY['verb','past','1sg'];
+
+-- Q4 relationship traversal: what a word is built from
+SELECT d.english_head, x.spelling AS word, p.part_order, p.part_kind,
+       p.ref_text, b.spelling AS base_word
+FROM derivation d
+JOIN lexeme x          ON x.lexeme_id = d.derived_lexeme_id
+JOIN derivation_part p ON p.derivation_id = d.derivation_id
+LEFT JOIN lexeme b     ON b.lexeme_id = p.base_lexeme_id
+WHERE d.english_head IN ('lawyer', 'midnight')
+ORDER BY 1, 3;
+
+
+------------------------------------------------------------------------
+11. GOTCHAS SUMMARY
+------------------------------------------------------------------------
+- CSV has a BOM: encoding="utf-8-sig".
+- Split senses on ";" only outside parentheses (13 rows).
+- Never dedupe lexemes by spelling; homographs are real.
+- Normalize all IPA and spellings to Unicode NFC. Superscript pre-nasals
+  (ᵐ ⁿ ᵑ) are part of the IPA - do not strip them.
+- Affix conditions (#V, V#) apply to IPA, not spelling.
+- Spelling rules are ordered; keep the order.
+- derivedWords has duplicate and conflicting lines (6.5).
+- Grammar text uses "{{Langname}}" as a placeholder.
+- Ignore POSmorphology (disabled in the source).
+- No language names in code; everything keyed by lang_id.

@@ -129,16 +129,24 @@ intended shape once implemented.
 ```
 data/raw/  ──►  parse_dictionary.py  ──►  Dictionary DB (Postgres)
 data/raw/  ──►  parse_grammar.py     ──►  Grammar DB (Postgres JSONB)
-Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector via LangChain
-                                           PGVector, linked by dict ID)
+Dictionary DB  ──► embed_and_index.py ──► Vector DB (pgvector table
+                                           sense_embedding, one vector per
+                                           sense, Nomic Embed, 768 dims)
 ```
 
 `app/ingestion/run_ingestion.py` orchestrates all three steps. The whole
 pipeline is idempotent (safe to re-run against unchanged source material
 without duplicating rows) and language-agnostic (every function takes a
-`language` parameter rather than hard-coding one). `db/postgres_schema.sql`
-defines the Postgres tables (`dictionary`, `language_glosses`,
-`dict_2_gloss`); `db/init_db.py` applies that schema before ingestion runs.
+`lang` parameter rather than hard-coding one). `db/postgres_schema.sql`
+defines the Postgres tables: `lang`, `pos`, `lexeme` (one row per
+dictionary entry; `source` = `vulgar` for the export or `supplement` for
+team-added words), `sense` (one row per English meaning), `derivation` and
+`derivation_part` (how derived words are built), `grammar_rule` (JSONB) and
+`sense_embedding` (pgvector), plus the `v_gloss_candidates` view.
+`db/init_db.py` applies that schema before ingestion runs.
+`db/analytics_schema.sql` holds an optional star schema (`fact_translation`
+with `dim_model`, `dim_prompt`, `dim_date`) for logging translations and
+evaluation results; it is filled by the evaluation harness.
 
 ## LLM backend abstraction
 
