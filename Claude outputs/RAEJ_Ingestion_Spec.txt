@@ -4,13 +4,28 @@ Audience: the team member building the loader, and the coding AI assistant
 they paste this into. Everything below is self-contained. Companion doc with
 the design rationale: RAEJ_Schema_Proposal.pdf.
 
-Revision (Oct 11, 2026): added lexeme.source + optional team supplement
+Revision 2 (Oct 11, 2026, later):
+  - db/init_db.py ALREADY EXISTS (eric branch). Use it; don't rewrite it.
+    It applies postgres_schema.sql + analytics_schema.sql and seeds pos
+    (sections 1, 3, 4).
+  - Grammar: runtime lookup functions specified (new 7.10). Decision: NO
+    in-memory registry; query Postgres per call. Numbers finding in 7.6.
+  - sense_embedding is now IN SCOPE: Nomic Embed with the required
+    "search_document: " / "search_query: " prefixes (new sections 11, 12).
+    Write to sense_embedding directly; do NOT use LangChain's PGVector
+    store (section 0).
+  - Baseline context file for the full-context vs. RAG experiment (new
+    section 13).
+Revision 1 (Oct 11, 2026): added lexeme.source + optional team supplement
 file (sections 3, 5.2, 5.6, 5.7, 8); embedding model set to Nomic Embed
 (768 dims). No Spark in Sprint 2: plain Python + psycopg2 only.
 
-Status of facts in this spec: every count, example and edge case below was
-verified by running a prototype loader against the real Yopowi files on
-Postgres 16 + pgvector (Oct 10, 2026). Use them as test expectations.
+Status of facts in this spec: every count, example and edge case in
+sections 2-10 was verified by running a prototype loader against the real
+Yopowi files on Postgres 16 + pgvector (Oct 10, 2026). Use them as test
+expectations. Sections 11-12 (embeddings) were NOT run against Nomic;
+their counts follow from verified sense counts, but similarity results
+must be confirmed on the first real run.
 
 
 ------------------------------------------------------------------------
@@ -29,35 +44,49 @@ Postgres 16 + pgvector (Oct 10, 2026). Use them as test expectations.
   so parsers can be unit tested without Postgres.
 - Ask before changing the schema in section 3. If something in the data
   contradicts this spec, stop and report it rather than guessing.
+- Embeddings go straight into the sense_embedding table with psycopg2.
+  Do NOT use langchain_postgres.PGVector for this: it creates and uses its
+  own tables (langchain_pg_collection / langchain_pg_embedding), which
+  would bypass our schema. The current docstrings in embed_and_index.py
+  and vector_service.py say to use it; replace those docstrings.
 
 
 ------------------------------------------------------------------------
 1. GOAL / DEFINITION OF DONE
 ------------------------------------------------------------------------
-One command loads a language's dictionary and grammar into Postgres:
+Commands (step 0 is already done by setup.sh):
 
-    python -m db.init_db
+    python db/init_db.py                       # exists; creates schema
     python -m app.ingestion.run_ingestion --lang-code yopowi --lang-name Yopowi \
         --dictionary data/conlang/YopowiDictionary.csv \
         --vulgar data/conlang/Yopowi.vulgar \
-        [--supplement data/conlang/YopowiSupplement.csv]
+        [--supplement data/conlang/YopowiSupplement.csv] \
+        [--embed]                              # also run section 11
+    python -m app.ingestion.embed_and_index --lang-code yopowi   # section 11 alone
+    python -m app.ingestion.build_baseline_context --lang-code yopowi  # section 13
+
+Embedding is a separate step (and an opt-in flag) because it needs LM
+Studio running with the embedding model loaded; dictionary + grammar
+ingest needs only Postgres.
 
 Done when:
-  [ ] Schema in section 3 is in db/postgres_schema.sql; db/init_db.py
-      applies it and seeds the pos table (section 3.1).
+  [x] Schema in section 3 is in db/postgres_schema.sql; db/init_db.py
+      applies it and seeds the pos table (section 3.1). DONE.
   [ ] Running ingestion produces exactly the counts in section 8.
   [ ] Running it a second time changes nothing (same counts, no errors,
       no duplicate rows).
   [ ] Spot checks in section 8 pass.
+  [ ] Grammar lookup functions pass their acceptance checks (7.10).
+  [ ] sense_embedding filled; re-run embeds 0 senses (section 11).
+  [ ] Query-side search uses the "search_query: " prefix (section 12).
+  [ ] Baseline context file written (section 13).
   [ ] Unit + integration tests in section 9 pass (pytest).
   [ ] db/queries.sql contains the demo queries in section 10 and they run.
 
-Out of scope this sprint (leave the table empty / leave stubs):
-  - sense_embedding rows. Model is decided: Nomic Embed
-    (nomic-embed-text-v1.5, 768 dims, matches vector(768)). Filling the
-    table is a separate task.
-  - in-memory registries at app startup, services/*, web layer
-  - analytics star schema data
+Out of scope this sprint (leave stubs):
+  - translator/prompt builder, web layer, OOV fallback controller
+    (the OOV strategy doc comes first)
+  - analytics star schema DATA (tables exist; filled from Sprint 3)
 
 
 ------------------------------------------------------------------------
@@ -105,6 +134,10 @@ Both exported from Vulgar Lang. Located in data/conlang/.
 3. TARGET SCHEMA (db/postgres_schema.sql) - use exactly
 ------------------------------------------------------------------------
 Docker image must be pgvector/pgvector:pg16 (already set in compose).
+This is already in the repo (db/postgres_schema.sql). init_db.py also
+applies db/analytics_schema.sql (dim_model, dim_prompt, dim_date,
+fact_translation); ingestion never writes to those tables. Reproduced
+below for reference.
 
 -- RAEJ schema (Sprint 2)
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -210,7 +243,7 @@ FROM sense s
 JOIN lexeme x ON x.lexeme_id = s.lexeme_id
 JOIN lang   l ON l.lang_id   = x.lang_id;
 
-3.1 pos seed rows (init_db.py, ON CONFLICT DO NOTHING):
+3.1 pos seed rows (already done by init_db.py, ON CONFLICT DO NOTHING):
   n noun T | v verb T | adj adjective T | adv adverb T |
   prep preposition/postposition F | pron pronoun F | det determiner F |
   num numeral F | conj conjunction F | interj interjection F |
@@ -220,8 +253,9 @@ JOIN lang   l ON l.lang_id   = x.lang_id;
 ------------------------------------------------------------------------
 4. CODE LAYOUT (fill existing stubs; signatures may be refined)
 ------------------------------------------------------------------------
-db/init_db.py
-    init_db() -> None              apply postgres_schema.sql, seed pos
+db/init_db.py                      EXISTS - do not rewrite. Interactive:
+    asks before dropping existing tables; --yes skips the prompt (use in
+    tests/CI). Exit codes 0 ok, 1 stopped, 2 error.
 app/ingestion/parse_dictionary.py
     split_senses(english: str) -> list[str]
     normalize_gloss(gloss: str) -> tuple[str, str | None]   # (gloss_norm, qualifier)
@@ -235,13 +269,28 @@ app/ingestion/load.py   (new)
     upsert_lang / load_lexicon / load_derivations / load_grammar
 app/ingestion/run_ingestion.py
     run(lang_code, lang_name, dictionary_path, vulgar_path,
-        supplement_path=None) -> IngestReport
+        supplement_path=None, embed=False) -> IngestReport
     CLI via argparse (args shown in section 1)
-app/ingestion/embed_and_index.py   leave as stub (out of scope)
+app/ingestion/embedder.py   (new)
+    class Embedder: embed_documents(texts) / embed_query(text)   (11.2)
+    PREFIXES live here and only here.
+app/ingestion/embed_and_index.py
+    sense_embed_text(gloss, pos_label) -> str                    (11.3)
+    embed_and_index(conn, lang_code, embedder) -> EmbedReport    (11.4)
+    CLI: --lang-code
+app/ingestion/build_baseline_context.py   (new, section 13)
+    render_lexicon(rows) -> str ; render_grammar(rules) -> str
+    build_baseline_context(conn, lang_code, out_path) -> ContextReport
+app/services/grammar_service.py                              (7.10)
+    get_grammar_rules / get_rules_by_kind / get_all_rules /
+    get_morphology_info - SQL per call, no startup cache
+app/services/vector_service.py
+    semantic_search(query_text, lang, top_k=10) -> list[Candidate] (12)
 app/models/schemas.py
     add LexemeRecord, SenseRecord, DerivationRecord, DerivationPart,
-    GrammarRuleRecord (pydantic). Replace DictionaryEntry.language with lang
-    naming; GrammarRule gets rule_key, kind, concept_tags, doc.
+    GrammarRuleRecord, Candidate (pydantic). Replace
+    DictionaryEntry.language with lang naming; GrammarRule gets rule_key,
+    kind, concept_tags, doc.
 
 DB connection: psycopg2 (already in requirements.txt) using POSTGRES_HOST,
 POSTGRES_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB from .env
@@ -438,6 +487,13 @@ Print an IngestReport at the end: counts per table plus every warning
            "adposition": "postposition", "articles": "none",
            "number_base": 10,
            "notes": {<section>: [prose lines, "{{Langname}}" -> lang name]}}
+    Numbers finding (verified Oct 11): the export only gives base-10 and
+    the words for 0-10, 100, 1000 (+ million, billion, trillion, first,
+    second, third) - 19 lexemes with pos 'num'. It has NO rule for
+    composing other numbers (e.g. 23, 450). Sprint 1's "1-1,000" claim is
+    not supported. Do not invent a rule in the loader; the IngestReport
+    prints the num lexeme count, and composition is an OOV-strategy
+    decision.
 
 7.7 Collisions (kind collision), computed AFTER lexicon + grammar load:
     For every affix/particle allomorph whose ipa has length <= 3, find
@@ -460,6 +516,37 @@ Print an IngestReport at the end: counts per table plus every warning
       particle 2 | pronoun_set 1 | possessive_set 1 | orthography 1 |
       typology 1 | collision 28
 
+7.10 Grammar lookups (query Postgres per call - NO in-memory registry)
+    Decision (Oct 11): no startup cache. Each call runs an indexed query,
+    scoped to one language. Reasons: the LLM call dominates latency, so
+    a cache saves nothing noticeable; queries always see the latest
+    ingest (no reload/restart); with many languages, nothing is loaded
+    that isn't asked for and one bad language can't block startup.
+    If profiling ever shows a need, add caching INSIDE these functions;
+    callers don't change.
+    app/services/grammar_service.py (signatures fixed; conn from a pool):
+    get_grammar_rules(concept_tags, lang) -> list[GrammarRule]
+      SELECT ... FROM grammar_rule g JOIN lang l USING (lang_id)
+      WHERE l.code = %s AND g.concept_tags @> %s::text[]
+      ORDER BY g.rule_key
+      (@> uses the GIN index on concept_tags.)
+      Example: (['verb','past','1sg'], 'yopowi') -> [VERB.PAST.1SG]
+    get_rules_by_kind(kind, lang) -> list[GrammarRule]
+      e.g. orthography, typology (needed for every prompt), collision.
+    get_all_rules(lang) -> list[GrammarRule]
+      For the baseline context (section 13). ORDER BY kind, rule_key.
+    get_morphology_info(ipa_segment, lang) -> dict
+      Affix/particle rules with an allomorph whose ipa == segment:
+        WHERE g.doc->'allomorphs' @> jsonb_build_array(
+                jsonb_build_object('ipa', %s))
+      (uses the GIN jsonb_path_ops index), plus the COLLISION.<ipa> rule
+      if one exists, so the parser knows "mba" may be the future particle
+      OR the word 'should'.
+    Unknown lang -> clear error (not an empty list).
+    Acceptance: get_all_rules('yopowi') returns 68; the example above
+    returns exactly VERB.PAST.1SG; get_morphology_info('ᵐba','yopowi')
+    returns VERB.FUTURE and the COLLISION.ᵐba doc.
+
 
 ------------------------------------------------------------------------
 8. ACCEPTANCE CHECKS (expected values from the verified prototype)
@@ -475,6 +562,11 @@ Counts after ingest (and identical after a second run):
     grammar_rule                      68
     distinct sense.gloss_norm      3,676
     sense where gloss has "(" but no ")"   0
+    lexeme where pos_code='num'       19   (see 7.6 numbers finding)
+After embedding (section 11), for model 'nomic-embed-text-v1.5':
+    sense_embedding                4,402 + senses from the supplement file
+    sense_embedding where embed_text NOT LIKE 'search_document: %'   0
+    second embed run: embedded 0, unchanged = all
 Spot checks:
     - kult has 29 senses; "station (railroad; bus)" is ONE sense of chikh.
     - SELECT spelling, sense_count FROM v_gloss_candidates
@@ -492,10 +584,22 @@ Spot checks:
 Unit (no DB): split_senses (cases in 5.3), normalize_gloss (5.4),
   parse_allomorphs (7.3), recipe parsing (6.3), recipe-fit conflict
   resolution (6.5), Quill line flattening on a tiny hand-made ops list.
+  Embeddings (no LM Studio needed - use a FakeEmbedder that returns a
+  deterministic 768-dim vector, e.g. seeded from a hash of the text):
+    - embed_documents() sends texts starting with "search_document: ";
+      embed_query() sends "search_query: "; a prefix is never doubled
+    - sense_embed_text() format (11.3)
+    - a wrong-length vector raises (dimension guard, 11.2)
 Integration (mark @pytest.mark.db; skip if Postgres unreachable):
   ingest -> counts in section 8; ingest again -> identical counts;
-  spot checks in section 8.
+  spot checks in section 8; grammar lookup acceptance (7.10);
+  embed with FakeEmbedder -> counts in section 8, second run embeds 0,
+  changing one gloss re-embeds exactly that sense;
+  baseline context file exists and reports its size (13).
+Live check (manual, needs LM Studio; mark @pytest.mark.live): 11.6.
 Replace the placeholder tests in tests/test_ingestion.py.
+DB tests run against a throwaway DB: set RAEJ_TEST_DSN, as
+tests/test_init_db.py already does.
 
 
 ------------------------------------------------------------------------
@@ -530,7 +634,143 @@ ORDER BY 1, 3;
 
 
 ------------------------------------------------------------------------
-11. GOTCHAS SUMMARY
+11. EMBEDDINGS (sense -> sense_embedding, "search_document: ")
+------------------------------------------------------------------------
+11.1 Model: Nomic Embed nomic-embed-text-v1.5, 768 dims, served by LM
+    Studio's OpenAI-compatible endpoint (POST {LMSTUDIO_BASE_URL}/embeddings).
+    Load the embedding model in LM Studio alongside the chat model.
+    Nomic REQUIRES a task prefix on every input, or quality drops:
+      stored text (documents)  -> "search_document: <text>"
+      user queries             -> "search_query: <text>"
+    Source: huggingface.co/nomic-ai/nomic-embed-text-v1.5 (model card).
+    LM Studio does NOT add these prefixes for you.
+
+11.2 Embedder (app/ingestion/embedder.py). New .env keys (add to
+    .env.example):
+      EMBED_PROVIDER=lmstudio
+      LMSTUDIO_EMBED_MODEL=<id exactly as GET {LMSTUDIO_BASE_URL}/models
+                            lists it; varies by install, e.g.
+                            text-embedding-nomic-embed-text-v1.5>
+      EMBED_MODEL_NAME=nomic-embed-text-v1.5   # value stored in
+                                                # sense_embedding.model
+      EMBED_DIM=768
+    - The stored model name is the canonical name, NOT the LM Studio id,
+      so every teammate's DB uses the same key.
+    - embed_documents(texts): prefixes each with "search_document: ",
+      sends batches of 64 in one request ("input": [...]), puts results
+      back in order using each item's "index".
+    - embed_query(text): prefixes "search_query: ", single request.
+    - Never prefix twice: raise if a text already starts with a prefix.
+    - Dimension guard: every vector must have EMBED_DIM floats, else
+      raise with the model id in the message (wrong model loaded).
+    - Use requests (already in requirements.txt). Don't use
+      langchain_openai.OpenAIEmbeddings: by default it tokenizes input
+      with OpenAI's tokenizer before sending, which doesn't fit Nomic.
+    - Unreachable LM Studio / model not loaded -> fail with a message
+      telling the user to load the model. Batches already committed stay
+      (they are valid rows); a re-run resumes (11.4).
+
+11.3 What gets embedded: ONE row per sense (not per lexeme), so each
+    meaning of a hub like kult (29 senses) has its own vector.
+      sense_embed_text(gloss, pos_label) =
+          f"search_document: {gloss} [{pos_label}]"
+      gloss     = sense.gloss exactly (qualifier in parentheses kept)
+      pos_label = pos.label (noun, verb, ...), helps separate homographs
+      e.g. "search_document: button (pushbutton) [noun]"
+           "search_document: station (railroad; bus) [noun]"
+    embed_text stores this FULL string, prefix included: it is exactly
+    what was sent, which makes runs reproducible and change detection
+    trivial. Supplement senses are embedded the same way.
+
+11.4 embed_and_index(conn, lang_code, embedder) -> EmbedReport
+    For every sense of the lang (join sense -> lexeme -> lang, pos):
+      desired = sense_embed_text(...)
+      existing row (sense_id, model) with embed_text == desired -> skip
+      existing row with different embed_text -> re-embed, UPDATE
+      no row -> embed, INSERT
+    Upsert: INSERT ... ON CONFLICT (sense_id, model) DO UPDATE SET
+            embed_text = EXCLUDED.embed_text, embedding = EXCLUDED.embedding
+    Vector parameter: pass the text literal "[x1,x2,...]" with ::vector
+    in SQL (no extra package needed), or add the pgvector package and
+    call pgvector.psycopg2.register_vector(conn) - pick one.
+    Stale vectors: none to clean - deleting a sense cascades to its
+    sense_embedding rows. Rows for OTHER models are never touched.
+    Commit per batch so a long run can resume; a re-run picks up where
+    it stopped because finished senses are skipped.
+    Report: embedded / updated / unchanged / total, model name, seconds.
+
+11.5 Don't store normalized vectors separately: the index uses cosine
+    distance (vector_cosine_ops), so vector length doesn't matter.
+
+11.6 Live sanity check (manual, first real run; record the result in
+    the Sprint 2 report - no expected number yet):
+    pick 50 random senses; run the VECTOR path of section 12 only (skip
+    the exact-match step, or every query trivially matches) on gloss_norm;
+    count how often the sense's own lexeme is in the top 5 (Recall@5).
+    Also confirm by hand: vector path for "eat" returns khipkhe and
+    kult near the top.
+
+
+------------------------------------------------------------------------
+12. QUERY SIDE ("search_query: ") - contract for vector_service
+------------------------------------------------------------------------
+Not ingestion, but it must match section 11 exactly, so it is fixed here.
+semantic_search(query_text, lang, top_k=10) -> list[Candidate]
+  1. Exact first: rows from v_gloss_candidates where gloss_norm =
+     normalize_gloss(query_text)[0]. If any, return them (score 1.0),
+     most specific first (lower sense_count). No embedding call.
+  2. Otherwise vector search:
+       q = embedder.embed_query(query_text)      # adds "search_query: "
+       SET LOCAL hnsw.ef_search = 100;
+       SELECT s.sense_id, x.lexeme_id, x.spelling, x.pos_code, s.gloss,
+              x.sense_count, x.source,
+              1 - (e.embedding <=> %(q)s::vector) AS score
+       FROM sense_embedding e
+       JOIN sense  s ON s.sense_id  = e.sense_id
+       JOIN lexeme x ON x.lexeme_id = s.lexeme_id
+       JOIN lang   l ON l.lang_id   = x.lang_id
+       WHERE l.code = %(lang)s AND e.model = %(model)s
+       ORDER BY e.embedding <=> %(q)s::vector
+       LIMIT %(k)s * 3;
+  3. Collapse to one candidate per lexeme: keep its MAX sense score;
+     tie-break by lower sense_count (more specific word wins). Return
+     the top_k.
+  4. If the best score is under SIMILARITY_THRESHOLD (env, no default
+     value is agreed yet - calibrate it on the gold-standard set),
+     return [] so the caller routes to the OOV fallback.
+  The model filter must use EMBED_MODEL_NAME, the same value written in
+  11.2, or nothing matches.
+
+
+------------------------------------------------------------------------
+13. BASELINE CONTEXT FILE (full-context vs. RAG experiment)
+------------------------------------------------------------------------
+The experiment: baseline = the WHOLE dictionary + grammar in every prompt;
+RAG = only the entries and rules retrieved for the sentence. To keep the
+comparison fair, both are rendered by the SAME two functions; only the
+selection differs.
+  render_lexicon(rows)  one line per lexeme: "spelling,pos_code,raw_english"
+                        (no IPA - not needed for translation)
+  render_grammar(rules) one line per rule: "RULE_KEY [kind] <doc as
+                        JSON>", ordered by kind then rule_key;
+                        typology notes included
+build_baseline_context(conn, lang_code, out_path):
+  writes "## Grammar\n" + render_grammar(all rules) + "\n## Dictionary\n"
+  + render_lexicon(all lexemes, vulgar + supplement)
+  to data/gold/<lang_code>/baseline_context.txt (gold layer = app-ready
+  output, rebuildable any time).
+  Report characters, lines, and tokens if a tokenizer is available.
+Measured on the prototype DB (Oct 11, o200k tokenizer, same format):
+  dictionary 24,271 tokens + grammar rules 4,084 tokens = ~28.4k tokens.
+  That fits gpt-oss-20b only if LM Studio loads it with a context length
+  of at least 32k (set at model load time; the default may be smaller).
+  For comparison, the raw YopowiFull.html is ~152k tokens - never send it.
+  Collisions (28 rules, ~1.1k tokens) may be dropped from BOTH modes if
+  space is tight; record the choice as a dim_prompt version.
+
+
+------------------------------------------------------------------------
+14. GOTCHAS SUMMARY
 ------------------------------------------------------------------------
 - CSV has a BOM: encoding="utf-8-sig".
 - Split senses on ";" only outside parentheses (13 rows).
@@ -543,3 +783,10 @@ ORDER BY 1, 3;
 - Grammar text uses "{{Langname}}" as a placeholder.
 - Ignore POSmorphology (disabled in the source).
 - No language names in code; everything keyed by lang_id.
+- Nomic needs "search_document: " on stored text and "search_query: " on
+  queries. Missing or swapped prefixes silently hurt retrieval.
+- sense_embedding.model = EMBED_MODEL_NAME (canonical), not the LM Studio
+  model id; the query side must filter on the same value.
+- One vector per SENSE, not per lexeme.
+- Don't use LangChain PGVector for sense_embedding (own tables).
+- LM Studio context length is a load-time setting; 32k+ for the baseline.
