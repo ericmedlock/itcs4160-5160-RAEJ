@@ -137,7 +137,7 @@ class LMStudioClient:
             raise UnreachableError(
                 f"Can't reach LM Studio at {self.config.base_url} ({exc.__class__.__name__}).\n"
                 "  - Is LM Studio's server running on the Mac mini?\n"
-                "  - Remote URL (*.ts.net): is Tailscale connected on THIS machine?\n"
+                "  - Remote URL (*.ts.net, Funnel): is Funnel enabled on the Mac mini?\n"
                 "  - Local URL (*.local): are you on the same network?"
             ) from exc
         if r.status_code in (401, 403):

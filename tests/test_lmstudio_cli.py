@@ -145,7 +145,7 @@ def test_missing_key_says_so(server):
 
 def test_unreachable_server():
     c = cli.LMStudioClient(cli.Config("http://127.0.0.1:9/v1", GOOD_KEY, "m", timeout=2))
-    with pytest.raises(cli.UnreachableError, match="Tailscale"):
+    with pytest.raises(cli.UnreachableError, match="Funnel"):
         c.list_models()
 
 
