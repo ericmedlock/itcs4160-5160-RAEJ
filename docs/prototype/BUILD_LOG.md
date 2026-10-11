@@ -320,3 +320,12 @@ Append-only. One entry per significant event (format: build plan section 10.1).
     validity 0.91 before the hyphen fix).
 - Follow-up for the team: polysemous words (golch fish/meat) need the back translation to see the forward
   sentence's intended sense, or the evaluation to accept any sense of the same lexeme.
+
+### Phase 4: LLM-down check (manual, done once, 2026-10-11)
+
+Eric stopped LM Studio; the stack stayed up.
+
+- `GET /health` → **HTTP 503**, `"status":"degraded"`; database, registry and embeddings `ok:true`; `llm` `ok:false` (`ConnectError: [Errno 101] Network is unreachable`).
+- `POST /api/translate` → **HTTP 503**, JSON body: `{"error":"The language model is not available right now. LM Studio is not reachable at http://host.docker.internal:1234/v1 (OpenAIConnectionError). Is it running with openai/gpt-oss-20b loaded?"}`. No stack trace.
+- `POST /translate` (web UI) → **HTTP 503**, the page shows the same message in the error card.
+- App container stayed `Up (healthy)`: the healthcheck uses `/health/live`, so LM Studio being down does not restart the app.
