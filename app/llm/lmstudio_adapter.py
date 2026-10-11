@@ -21,7 +21,7 @@ class LMStudioAdapter(LLMClient):
             "LMSTUDIO_BASE_URL", "http://localhost:1234/v1"
         )
         self.model = model or os.environ.get("LMSTUDIO_MODEL", "local-model")
-        # TODO: construct self._chat_model = ChatOpenAI(base_url=self.base_url, api_key="not-needed", model=self.model)
+        # TODO: construct self._chat_model = ChatOpenAI(base_url=self.base_url, api_key=os.environ.get("LMSTUDIO_API_KEY") or "lm-studio", model=self.model)
 
     def generate(self, prompt: str, **kwargs) -> str:
         raise NotImplementedError

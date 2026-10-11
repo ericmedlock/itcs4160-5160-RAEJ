@@ -61,6 +61,7 @@ services:
       # http://host.docker.internal:1234/v1 if LM Studio runs on this machine.
       LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
       LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-}
+      LMSTUDIO_API_KEY: ${LMSTUDIO_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
     extra_hosts:
