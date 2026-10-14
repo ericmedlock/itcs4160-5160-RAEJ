@@ -553,3 +553,31 @@ Eric stopped LM Studio; the stack stayed up.
   politics→politic, sibling→sible, glacier→glaci, possess→posses, embed→embe, …).
 - Fix (test first): if the lemma is not a known gloss but the word as written is, look up the word as written. A known
   lemma still wins (apples → apple). No prompt change. The final evals in Gate 6 include the fix.
+
+## 2026-10-14 17:05 · Gate 4 · External Postgres option
+- Type: build
+- `docker-compose.external-db.yml` (override): gives the bundled `postgres` service a profile (`bundled-db`) so it does
+  not start, resets `ingest`'s `depends_on` (`!reset {}`), and points `ingest`/`app` at
+  `POSTGRES_DOCKER_HOST` (default `POSTGRES_HOST`) and `POSTGRES_PORT` from `.env`. Use with
+  `docker compose -f docker-compose.yml -f docker-compose.external-db.yml up`, or `COMPOSE_FILE=…` in `.env`.
+  Same localhost rule as LM Studio/Ollama: a Postgres on the host is `host.docker.internal` from a container.
+- `docker-compose.yml`: app host port is `${APP_PORT:-8000}` (needed to run a second stack; useful if 8000 is taken).
+- `db/init_db.py`: checks `pg_available_extensions` for `vector` **before any statement**; if missing it raises
+  `PgVectorMissingError` with the server address and the fix (pgvector image or `postgresql-16-pgvector`), rolls back,
+  and the CLI exits 2. Tests first (2 unit tests with a fake server without pgvector); red against the committed
+  init_db: `has no attribute 'PgVectorMissingError'` and, for the CLI, the old code went on to `Applying postgres_schema.sql`.
+- README "Use your own Postgres" and `.env.example` document the steps.
+
+## 2026-10-14 17:10 · Gate 4 · Gate
+- Type: gate
+- Missing pgvector, real server: `postgres:16` (no pgvector) on :5434, `python -m db.init_db` from the app container →
+  `init_db failed, no changes made: The pgvector extension is not available on the Postgres server at
+  host.docker.internal:5434/raej. … Fix: use the pgvector/pgvector:pg16 image … No changes were made.` `exit 2`; tables
+  created: 0. Container removed.
+- External pgvector: `pgvector/pgvector:pg16` started separately on :5433 (user `prof`, db `profdb`); stack started as a
+  separate project (`-p raej-ext`, `APP_PORT=8001`, `POSTGRES_DOCKER_HOST=host.docker.internal`, `POSTGRES_PORT=5433`)
+  with both compose files → no `postgres` service created; `ingest` exit 0
+  (`Database initialized (applied in place…)`, embed 4402 in 65.5 s); `/health` on :8001 HTTP 200 all ok;
+  `POST /api/translate` "The dog sleeps in the house." → HTTP 200 `nohisu geoche khiknawch ko`, validity 1.0.
+  Rows in the *external* database: lexeme 3015, sense_embedding 4402, fact_translation 2. Stack and container removed.
+- `pytest -m "unit or db or spark"` → `256 passed, 10 deselected` (includes the Gate 3 and Gate 4 tests).

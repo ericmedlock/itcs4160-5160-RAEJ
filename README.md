@@ -54,6 +54,33 @@ Open <http://localhost:8000> for the web UI, <http://localhost:8000/docs> for th
 Pipeline outputs are written to `data/bronze/`, `data/silver/` and `data/gold/` on your machine (git-ignored), so you
 can look at the files.
 
+### 5. Optional: use your own Postgres instead of the bundled one
+
+Your server needs **Postgres 16+ with the pgvector extension** (the `pgvector/pgvector:pg16` image has it). If pgvector
+is missing, `init_db` stops before changing anything and says so (exit code 2).
+
+1. Create an empty database and a user that owns it (the user must be allowed to run `CREATE EXTENSION vector`, or
+   create the extension once yourself as a superuser).
+2. In `.env`, set the connection and switch compose to external mode:
+
+   ```bash
+   POSTGRES_HOST=localhost              # for tools you run on this machine
+   POSTGRES_DOCKER_HOST=host.docker.internal   # the same server as seen from a container (not "localhost")
+   POSTGRES_PORT=5432
+   POSTGRES_USER=raej
+   POSTGRES_PASSWORD=...
+   POSTGRES_DB=raej
+   COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml
+   ```
+
+   If the server is on another machine, set `POSTGRES_DOCKER_HOST` (and `POSTGRES_HOST`) to its address.
+3. `docker compose up -d --build`. The bundled `postgres` service is not started; `ingest` creates the schema in your
+   database and loads it, then `app` starts.
+
+Without `COMPOSE_FILE` in `.env`, the same thing is
+`docker compose -f docker-compose.yml -f docker-compose.external-db.yml up -d --build`. If port 8000 is taken, set
+`APP_PORT` in `.env`.
+
 ## Using it
 
 **Web UI:** type text, pick From/To, and tick *Round trip* to also translate the result back and see a similarity

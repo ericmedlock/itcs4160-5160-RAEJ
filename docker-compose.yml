@@ -98,7 +98,7 @@ services:
         condition: service_completed_successfully
     environment: *app-env
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8000}:8000"   # host port; change APP_PORT in .env if 8000 is taken
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

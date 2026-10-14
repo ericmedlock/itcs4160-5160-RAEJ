@@ -22,6 +22,10 @@ user stops a re-create (then nothing changes at all).
 Everything runs in one transaction: either the whole init succeeds or the
 database is left exactly as it was.
 
+The pgvector extension must be installed on the server (it is in the
+pgvector/pgvector:pg16 image). On an external Postgres without it, init stops
+before changing anything, with a message saying how to fix it.
+
 Usage:
     python -m db.init_db              # apply in place (safe to re-run)
     python -m db.init_db --recreate   # drop and re-create, asks first
@@ -69,6 +73,21 @@ POS_SEED = (
     ("interj", "interjection", False), ("dem", "demonstrative", False),
     ("part", "particle", False),
 )
+
+
+class PgVectorMissingError(RuntimeError):
+    """The Postgres server has no pgvector package, so sense_embedding (vector(768)) cannot be created."""
+
+
+def check_pgvector(cur, server: str) -> None:
+    cur.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
+    if cur.fetchone() is None:
+        raise PgVectorMissingError(
+            f"The pgvector extension is not available on the Postgres server at {server}. RAEJ stores embeddings in "
+            "a vector(768) column, so it needs pgvector. Fix: use the pgvector/pgvector:pg16 image (or the bundled "
+            "postgres service), or install pgvector on that server (e.g. apt install postgresql-16-pgvector) and "
+            "re-run init_db. No changes were made."
+        )
 
 
 def existing_tables(cur, names: Iterable[str]) -> list[str]:
@@ -127,7 +146,9 @@ def init_db(conn=None, recreate: bool = False, assume_yes: bool = False,
         interactive = sys.stdin.isatty()
     try:
         with conn.cursor() as cur:
-            dbname = conn.get_dsn_parameters().get("dbname", "")
+            dsn = conn.get_dsn_parameters()
+            dbname = dsn.get("dbname", "")
+            check_pgvector(cur, f"{dsn.get('host', '?')}:{dsn.get('port', '5432')}/{dbname}")
             old = existing_tables(cur, OLD_TABLES)
             new = existing_tables(cur, NEW_TABLES) if recreate else []
 

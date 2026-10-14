@@ -228,3 +228,64 @@ def test_dim_model_accepts_ollama_and_old_databases_upgrade(conn):
             cur.execute("INSERT INTO dim_model (provider, model_name) VALUES ('bogus', 'x')")
         cur.execute("ROLLBACK TO SAVEPOINT bad")
     conn.commit()
+
+
+# ---------------------------------------------------------------- Gate 4: external Postgres without pgvector
+class _NoVectorCursor:
+    """Stands in for a Postgres server that has no pgvector package (only pg_available_extensions is consulted)."""
+
+    def __init__(self, log):
+        self.log, self._rows = log, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, query, params=None):
+        self.log.append(query)
+        self._rows = [] if "pg_available_extensions" in query else [(0,)]
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return self._rows
+
+
+class _NoVectorConn:
+    def __init__(self):
+        self.log, self.rolled_back = [], False
+
+    def cursor(self):
+        return _NoVectorCursor(self.log)
+
+    def get_dsn_parameters(self):
+        return {"dbname": "external", "host": "db.example"}
+
+    def rollback(self):
+        self.rolled_back = True
+
+    def commit(self):
+        raise AssertionError("must not commit")
+
+    def close(self):
+        pass
+
+
+@pytest.mark.unit
+def test_missing_pgvector_fails_with_a_clear_message():
+    conn = _NoVectorConn()
+    with pytest.raises(idb.PgVectorMissingError, match="pgvector") as info:
+        idb.init_db(conn, input_fn=_no_prompt, interactive=False)
+    assert "pgvector/pgvector:pg16" in str(info.value) and "db.example" in str(info.value)
+    assert conn.rolled_back
+    assert not any("CREATE" in q for q in conn.log)  # checked before any schema statement
+
+
+@pytest.mark.unit
+def test_cli_reports_missing_pgvector_and_exits_2(monkeypatch, capsys):
+    monkeypatch.setattr(idb, "_connect_with_retry", lambda: _NoVectorConn())
+    assert idb.main([]) == 2
+    assert "pgvector" in capsys.readouterr().err

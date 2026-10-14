@@ -1,0 +1,29 @@
+# docker-compose.external-db.yml
+#
+# Run RAEJ against YOUR OWN Postgres instead of the bundled `postgres` container.
+# The server needs the pgvector extension (init_db stops with a clear message if it is missing).
+#
+# Usage (from the repo root):
+#   docker compose -f docker-compose.yml -f docker-compose.external-db.yml up -d --build
+# or put this line in .env once, then plain `docker compose ...` commands use it:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml
+#
+# Connection settings come from .env: POSTGRES_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, and
+#   POSTGRES_DOCKER_HOST  the host as seen from inside a container. For a Postgres on this machine use
+#                         host.docker.internal (NOT localhost: inside a container that is the container itself).
+#                         Defaults to POSTGRES_HOST.
+
+services:
+  postgres:
+    profiles: ["bundled-db"]   # not started in this mode
+
+  ingest:
+    depends_on: !reset {}
+    environment:
+      POSTGRES_HOST: ${POSTGRES_DOCKER_HOST:-${POSTGRES_HOST:?set POSTGRES_HOST or POSTGRES_DOCKER_HOST in .env}}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+
+  app:
+    environment:
+      POSTGRES_HOST: ${POSTGRES_DOCKER_HOST:-${POSTGRES_HOST:?set POSTGRES_HOST or POSTGRES_DOCKER_HOST in .env}}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
