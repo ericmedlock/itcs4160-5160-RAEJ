@@ -115,3 +115,22 @@ def test_load_refuses_when_ingest_counts_disagree(ingested_db, pg_conn):
 def test_load_refuses_unknown_language(ingested_db, pg_conn):
     with pytest.raises(RegistryError, match="klingon"):
         LanguageRegistry.load(pg_conn, "klingon")
+
+
+@pytest.mark.db
+def test_resolve_lang_code_without_config(ingested_db, pg_conn):
+    """Gate 5: no hard-coded default language. Explicit code wins; otherwise the only language in the database."""
+    from app.registry import resolve_lang_code
+
+    assert resolve_lang_code(pg_conn, "anything") == "anything"
+    assert resolve_lang_code(pg_conn, None) == "yopowi"
+    with pg_conn.cursor() as cur:
+        cur.execute("INSERT INTO lang (code, name) VALUES ('second', 'Second')")
+    with pytest.raises(RegistryError, match=r"several languages are loaded \(second, yopowi\); set RAEJ_LANG_CODE"):
+        resolve_lang_code(pg_conn, None)
+    pg_conn.rollback()
+    with pg_conn.cursor() as cur:  # an empty lang table, visible only inside this rolled-back transaction
+        cur.execute("CREATE SCHEMA empty_ns; CREATE TABLE empty_ns.lang (code text); SET LOCAL search_path = empty_ns")
+    with pytest.raises(RegistryError, match="no language"):
+        resolve_lang_code(pg_conn, None)
+    pg_conn.rollback()

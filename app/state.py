@@ -18,7 +18,7 @@ from app.controller.translator import TEMPLATE_HASH
 from app.grammar import SqlGrammarSource
 from app.llm.client import get_llm_client
 from app.llm.embeddings import LOCAL_PROVIDERS, get_embedder, provider_api_key
-from app.registry import LanguageRegistry
+from app.registry import LanguageRegistry, resolve_lang_code
 from app.services.vector_service import PgVectorSearcher
 from db.connection import connect
 
@@ -131,9 +131,9 @@ def _connect_with_retry(attempts: int = 15, delay: float = 2.0):
 
 
 def build_state() -> AppState:
-    code = os.environ.get("RAEJ_LANG_CODE", "yopowi")
     conn = _connect_with_retry()
     try:
+        code = resolve_lang_code(conn, os.environ.get("RAEJ_LANG_CODE"))
         registry = LanguageRegistry.load(conn, code)  # raises RegistryError -> the app refuses to start
     finally:
         conn.close()

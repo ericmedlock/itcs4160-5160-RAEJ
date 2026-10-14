@@ -581,3 +581,30 @@ Eric stopped LM Studio; the stack stayed up.
   `POST /api/translate` "The dog sleeps in the house." → HTTP 200 `nohisu geoche khiknawch ko`, validity 1.0.
   Rows in the *external* database: lexeme 3015, sense_embedding 4402, fact_translation 2. Stack and container removed.
 - `pytest -m "unit or db or spark"` → `256 passed, 10 deselected` (includes the Gate 3 and Gate 4 tests).
+
+## 2026-10-14 17:40 · Gate 5 · Cleanup
+- Type: build
+- `.DS_Store`: 4 tracked files (`.DS_Store`, `data/`, `docs/prototype/`, `project_docs/`) → `git rm --cached` (kept on
+  disk). They were **not** in `.gitignore` (the Gate 5 brief assumed they were); added `.DS_Store`.
+- Top-level hello-world `main.py` deleted (Eric's choice). Nothing referenced it; it once shadowed the real app in the
+  image (Phase 0). The entry point is `app/main.py`.
+- Hard-coded language names found in code and fixed (test first; red: `cannot import name 'resolve_lang_code'`, and
+  `'Klingon validity rate' in '| YV | Yopowi validity rate …'`):
+  - `evaluation/run_eval.py` printed "Yopowi validity rate" → the language name from the registry
+    (`results["lang_name"]`).
+  - `app/state.py`, `run_eval.py`, `threshold_probe.py` defaulted `RAEJ_LANG_CODE` to `"yopowi"` → new
+    `app.registry.resolve_lang_code`: the configured code, else the only language in the database, else a clear error
+    listing the loaded codes. App startup log unchanged: `RAEJ ready: yopowi {...}`.
+  - Left as is (configuration or documentation, not logic): compose defaults for `RAEJ_LANG_CODE` / source files, and
+    `e.g. "yopowi"` in docstrings and the API field description.
+- MongoDB: no code references left; only history (the schema comment "replaces the MongoDB grammar store", the build
+  plan, this log). Two of my own test mistakes fixed along the way (a regex in the wrong word order; a results dict
+  missing `latency`).
+- Docs that contradict the as-built design (fixed in Gate 7): `architecture.md` says "MongoDB and Ollama were removed"
+  and "Ollama removed by the team"; README says the app loads the grammar into memory and only describes LM Studio
+  on the same machine; the build plan's rule 7 (no Ollama) is overridden (logged in Gate 2).
+
+## 2026-10-14 17:45 · Gate 5 · Gate
+- Type: gate
+- `pytest -m "unit or db or spark"` → `258 passed, 10 deselected`; stack restarted, `/health` HTTP 200;
+  `pytest -m "live or e2e"` → `11 passed, 1 skipped` (opt-in CLI live test).

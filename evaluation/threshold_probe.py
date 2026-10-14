@@ -4,7 +4,7 @@
   negatives: for each word with no equivalent (threshold_negatives.json), the top-1 similarity
   threshold: the lowest 2-decimal cutoff above every negative, so an unknown word is never given a wrong meaning
 
-Usage: python -m evaluation.threshold_probe [--embedding-provider ollama] [--lang-code yopowi]
+Usage: python -m evaluation.threshold_probe [--embedding-provider ollama] [--lang-code <code>]
 Writes evaluation/results/threshold_<model>.json.
 """
 
@@ -16,7 +16,7 @@ import statistics
 from pathlib import Path
 
 from app.llm.embeddings import get_embedder
-from app.registry import LanguageRegistry
+from app.registry import LanguageRegistry, resolve_lang_code
 from app.services.vector_service import PgVectorSearcher, query_text
 from db.connection import connect
 
@@ -58,11 +58,11 @@ def measure(searcher, registry: LanguageRegistry) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--embedding-provider", default=os.environ.get("EMBEDDING_PROVIDER", "lmstudio"))
-    parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE", "yopowi"))
+    parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE"), help="default: RAEJ_LANG_CODE, or the only language loaded")
     args = parser.parse_args()
     conn = connect()
     try:
-        registry = LanguageRegistry.load(conn, args.lang_code)
+        registry = LanguageRegistry.load(conn, resolve_lang_code(conn, args.lang_code))
     finally:
         conn.close()
     embedder = get_embedder(args.embedding_provider)

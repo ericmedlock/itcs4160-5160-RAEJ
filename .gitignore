@@ -227,3 +227,6 @@ data/bronze/
 data/silver/
 data/gold/
 evaluation/results/*.json
+
+# macOS Finder metadata
+.DS_Store

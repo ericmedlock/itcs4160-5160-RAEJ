@@ -17,7 +17,7 @@ from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH
 from app.grammar import SqlGrammarSource
 from app.llm.client import get_llm_client
 from app.llm.embeddings import get_embedder
-from app.registry import LanguageRegistry
+from app.registry import LanguageRegistry, resolve_lang_code
 from app.services.vector_service import DEFAULT_THRESHOLD, PgVectorSearcher
 from db.connection import connect
 from evaluation.held_out_accuracy import accepted_spellings, e2_correct, sample_e2_lexemes
@@ -59,7 +59,7 @@ def summary_table(results: dict) -> str:
     lines = ["| ID | Metric | Result |", "|---|---|---|",
              f"| RT | Round-trip fuzzy score (retrieval on) | mean {rt['mean']:.3f} · median {rt['median']:.3f} · pass rate {rt['pass_rate']:.0%} (≥{rt['threshold']}) · n={rt['n']} |",
              f"| RT-F1 | Lemma-set F1 (retrieval on) | mean {results['rt']['f1_mean']:.3f} |",
-             f"| YV | Yopowi validity rate (retrieval on) | mean {results['rt']['yv_mean']:.3f} |"]
+             f"| YV | {results.get('lang_name', 'Target-language')} validity rate (retrieval on) | mean {results['rt']['yv_mean']:.3f} |"]
     if "e1" in results:
         e1 = results["e1"]
         lines.append(f"| E1 | Retrieval on vs off | RT {e1['on']['rt']['mean']:.3f} vs {e1['off']['rt']['mean']:.3f} (Δ {e1['rt_mean_delta']:+.3f}) · "
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> dict:
     parser = argparse.ArgumentParser(prog="python -m evaluation.run_eval")
     parser.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "lmstudio"))
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE", "yopowi"))
+    parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE"), help="default: RAEJ_LANG_CODE, or the only language loaded")
     parser.add_argument("--limit", type=int, default=None, help="only the first N reference sentences")
     parser.add_argument("--e2-n", type=int, default=200)
     parser.add_argument("--seed", type=int, default=4160)
@@ -98,6 +98,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     started = time.perf_counter()
     conn = connect()
+    args.lang_code = resolve_lang_code(conn, args.lang_code)
     registry = LanguageRegistry.load(conn, args.lang_code)
     llm = get_llm_client(args.provider)
     embedder = get_embedder()
@@ -107,7 +108,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     results = {"tag": args.tag, "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                "provider": args.provider, "model": llm.model, "embed_model": embedder.model, "prompt_version": PROMPT_VERSION,
-               "vector_threshold": DEFAULT_THRESHOLD, "lang": args.lang_code, "registry_counts": registry.counts}
+               "vector_threshold": DEFAULT_THRESHOLD, "lang": args.lang_code, "lang_name": registry.name, "registry_counts": registry.counts}
 
     def progress(label, i, n, row):
         print(f"[{label} {i}/{n}] {row.get('english', row.get('gloss'))!r} -> {row.get('forward', row.get('output'))!r} "

@@ -24,6 +24,20 @@ class RegistryError(RuntimeError):
     pass
 
 
+def resolve_lang_code(conn, code: str | None) -> str:
+    """The configured language (RAEJ_LANG_CODE / --lang-code), or the only language in the database. No hard-coded default."""
+    if code:
+        return code
+    with conn.cursor() as cur:
+        cur.execute("SELECT code FROM lang ORDER BY code")
+        codes = [row[0] for row in cur.fetchall()]
+    if len(codes) == 1:
+        return codes[0]
+    if not codes:
+        raise RegistryError("no language in the database; run the ingest pipeline first")
+    raise RegistryError(f"several languages are loaded ({', '.join(codes)}); set RAEJ_LANG_CODE (or --lang-code) to one of them")
+
+
 def strip_stress(ipa: str) -> str:
     return STRESS.sub("", ipa)
 

@@ -99,3 +99,14 @@ def test_threshold_choice_rejects_every_negative():
     assert result == {"threshold": 0.80, "kept": 3, "correct": 4, "max_negative": 0.799}
     assert choose_threshold(correct=[0.9], negatives=[0.8])["threshold"] == 0.81
     assert choose_threshold(correct=[0.9], negatives=[])["threshold"] == 0.0
+
+
+@pytest.mark.unit
+def test_summary_table_names_the_configured_language():
+    from evaluation.run_eval import summary_table
+
+    results = {"lang_name": "Klingon", "rt": {"summary": {"mean": 0.9, "median": 1.0, "pass_rate": 0.8, "threshold": 0.8, "n": 2},
+                                             "f1_mean": 0.9, "yv_mean": 0.95},
+               "latency": {"total_ms": {"p50": 1, "p95": 2}}}
+    table = summary_table(results)
+    assert "Klingon validity rate" in table and "Yopowi" not in table
