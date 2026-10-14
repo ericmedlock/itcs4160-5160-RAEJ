@@ -41,3 +41,16 @@ class FakeLLM:
 
     def embed(self, text: str) -> list[float]:
         return FakeEmbedder().embed_documents([text])[0]
+
+
+class StaticGrammarSource:
+    """In-memory grammar for unit tests. The app reads grammar from Postgres on every request (app.grammar.SqlGrammarSource)."""
+
+    def __init__(self, grammar):
+        self._grammar = grammar
+
+    def rules_for(self, tag_groups):
+        return self._grammar.rules_for(tag_groups)
+
+    def grammar(self):
+        return self._grammar

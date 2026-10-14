@@ -14,12 +14,12 @@ from tests.fakes import FakeLLM
 OK = {"ok": True}
 
 
-def make_client(registry, responses=None, error=None, checks=None):
+def make_client(registry, grammar_source, responses=None, error=None, checks=None):
     llm = FakeLLM(responses, error=error)
     logged = []
     state = AppState(
         registry=registry,
-        engine=TranslationEngine(registry, llm),
+        engine=TranslationEngine(registry, llm, grammar=grammar_source),
         checks=checks or {"database": lambda: OK, "registry": lambda: OK, "llm": lambda: OK, "embeddings": lambda: OK},
         log=lambda outcome, score: logged.append((outcome, score)) or len(logged),
     )
@@ -31,8 +31,8 @@ def reply(text, notes=""):
 
 
 @pytest.mark.unit
-def test_index_form_lists_configured_languages(registry):
-    client, _, _ = make_client(registry)
+def test_index_form_lists_configured_languages(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source)
     page = client.get("/")
     assert page.status_code == 200
     assert 'value="en"' in page.text and 'value="yopowi"' in page.text and "Yopowi" in page.text
@@ -40,8 +40,8 @@ def test_index_form_lists_configured_languages(registry):
 
 
 @pytest.mark.unit
-def test_api_translate_en_to_target(registry):
-    client, llm, logged = make_client(registry, [reply("kid khipkhe nong", "ok")])
+def test_api_translate_en_to_target(registry, grammar_source):
+    client, llm, logged = make_client(registry, grammar_source, [reply("kid khipkhe nong", "ok")])
     response = client.post("/api/translate", json={"text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi"})
     assert response.status_code == 200, response.text
     body = response.json()
@@ -60,8 +60,8 @@ def test_api_translate_en_to_target(registry):
 
 
 @pytest.mark.unit
-def test_api_round_trip_scores(registry):
-    client, _, logged = make_client(registry, [reply("kid khipkhe nong"), reply("I eat apples.")])
+def test_api_round_trip_scores(registry, grammar_source):
+    client, _, logged = make_client(registry, grammar_source, [reply("kid khipkhe nong"), reply("I eat apples.")])
     body = client.post("/api/translate", json={"text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi", "round_trip": True}).json()
     assert body["back_translation"] == "I eat apples."
     assert body["round_trip_score"] == 1.0
@@ -69,8 +69,8 @@ def test_api_round_trip_scores(registry):
 
 
 @pytest.mark.unit
-def test_api_target_to_english(registry):
-    client, _, _ = make_client(registry, [reply("I took.")])
+def test_api_target_to_english(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source, [reply("I took.")])
     body = client.post("/api/translate", json={"text": "kid ndikult", "source_lang": "yopowi", "target_lang": "en"}).json()
     assert body["direction"] == "target_to_en" and body["translation"] == "I took."
     assert any(a["token"] == "ndikult" for a in body["analyses"])
@@ -78,8 +78,8 @@ def test_api_target_to_english(registry):
 
 @pytest.mark.unit
 @pytest.mark.parametrize("payload", [{"text": "   ", "source_lang": "en", "target_lang": "yopowi"}, {"text": "hi", "source_lang": "en", "target_lang": "klingon"}])
-def test_api_bad_input_is_a_friendly_400(registry, payload):
-    client, llm, _ = make_client(registry)
+def test_api_bad_input_is_a_friendly_400(registry, grammar_source, payload):
+    client, llm, _ = make_client(registry, grammar_source)
     response = client.post("/api/translate", json=payload)
     assert response.status_code == 400
     assert response.json()["error"]
@@ -87,8 +87,8 @@ def test_api_bad_input_is_a_friendly_400(registry, payload):
 
 
 @pytest.mark.unit
-def test_api_all_words_oov_is_422_without_calling_the_llm(registry):
-    client, llm, _ = make_client(registry)
+def test_api_all_words_oov_is_422_without_calling_the_llm(registry, grammar_source):
+    client, llm, _ = make_client(registry, grammar_source)
     response = client.post("/api/translate", json={"text": "Xylophones quantum.", "source_lang": "en", "target_lang": "yopowi"})
     assert response.status_code == 422
     body = response.json()
@@ -97,8 +97,8 @@ def test_api_all_words_oov_is_422_without_calling_the_llm(registry):
 
 
 @pytest.mark.unit
-def test_api_llm_down_is_503_not_a_stack_trace(registry):
-    client, _, logged = make_client(registry, error=LLMUnavailableError("LM Studio is not reachable at http://x (ConnectError)."))
+def test_api_llm_down_is_503_not_a_stack_trace(registry, grammar_source):
+    client, _, logged = make_client(registry, grammar_source, error=LLMUnavailableError("LM Studio is not reachable at http://x (ConnectError)."))
     response = client.post("/api/translate", json={"text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi"})
     assert response.status_code == 503
     assert "language model" in response.json()["error"].lower()
@@ -106,15 +106,15 @@ def test_api_llm_down_is_503_not_a_stack_trace(registry):
 
 
 @pytest.mark.unit
-def test_api_bad_model_output_is_502(registry):
-    client, _, _ = make_client(registry, ["not json", "still not json"])
+def test_api_bad_model_output_is_502(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source, ["not json", "still not json"])
     response = client.post("/api/translate", json={"text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi"})
     assert response.status_code == 502 and response.json()["error"]
 
 
 @pytest.mark.unit
-def test_ui_submit_renders_result_and_explanation(registry):
-    client, _, _ = make_client(registry, [reply("kid khipkhe nong"), reply("I eat apples.")])
+def test_ui_submit_renders_result_and_explanation(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source, [reply("kid khipkhe nong"), reply("I eat apples.")])
     page = client.post("/translate", data={"source_text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi", "round_trip": "on"})
     assert page.status_code == 200
     assert "kid khipkhe nong" in page.text
@@ -124,11 +124,11 @@ def test_ui_submit_renders_result_and_explanation(registry):
 
 
 @pytest.mark.unit
-def test_ui_error_states(registry):
-    client, _, _ = make_client(registry)
+def test_ui_error_states(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source)
     page = client.post("/translate", data={"source_text": " ", "source_lang": "en", "target_lang": "yopowi"})
     assert page.status_code == 400 and "Please enter some text" in page.text
-    down, _, _ = make_client(registry, error=LLMUnavailableError("LM Studio is not reachable"))
+    down, _, _ = make_client(registry, grammar_source, error=LLMUnavailableError("LM Studio is not reachable"))
     page = down.post("/translate", data={"source_text": "I eat apples.", "source_lang": "en", "target_lang": "yopowi"})
     assert page.status_code == 503 and "language model is not available" in page.text.lower()
     page = client.post("/translate", data={"source_text": "Xylophones quantum.", "source_lang": "en", "target_lang": "yopowi"})
@@ -136,14 +136,14 @@ def test_ui_error_states(registry):
 
 
 @pytest.mark.unit
-def test_health_reports_each_check(registry):
-    client, _, _ = make_client(registry)
+def test_health_reports_each_check(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source)
     response = client.get("/health")
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok" and set(body["checks"]) == {"database", "registry", "llm", "embeddings"}
 
-    down, _, _ = make_client(registry, checks={"database": lambda: OK, "registry": lambda: OK,
+    down, _, _ = make_client(registry, grammar_source, checks={"database": lambda: OK, "registry": lambda: OK,
                                                "llm": lambda: {"ok": False, "detail": "connection refused"}, "embeddings": lambda: OK})
     response = down.get("/health")
     assert response.status_code == 503
@@ -152,8 +152,8 @@ def test_health_reports_each_check(registry):
 
 
 @pytest.mark.unit
-def test_api_docs_available(registry):
-    client, _, _ = make_client(registry)
+def test_api_docs_available(registry, grammar_source):
+    client, _, _ = make_client(registry, grammar_source)
     assert client.get("/docs").status_code == 200
     assert "/api/translate" in client.get("/openapi.json").json()["paths"]
 
@@ -175,10 +175,13 @@ def test_router_round_trip_with_db_registry_writes_fact_row(pg_params, pg_conn):
     registry = LanguageRegistry.load(pg_conn, "yopowi")
     llm = FakeLLM([reply("kid khipkhe nong"), reply("I eat apples.")])
     llm.provider = "lmstudio"
-    outcome = TranslationEngine(registry, llm).translate("I eat apples.", "en", "yopowi", round_trip=True)
-    assert outcome.back_translation == "I eat apples."
-
     import psycopg2
+
+    from app.grammar import SqlGrammarSource
+
+    grammar = SqlGrammarSource(lambda: psycopg2.connect(**pg_params), "yopowi")
+    outcome = TranslationEngine(registry, llm, grammar=grammar).translate("I eat apples.", "en", "yopowi", round_trip=True)
+    assert outcome.back_translation == "I eat apples."
 
     translation_id = make_logger(registry, llm, lambda: psycopg2.connect(**pg_params))(outcome, 1.0)
     with pg_conn.cursor() as cur:

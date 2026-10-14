@@ -1,4 +1,4 @@
-"""Target language -> English parser (rule-based, uses the GrammarRegistry).
+"""Target language -> English parser (rule-based; uses the lexicon registry and the request's Grammar).
 
 1. Tokenize with longest match over multi-word dictionary entries.
 2. Each token: exact spelling lookup, particle forms, then affix analysis (strip up to two spelled
@@ -10,7 +10,8 @@
 import re
 from dataclasses import dataclass, field
 
-from app.registry import AffixForm, LanguageRegistry, Lexeme, strip_stress
+from app.grammar import AffixForm, Grammar
+from app.registry import LanguageRegistry, LexiconRegistry, Lexeme, strip_stress
 
 VOWELS = set("aeiouyæøœɑɒɐəɛɜɞɪʊʌɔɯɨʉɘɵɤ")
 # Letters joined by hyphens are one word: the LLM sometimes writes "cha-khipkhe" for prefix + stem.
@@ -163,7 +164,16 @@ def _affix_analyses(token: str, registry: LanguageRegistry, depth: int, outer: l
     return found
 
 
-def analyze_token(token: str, registry: LanguageRegistry, max_affixes: int = 2) -> TokenAnalysis:
+@dataclass(frozen=True)
+class _Context:
+    """What the helpers below call `registry`: the lexicon plus this request's grammar."""
+
+    lexicon: LexiconRegistry
+    grammar: Grammar
+
+
+def analyze_token(token: str, registry: LanguageRegistry, grammar: Grammar, max_affixes: int = 2) -> TokenAnalysis:
+    registry = _Context(registry.lexicon, grammar)
     token = token.lower()
     analyses = [_word_analysis(lx, []) for lx in registry.lexicon.by_spelling.get(token, [])]
     for form in registry.grammar.by_form.get(token, []):
@@ -189,8 +199,8 @@ def analyze_token(token: str, registry: LanguageRegistry, max_affixes: int = 2) 
     return TokenAnalysis(token, unique, ambiguous=bool(collision_rules) or len(unique) > 1, collision_rules=collision_rules)
 
 
-def parse(text: str, registry: LanguageRegistry) -> ForeignParse:
-    return ForeignParse(text, [analyze_token(t, registry) for t in tokenize(text, registry)])
+def parse(text: str, registry: LanguageRegistry, grammar: Grammar) -> ForeignParse:
+    return ForeignParse(text, [analyze_token(t, registry, grammar) for t in tokenize(text, registry)])
 
 
 def _describe(a: Analysis, registry: LanguageRegistry) -> str:

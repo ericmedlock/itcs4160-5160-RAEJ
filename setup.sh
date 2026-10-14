@@ -18,6 +18,10 @@
 #      running scripts/tools directly on the host against the dockerized
 #      services, separate from the containerized python-app.
 #   5. Install requirements.txt into that venv.
+#   6. Wait until the Postgres container reports healthy, then run
+#      db/init_db.py from the venv to create the schema. If RAEJ tables
+#      already exist it asks before dropping anything (answer "stop" to keep
+#      the database unchanged).
 #
 # Usage:
 #   chmod +x setup.sh
@@ -152,7 +156,7 @@ install_docker_windows() {
 }
 
 check_docker_compose() {
-  echo ">>> [1/5] Checking Docker + Docker Compose..."
+  echo ">>> [1/6] Checking Docker + Docker Compose..."
 
   if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
     echo "    Docker $(docker --version | cut -d',' -f1) and $(docker compose version --short 2>/dev/null || docker compose version) found."
@@ -236,7 +240,7 @@ install_gh_windows() {
 }
 
 check_gh() {
-  echo ">>> [2/5] Checking GitHub CLI (gh)..."
+  echo ">>> [2/6] Checking GitHub CLI (gh)..."
 
   if command -v gh >/dev/null 2>&1; then
     echo "    $(gh --version | head -n1) found."
@@ -268,7 +272,7 @@ check_gh() {
 # Step 3: bring up the docker-compose stack
 # ---------------------------------------------------------------------------
 run_docker_compose() {
-  echo ">>> [3/5] Starting docker compose stack..."
+  echo ">>> [3/6] Starting docker compose stack..."
 
   if [ ! -f .env ] && [ -f .env.example ]; then
     echo "    No .env found — copying .env.example to .env (edit the passwords before production use)."
@@ -283,7 +287,7 @@ run_docker_compose() {
 # Step 4: create a local Python virtual environment
 # ---------------------------------------------------------------------------
 setup_venv() {
-  echo ">>> [4/5] Setting up Python virtual environment..."
+  echo ">>> [4/6] Setting up Python virtual environment..."
 
   if command -v python3 >/dev/null 2>&1; then
     PYTHON_BIN="python3"
@@ -321,7 +325,7 @@ setup_venv() {
 # Step 5: install requirements into the venv
 # ---------------------------------------------------------------------------
 install_requirements() {
-  echo ">>> [5/5] Installing Python requirements into venv..."
+  echo ">>> [5/6] Installing Python requirements into venv..."
 
   # shellcheck disable=SC1091
   source "$VENV_ACTIVATE"
@@ -333,11 +337,56 @@ install_requirements() {
   echo "    Requirements installed. Activate with: source $VENV_ACTIVATE"
 }
 
+# ---------------------------------------------------------------------------
+# Step 6: wait for Postgres, then create the database schema
+# ---------------------------------------------------------------------------
+wait_for_postgres() {
+  echo ">>> [6/6] Waiting for Postgres to report healthy..."
+
+  for _ in $(seq 1 60); do
+    status="$(docker inspect -f '{{.State.Health.Status}}' postgres 2>/dev/null || echo missing)"
+    # Healthcheck says healthy AND a live pg_isready from inside the container.
+    if [ "$status" = "healthy" ] && \
+       docker compose exec -T postgres sh -c 'pg_isready -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null 2>&1; then
+      echo "    Postgres is up."
+      return
+    fi
+    sleep 2
+  done
+
+  echo "    Postgres did not become healthy within two minutes (last status: $status)."
+  echo "    Check it with: docker compose logs postgres"
+  exit 1
+}
+
+run_init_db() {
+  echo "    Creating the database schema (db/init_db.py)..."
+
+  # shellcheck disable=SC1091
+  source "$VENV_ACTIVATE"
+  # init_db.py exits 1 when the user chooses to stop; don't let set -e abort.
+  set +e
+  python db/init_db.py
+  rc=$?
+  set -e
+  deactivate
+
+  case "$rc" in
+    0) echo "    Database schema ready." ;;
+    1) echo "    Schema step skipped: existing tables left unchanged." ;;
+    *) echo "    db/init_db.py failed (exit $rc). No database changes were made."
+       echo "    Fix the error above, then run: python db/init_db.py"
+       exit 1 ;;
+  esac
+}
+
 check_docker_compose
 check_gh
 run_docker_compose
 setup_venv
 install_requirements
+wait_for_postgres
+run_init_db
 
 cat <<EOF
 
@@ -347,6 +396,7 @@ Setup complete.
   - Tail logs:                docker compose logs -f
   - Use the local venv:       source $VENV_ACTIVATE
   - Authenticate gh:          gh auth login
+  - Re-create the DB schema:  python db/init_db.py   (asks before dropping tables)
 
 Reminder: only open port 5432 (Postgres)
 in this instance's Security Group if you actually need external access.

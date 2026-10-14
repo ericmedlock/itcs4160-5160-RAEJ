@@ -1,17 +1,15 @@
-"""In-memory LanguageRegistry: the lexicon and grammar, loaded once at startup.
+"""In-memory LanguageRegistry: the lexicon, loaded once at startup.
 
-Postgres stays the source of truth; requests read from here (only out-of-vocabulary
-semantic search goes to the database per request).
+Postgres stays the source of truth. Grammar is NOT held here: it is read from Postgres on every request
+(app.grammar, app.services.grammar_service). The startup check still counts grammar rules (SQL COUNT), so the
+app refuses to start on an empty or half-ingested database.
 """
 
 import collections
 import re
 from dataclasses import dataclass
-from functools import cached_property
 
-from app.grammar_text import render_rule
-from app.ingestion.parse_grammar import apply_orthography
-from app.models.schemas import GrammarRule, GrammarRuleRecord, LexemeRecord
+from app.models.schemas import GrammarRuleRecord, LexemeRecord
 
 STRESS = re.compile("[ˈˌ]")
 HUB_THRESHOLD = 10
@@ -81,73 +79,14 @@ class LexiconRegistry:
         return self.pos_labels.get(pos_code, pos_code)
 
 
-@dataclass(frozen=True)
-class AffixForm:
-    rule_key: str
-    kind: str
-    position: str
-    ipa: str
-    spelling: str
-    condition: str | None
-    is_else: bool
-
-
-class GrammarRegistry:
-    def __init__(self, rules: list[GrammarRule], lang_name: str):
-        self.lang_name = lang_name
-        self.rules = {r.rule_key: r for r in rules}
-        ortho = self.rules.get("ORTHOGRAPHY")
-        self.ortho: list[list[str]] = ortho.doc.get("ipa_to_spelling", []) if ortho else []
-        self.by_tag: dict[str, set[str]] = collections.defaultdict(set)
-        self.by_form: dict[str, list[AffixForm]] = collections.defaultdict(list)
-        self.collisions: dict[str, GrammarRule] = {}
-        for rule in rules:
-            for tag in rule.concept_tags:
-                self.by_tag[tag].add(rule.rule_key)
-            if rule.kind in ("affix", "particle"):
-                for a in rule.doc.get("allomorphs", []):
-                    form = AffixForm(rule.rule_key, rule.kind, a["position"], a["ipa"], self.spell(a["ipa"]), a.get("if"), bool(a.get("else")))
-                    self.by_form[form.ipa].append(form)
-                    if form.spelling != form.ipa:
-                        self.by_form[form.spelling].append(form)
-            if rule.kind == "collision":
-                self.collisions[rule.doc["ipa"]] = rule
-                self.collisions[self.spell(rule.doc["ipa"])] = rule
-
-    def spell(self, ipa: str) -> str:
-        return apply_orthography(ipa, self.ortho)
-
-    @cached_property
-    def affix_forms(self) -> list[AffixForm]:
-        seen, forms = set(), []
-        for group in self.by_form.values():
-            for form in group:
-                if id(form) not in seen:
-                    seen.add(id(form))
-                    forms.append(form)
-        return forms
-
-    def rules_for(self, tag_groups: list[list[str]]) -> list[GrammarRule]:
-        """Rules whose concept tags are all inside one requested group (so 'past'+'1sg' never pulls in 'past'+'2sg')."""
-        wanted = [set(g) for g in tag_groups]
-        keys = {key for key, rule in self.rules.items() if rule.concept_tags and any(set(rule.concept_tags) <= g for g in wanted)}
-        return [self.rules[k] for k in sorted(keys)]
-
-    def render(self, rules: list[GrammarRule]) -> str:
-        return "\n".join(render_rule(r.rule_key, r.kind, r.doc, self.ortho) for r in rules)
-
-    def render_prompt(self, tag_groups: list[list[str]]) -> str:
-        return self.render(self.rules_for(tag_groups))
-
-
 class LanguageRegistry:
-    def __init__(self, code: str, name: str, lang_id: int, lexicon: LexiconRegistry, grammar: GrammarRegistry):
+    def __init__(self, code: str, name: str, lang_id: int, lexicon: LexiconRegistry, grammar_rule_count: int):
         self.code, self.name, self.lang_id = code, name, lang_id
-        self.lexicon, self.grammar = lexicon, grammar
+        self.lexicon = lexicon
         self.counts = {
             "lexeme": len(lexicon.lexemes),
             "sense": sum(lx.sense_count for lx in lexicon.lexemes.values()),
-            "grammar_rule": len(grammar.rules),
+            "grammar_rule": grammar_rule_count,
         }
         if not self.counts["lexeme"] or not self.counts["grammar_rule"]:
             raise RegistryError(f"registry for {code!r} is empty ({self.counts}); run the ingest pipeline first")
@@ -168,8 +107,7 @@ class LanguageRegistry:
                 sense_id += 1
                 senses.append(Sense(sense_id, s.sense_order, s.gloss, s.gloss_norm, s.qualifier))
             built.append(Lexeme(lexeme_id, record.spelling, record.ipa, record.pos_code, tuple(senses)))
-        grammar_rules = [GrammarRule(rule_key=r.rule_key, lang=code, kind=r.kind, concept_tags=r.concept_tags, doc=r.doc) for r in rules]
-        return cls(code, name, lang_id, LexiconRegistry(built, pos_labels or DEFAULT_POS_LABELS), GrammarRegistry(grammar_rules, name))
+        return cls(code, name, lang_id, LexiconRegistry(built, pos_labels or DEFAULT_POS_LABELS), len(rules))
 
     @classmethod
     def load(cls, conn, code: str) -> "LanguageRegistry":
@@ -193,9 +131,9 @@ class LanguageRegistry:
                 entry = grouped.setdefault(lexeme_id, {"row": (spelling, ipa, pos_code, is_derived), "senses": []})
                 entry["senses"].append(Sense(sense_id, order, gloss, gloss_norm, qualifier))
             lexemes = [Lexeme(lid, *e["row"][:3], tuple(e["senses"]), e["row"][3]) for lid, e in grouped.items()]
-            cur.execute("SELECT rule_key, kind, concept_tags, doc FROM grammar_rule WHERE lang_id = %s ORDER BY rule_key", (lang_id,))
-            rules = [GrammarRule(rule_key=k, lang=code, kind=kind, concept_tags=tags, doc=doc) for k, kind, tags, doc in cur.fetchall()]
-        registry = cls(code, name, lang_id, LexiconRegistry(lexemes, pos_labels), GrammarRegistry(rules, name))
+            cur.execute("SELECT count(*) FROM grammar_rule WHERE lang_id = %s", (lang_id,))
+            grammar_rule_count = cur.fetchone()[0]
+        registry = cls(code, name, lang_id, LexiconRegistry(lexemes, pos_labels), grammar_rule_count)
         expected = (source_meta or {}).get("counts")
         if expected:
             registry.check_counts(expected)

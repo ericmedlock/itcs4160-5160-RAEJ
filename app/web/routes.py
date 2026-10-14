@@ -37,7 +37,6 @@ def get_state(request: Request) -> AppState:
 
 
 def _serialize(state: AppState, outcome, score, translation_id) -> dict:
-    grammar = state.registry.grammar
     return {
         "direction": outcome.direction,
         "source_text": outcome.source_text,
@@ -47,7 +46,7 @@ def _serialize(state: AppState, outcome, score, translation_id) -> dict:
         "back_notes": outcome.back_notes,
         "round_trip_score": score,
         "entries": [asdict(e) for e in outcome.entries],
-        "rules_used": [{"rule_key": k, "text": grammar.render([grammar.rules[k]])} for k in outcome.rules_used if k in grammar.rules],
+        "rules_used": [{"rule_key": k, "text": outcome.rule_texts[k]} for k in outcome.rules_used if k in outcome.rule_texts],
         "oov": [asdict(o) for o in outcome.oov],
         "analyses": [asdict(t) for t in outcome.analyses.tokens] if outcome.analyses else [],
         "validity": round(outcome.analyses.validity, 4) if outcome.analyses else None,

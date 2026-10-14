@@ -1,7 +1,7 @@
 """English parser (rule-based, spaCy): lemmas to look up + grammar concept tags.
 
 Concept tags come in groups; a grammar rule is selected when all of its tags are inside one group
-(see GrammarRegistry.rules_for), e.g. ["verb", "past", "1sg", "agreement"] -> VERB.PAST.1SG.
+(see app.grammar.Grammar.rules_for and grammar_service.get_grammar_rules), e.g. ["verb", "past", "1sg", "agreement"] -> VERB.PAST.1SG.
 """
 
 from collections.abc import Container

@@ -5,5 +5,5 @@ from app.controller import foreign_parser
 from app.registry import LanguageRegistry
 
 
-def yv_rate(text: str, registry: LanguageRegistry) -> float:
-    return foreign_parser.parse(text or "", registry).validity
+def yv_rate(text: str, registry: LanguageRegistry, grammar) -> float:
+    return foreign_parser.parse(text or "", registry, grammar).validity

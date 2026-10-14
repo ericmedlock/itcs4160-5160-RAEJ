@@ -41,10 +41,10 @@ def test_percentile_and_summary():
 
 
 @pytest.mark.unit
-def test_yv_rate(registry):
-    assert yv_rate("kid khipkhe nong", registry) == 1.0
-    assert yv_rate("kid zzqx", registry) == 0.5
-    assert yv_rate("", registry) == 0.0
+def test_yv_rate(registry, grammar):
+    assert yv_rate("kid khipkhe nong", registry, grammar) == 1.0
+    assert yv_rate("kid zzqx", registry, grammar) == 0.5
+    assert yv_rate("", registry, grammar) == 0.0
 
 
 @pytest.mark.unit

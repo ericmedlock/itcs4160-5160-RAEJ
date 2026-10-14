@@ -133,19 +133,19 @@ def test_names_are_oov_without_vector_search(registry):
 # ----------------------------------------------------------------- unit: translator
 
 
-def _messages(registry, text="I eat apples."):
+def _messages(registry, grammar, text="I eat apples."):
     parse = english_parser.parse(text, known_glosses=registry.lexicon.by_gloss)
     retrieval = retrieve(parse.items, registry)
     return build_messages(
         direction="en_to_target", source_text=text, lang_name=registry.name,
-        grammar_text=registry.grammar.render_prompt(parse.tag_groups),
+        grammar_text=grammar.render_prompt(parse.tag_groups),
         entries=retrieval.entries, oov=retrieval.oov,
     )
 
 
 @pytest.mark.unit
-def test_prompt_contains_entries_rules_and_json_contract(registry):
-    system, human = _messages(registry)
+def test_prompt_contains_entries_rules_and_json_contract(registry, grammar):
+    system, human = _messages(registry, grammar)
     assert system.type == "system" and human.type == "human"
     assert "Yopowi" in system.content
     assert "VERB.PRESENT.1SG" in system.content and "NOUN.PLURAL" in system.content and "TYPOLOGY" in system.content
@@ -185,23 +185,23 @@ def test_parse_response_rejects_bad_output(raw):
 
 
 @pytest.mark.unit
-def test_translate_repairs_once(registry):
+def test_translate_repairs_once(registry, grammar):
     llm = FakeLLM(["sure! kid khipkhe", '{"translation": "kid khipkhe nong", "notes": "fixed"}'])
-    result = translate(llm, _messages(registry))
+    result = translate(llm, _messages(registry, grammar))
     assert result.translation == "kid khipkhe nong" and result.attempts == 2
     assert "valid JSON" in llm.prompts[1][-1].content
 
 
 @pytest.mark.unit
-def test_translate_gives_up_after_repair(registry):
+def test_translate_gives_up_after_repair(registry, grammar):
     with pytest.raises(TranslationFormatError):
-        translate(FakeLLM(["nope", "still nope"]), _messages(registry))
+        translate(FakeLLM(["nope", "still nope"]), _messages(registry, grammar))
 
 
 @pytest.mark.unit
-def test_translate_propagates_llm_down(registry):
+def test_translate_propagates_llm_down(registry, grammar):
     with pytest.raises(LLMUnavailableError):
-        translate(FakeLLM(error=LLMUnavailableError("LM Studio is not reachable")), _messages(registry))
+        translate(FakeLLM(error=LLMUnavailableError("LM Studio is not reachable")), _messages(registry, grammar))
 
 
 # ----------------------------------------------------------------- unit: foreign (Yopowi -> English) parser
@@ -217,52 +217,52 @@ def test_tokenizer_prefers_longest_multiword_entry(registry):
 
 
 @pytest.mark.unit
-def test_exact_word(registry):
-    [token] = foreign_parser.parse("khipkhe", registry).tokens
+def test_exact_word(registry, grammar):
+    [token] = foreign_parser.parse("khipkhe", registry, grammar).tokens
     assert ("word", "khipkhe", ()) in kinds(token)
     assert token.analyses[0].gloss == "eat"
 
 
 @pytest.mark.unit
-def test_prefix_analysis_uses_spelled_affix_and_condition(registry):
+def test_prefix_analysis_uses_spelled_affix_and_condition(registry, grammar):
     # kult starts with a consonant -> VERB.PAST.1SG 'else' allomorph ⁿdi- (spelled ndi-)
-    [token] = foreign_parser.parse("ndikult", registry).tokens
+    [token] = foreign_parser.parse("ndikult", registry, grammar).tokens
     assert ("affixed", "kult", ("VERB.PAST.1SG",)) in kinds(token)
     # ab starts with a vowel -> the '#V' allomorph ⁿd- (spelled nd-)
-    [token] = foreign_parser.parse("ndab", registry).tokens
+    [token] = foreign_parser.parse("ndab", registry, grammar).tokens
     assert ("affixed", "ab", ("VERB.PAST.1SG",)) in kinds(token)
     # the wrong allomorph for the stem is rejected
-    [token] = foreign_parser.parse("ndkult", registry).tokens
+    [token] = foreign_parser.parse("ndkult", registry, grammar).tokens
     assert ("affixed", "kult", ("VERB.PAST.1SG",)) not in kinds(token)
 
 
 @pytest.mark.unit
-def test_no_stacked_agreement_and_affix_pos_must_match_stem(registry):
-    [token] = foreign_parser.parse("ndikult", registry).tokens
+def test_no_stacked_agreement_and_affix_pos_must_match_stem(registry, grammar):
+    [token] = foreign_parser.parse("ndikult", registry, grammar).tokens
     assert all(sum(1 for k in a.affixes if k.count(".") == 2 and k.split(".")[1] in ("PRESENT", "PAST")) <= 1 for a in token.analyses)
-    [token] = foreign_parser.parse("nong", registry).tokens
+    [token] = foreign_parser.parse("nong", registry, grammar).tokens
     assert ("word", "nong", ()) in kinds(token)
     assert not any("ADJ.SUPERLATIVE" in a.affixes for a in token.analyses)  # ong is a noun
 
 
 @pytest.mark.unit
-def test_suffix_analysis(registry):
+def test_suffix_analysis(registry, grammar):
     # khipkhe ends in a vowel -> DER.ADVERB 'V#' allomorph -sk
-    [token] = foreign_parser.parse("khipkhesk", registry).tokens
+    [token] = foreign_parser.parse("khipkhesk", registry, grammar).tokens
     assert ("affixed", "khipkhe", ("DER.ADVERB",)) in kinds(token)
 
 
 @pytest.mark.unit
-def test_hyphenated_affix_is_joined(registry):
+def test_hyphenated_affix_is_joined(registry, grammar):
     # gpt-oss sometimes writes "cha-khipkhe"; dictionary spellings never contain hyphens.
-    [token] = foreign_parser.parse("cha-khipkhe", registry).tokens
+    [token] = foreign_parser.parse("cha-khipkhe", registry, grammar).tokens
     assert token.token == "chakhipkhe"
     assert ("affixed", "khipkhe", ("VERB.PRESENT.1SG",)) in kinds(token)
 
 
 @pytest.mark.unit
-def test_collision_is_flagged_not_guessed(registry):
-    [token] = foreign_parser.parse("mba", registry).tokens
+def test_collision_is_flagged_not_guessed(registry, grammar):
+    [token] = foreign_parser.parse("mba", registry, grammar).tokens
     found = kinds(token)
     assert ("word", "mba", ()) in found
     assert any(kind == "particle" and affixes == ("VERB.FUTURE",) for kind, _, affixes in found)
@@ -270,8 +270,8 @@ def test_collision_is_flagged_not_guessed(registry):
 
 
 @pytest.mark.unit
-def test_unknown_word(registry):
-    parse = foreign_parser.parse("zzqx khipkhe", registry)
+def test_unknown_word(registry, grammar):
+    parse = foreign_parser.parse("zzqx khipkhe", registry, grammar)
     assert parse.tokens[0].analyses == []
     assert parse.unknown == ["zzqx"]
     assert parse.validity == 0.5
@@ -281,12 +281,12 @@ def test_unknown_word(registry):
 
 
 @pytest.mark.unit
-def test_router_round_trip(registry):
+def test_router_round_trip(registry, grammar_source):
     llm = FakeLLM([
         json.dumps({"translation": "kid khipkhe nong", "notes": "forward"}),
         json.dumps({"translation": "I eat apples.", "notes": "back"}),
     ])
-    engine = TranslationEngine(registry, llm)
+    engine = TranslationEngine(registry, llm, grammar=grammar_source)
     outcome = engine.translate("I eat apples.", source_lang="en", target_lang="yopowi", round_trip=True)
     assert outcome.direction == "en_to_target"
     assert outcome.translation == "kid khipkhe nong"
@@ -298,25 +298,25 @@ def test_router_round_trip(registry):
 
 
 @pytest.mark.unit
-def test_router_target_to_english(registry):
+def test_router_target_to_english(registry, grammar_source):
     llm = FakeLLM([json.dumps({"translation": "I ate.", "notes": ""})])
-    outcome = TranslationEngine(registry, llm).translate("kid ndikult", source_lang="yopowi", target_lang="en")
+    outcome = TranslationEngine(registry, llm, grammar=grammar_source).translate("kid ndikult", source_lang="yopowi", target_lang="en")
     assert outcome.direction == "target_to_en" and outcome.translation == "I ate."
     assert "VERB.PAST.1SG" in outcome.rules_used
 
 
 @pytest.mark.unit
-def test_router_retrieval_off_sends_no_dictionary(registry):
+def test_router_retrieval_off_sends_no_dictionary(registry, grammar_source):
     llm = FakeLLM([json.dumps({"translation": "x", "notes": ""})])
-    outcome = TranslationEngine(registry, llm).translate("I eat apples.", "en", "yopowi", retrieval=False)
+    outcome = TranslationEngine(registry, llm, grammar=grammar_source).translate("I eat apples.", "en", "yopowi", retrieval=False)
     assert outcome.entries == [] and "khipkhe" not in llm.prompts[0][1].content
     assert "VERB.PRESENT.1SG" in llm.prompts[0][0].content
 
 
 @pytest.mark.unit
-def test_router_rejects_unsupported_pair(registry):
+def test_router_rejects_unsupported_pair(registry, grammar_source):
     with pytest.raises(ValueError, match="klingon"):
-        TranslationEngine(registry, FakeLLM()).translate("x", "en", "klingon")
+        TranslationEngine(registry, FakeLLM(), grammar=grammar_source).translate("x", "en", "klingon")
 
 
 # ----------------------------------------------------------------- live: real LM Studio
@@ -326,10 +326,10 @@ LIVE_SENTENCES = ["I eat apples.", "The dog sleeps in the house.", "We will walk
 
 
 @pytest.mark.live
-def test_live_translate_five_sentences(registry):
+def test_live_translate_five_sentences(registry, grammar_source):
     from app.llm.client import get_llm_client
 
-    engine = TranslationEngine(registry, get_llm_client())
+    engine = TranslationEngine(registry, get_llm_client(), grammar=grammar_source)
     scores = []
     for sentence in LIVE_SENTENCES:
         outcome = engine.translate(sentence, "en", "yopowi")

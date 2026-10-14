@@ -1,5 +1,7 @@
 -- OPTIONAL star schema for translation/evaluation analytics (Sprint 2 objective,
 -- populated from Sprint 3 once the evaluation harness runs).
+-- Apply AFTER db/postgres_schema.sql (fact_translation references lang).
+-- Idempotent: safe to run repeatedly.
 CREATE TABLE IF NOT EXISTS dim_model (
     model_id     SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     provider     TEXT NOT NULL CHECK (provider IN ('lmstudio','openai')),

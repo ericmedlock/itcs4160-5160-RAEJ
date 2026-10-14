@@ -1,4 +1,7 @@
-"""Everything the web app needs, built once at startup: registry, engine, health checks, request logger."""
+"""Everything the web app needs, built once at startup: lexicon registry, engine, health checks, request logger.
+
+Grammar is not loaded here: the engine reads it from Postgres per request (app.grammar.SqlGrammarSource).
+"""
 
 import logging
 import os
@@ -12,6 +15,7 @@ import psycopg2
 from app.analytics import log_translation
 from app.controller.router import TranslationEngine, TranslationOutcome
 from app.controller.translator import TEMPLATE_HASH
+from app.grammar import SqlGrammarSource
 from app.llm.client import get_llm_client
 from app.llm.embeddings import get_embedder, lmstudio_api_key
 from app.registry import LanguageRegistry
@@ -104,7 +108,7 @@ def build_state() -> AppState:
     embedded = vector.count()
     if not embedded:
         log.warning("no %s embeddings for %s: semantic fallback disabled (run the ingest pipeline)", embedder.model, code)
-    engine = TranslationEngine(registry, llm, vector if embedded else None)
+    engine = TranslationEngine(registry, llm, vector if embedded else None, grammar=SqlGrammarSource(connect, code))
     checks = {
         "database": _check(database_check),
         "registry": _check(lambda: {"ok": True, "lang": registry.code, "counts": registry.counts}),

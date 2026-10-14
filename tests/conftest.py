@@ -55,6 +55,30 @@ def registry():
     return LanguageRegistry.from_records("yopowi", "Yopowi", lexemes, rules)
 
 
+@pytest.fixture(scope="session")
+def grammar():
+    """Grammar built from the real .vulgar file, no database. The app itself reads grammar from Postgres per request."""
+    from pathlib import Path
+
+    from app.grammar import Grammar
+    from app.ingestion.parse_dictionary import parse_dictionary_source
+    from app.ingestion.parse_grammar import compute_collisions, parse_grammar_source
+    from app.models.schemas import GrammarRule
+
+    data = Path(__file__).resolve().parents[1] / "data" / "conlang"
+    lexemes = parse_dictionary_source(data / "YopowiDictionary.csv", "yopowi")
+    rules = parse_grammar_source(data / "Yopowi.vulgar", "yopowi", "Yopowi")
+    rules += compute_collisions(rules, lexemes)
+    return Grammar([GrammarRule(rule_key=r.rule_key, lang="yopowi", kind=r.kind, concept_tags=r.concept_tags, doc=r.doc) for r in rules])
+
+
+@pytest.fixture(scope="session")
+def grammar_source(grammar):
+    from tests.fakes import StaticGrammarSource
+
+    return StaticGrammarSource(grammar)
+
+
 @pytest.fixture
 def pg_conn(pg_params):
     conn = psycopg2.connect(**pg_params)

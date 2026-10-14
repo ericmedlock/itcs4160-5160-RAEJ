@@ -33,12 +33,20 @@ CREATE TABLE IF NOT EXISTS lexeme (
     sense_count       SMALLINT NOT NULL CHECK (sense_count >= 1),
     is_polysemous_hub BOOLEAN GENERATED ALWAYS AS (sense_count >= 10) STORED,
     is_derived        BOOLEAN NOT NULL DEFAULT false,
+    source            TEXT NOT NULL DEFAULT 'vulgar'
+                      CHECK (source IN ('vulgar', 'supplement')),  -- 'supplement' = team-added word
+                                                       -- (e.g. some/these/those), not from Vulgar Lang
     source_row_hash   TEXT NOT NULL,                -- sha1 of the raw source row
     UNIQUE (lang_id, source_row_hash)
 );
 CREATE INDEX IF NOT EXISTS lexeme_spelling_idx ON lexeme (lang_id, spelling);
 CREATE INDEX IF NOT EXISTS lexeme_ipa_idx      ON lexeme (lang_id, ipa);
 CREATE INDEX IF NOT EXISTS lexeme_pos_idx      ON lexeme (lang_id, pos_code);
+
+-- Upgrade path for databases created before lexeme.source existed
+-- (CREATE TABLE IF NOT EXISTS does not add new columns). No-op on fresh DBs.
+ALTER TABLE lexeme ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'vulgar'
+    CHECK (source IN ('vulgar', 'supplement'));
 
 -- One row per English meaning (Yopowi: 4,402; kult alone has 29).
 CREATE TABLE IF NOT EXISTS sense (
@@ -76,7 +84,7 @@ CREATE TABLE IF NOT EXISTS derivation_part (
 
 -- ------------------------------------------------------------- grammar
 -- One JSONB document per rule; replaces the MongoDB grammar store.
--- Loaded into an in-memory GrammarRegistry at app startup.
+-- Read with SQL on every request (app/services/grammar_service.py); not cached in memory.
 CREATE TABLE IF NOT EXISTS grammar_rule (
     rule_id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     lang_id      SMALLINT NOT NULL REFERENCES lang(lang_id) ON DELETE CASCADE,
@@ -93,8 +101,8 @@ CREATE INDEX IF NOT EXISTS grammar_rule_tags_idx ON grammar_rule USING GIN (conc
 CREATE INDEX IF NOT EXISTS grammar_rule_doc_idx  ON grammar_rule USING GIN (doc jsonb_path_ops);
 
 -- ------------------------------------------------------------- vectors
--- One vector per SENSE, never per lexeme. Dimension must match the chosen
--- embedding model (768 is a placeholder until the model is picked).
+-- One vector per SENSE, never per lexeme. Embedding model: Nomic Embed
+-- (nomic-embed-text-v1.5, 768 dimensions), served by LM Studio.
 CREATE TABLE IF NOT EXISTS sense_embedding (
     sense_id     BIGINT NOT NULL REFERENCES sense(sense_id) ON DELETE CASCADE,
     model        TEXT NOT NULL,                     -- embedding model id
@@ -117,7 +125,8 @@ SELECT l.code            AS lang_code,
        x.pos_code,
        x.sense_count,
        x.is_polysemous_hub,
-       s.sense_id
+       s.sense_id,
+       x.source                  -- added last so CREATE OR REPLACE works on existing DBs
 FROM sense s
 JOIN lexeme x ON x.lexeme_id = s.lexeme_id
 JOIN lang   l ON l.lang_id   = x.lang_id;

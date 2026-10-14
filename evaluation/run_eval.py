@@ -14,6 +14,7 @@ from pathlib import Path
 from app.analytics import log_translation
 from app.controller.router import TranslationEngine
 from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH
+from app.grammar import SqlGrammarSource
 from app.llm.client import get_llm_client
 from app.llm.embeddings import get_embedder
 from app.registry import LanguageRegistry
@@ -101,7 +102,7 @@ def main(argv: list[str] | None = None) -> dict:
     llm = get_llm_client(args.provider)
     embedder = get_embedder()
     vector = PgVectorSearcher(connect, embedder, registry.lang_id)
-    engine = TranslationEngine(registry, llm, vector, DEFAULT_THRESHOLD)
+    engine = TranslationEngine(registry, llm, vector, DEFAULT_THRESHOLD, grammar=SqlGrammarSource(connect, args.lang_code))
     sentences = json.loads(SENTENCES.read_text())["sentences"][: args.limit]
 
     results = {"tag": args.tag, "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

@@ -1,11 +1,11 @@
-"""Phase 3: dictionary, grammar and vector services."""
+"""Phase 3: dictionary and vector services. Grammar service (runtime SQL): tests/test_grammar_service.py."""
 
 import datetime as dt
 from pathlib import Path
 
 import pytest
 
-from app.services import dictionary_service, grammar_service
+from app.services import dictionary_service
 from app.services.vector_service import query_text
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "conlang"
@@ -16,14 +16,6 @@ def test_dictionary_service_reads_registry(registry):
     assert [lx.spelling for lx, _ in dictionary_service.lookup_gloss(registry, "eat")] == ["khipkhe", "kult"]
     assert dictionary_service.lookup_gloss(registry, "devour") == []
     assert [lx.spelling for lx in dictionary_service.lookup_spelling(registry, "Kult")] == ["kult"]
-
-
-@pytest.mark.unit
-def test_grammar_service_two_query_types(registry):
-    rules = grammar_service.get_grammar_rules(registry, [["verb", "past", "1sg", "agreement"]])
-    assert [r.rule_key for r in rules] == ["VERB.PAST.1SG"]
-    morphology = grammar_service.get_morphology_info(registry, "ndikult")
-    assert any(a.spelling == "kult" and a.affixes == ["VERB.PAST.1SG"] for a in morphology.analyses)
 
 
 @pytest.mark.unit

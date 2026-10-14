@@ -1,7 +1,7 @@
 """Render grammar_rule documents as compact text for the LLM prompt.
 
 Forms are shown as "spelling /IPA/": the LLM writes spelling, the IPA is the source of truth.
-Used by the Spark Gold job (grammar_snippet) and by the GrammarRegistry at runtime.
+Used by the Spark Gold job (grammar_snippet) and by app.grammar.Grammar at request time.
 """
 
 from app.ingestion.parse_grammar import apply_orthography

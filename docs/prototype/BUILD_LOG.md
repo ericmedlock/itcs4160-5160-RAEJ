@@ -356,3 +356,85 @@ Eric stopped LM Studio; the stack stayed up.
   - UI screenshot: `docs/prototype/screenshots/translate_how_we_got_this.png` ("The dog sleeps in the house." →
     `nohisu geoche khiknawch ko`, round trip 1.00, "How we got this" open). Taken with headless Chrome from the
     live `/translate` response; the `<details>` was set open in the saved HTML because headless Chrome cannot click.
+
+## 2026-10-14 14:00 · Gate 0 · Plan and baseline
+- Type: gate
+- Evidence: `finished_prototype` @ `cbe5da1`, level with origin; 5 commits on `main` not in the branch
+  (`8d59da1 4b52283 39371cd d1c7dfd b23f194`); `git merge-tree` dry run → 8 conflicts. LM Studio at 192.168.1.57:
+  `openai/gpt-oss-20b` + `text-embedding-nomic-embed-text-v1.5` loaded (chat `pong`, embedding dim 768). Host Ollama
+  0.34.0 on 127.0.0.1:11434 with `llama3.2:3b`, `deepseek-r1:14b` only (no Qwen, no nomic-embed-text).
+  Baseline in the container: `pytest -m "unit or db or spark"` → `197 passed, 8 deselected`; `pytest -m live` → `5 passed`.
+
+## 2026-10-14 15:05 · Gate 1 · Merge main: decisions from Eric
+- Type: decision
+- Grammar: **runtime SQL only** (main's design, spec 7.10). On `main`, `grammar_service.py` was docstrings +
+  `NotImplementedError`; the four functions are now implemented as specified (`get_grammar_rules` uses GIN `@>`,
+  `get_rules_by_kind`, `get_all_rules`, `get_morphology_info`), each taking `lang` and an optional connection.
+- `init_db`: **hybrid**. Default = apply in place (idempotent, never drops; what `docker compose up` runs every time).
+  The team's drop-and-re-create is kept as `--recreate` (asks twice) and `--yes` (no prompts). Also applies
+  `gold_schema.sql` and drops the `gold` schema on re-create.
+- Schema: **accepted** main's `lexeme.source` (`vulgar` | `supplement`, default `vulgar`) + upgrade `ALTER` + view column.
+- Generated files committed on `main` (`data/bronze`, `data/silver`, `data/gold` parquet/crc, `evaluation/results/phase3.json`):
+  **untracked** (`git rm --cached`; files kept on disk; `.gitignore` wins). `data/bronze` was not in the Gate 1 prompt
+  but is the same kind of file, so it went too.
+
+## 2026-10-14 15:05 · Gate 1 · Merge main: conflicts and resolutions
+- Type: build
+- `.env.example`: prototype block kept; main's Tailscale and `.local` URLs added as commented examples.
+- `app/llm/lmstudio_adapter.py`, `docker-compose.yml`: prototype kept (already reads `LMSTUDIO_API_KEY`, the thing
+  main's TODO / compose line added). `db/analytics_schema.sql`, `db/postgres_schema.sql`: main's version.
+- `db/init_db.py`: main's file + the hybrid default (see decision). `architecture.md`: prototype's as-built text,
+  updated for runtime grammar SQL and `lexeme.source`.
+- `app/services/grammar_service.py`: main's contract, implemented.
+- `requirements.txt`: `requests` re-added (removed in Phase 3 as unused; main's `app/llm/lmstudio_cli.py` imports it).
+- `Claude outputs/` (spec, schema, PDF, ERD copies from main) merged as-is.
+
+## 2026-10-14 15:05 · Gate 1 · Divergence: grammar read per request, not held in memory
+- Type: divergence (from build plan Phase 3 "GrammarRegistry ... loaded once in the FastAPI lifespan")
+- What changed: `GrammarRegistry` removed from `LanguageRegistry`. New `app/grammar.py`: `Grammar` (an index over one
+  request's rules: forms by IPA and spelling, collisions, rendering; a value, not a cache) and `SqlGrammarSource`
+  (`rules_for(tag_groups)` = `get_grammar_rules` per group; `grammar()` = `get_all_rules`). The router reads the grammar
+  once per request; the English→target prompt uses `get_grammar_rules` per concept-tag group. The lexicon stays in memory.
+- Selection semantics checked before switching: the prototype selected rules whose tags are *inside* a group; main's
+  `@>` selects rules whose tags *contain* the group. Every group the English parser can emit is exactly one rule's tag
+  set, so the two agree; measured on all 40 reference sentences → `40 sentences, 0 differ`. A db test keeps this true
+  (`test_sql_source_selects_the_same_rules_as_the_static_source`).
+- Startup check kept: the registry still refuses to start on an empty or mismatched database; grammar rules are counted
+  with `SELECT count(*)` instead of being loaded.
+- New behaviour proven: `test_grammar_change_is_visible_without_restart` edits TYPOLOGY in Postgres and the next
+  request's prompt contains the change.
+- Why `get_all_rules` and not `get_morphology_info` for the target-language parser: the parser reads *spelled* words,
+  and `get_morphology_info` takes an IPA segment; spelling → IPA is ambiguous (pitfall 7), so the parser needs every
+  form in both spellings. `get_morphology_info` is implemented and tested for the team.
+- Tests: unit tests keep running without a database through `tests/fakes.py::StaticGrammarSource` (built from the
+  `.vulgar` file); the SQL path is covered by `db` and `e2e` tests. Fewer tests moved to `db` than estimated in the
+  Gate 1 question (estimate ~40; actual: 0 moved, 11 new `db` tests).
+
+## 2026-10-14 15:05 · Gate 1 · Problems
+- Type: problem
+- Two of my new tests were wrong, not the code: (1) "ordered by kind, then rule_key" compared with Python's sort;
+  Postgres collates `COLLISION.ᵐba` before `COLLISION.na`, Python after. Now compared with the DB order per kind.
+  (2) I used `ⁿdi` as an affix form without a collision, but it is one (`ndi` = 'his' / 'thing'); now `ⁿd` (none) and
+  `ⁿdi` (collision) are both asserted.
+- Main's new tests had no pytest markers, so the documented `pytest -m "unit or db or spark"` silently skipped 20 of
+  them. Added `unit` (19) and `live` (1, the opt-in LM Studio CLI test; its `RAEJ_LIVE_LMSTUDIO=1` skip kept).
+- Main's `test_init_db.py` only ran with `RAEJ_TEST_DSN` set and dropped tables in whatever database that pointed at.
+  It now creates and drops its own throwaway database. Assertions kept; the three re-create tests pass
+  `recreate=True` (same meaning as main's default); `test_non_interactive_without_yes_stops` renamed
+  `test_recreate_non_interactive_without_yes_stops`. Added 4 tests for the in-place default and the CLI.
+- `docker compose run app ...` without `--no-deps` re-runs `ingest`, which rewrote `data/silver/*.parquet` mid-merge;
+  `git rm --cached` then needed `-f` (index only, files kept).
+- Follow-up for the team: put a marker on every new test, or it disappears from the marker-based runs.
+
+## 2026-10-14 15:08 · Gate 1 · Gate
+- Type: gate
+- Evidence (all in the container):
+  - New tests red first: `ModuleNotFoundError: No module named 'app.grammar'`, `module 'db.init_db' has no attribute
+    'NEW_TABLES'` / `'confirm_recreate'`, `assert not hasattr(registry, "grammar")` failed.
+  - `pytest -m "unit or db or spark"` → `242 passed, 9 deselected in 79.50s`; no unmarked tests left
+    (`-m "not (unit or db or spark or live or e2e)"` → `no tests collected (251 deselected)`).
+  - `docker compose up -d --build` → ingest `Database initialized (applied in place; pos seeded, 12 rows)`, exit 0;
+    `/health` HTTP 200, all ok (lexeme 3015, sense 4402, grammar_rule 68, embeddings 4402).
+  - `pytest -m "live or e2e"` → `10 passed, 1 skipped`; the skipped one with `RAEJ_LIVE_LMSTUDIO=1` → `1 passed`.
+  - Fresh database: `python -m db.init_db` twice on a new empty database → both `exit 0`; 17 tables (public + gold),
+    `vector` 0.8.7, `lexeme.source` present. Database dropped afterwards.

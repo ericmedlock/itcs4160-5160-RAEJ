@@ -63,7 +63,8 @@ alone: `python -m app.ingestion.run_ingestion` (same arguments).
 
 ## Data model
 
-Core tables (`db/postgres_schema.sql`): `lang`, `pos`, `lexeme` (one row per dictionary entry; homographs are kept),
+Core tables (`db/postgres_schema.sql`): `lang`, `pos`, `lexeme` (one row per dictionary entry; homographs are kept;
+`source` = `vulgar` for the export or `supplement` for team-added words),
 `sense` (one row per English meaning), `derivation` + `derivation_part` (how words were built), `grammar_rule`
 (JSONB, one document per rule), `sense_embedding` (one vector per sense per model). Gold tables:
 `db/gold_schema.sql`. Analytics star schema: `db/analytics_schema.sql` (`fact_translation` + `dim_model`,
@@ -88,14 +89,17 @@ flowchart TD
   OUT --> LOG[(fact_translation)]
 ```
 
-**At startup** (`app/main.py` lifespan → `app/state.py`), the `LanguageRegistry` (`app/registry.py`) loads the whole
-lexicon and grammar into memory:
+**At startup** (`app/main.py` lifespan → `app/state.py`), the `LanguageRegistry` (`app/registry.py`) loads the
+**lexicon** into memory: `by_gloss` (most specific word first), `by_spelling`, `by_ipa`, multi-word entries, stems.
+It refuses to start if the database is empty or its counts (lexemes, senses, and a SQL count of grammar rules) differ
+from the last ingest.
 
-- **Lexicon:** `by_gloss` (most specific word first), `by_spelling`, `by_ipa`, multi-word entries, stems.
-- **Grammar:** `rules`, `by_tag`, `by_form` (IPA *and* spelled forms), `collisions`, and `render_prompt`.
-
-The registry refuses to start if the database is empty or its counts differ from the last ingest. Only semantic
-search goes to the database for each request.
+**Grammar is read from Postgres on every request** (team decision on `main`, merged in Gate 1;
+`app/services/grammar_service.py`). `app/grammar.py`'s `SqlGrammarSource` calls `get_grammar_rules(tags, lang)`
+(GIN `concept_tags @>`) once per concept-tag group for the English → target prompt, and `get_all_rules(lang)` once per
+request to index affix forms (IPA *and* spelled), collisions and the orthography for the target-language parser.
+Nothing is kept between requests, so a re-ingest is visible without a restart. Semantic search also goes to the
+database per request.
 
 **English → target:**
 1. The parser emits lookup items and **concept-tag groups**, e.g. `["verb","past","1sg","agreement"]`. A grammar
@@ -149,5 +153,7 @@ Errors: 400 bad input, 422 no dictionary words, 502 unusable model output, 503 L
 | LLM backends | Ollama / LM Studio / OpenAI | LM Studio (tested), OpenAI (kept, untested) | Ollama removed by the team |
 | Vector store | LangChain `PGVector` tables | own `sense_embedding` table + SQL (Q5 pattern) | real foreign keys to `sense`; one vector per sense |
 | Foreign parser | LLM-based | rule-based affix analysis + LLM picks the reading | the grammar is regular; analyses are checkable and feed the validity metric |
+| Grammar at runtime | (scaffold: in-memory registry) | SQL per request via `grammar_service` | team decision on `main`: always the latest ingest; the LLM dominates latency |
+| `init_db` | applies schema | applies in place by default; `--recreate` / `--yes` drop and re-create | compose runs it on every `up`; the team's drop-and-re-create kept as opt-in |
 | Python | 3.12 planned | 3.14 | everything (incl. PySpark 4.2, spaCy 3.8) verified on 3.14 |
 | Java | OpenJDK 17 planned | OpenJDK 21 | Debian trixie slim images have no 17 |

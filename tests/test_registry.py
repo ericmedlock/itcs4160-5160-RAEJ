@@ -1,4 +1,8 @@
-"""Phase 3: in-memory LanguageRegistry (lexicon + grammar)."""
+"""In-memory LanguageRegistry (lexicon only) and the per-request Grammar value.
+
+Gate 1: grammar is no longer held in memory between requests; it is read from Postgres per request
+(tests/test_grammar_service.py). The startup check still counts grammar rules, with a SQL COUNT.
+"""
 
 from pathlib import Path
 
@@ -12,6 +16,11 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "conlang"
 @pytest.mark.unit
 def test_counts(registry):
     assert registry.counts == {"lexeme": 3015, "sense": 4402, "grammar_rule": 68}
+
+
+@pytest.mark.unit
+def test_registry_holds_no_grammar(registry):
+    assert not hasattr(registry, "grammar")
 
 
 @pytest.mark.unit
@@ -30,38 +39,38 @@ def test_by_spelling_ipa_and_multiword(registry):
 
 
 @pytest.mark.unit
-def test_rules_for_tag_groups_is_exact(registry):
-    keys = [r.rule_key for r in registry.grammar.rules_for([["verb", "past", "1sg", "agreement"], ["typology", "word_order"]])]
+def test_rules_for_tag_groups_is_exact(grammar):
+    keys = [r.rule_key for r in grammar.rules_for([["verb", "past", "1sg", "agreement"], ["typology", "word_order"]])]
     assert keys == ["TYPOLOGY", "VERB.PAST.1SG"]
-    assert [r.rule_key for r in registry.grammar.rules_for([["noun", "plural"]])] == ["NOUN.PLURAL"]
-    assert [r.rule_key for r in registry.grammar.rules_for([["pronoun"]])] == ["PRON.SET"]
+    assert [r.rule_key for r in grammar.rules_for([["noun", "plural"]])] == ["NOUN.PLURAL"]
+    assert [r.rule_key for r in grammar.rules_for([["pronoun"]])] == ["PRON.SET"]
 
 
 @pytest.mark.unit
-def test_by_tag_and_by_form(registry):
-    assert "VERB.PAST.1SG" in registry.grammar.by_tag["past"]
-    spelled = {(f.rule_key, f.condition) for f in registry.grammar.by_form["ndi"]}
+def test_by_tag_and_by_form(grammar):
+    assert "VERB.PAST.1SG" in grammar.by_tag["past"]
+    spelled = {(f.rule_key, f.condition) for f in grammar.by_form["ndi"]}
     assert ("VERB.PAST.1SG", None) in spelled
-    assert {f.rule_key for f in registry.grammar.by_form["ⁿdi"]} >= {"VERB.PAST.1SG"}
-    assert any(f.kind == "particle" and f.rule_key == "VERB.FUTURE" for f in registry.grammar.by_form["mba"])
+    assert {f.rule_key for f in grammar.by_form["ⁿdi"]} >= {"VERB.PAST.1SG"}
+    assert any(f.kind == "particle" and f.rule_key == "VERB.FUTURE" for f in grammar.by_form["mba"])
 
 
 @pytest.mark.unit
-def test_collisions_by_spelled_form(registry):
-    assert registry.grammar.collisions["mba"].rule_key == "COLLISION.ᵐba"
-    assert registry.grammar.collisions["cha"].rule_key == "COLLISION.ʧa"
+def test_collisions_by_spelled_form(grammar):
+    assert grammar.collisions["mba"].rule_key == "COLLISION.ᵐba"
+    assert grammar.collisions["cha"].rule_key == "COLLISION.ʧa"
 
 
 @pytest.mark.unit
-def test_render_prompt_has_both_forms(registry):
-    text = registry.grammar.render_prompt([["verb", "past", "1sg", "agreement"], ["orthography", "spelling"]])
+def test_render_prompt_has_both_forms(grammar):
+    text = grammar.render_prompt([["verb", "past", "1sg", "agreement"], ["orthography", "spelling"]])
     assert "ndi- /ⁿdi-/" in text
     assert "ORTHOGRAPHY" in text
 
 
 @pytest.mark.unit
-def test_spell(registry):
-    assert registry.grammar.spell("ˈxipxe") == "khipkhe"
+def test_spell(grammar):
+    assert grammar.spell("ˈxipxe") == "khipkhe"
 
 
 @pytest.mark.unit
