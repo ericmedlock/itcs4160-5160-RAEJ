@@ -148,6 +148,9 @@ def parse(source_text: str, known_glosses: Container[str] = frozenset()) -> Engl
                     break
         if not matched:
             token = kept[i]
-            items.append(LookupItem(token.text, token.lemma_.lower(), token.pos_, (token.i,)))
+            lemma = token.lemma_.lower()
+            if lemma not in known_glosses and token.text.lower() in known_glosses:
+                lemma = token.text.lower()  # spaCy slips like specimen -> "speciman": the word as written is a gloss
+            items.append(LookupItem(token.text, lemma, token.pos_, (token.i,)))
             i += 1
     return EnglishParse(source_text, segments, items, groups)

@@ -88,3 +88,14 @@ def test_oov_probe_file(registry):
 def test_english_leak_detects_bracketed_english():
     assert english_leak("lus [drink] [water]")
     assert not english_leak("kid khipkhe ngahki")
+
+
+@pytest.mark.unit
+def test_threshold_choice_rejects_every_negative():
+    from evaluation.threshold_probe import choose_threshold
+
+    # Phase 3 method: the lowest 2-decimal cutoff above every negative's top similarity, and how many correct matches survive.
+    result = choose_threshold(correct=[0.74, 0.80, 0.85, 0.91], negatives=[0.749, 0.799, 0.70])
+    assert result == {"threshold": 0.80, "kept": 3, "correct": 4, "max_negative": 0.799}
+    assert choose_threshold(correct=[0.9], negatives=[0.8])["threshold"] == 0.81
+    assert choose_threshold(correct=[0.9], negatives=[])["threshold"] == 0.0

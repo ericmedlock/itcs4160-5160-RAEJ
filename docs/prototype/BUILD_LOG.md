@@ -497,3 +497,59 @@ Eric stopped LM Studio; the stack stayed up.
     `I eat apples.` → `kid cha-khipkhe otna-nong` · `The dog sleeps in the house.` → `nohisu geoche ko khiknawch` ·
     `We will walk to the river.` → `ni mba liws khalcho mbil` · `She ate the bread.` → `kankh hekhipkhe ngahki` ·
     `Do you see the big tree?` → `nda-lus gegch ughotte mbani` (llm 3.3–5.2 s each).
+
+## 2026-10-14 16:10 · Gate 3 · Re-ingest with Ollama embeddings
+- Type: build
+- `docker compose run --rm -e EMBEDDING_PROVIDER=ollama ingest` → bronze skipped (unchanged), silver/gold as before,
+  `embed 34.83 s {"model": "nomic-embed-text", "dim": 768, "embedded": 4402, "batches": 69}`. The LM Studio vectors stay
+  in `sense_embedding` under their own model id; nothing is mixed.
+
+## 2026-10-14 16:20 · Gate 3 · Vector threshold re-checked for Ollama's nomic-embed-text
+- Type: decision
+- Made the Phase 3 method repeatable: `python -m evaluation.threshold_probe [--embedding-provider …]` (correct-match
+  similarity for the 30 OOV synonym probes; top-1 similarity for words with no equivalent; lowest 2-decimal cutoff above
+  every negative). The Phase 3 negatives were never saved (the log names 5 of 10), so
+  `evaluation/test_sentences/threshold_negatives.json` keeps those 5 and adds 5 new ones (marked draft).
+- Results (both runs on the same probes):
+
+  | Embedding model | R@5 | correct-match sim min / median | Phase 3's 5 negatives, max | kept at 0.80 | negatives ≥ 0.80 |
+  |---|---|---|---|---|---|
+  | LM Studio `text-embedding-nomic-embed-text-v1.5` | 29/30 | 0.727 / 0.849 | 0.799 (browse) | 22/30 | skyscraper→'tower' 0.846 |
+  | Ollama `nomic-embed-text` | 29/30 | 0.710 / 0.845 | 0.794 (browse) | 22/30 | skyscraper→'tower' 0.829 |
+
+- Decision: **keep 0.80 for both**. The two builds behave the same at 0.80 (same 22 kept, same single negative let through).
+  The strict "above every negative" rule gives 0.85 / 0.83, but only because of the new near-meaning negatives
+  (skyscraper→tower, laptop→notebook), the same kind Phase 3 accepted (espresso→coffee). Eric's pre-approved per-model
+  setting was for "0.80 is wrong for Ollama"; it is not, so nothing changed. `VECTOR_SIMILARITY_THRESHOLD` still overrides.
+
+## 2026-10-14 16:45 · Gate 3 · Evaluation on Ollama (gpt-oss:20b + nomic-embed-text)
+- Type: gate evidence
+- `docker compose run --rm --no-deps -e LLM_PROVIDER=ollama -e EMBEDDING_PROVIDER=ollama app python -m
+  evaluation.run_eval --provider ollama --tag ollama_gptoss` → `evaluation/results/ollama_gptoss.json` (1107.4 s).
+
+  | ID | Metric | LM Studio (phase3, 2026-10-11) | Ollama (ollama_gptoss) |
+  |---|---|---|---|
+  | RT | Round-trip fuzzy score (retrieval on) | mean 0.911 · median 1.000 · pass 80% | mean 0.918 · median 1.000 · pass 78% |
+  | RT-F1 | Lemma-set F1 | 0.894 | 0.900 |
+  | YV | Yopowi validity | 0.983 | 0.965 |
+  | E1 | Retrieval on vs off | RT 0.911 vs 0.917 · YV 0.983 vs 0.344 · leak 2% vs 98% | RT 0.918 vs 0.916 · YV 0.965 vs 0.350 · leak 2% vs 98% |
+  | E2 | Dictionary word accuracy | 184/200 = 92.0% | 188/200 = 94.0% |
+  | R@5 | Retrieval recall, OOV probes | 29/30 | 29/30 |
+  | LAT | Round trip p50 / p95 | 3100 / 4881 ms (llm p50 1442) | 7858 / 12314 ms (llm p50 3858) |
+
+- JSON: **0 repair retries** in both runs (160 round-trip calls + 200 E2 calls each); no parse failures.
+- Latency is not a like-for-like comparison: LM Studio runs on the M4 mini (192.168.1.57), Ollama on this MacBook,
+  which also ran Docker and the eval.
+- RT below 0.80 (Ollama): the known ones (s06/s24/s38 golch fish→meat; s30 tallest) plus future-particle `mba` read
+  back as "should" (s14, s40: the mba collision), s03 walk→go (synonym), s15 progressive read as `nghaki` (the model
+  misspelled ngahki 'bread', so the back step kept it as a word). s09/s28/s35 failed on LM Studio but passed here.
+- E2: one row errored (`specimen`: NoKnownWordsError) — see the next entry; it was also wrong on LM Studio.
+
+## 2026-10-14 16:55 · Gate 3 · Problem: spaCy lemma slips hid exact dictionary matches
+- Type: problem (fixed under Eric's "small parser fixes allowed")
+- Symptom: E2 `specimen` → `NoKnownWordsError` on Ollama (on LM Studio the vector fallback guessed and the output was
+  `[specimen]`). Root cause: spaCy lemmatizes `specimen` → `speciman` (as if -men were a plural), so the exact gloss
+  lookup missed. Scan of all 3,630 single-word glosses: **25** have a spaCy lemma that is not itself a gloss (clothes→clothe,
+  politics→politic, sibling→sible, glacier→glaci, possess→posses, embed→embe, …).
+- Fix (test first): if the lemma is not a known gloss but the word as written is, look up the word as written. A known
+  lemma still wins (apples → apple). No prompt change. The final evals in Gate 6 include the fix.

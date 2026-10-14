@@ -1,0 +1,16 @@
+{
+  "status": "draft - team review required",
+  "description": "English words with no equivalent in the target-language dictionary. A good vector threshold rejects all of them. Phase 3 measured 10 such words but only logged 5 (xylophone, quantum, espresso, tuxedo, browse); the other 5 here were added in Gate 3 to rebuild a reusable set of 10.",
+  "probes": [
+    {"probe": "xylophone", "pos": "NOUN"},
+    {"probe": "quantum", "pos": "NOUN"},
+    {"probe": "espresso", "pos": "NOUN"},
+    {"probe": "tuxedo", "pos": "NOUN"},
+    {"probe": "browse", "pos": "VERB"},
+    {"probe": "skyscraper", "pos": "NOUN"},
+    {"probe": "algorithm", "pos": "NOUN"},
+    {"probe": "satellite", "pos": "NOUN"},
+    {"probe": "laptop", "pos": "NOUN"},
+    {"probe": "podcast", "pos": "NOUN"}
+  ]
+}

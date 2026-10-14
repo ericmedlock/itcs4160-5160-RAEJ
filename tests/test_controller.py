@@ -69,6 +69,16 @@ def test_multiword_gloss_is_one_item():
     assert [i.lemma for i in parse.items] == ["i", "wake up"]
 
 
+@pytest.mark.unit
+def test_surface_word_used_when_spacy_lemma_is_not_a_gloss():
+    """Gate 3: spaCy lemmatizes 'specimen' as 'speciman' (like women -> woman), so the dictionary gloss was missed."""
+    parse = english_parser.parse("specimen", known_glosses={"specimen"})
+    assert [i.lemma for i in parse.items] == ["specimen"]
+    # A known lemma still wins over the surface form, and nothing changes without a dictionary.
+    assert [i.lemma for i in english_parser.parse("apples", known_glosses={"apple", "apples"}).items] == ["apple"]
+    assert [i.lemma for i in english_parser.parse("specimen").items] == ["speciman"]
+
+
 # ----------------------------------------------------------------- unit: retrieval
 
 
