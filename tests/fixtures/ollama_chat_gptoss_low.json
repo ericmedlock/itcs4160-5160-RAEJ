@@ -1,0 +1,1 @@
+{"id":"chatcmpl-282","object":"chat.completion","created":1792005531,"model":"gpt-oss:20b","system_fingerprint":"fp_ollama","choices":[{"index":0,"message":{"role":"assistant","content":"pong","reasoning":"Just output pong."},"finish_reason":"stop"}],"usage":{"prompt_tokens":74,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens":15,"total_tokens":89}}

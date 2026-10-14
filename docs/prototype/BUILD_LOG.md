@@ -438,3 +438,62 @@ Eric stopped LM Studio; the stack stayed up.
   - `pytest -m "live or e2e"` → `10 passed, 1 skipped`; the skipped one with `RAEJ_LIVE_LMSTUDIO=1` → `1 passed`.
   - Fresh database: `python -m db.init_db` twice on a new empty database → both `exit 0`; 17 tables (public + gold),
     `vector` 0.8.7, `lexeme.source` present. Database dropped afterwards.
+
+## 2026-10-14 15:20 · Gate 2 · Decisions from Eric
+- Type: decision / divergence
+- **Override of build plan rule 7** ("do not add Ollama"): the app must support LM Studio *or* Ollama, because the
+  professor will run it herself with her own Postgres and Ollama.
+- **Ollama chat model: `gpt-oss:20b`, not Qwen** (the Gate 2 brief said Qwen; Eric chose the same model as the LM Studio
+  path, so LM Studio vs Ollama compares providers, not models). Embedding model: `nomic-embed-text`.
+- **Schema change approved:** `dim_model.provider` CHECK now allows `ollama`.
+- Answered up front for later gates (Eric away): if the 0.80 vector threshold is wrong for Ollama's embeddings, make it a
+  per-model setting with measured evidence; the professor path in Gate 6 uses Ollama for chat **and** embeddings; small
+  parser-robustness fixes (not prompt wording) are allowed if the Ollama eval shows failures; delete the top-level
+  `main.py` in Gate 5. Eric also said to assume "yes" for every gate from here.
+
+## 2026-10-14 15:35 · Gate 2 · Ollama behaviour verified
+- Type: decision
+- Host: Ollama 0.34.0 on `127.0.0.1:11434`. Containers reach it at `http://host.docker.internal:11434/v1` on Docker
+  Desktop even though it only listens on localhost (same as LM Studio in P8). On Linux, Ollama may need `OLLAMA_HOST=0.0.0.0`.
+- Embeddings first: `nomic-embed-text` via `/v1/embeddings` → **dim 768** (= `vector(768)`), host and container.
+  LangChain `OpenAIEmbeddings(check_embedding_ctx_length=True)` → `400 {'message': 'invalid input type'}`; with `False`
+  → dim 768. Same pitfall as LM Studio. Vectors differ from LM Studio's nomic build (first value 0.02682 vs 0.00693),
+  so they must never be mixed; the different model ids keep them apart.
+- Chat: `gpt-oss:20b` (20.9B, MXFP4, 13.8 GB) via `/v1/chat/completions`: message keys `content`, `reasoning`, `role`;
+  `content: 'pong'`, reasoning in the separate `reasoning` field. `reasoning_effort: "low"` accepted (15 completion
+  tokens vs 42 without). First call 19.1 s (model load), then ~1 s.
+- LangChain `ChatOpenAI(base_url=…11434/v1, reasoning_effort="low")` → POST `/v1/chat/completions` with
+  `reasoning_effort: low`, `content == 'pong'`, reasoning dropped. **The OpenAI-compatible endpoint works; no native
+  adapter written.** Recorded both raw responses as `tests/fixtures/ollama_chat_gptoss_{low,default}.json`.
+
+## 2026-10-14 15:50 · Gate 2 · Ollama provider built
+- Type: build
+- `app/llm/ollama_adapter.py`: `OllamaAdapter(LMStudioAdapter)`; the LM Studio adapter now reads its env prefix,
+  defaults and error label from class attributes, so both share one code path. Env: `OLLAMA_BASE_URL`, `OLLAMA_MODEL`
+  (`gpt-oss:20b`), `OLLAMA_REASONING_EFFORT`, `OLLAMA_API_KEY` (ignored by Ollama). `client.py` registers `ollama`.
+- `app/llm/embeddings.py`: `EMBEDDING_PROVIDER=ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`); embedders now
+  carry `provider` and `base_url`.
+- `/health` (`app/state.py`): LLM and embedding checks are provider-aware. Local servers (LM Studio, Ollama): the model
+  must be listed at `<base>/models` (Ollama's `:latest` suffix is ignored); embeddings also need vectors for that model.
+- `db/analytics_schema.sql`: named CHECK `dim_model_provider_check` allows `ollama`, plus drop/add so existing
+  databases upgrade on the next `init_db` (no data change).
+- `docker-compose.yml`: `OLLAMA_*` passed through; containers use `OLLAMA_DOCKER_BASE_URL`
+  (default `http://host.docker.internal:11434/v1`). `.env.example` documents it.
+- Re-embedding on a model change: already true by design (`sense_embedding` is keyed `(sense_id, model)`; the embed
+  job and every vector query filter on `model`). Proven by a new db test.
+- Tests first (red: `ModuleNotFoundError app.llm.ollama_adapter`, `Unknown EMBEDDING_PROVIDER: 'ollama'`, health
+  `False is True`, no `embeddings_check`, `CheckViolation` on `ollama`). `test_get_llm_client_defaults_to_lmstudio` used
+  to assert that "ollama" is rejected; it now asserts an unknown name ("klingon") is rejected (the brief asked for this).
+
+## 2026-10-14 16:00 · Gate 2 · Gate
+- Type: gate
+- Evidence (container):
+  - `pytest -m "unit or db or spark"` → `252 passed, 10 deselected` (Gate 1: 242).
+  - Stack rebuilt; `/health` HTTP 200 with `llm.provider: lmstudio`, `embeddings.provider: lmstudio`, count 4402.
+  - `pytest -m "live or e2e"` (LM Studio config) → `11 passed, 1 skipped` (the opt-in CLI test), including
+    `test_live_ollama_generate_and_embed` (Ollama `pong`, embedding dim 768).
+  - `LLM_PROVIDER=ollama EMBEDDING_PROVIDER=ollama pytest -m live` → `6 passed, 1 skipped`. Full live embed of 4,402
+    senses with Ollama; live translations (gpt-oss:20b on Ollama), all validity 1.00:
+    `I eat apples.` → `kid cha-khipkhe otna-nong` · `The dog sleeps in the house.` → `nohisu geoche ko khiknawch` ·
+    `We will walk to the river.` → `ni mba liws khalcho mbil` · `She ate the bread.` → `kankh hekhipkhe ngahki` ·
+    `Do you see the big tree?` → `nda-lus gegch ughotte mbani` (llm 3.3–5.2 s each).

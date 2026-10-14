@@ -4,10 +4,13 @@
 -- Idempotent: safe to run repeatedly.
 CREATE TABLE IF NOT EXISTS dim_model (
     model_id     SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    provider     TEXT NOT NULL CHECK (provider IN ('lmstudio','openai')),
+    provider     TEXT NOT NULL CONSTRAINT dim_model_provider_check CHECK (provider IN ('lmstudio','ollama','openai')),
     model_name   TEXT NOT NULL,                     -- 'qwen3.5-9b', 'gpt-4o-mini'
     UNIQUE (provider, model_name)
 );
+-- Upgrade path for databases created before 'ollama' was allowed (Gate 2): re-create the CHECK. No data change.
+ALTER TABLE dim_model DROP CONSTRAINT IF EXISTS dim_model_provider_check;
+ALTER TABLE dim_model ADD CONSTRAINT dim_model_provider_check CHECK (provider IN ('lmstudio','ollama','openai'));
 CREATE TABLE IF NOT EXISTS dim_prompt (
     prompt_id     SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     version       TEXT NOT NULL UNIQUE,             -- 'v1-llm-only'

@@ -71,8 +71,128 @@ def test_get_llm_client_defaults_to_lmstudio(monkeypatch):
     client = get_llm_client()
     assert isinstance(client, LMStudioAdapter)
     assert client.model == "openai/gpt-oss-20b"
-    with pytest.raises(ValueError):
-        get_llm_client("ollama")
+    with pytest.raises(ValueError, match="klingon"):
+        get_llm_client("klingon")
+
+
+@pytest.mark.unit
+def test_get_llm_client_ollama_from_env(monkeypatch):
+    from app.llm.client import get_llm_client
+    from app.llm.ollama_adapter import OllamaAdapter
+
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://ollama.test:11434/v1")
+    monkeypatch.setenv("OLLAMA_MODEL", "gpt-oss:20b")
+    client = get_llm_client()
+    assert isinstance(client, OllamaAdapter)
+    assert (client.provider, client.model, client.base_url) == ("ollama", "gpt-oss:20b", "http://ollama.test:11434/v1")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fixture", ["ollama_chat_gptoss_low.json", "ollama_chat_gptoss_default.json"])
+def test_ollama_generate_returns_only_the_final_answer_from_recorded_responses(fixture):
+    """Recorded from Ollama 0.34 /v1/chat/completions with gpt-oss:20b: the reasoning is a separate `reasoning` field."""
+    from app.llm.ollama_adapter import OllamaAdapter
+
+    body = json.loads((FIXTURES / fixture).read_text())
+    assert body["choices"][0]["message"]["reasoning"]
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json=body)
+
+    adapter = OllamaAdapter(base_url="http://ollama.test:11434/v1", model="gpt-oss:20b",
+                            http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert adapter.generate("Reply with only the word: pong") == "pong"
+    sent = json.loads(seen[0].content)
+    assert seen[0].url.path == "/v1/chat/completions"
+    assert sent["model"] == "gpt-oss:20b" and sent["reasoning_effort"] == "low"
+    assert seen[0].headers["authorization"] == "Bearer ollama"
+
+
+@pytest.mark.unit
+def test_ollama_down_error_names_ollama():
+    from app.llm.ollama_adapter import OllamaAdapter
+
+    def handler(request):
+        raise httpx.ConnectError("connection refused")
+
+    adapter = OllamaAdapter(base_url="http://ollama.test:11434/v1", model="gpt-oss:20b", max_retries=0,
+                            http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(LLMUnavailableError, match="Ollama is not reachable at http://ollama.test:11434/v1"):
+        adapter.generate("hi")
+
+
+@pytest.mark.unit
+def test_ollama_embedder_from_env(monkeypatch):
+    from app.llm.embeddings import get_embedder
+
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://ollama.test:11434/v1")
+    monkeypatch.delenv("OLLAMA_EMBED_MODEL", raising=False)
+    embedder = get_embedder("ollama")
+    assert embedder.model == "nomic-embed-text"
+    assert embedder._client.openai_api_base == "http://ollama.test:11434/v1"
+    # Ollama rejects token-id input exactly like LM Studio (400 'invalid input type'), so the length check is off.
+    assert embedder._client.check_embedding_ctx_length is False
+
+
+@pytest.mark.unit
+def test_unknown_embedding_provider():
+    from app.llm.embeddings import get_embedder
+
+    with pytest.raises(ValueError, match="klingon"):
+        get_embedder("klingon")
+
+
+def _models_endpoint(monkeypatch, ids, seen):
+    from app import state
+
+    def fake_get(url, headers=None, timeout=None):
+        seen.append((url, headers or {}))
+        return httpx.Response(200, json={"data": [{"id": i} for i in ids]}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(state.httpx, "get", fake_get)
+    return state
+
+
+@pytest.mark.unit
+def test_llm_health_check_ollama(monkeypatch):
+    seen = []
+    state = _models_endpoint(monkeypatch, ["gpt-oss:20b", "nomic-embed-text:latest"], seen)
+    llm = type("L", (), {"provider": "ollama", "model": "gpt-oss:20b", "base_url": "http://ollama.test:11434/v1"})()
+    result = state.llm_check(llm)()
+    assert result["ok"] is True and result["provider"] == "ollama"
+    assert seen[0][0] == "http://ollama.test:11434/v1/models"
+    missing = type("L", (), {"provider": "ollama", "model": "qwen3:8b", "base_url": "http://ollama.test:11434/v1"})()
+    assert state.llm_check(missing)()["ok"] is False
+
+
+@pytest.mark.unit
+def test_embedding_health_check_is_provider_aware(monkeypatch):
+    seen = []
+    state = _models_endpoint(monkeypatch, ["gpt-oss:20b", "nomic-embed-text:latest"], seen)
+    embedder = type("E", (), {"provider": "ollama", "model": "nomic-embed-text", "base_url": "http://ollama.test:11434/v1"})()
+    vector = type("V", (), {"count": lambda self: 4402})()
+    result = state.embeddings_check(embedder, vector)()
+    assert result == {"ok": True, "provider": "ollama", "model": "nomic-embed-text", "url": "http://ollama.test:11434/v1",
+                      "count": 4402, "detail": "reachable"}
+    empty = type("V", (), {"count": lambda self: 0})()
+    assert state.embeddings_check(embedder, empty)()["ok"] is False
+    gone = type("E", (), {"provider": "ollama", "model": "mxbai-embed-large", "base_url": "http://ollama.test:11434/v1"})()
+    assert state.embeddings_check(gone, vector)()["ok"] is False
+
+
+@pytest.mark.live
+def test_live_ollama_generate_and_embed():
+    """Real Ollama (OLLAMA_BASE_URL, default host.docker.internal from compose) with OLLAMA_MODEL + OLLAMA_EMBED_MODEL."""
+    from app.llm.embeddings import get_embedder
+    from app.llm.ollama_adapter import OllamaAdapter
+
+    adapter = OllamaAdapter()
+    answer = adapter.generate("Reply with only the word: pong")
+    assert answer.strip().lower().strip(".") == "pong"
+    assert len(get_embedder("ollama").embed_documents(["eat"])[0]) == 768
 
 
 @pytest.mark.live

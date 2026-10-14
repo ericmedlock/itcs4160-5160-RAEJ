@@ -17,7 +17,7 @@ from app.controller.router import TranslationEngine, TranslationOutcome
 from app.controller.translator import TEMPLATE_HASH
 from app.grammar import SqlGrammarSource
 from app.llm.client import get_llm_client
-from app.llm.embeddings import get_embedder, lmstudio_api_key
+from app.llm.embeddings import LOCAL_PROVIDERS, get_embedder, provider_api_key
 from app.registry import LanguageRegistry
 from app.services.vector_service import PgVectorSearcher
 from db.connection import connect
@@ -71,16 +71,51 @@ def database_check() -> dict:
         conn.close()
 
 
+def _same_model(a: str, b: str) -> bool:
+    """Ollama lists 'nomic-embed-text:latest' for 'nomic-embed-text'."""
+    strip = lambda name: name.removesuffix(":latest")  # noqa: E731
+    return strip(a) == strip(b)
+
+
+def _server_lists(provider: str, base_url: str, model: str) -> tuple[bool, str]:
+    """Is `model` listed by an OpenAI-compatible local server (LM Studio or Ollama) at base_url/models?"""
+    headers = {"Authorization": f"Bearer {provider_api_key(provider)}"}
+    response = httpx.get(f"{base_url.rstrip('/')}/models", headers=headers, timeout=3)
+    if response.status_code != 200:
+        return False, f"HTTP {response.status_code}"
+    models = [m["id"] for m in response.json().get("data", [])]
+    if any(_same_model(model, m) for m in models):
+        return True, "reachable"
+    return False, f"HTTP 200; {model!r} not listed"
+
+
 def llm_check(llm) -> Callable[[], dict]:
     def run() -> dict:
-        if getattr(llm, "provider", "") != "lmstudio":
-            return {"ok": bool(os.environ.get("OPENAI_API_KEY")), "model": llm.model, "detail": "OPENAI_API_KEY set" if os.environ.get("OPENAI_API_KEY") else "OPENAI_API_KEY missing"}
-        headers = {"Authorization": f"Bearer {lmstudio_api_key()}"}
-        response = httpx.get(f"{llm.base_url.rstrip('/')}/models", headers=headers, timeout=3)
-        models = [m["id"] for m in response.json().get("data", [])] if response.status_code == 200 else []
-        ok = response.status_code == 200 and llm.model in models
-        detail = "reachable" if ok else f"HTTP {response.status_code}; {llm.model!r} not listed" if response.status_code == 200 else f"HTTP {response.status_code}"
-        return {"ok": ok, "model": llm.model, "url": llm.base_url, "detail": detail}
+        provider = getattr(llm, "provider", "")
+        if provider not in LOCAL_PROVIDERS:
+            key = bool(os.environ.get("OPENAI_API_KEY"))
+            return {"ok": key, "provider": provider, "model": llm.model, "detail": "OPENAI_API_KEY set" if key else "OPENAI_API_KEY missing"}
+        ok, detail = _server_lists(provider, llm.base_url, llm.model)
+        return {"ok": ok, "provider": provider, "model": llm.model, "url": llm.base_url, "detail": detail}
+
+    return run
+
+
+def embeddings_check(embedder, vector) -> Callable[[], dict]:
+    """Vectors for the configured embedding model exist, and (local servers) that model is being served."""
+
+    def run() -> dict:
+        provider = getattr(embedder, "provider", "")
+        count = vector.count()
+        result = {"ok": count > 0, "provider": provider, "model": embedder.model}
+        if provider in LOCAL_PROVIDERS:
+            served, detail = _server_lists(provider, embedder.base_url, embedder.model)
+            result.update(ok=count > 0 and served, url=embedder.base_url, count=count, detail=detail)
+        else:
+            result["count"] = count
+        if not count:
+            result["detail"] = f"no {embedder.model} embeddings; run the ingest pipeline with this EMBEDDING_PROVIDER"
+        return result
 
     return run
 
@@ -113,7 +148,7 @@ def build_state() -> AppState:
         "database": _check(database_check),
         "registry": _check(lambda: {"ok": True, "lang": registry.code, "counts": registry.counts}),
         "llm": _check(llm_check(llm)),
-        "embeddings": _check(lambda: {"ok": (n := vector.count()) > 0, "model": embedder.model, "count": n}),
+        "embeddings": _check(embeddings_check(embedder, vector)),
     }
     log.info("RAEJ ready: %s %s, %d embeddings, LLM %s", code, registry.counts, embedded, llm.model)
     return AppState(registry, engine, checks, make_logger(registry, llm, connect))

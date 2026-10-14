@@ -1,8 +1,9 @@
 # docker-compose.yml
 #
 # Stack: Postgres 16 + pgvector, a one-shot ingest job, and the FastAPI app.
-# LM Studio is NOT a container: by default it runs on the host and is reached at
-# http://host.docker.internal:1234/v1 (override with LMSTUDIO_DOCKER_BASE_URL in .env).
+# LM Studio / Ollama are NOT containers: by default they run on the host and are reached at
+# http://host.docker.internal:1234/v1 and :11434/v1 (override with LMSTUDIO_DOCKER_BASE_URL /
+# OLLAMA_DOCKER_BASE_URL in .env).
 #
 # Usage:
 #   cp .env.example .env        # then edit the passwords
@@ -25,6 +26,13 @@ x-app-env: &app-env
   LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-openai/gpt-oss-20b}
   LMSTUDIO_EMBED_MODEL: ${LMSTUDIO_EMBED_MODEL:-text-embedding-nomic-embed-text-v1.5}
   LMSTUDIO_REASONING_EFFORT: ${LMSTUDIO_REASONING_EFFORT:-low}
+  # Ollama (LLM_PROVIDER=ollama and/or EMBEDDING_PROVIDER=ollama). Same localhost rule as LM Studio:
+  # containers read OLLAMA_DOCKER_BASE_URL, default = Ollama on this machine.
+  OLLAMA_BASE_URL: ${OLLAMA_DOCKER_BASE_URL:-http://host.docker.internal:11434/v1}
+  OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-gpt-oss:20b}
+  OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+  OLLAMA_REASONING_EFFORT: ${OLLAMA_REASONING_EFFORT:-low}
   LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-lmstudio}
   EMBEDDING_DIM: ${EMBEDDING_DIM:-768}

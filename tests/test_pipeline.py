@@ -245,6 +245,38 @@ def test_embed_job_is_idempotent_and_detects_changes(pipeline_report, pg_params,
 
 @pytest.mark.db
 @pytest.mark.spark
+def test_switching_embedding_model_re_embeds_and_never_mixes(pipeline_report, pg_params, pg_conn):
+    """Gate 2: vectors are keyed by (sense_id, model). A new model gets its own full set; search reads only its own."""
+    from app.pipeline.embed import embed_missing
+    from app.services.vector_service import PgVectorSearcher
+
+    model_b = type("FakeB", (FakeEmbedder,), {"model": "fake-embed-b"})()  # same vectors as fake-embed, other model id
+    with pg_conn.cursor() as cur:
+        cur.execute("DELETE FROM sense_embedding WHERE model = 'fake-embed-b'")
+    pg_conn.commit()
+    assert embed_missing("yopowi", model_b, conn_params=pg_params)["embedded"] == 4402
+    assert embed_missing("yopowi", model_b, conn_params=pg_params)["embedded"] == 0
+    assert _one(pg_conn, "SELECT count(*) FROM sense_embedding WHERE model='fake-embed'") == 4402
+    assert _one(pg_conn, "SELECT count(*) FROM sense_embedding WHERE model='fake-embed-b'") == 4402
+
+    with pg_conn.cursor() as cur:  # drop one sense for model B only; model A still has an identical vector for it
+        cur.execute("""DELETE FROM sense_embedding WHERE model = 'fake-embed-b'
+                       AND sense_id = (SELECT min(sense_id) FROM gold.sense_doc) RETURNING sense_id""")
+        sense_id = cur.fetchone()[0]
+        cur.execute("SELECT embed_text, lang_id FROM gold.sense_doc WHERE sense_id = %s", (sense_id,))
+        text, lang_id = cur.fetchone()
+    pg_conn.commit()
+    connect = lambda: psycopg2.connect(**pg_params)  # noqa: E731
+    searcher_b = PgVectorSearcher(connect, model_b, lang_id)
+    assert searcher_b.count() == 4401
+    assert sense_id not in {h.sense_id for h in searcher_b.search(text, top=50)}
+    top_a = PgVectorSearcher(connect, FakeEmbedder(), lang_id).search(text, top=1)[0]
+    assert top_a.sense_id == sense_id and top_a.similarity > 0.999
+    assert embed_missing("yopowi", model_b, conn_params=pg_params)["embedded"] == 1  # the gap is filled on the next run
+
+
+@pytest.mark.db
+@pytest.mark.spark
 def test_embed_rejects_wrong_dimension(pipeline_report, pg_params):
     from app.pipeline.embed import embed_missing
 

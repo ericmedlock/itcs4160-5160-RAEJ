@@ -210,3 +210,21 @@ def test_cli_default_and_yes(throwaway_params, monkeypatch, conn):
     assert idb.main(["--yes"]) == 0
     monkeypatch.setattr("sys.stdin.isatty", lambda: False)
     assert idb.main(["--recreate"]) == 1
+
+
+@db
+def test_dim_model_accepts_ollama_and_old_databases_upgrade(conn):
+    """Gate 2 schema change (approved by Eric): provider CHECK allows 'ollama'; existing databases upgrade in place."""
+    assert idb.init_db(conn, input_fn=_no_prompt, interactive=False) == 0
+    with conn.cursor() as cur:  # simulate a database created before the change
+        cur.execute("ALTER TABLE dim_model DROP CONSTRAINT dim_model_provider_check")
+        cur.execute("ALTER TABLE dim_model ADD CONSTRAINT dim_model_provider_check CHECK (provider IN ('lmstudio','openai'))")
+    conn.commit()
+    assert idb.init_db(conn, input_fn=_no_prompt, interactive=False) == 0
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO dim_model (provider, model_name) VALUES ('ollama', 'gpt-oss:20b')")
+        cur.execute("SAVEPOINT bad")
+        with pytest.raises(psycopg2.errors.CheckViolation):
+            cur.execute("INSERT INTO dim_model (provider, model_name) VALUES ('bogus', 'x')")
+        cur.execute("ROLLBACK TO SAVEPOINT bad")
+    conn.commit()

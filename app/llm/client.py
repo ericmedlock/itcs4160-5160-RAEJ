@@ -1,7 +1,7 @@
 """
 LLM client factory.
 
-Reads the LLM_PROVIDER env var (lmstudio | openai) and returns
+Reads the LLM_PROVIDER env var (lmstudio | ollama | openai) and returns
 the matching adapter. This is the single entry point every other
 component (app.controller.foreign_parser, app.controller.translator,
 grammar concept identification) should use to obtain an LLMClient —
@@ -13,10 +13,12 @@ import os
 
 from app.llm.base import LLMClient
 from app.llm.lmstudio_adapter import LMStudioAdapter
+from app.llm.ollama_adapter import OllamaAdapter
 from app.llm.openai_adapter import OpenAIAdapter
 
 _PROVIDERS = {
     "lmstudio": LMStudioAdapter,
+    "ollama": OllamaAdapter,
     "openai": OpenAIAdapter,
 }
 
@@ -25,7 +27,7 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
     """Return the LLMClient adapter for the configured (or given) provider.
 
     Args:
-        provider: one of "lmstudio", "openai". Defaults to the
+        provider: one of "lmstudio", "ollama", "openai". Defaults to the
             LLM_PROVIDER env var.
 
     Raises:
