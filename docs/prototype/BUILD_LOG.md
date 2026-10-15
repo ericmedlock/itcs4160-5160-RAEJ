@@ -608,3 +608,77 @@ Eric stopped LM Studio; the stack stayed up.
 - Type: gate
 - `pytest -m "unit or db or spark"` → `258 passed, 10 deselected`; stack restarted, `/health` HTTP 200;
   `pytest -m "live or e2e"` → `11 passed, 1 skipped` (opt-in CLI live test).
+
+## 2026-10-14 18:30 · Gate 6 · Final handoff from a clean state (LM Studio)
+- Type: gate
+- LM Studio on the M4 mini (192.168.1.57:1234), `LLM_PROVIDER=lmstudio`, `EMBEDDING_PROVIDER=lmstudio`.
+- Steps 1–2: `docker compose down -v` → `docker compose up -d --build` → `ingest Exited (0)`, app healthy. Ingest:
+  silver lexeme 3015 / sense 4402 / grammar_rule 68; gold sense_doc 4402, gloss_lookup 4380; embed
+  `text-embedding-nomic-embed-text-v1.5` 4402 in 41.4 s; total 50.4 s.
+- Step 3: `/health` HTTP 200, all checks ok (llm and embeddings `lmstudio` at `http://192.168.1.57:1234/v1`, count 4402).
+- Step 4: `pytest -m "unit or db or spark"` → `258 passed, 10 deselected in 81.83s`.
+- Step 5: `pytest -m "live or e2e"` → `11 passed, 1 skipped, 256 deselected in 123.93s` (skip = opt-in CLI test).
+- Step 7, live API (HTTP 200 each):
+  - EN→YO "The child eats the bread." → `ne ge-khipkhe ngahki`
+  - YO→EN "kid ndikhipkhe golch" → "I ate meat."
+  - round trip "We will walk to the river." → `ni mba liws khalcho mbil` → "We will walk to the river.", score 1.0
+- Step 8: UI screenshot re-taken (`screenshots/translate_how_we_got_this.png`: "nohisu ge-oche ko khiknawch", round
+  trip 1.00).
+- Step 6: `run_eval --provider lmstudio --tag final` (1631.7 s):
+
+| ID | Metric | Result |
+|---|---|---|
+| RT | Round-trip fuzzy score (retrieval on) | mean 0.871 · median 1.000 · pass rate 65% (≥0.8) · n=40 |
+| RT-F1 | Lemma-set F1 (retrieval on) | mean 0.855 |
+| YV | Yopowi validity rate (retrieval on) | mean 0.944 |
+| E1 | Retrieval on vs off | RT 0.871 vs 0.920 (Δ -0.049) · YV 0.944 vs 0.335 (Δ +0.609) · English left in [brackets] 0% vs 92% |
+| E2 | Dictionary word accuracy | 186/200 = 93.0% (seed 4160) |
+| R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |
+| LAT | End-to-end round trip | p50 11860 ms · p95 20814 ms · parse p50 3 ms · retrieve p50 0 ms · llm p50 5930 ms · back p50 5596 ms |
+
+## 2026-10-14 18:40 · Gate 6 · Problem: final LM Studio RT below Phase 3
+- Type: problem
+- RT 0.871 / pass 65% vs Phase 3 0.911 / 80%; latency about 4× higher (p50 11.9 s vs 3.1 s).
+- Checked: the prompts are the same as Phase 3 for 40/40 sentences (same rules, entries and OOV lists); 0 JSON repair
+  retries. The failing sentences are model misspellings of words that were in the prompt (`gelis`, `wooche`,
+  `hibmani`, `napye`), not missing retrieval.
+- Most likely cause: LM Studio server settings changed between runs. The model is now loaded with a 38,447-token
+  context (8,192 in Phase 3), which also explains the slower answers. The same code on Ollama scores 0.918 (Gate 3)
+  and 0.903 (below).
+- Decision: report the numbers as measured; did not change Eric's LM Studio settings.
+
+## 2026-10-15 13:50 · Gate 6 · Professor's path from scratch on Ollama
+- Type: gate
+- `LLM_PROVIDER=ollama EMBEDDING_PROVIDER=ollama` (Ollama 0.34.0 on this Mac, `gpt-oss:20b` + `nomic-embed-text`).
+- Steps 1–2: `docker compose down -v` → `docker compose up -d --build` → `ingest Exited (0)`
+  (`Database initialized (applied in place…)`, embed `nomic-embed-text` 4402 in 35.6 s, total 44.7 s); app healthy.
+- Step 3: `/health` HTTP 200: llm `{"provider":"ollama","model":"gpt-oss:20b","url":"http://host.docker.internal:11434/v1"}`,
+  embeddings ollama `nomic-embed-text` count 4402, all ok.
+- Step 7, live API (HTTP 200 each, same outputs as LM Studio):
+  - EN→YO "The child eats the bread." → `ne ge-khipkhe ngahki` (5948 ms, first request after start)
+  - YO→EN "kid ndikhipkhe golch" → "I ate meat." (1620 ms)
+  - round trip "We will walk to the river." → `ni mba liws khalcho mbil` → "We will walk to the river.", score 1.0 (2988 ms)
+- `run_eval --provider ollama --tag final_ollama` (470.0 s):
+
+| ID | Metric | Result |
+|---|---|---|
+| RT | Round-trip fuzzy score (retrieval on) | mean 0.903 · median 1.000 · pass rate 75% (≥0.8) · n=40 |
+| RT-F1 | Lemma-set F1 (retrieval on) | mean 0.879 |
+| YV | Yopowi validity rate (retrieval on) | mean 0.960 |
+| E1 | Retrieval on vs off | RT 0.903 vs 0.916 (Δ -0.013) · YV 0.960 vs 0.370 (Δ +0.590) · English left in [brackets] 0% vs 98% |
+| E2 | Dictionary word accuracy | 186/200 = 93.0% (seed 4160) |
+| R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |
+| LAT | End-to-end round trip | p50 3328 ms · p95 6000 ms · parse p50 3 ms · retrieve p50 0 ms · llm p50 1718 ms · back p50 1536 ms |
+
+- LAT depends on machine load, not on the code: the same Ollama setup measured p50 7858 ms in Gate 3 (other work
+  running on the Mac) and 3328 ms here. Compare latency only within one run.
+- Step 9: `git log --oneline` → `964e9c6` (Gate 7 doc drafts, committed by Eric), `eaf6c88 gate-5`, `a3cd9ed gate-4`,
+  `5bb9755 gate-3`, `e2f972c gate-2`, `1ec445d gate-1`, `e2e56e0 phase-4`, …
+
+## 2026-10-15 13:55 · Gate 6 · Problem: switching branches deleted the local eval results
+- Type: problem
+- `evaluation/results/*.json` are untracked on this branch (Gate 1 decision) but were committed on `eric`. Checking out
+  `eric` and then `finished_prototype` again removed them from disk (git deletes files that the old branch tracked and
+  the new one doesn't).
+- Fix: restored from the `eric` commit with `git show eric:<path> > <path>` (phase3, ollama_gptoss, final, threshold
+  files). Lesson: keep generated results out of every branch, or copy them somewhere outside the repo before switching.
