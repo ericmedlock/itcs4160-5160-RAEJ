@@ -8,34 +8,39 @@ lists them.
 
 - Translate between **English** and a **constructed language** (Yopowi) in either direction, from a dictionary and a
   grammar only (no parallel corpus). The user picks the direction; there is no language detection.
-- **Language-agnostic:** nothing names Yopowi in code. The language comes from config or CLI arguments, and every
-  row hangs off `lang.lang_id`.
-- **Runtime services:** Postgres 16 + pgvector, the Python app (FastAPI), LM Studio, and optionally the OpenAI API.
-  MongoDB and Ollama were removed.
-- **LangChain** wraps the chat and embedding models (`langchain_openai.ChatOpenAI` / `OpenAIEmbeddings`, both against
-  LM Studio's OpenAI-compatible server) and builds the prompt (`ChatPromptTemplate`).
+- **Language-agnostic:** nothing names Yopowi in code. The language comes from config or CLI arguments (or, if only
+  one is loaded, from the database), and every row hangs off `lang.lang_id`.
+- **Runtime services:** Postgres 16 + pgvector (bundled container, or your own via `docker-compose.external-db.yml`),
+  the Python app (FastAPI), and one LLM server: **LM Studio or Ollama** (both tested with `gpt-oss-20b` +
+  `nomic-embed-text`), or optionally the OpenAI API (untested). MongoDB was removed.
+- **LangChain** wraps the chat and embedding models (`langchain_openai.ChatOpenAI` / `OpenAIEmbeddings`, against the
+  OpenAI-compatible endpoint of LM Studio or Ollama) and builds the prompt (`ChatPromptTemplate`). `LLM_PROVIDER` and
+  `EMBEDDING_PROVIDER` pick the server; no code changes.
 
 ## Containers
 
 ```mermaid
 flowchart LR
+  LMS[LLM server: LM Studio :1234 or Ollama :11434<br/>gpt-oss-20b + nomic-embed-text<br/>this machine or another one]
   subgraph host[Your machine]
-    LMS[LM Studio :1234<br/>gpt-oss-20b + nomic-embed-text-v1.5]
     subgraph compose[docker compose]
-      PG[(postgres<br/>pgvector/pg16)]
+      PG[(postgres<br/>pgvector/pg16<br/>or your own)]
       ING[ingest<br/>one-shot]
       APP[app<br/>FastAPI :8000]
     end
   end
   ING -- schema + pipeline --> PG
   ING -- embeddings --> LMS
-  APP -- registry load, vector search, fact rows --> PG
+  APP -- lexicon load, grammar SQL, vector search, fact rows --> PG
   APP -- chat + query embeddings --> LMS
   PG -. healthy .-> ING -. exit 0 .-> APP
 ```
 
-Containers reach LM Studio at `http://host.docker.internal:1234/v1`. Inside a container, `localhost` is the
-container itself.
+Inside a container, `localhost` is the container itself, so the containers read separate URLs:
+`LMSTUDIO_DOCKER_BASE_URL` / `OLLAMA_DOCKER_BASE_URL` (default `http://host.docker.internal:1234/v1` / `:11434/v1`, a
+server on this machine; set a LAN address for a server on another machine) and, for an external database,
+`POSTGRES_DOCKER_HOST`. `/health` checks that the configured chat and embedding models are actually listed by the
+server.
 
 ## Data pipeline (medallion), run by the `ingest` service
 
@@ -118,8 +123,8 @@ database per request.
 
 The LLM picks a reading using the grammar.
 
-**LLM output:** gpt-oss is a reasoning model. LM Studio returns its reasoning in a separate field that LangChain
-drops. `app/llm/reasoning.py` also strips `<think>` and Harmony channel markup in case a server puts them inline.
+**LLM output:** gpt-oss is a reasoning model. LM Studio and Ollama both return its reasoning in a separate field
+that LangChain drops (verified against recorded responses from each, `tests/fixtures/`). `app/llm/reasoning.py` also strips `<think>` and Harmony channel markup in case a server puts them inline.
 
 ## HTTP API
 
@@ -128,14 +133,14 @@ drops. `app/llm/reasoning.py` also strips `<think>` and Harmony channel markup i
 | `GET /` , `POST /translate` | web form and result page with a "How we got this" panel |
 | `POST /api/translate` | JSON in: `text`, `source_lang`, `target_lang`, `round_trip`. JSON out: translation, back translation, round-trip score, entries, rules used, OOV, analyses, validity, latency, timings, model |
 | `GET /health` | database, registry counts, LLM reachability, embeddings, each reported separately (503 if any fails) |
-| `GET /health/live` | liveness only (used by the container healthcheck, so LM Studio being down doesn't restart the app) |
+| `GET /health/live` | liveness only (used by the container healthcheck, so the LLM server being down doesn't restart the app) |
 | `GET /docs` | OpenAPI documentation |
 
 Errors: 400 bad input, 422 no dictionary words, 502 unusable model output, 503 LLM unreachable.
 
 ## Evaluation
 
-`python -m evaluation.run_eval --provider lmstudio --tag <name>` runs these metrics over
+`python -m evaluation.run_eval --provider lmstudio|ollama --tag <name>` runs these metrics over
 `evaluation/test_sentences/` and writes `evaluation/results/<name>.json` plus `fact_translation` rows:
 
 - **RT:** round-trip fuzzy score, the primary metric.
@@ -150,7 +155,8 @@ Errors: 400 bad input, 422 no dictionary words, 502 unusable model output, 503 L
 | Area | Scaffold | As built | Why |
 |---|---|---|---|
 | Grammar store | MongoDB | Postgres `grammar_rule` JSONB | one database; small, irregular documents |
-| LLM backends | Ollama / LM Studio / OpenAI | LM Studio (tested), OpenAI (kept, untested) | Ollama removed by the team |
+| LLM backends | Ollama / LM Studio / OpenAI | LM Studio and Ollama (both tested, same gpt-oss-20b + nomic models), OpenAI (kept, untested) | Ollama was first removed by the team, then brought back so the professor can run it with her own Ollama (Gate 2); one shared OpenAI-compatible adapter |
+| Database location | bundled container | bundled, or your own Postgres + pgvector (`docker-compose.external-db.yml`) | the professor runs her own Postgres; `init_db` stops with a clear message if pgvector is missing |
 | Vector store | LangChain `PGVector` tables | own `sense_embedding` table + SQL (Q5 pattern) | real foreign keys to `sense`; one vector per sense |
 | Foreign parser | LLM-based | rule-based affix analysis + LLM picks the reading | the grammar is regular; analyses are checkable and feed the validity metric |
 | Grammar at runtime | (scaffold: in-memory registry) | SQL per request via `grammar_service` | team decision on `main`: always the latest ingest; the LLM dominates latency |
