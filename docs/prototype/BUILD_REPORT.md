@@ -1,6 +1,6 @@
 # RAEJ Reference Prototype: Build Report
 
-**Branch:** `finished_prototype` · **Built:** 2026-10-10 to 2026-10-14 · **Audience:** the team rebuilding RAEJ
+**Branch:** `finished_prototype` · **Built:** 2026-10-10 to 2026-10-15 · **Audience:** the team rebuilding RAEJ
 **Companion:** [`BUILD_LOG.md`](BUILD_LOG.md) has every event with exact commands and output. This report is the
 summary; when a number here looks surprising, the log has the evidence.
 
@@ -16,11 +16,21 @@ embeddings), and against the bundled Postgres or your own.
 
 Final evaluation (Gate 6, from a wiped database; full tables in section 7):
 
-FINAL_SUMMARY_TABLE
+| Metric | LM Studio (`final`) | Ollama (`final_ollama`) |
+|---|---|---|
+| RT round trip, mean · pass rate (≥0.8) | 0.871 · 65% | 0.903 · 75% |
+| RT median | 1.000 | 1.000 |
+| YV target-language validity | 0.944 | 0.960 |
+| E2 dictionary words | 186/200 = 93.0% | 186/200 = 93.0% |
+| R@5 out-of-dictionary probes | 29/30 | 29/30 |
+| LAT round trip p50 | 11.9 s | 3.3 s |
+
+Both runs: `gpt-oss-20b` (reasoning effort low) + nomic-embed-text, 40 reference sentences, threshold 0.80. LM Studio
+ran on the M4 mini, Ollama on the MacBook. The LM Studio run is below its own Phase 3 result; see section 7.
 
 **What works:** dictionary words are found reliably (E2 above 90%); the grammar is applied well enough that most
 sentences survive a round trip unchanged (median round-trip score 1.0); the target-language output is almost all real
-words (YV above 0.96); the LLM always returned valid JSON (no repair retries in any final run); the system degrades
+words (YV 0.94–0.96); the LLM always returned valid JSON (no repair retries in any final run); the system degrades
 clearly (503 when the LLM is down, 422 when nothing is in the dictionary, never a stack trace).
 
 **What doesn't (yet):** words with two unrelated meanings (`golch` = fish *and* meat) come back with the wrong one;
@@ -47,7 +57,8 @@ downstream can be tested until the stage before it produces real rows.
 | Gate 3 | `5bb9755` | evaluation on Ollama, `evaluation/threshold_probe.py`, lemma-slip fix in the English parser | prove the Ollama path is as good, not just that it runs |
 | Gate 4 | `a3cd9ed` | `docker-compose.external-db.yml`, pgvector check in `init_db`, `APP_PORT` | the professor runs her own Postgres |
 | Gate 5 | `eaf6c88` | cleanup: `.DS_Store`, hello-world `main.py`, no hard-coded default language | hand-off hygiene |
-| Gate 6–7 | (this) | clean-from-scratch handoff on both providers, this report, README, architecture | prove it, then document it |
+| Gate 6 | `91b902c` | clean-from-scratch handoff on both providers, final evaluation | prove it |
+| Gate 7 | (this) | this report, README, architecture | document what was proved |
 
 ## 3. Problems encountered and how they were solved
 
@@ -76,7 +87,7 @@ Time cost is the rough time lost before the fix was clear.
 | Analytics CHECK blocks Ollama | `dim_model.provider` only allowed `lmstudio`/`openai` | schema written before Ollama came back | named CHECK + drop/add upgrade (approved schema change) | 10 min | name constraints so they can be upgraded |
 | spaCy lemma slips | E2 `specimen` → "none of the words are in the dictionary" | spaCy: specimen → "speciman" (25 of 3,630 glosses affected) | if the lemma isn't a gloss but the word is, use the word | 20 min | check lemmatizer output against your own vocabulary |
 | External Postgres without pgvector | (prevented) | plain Postgres images lack pgvector | `init_db` checks first, clear message, exit 2, no changes | 15 min | fail early with the fix in the message |
-| Comparing latency across machines | Ollama round trips 2.5× slower than LM Studio | Ollama ran on the MacBook (with Docker and the eval); LM Studio on the M4 mini; the M4 mini's context was later raised to 38k | reported, not "fixed"; LAT is not comparable across runs | — | benchmark providers on the same machine with the same settings |
+| Comparing latency across machines | Gate 3: Ollama 2.5× slower than LM Studio; final runs: LM Studio 3.6× slower than Ollama | Ollama ran on the MacBook (with Docker and the eval, under varying load); LM Studio on the M4 mini, whose context was raised to 38k between runs | reported, not "fixed"; LAT is not comparable across runs | — | benchmark providers on the same machine with the same settings |
 
 ## 4. Architecture and tool changes made during the build
 
@@ -153,7 +164,55 @@ Metrics (build plan §8.6): **RT** round-trip fuzzy score (primary), **RT-F1** l
 words that are real target-language words, **E1** retrieval on vs off, **E2** accuracy on 200 dictionary words,
 **R@5** vector recall for 30 out-of-dictionary synonyms, **LAT** latency.
 
-FINAL_TABLES
+All four full runs, side by side (result files in `evaluation/results/`, not committed; tables copied into
+[`BUILD_LOG.md`](BUILD_LOG.md)):
+
+| Metric | Phase 3 · LM Studio | Gate 3 · Ollama | **Final · LM Studio** | **Final · Ollama** |
+|---|---|---|---|---|
+| RT mean · median · pass | 0.911 · 1.000 · 80% | 0.918 · 1.000 · 78% | **0.871 · 1.000 · 65%** | **0.903 · 1.000 · 75%** |
+| RT-F1 | 0.894 | 0.900 | **0.855** | **0.879** |
+| YV | 0.983 | 0.965 | **0.944** | **0.960** |
+| E1 RT on vs off | 0.911 vs 0.917 | 0.918 vs 0.916 | **0.871 vs 0.920** | **0.903 vs 0.916** |
+| E1 YV on vs off | 0.983 vs 0.344 | 0.965 vs 0.350 | **0.944 vs 0.335** | **0.960 vs 0.370** |
+| E1 English in [brackets] on vs off | 2% vs 98% | 2% vs 98% | **0% vs 92%** | **0% vs 98%** |
+| E2 | 184/200 = 92.0% | 188/200 = 94.0% | **186/200 = 93.0%** | **186/200 = 93.0%** |
+| R@5 | 29/30 | 29/30 | **29/30** | **29/30** |
+| LAT p50 · p95 | 3.1 s · 4.9 s | 7.9 s · 12.3 s | **11.9 s · 20.8 s** | **3.3 s · 6.0 s** |
+| Run time | 416 s | 1107 s | **1632 s** | **470 s** |
+
+Phase 3 and the final LM Studio run are the same code path except the Gate 1 merge (grammar read with SQL per request,
+proved identical on 40 sentences by `test_grammar_service`) and the Gate 3 lemma fix.
+
+**Final · LM Studio** (`openai/gpt-oss-20b` + `text-embedding-nomic-embed-text-v1.5`, `--tag final`), as printed by `run_eval`:
+
+| ID | Metric | Result |
+|---|---|---|
+| RT | Round-trip fuzzy score (retrieval on) | mean 0.871 · median 1.000 · pass rate 65% (≥0.8) · n=40 |
+| RT-F1 | Lemma-set F1 (retrieval on) | mean 0.855 |
+| YV | Yopowi validity rate (retrieval on) | mean 0.944 |
+| E1 | Retrieval on vs off | RT 0.871 vs 0.920 (Δ -0.049) · YV 0.944 vs 0.335 (Δ +0.609) · English left in [brackets] 0% vs 92% |
+| E2 | Dictionary word accuracy | 186/200 = 93.0% (seed 4160) |
+| R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |
+| LAT | End-to-end round trip | p50 11860 ms · p95 20814 ms · parse p50 3 ms · retrieve p50 0 ms · llm p50 5930 ms · back p50 5596 ms |
+
+**Final · Ollama** (`gpt-oss:20b` + `nomic-embed-text`, `--tag final_ollama`), as printed by `run_eval`:
+
+| ID | Metric | Result |
+|---|---|---|
+| RT | Round-trip fuzzy score (retrieval on) | mean 0.903 · median 1.000 · pass rate 75% (≥0.8) · n=40 |
+| RT-F1 | Lemma-set F1 (retrieval on) | mean 0.879 |
+| YV | Yopowi validity rate (retrieval on) | mean 0.960 |
+| E1 | Retrieval on vs off | RT 0.903 vs 0.916 (Δ -0.013) · YV 0.960 vs 0.370 (Δ +0.590) · English left in [brackets] 0% vs 98% |
+| E2 | Dictionary word accuracy | 186/200 = 93.0% (seed 4160) |
+| R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |
+| LAT | End-to-end round trip | p50 3328 ms · p95 6000 ms · parse p50 3 ms · retrieve p50 0 ms · llm p50 1718 ms · back p50 1536 ms |
+
+**Why the final LM Studio run is lower than Phase 3.** The prompts sent to the model were identical for all 40
+sentences (same entries, rules and OOV lists), and no reply needed a repair. The extra failures are the model
+misspelling words it was given (`gelis`, `wooche`, `hibmani`, `napye`). Between the two runs the LM Studio model was
+reloaded with a 38,447-token context (8,192 before), and the answers became about 4× slower, so the server settings
+changed. The same code on Ollama scored 0.918 and 0.903. The numbers are reported as measured; nobody re-tuned the
+server to get a better result. The spread between runs (0.87–0.92) is the honest error bar for 40 sentences.
 
 **Where round trip misleads.** With retrieval off, RT stays about as high as with retrieval on, yet YV falls to about
 0.35: 98% of the forward outputs keep English words in [brackets], and the back translation simply reads them. RT
@@ -167,15 +226,17 @@ while the back translation was nonsense. YV is a floor on invented words, not pr
 **Hub words.** Words with many senses (kult: 29) are shown to the LLM as the matched sense plus "(also: …, +N more)",
 and the more specific word wins ties (eat → khipkhe before kult). This works: no hub-word failures in the final runs.
 The real problem is two unrelated meanings in one word: `golch` = fish *and* meat. The back step picks "meat" (s06,
-s24, s38 in every run).
+s13, s24, s38 in both final runs).
 
 **Collisions.** `mba` is both the future particle and the word "should". Round trips of future sentences sometimes
-come back as "should" (s13 on LM Studio in Phase 3, s14 and s40 on Ollama in Gate 3). The parser flags these as
+come back as "should" (s13 on LM Studio in Phase 3, s14 and s40 on Ollama in Gate 3, s14 on
+LM Studio and s40 on Ollama in the final runs). The parser flags these as
 AMBIGUOUS, as designed; the LLM still has to guess.
 
 **Providers.** The same model on LM Studio and Ollama gives the same quality within noise (RT, YV, E2 within a few
 points; identical R@5). The two nomic embedding builds behave the same at the 0.80 threshold (22/30 correct matches
-kept on each). Latency differs because the servers ran on different machines (section 3, last row).
+kept on each). Latency differs because the servers ran on different machines and under different load: the same Ollama setup
+measured p50 7.9 s in Gate 3 and 3.3 s in the final run (section 3, last row).
 
 ## 8. Known limitations and open grammar questions
 

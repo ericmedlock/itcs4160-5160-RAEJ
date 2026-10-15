@@ -682,3 +682,20 @@ Eric stopped LM Studio; the stack stayed up.
   the new one doesn't).
 - Fix: restored from the `eric` commit with `git show eric:<path> > <path>` (phase3, ollama_gptoss, final, threshold
   files). Lesson: keep generated results out of every branch, or copy them somewhere outside the repo before switching.
+
+## 2026-10-15 14:10 · Gate 7 · Documentation
+- Type: docs
+- `BUILD_REPORT.md` (all 10 sections of §10.2): summary table with both final runs; section 7 with the four full runs
+  side by side (Phase 3, Gate 3 Ollama, final LM Studio, final Ollama), both `run_eval` tables, and why the final
+  LM Studio RT is lower; failing sentences updated from the final runs (golch: s06 s13 s24 s38 in both; mba → "should":
+  s14 LM Studio, s40 Ollama); latency caveat updated (Ollama p50 7.9 s in Gate 3, 3.3 s in the final run).
+- README (LM Studio or Ollama, two-URL config, own Postgres, tests, evaluation run time 7–27 min, other languages) and
+  `architecture.md` (Ollama, external DB, runtime SQL grammar, changes table) drafted earlier and committed by Eric in
+  `964e9c6`; README run time corrected here.
+- Stack returned to the default `.env` (LM Studio): `docker compose up -d` → ingest exit 0 (re-embedded 4402 for
+  `text-embedding-nomic-embed-text-v1.5` in 36.5 s; the Ollama vectors stay, keyed by model), `/health` HTTP 200 all ok.
+
+## 2026-10-15 14:15 · Gate 7 · Gate
+- Type: gate
+- `pytest -m "unit or db or spark"` → `258 passed, 10 deselected in 68.26s`.
+- Prototype complete. Not pushed.

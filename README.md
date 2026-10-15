@@ -169,8 +169,8 @@ This writes `evaluation/results/my-run.json` and adds `fact_translation` rows. M
 - **R@5**: vector recall for 30 synonyms not in the dictionary.
 - **LAT**: latency.
 
-`--limit N` and `--skip-e1 / --skip-e2 / --skip-r5` make shorter runs. A full run takes about 7 minutes on LM Studio
-(M4 mini) and about 18 minutes on Ollama on a MacBook. `python -m evaluation.threshold_probe` re-measures the vector
+`--limit N` and `--skip-e1 / --skip-e2 / --skip-r5` make shorter runs. A full run took 7–27 minutes in our runs (LM Studio on
+an M4 mini, Ollama on a MacBook); it depends mostly on the LLM server's settings and how busy the machine is. `python -m evaluation.threshold_probe` re-measures the vector
 similarity threshold (0.80) for the configured embedding model. The reference sentences and probes in
 `evaluation/test_sentences/` are drafts for the team to review.
 
