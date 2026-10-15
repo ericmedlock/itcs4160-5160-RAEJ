@@ -1,0 +1,132 @@
+{
+  "status": "gold - supplied by Eric (team), 2026-10-15",
+  "description": "25 Yopowi/English sentence pairs with known correct answers. Scored in both directions against these answers by evaluation.gold_eval.",
+  "lang": "yopowi",
+  "pairs": [
+    {
+      "id": "gs-001",
+      "yopowi": "Kid chakhipkhe ngahki.",
+      "english": "I eat bread."
+    },
+    {
+      "id": "gs-002",
+      "yopowi": "Kid ndikhipkhe ngahki.",
+      "english": "I ate the bread."
+    },
+    {
+      "id": "gs-003",
+      "yopowi": "Lus tsegakhku yald.",
+      "english": "You drink water."
+    },
+    {
+      "id": "gs-004",
+      "yopowi": "Lus tsugegch nohisu.",
+      "english": "You saw the dog."
+    },
+    {
+      "id": "gs-005",
+      "yopowi": "Kankh genang tsisk.",
+      "english": "She reads a book."
+    },
+    {
+      "id": "gs-006",
+      "yopowi": "Kankh helus nohisu kulbokhki.",
+      "english": "She gave the dog a bone."
+    },
+    {
+      "id": "gs-007",
+      "yopowi": "Ni ioche khiknawch ko.",
+      "english": "We sleep in the house."
+    },
+    {
+      "id": "gs-008",
+      "yopowi": "Ni ngekhipkhe golch.",
+      "english": "We ate fish."
+    },
+    {
+      "id": "gs-009",
+      "yopowi": "Tsi chisolle otnakhak.",
+      "english": "You all write letters."
+    },
+    {
+      "id": "gs-010",
+      "yopowi": "Tsi itkimbikhsa ughotte mbil.",
+      "english": "You all ran to the tree."
+    },
+    {
+      "id": "gs-011",
+      "yopowi": "Ho nuchteots uchte.",
+      "english": "They sing a song."
+    },
+    {
+      "id": "gs-012",
+      "yopowi": "Ho wuwo khablodi mbil.",
+      "english": "They went to the market."
+    },
+    {
+      "id": "gs-013",
+      "yopowi": "Kid mba gakhku yald.",
+      "english": "I will drink water."
+    },
+    {
+      "id": "gs-014",
+      "yopowi": "Wu mbils uchteots uchte.",
+      "english": "He is singing a song."
+    },
+    {
+      "id": "gs-015",
+      "yopowi": "Elus nohisu kulbokhki!",
+      "english": "Give the dog a bone!"
+    },
+    {
+      "id": "gs-016",
+      "yopowi": "Lus mba ndakhipkhe ngahki?",
+      "english": "Will you eat the bread?"
+    },
+    {
+      "id": "gs-017",
+      "yopowi": "Ngats gekho khiknawch ko.",
+      "english": "The cat is in the house."
+    },
+    {
+      "id": "gs-018",
+      "yopowi": "Otnanohisu nu mbani.",
+      "english": "The dogs are big."
+    },
+    {
+      "id": "gs-019",
+      "yopowi": "Al kigch gekult tsisk ndikhu.",
+      "english": "My mother has a red book."
+    },
+    {
+      "id": "gs-020",
+      "yopowi": "Nohisu kigch geu himbani.",
+      "english": "My dog is bigger."
+    },
+    {
+      "id": "gs-021",
+      "yopowi": "Khiknawch lo geu nimbani.",
+      "english": "Our house is the biggest."
+    },
+    {
+      "id": "gs-022",
+      "yopowi": "Ho wugegch ndik.",
+      "english": "They saw me."
+    },
+    {
+      "id": "gs-023",
+      "yopowi": "Kid chakimb ke kankh genang.",
+      "english": "I know that she reads."
+    },
+    {
+      "id": "gs-024",
+      "yopowi": "Nangulch geu elt.",
+      "english": "The reader is happy."
+    },
+    {
+      "id": "gs-025",
+      "yopowi": "Tsisk wechelch geu tsemb.",
+      "english": "The teacher’s book is new."
+    }
+  ]
+}

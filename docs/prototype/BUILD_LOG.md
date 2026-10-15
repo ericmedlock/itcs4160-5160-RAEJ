@@ -699,3 +699,50 @@ Eric stopped LM Studio; the stack stayed up.
 - Type: gate
 - `pytest -m "unit or db or spark"` → `258 passed, 10 deselected in 68.26s`.
 - Prototype complete. Not pushed.
+
+## 2026-10-15 17:35 · Post-handoff · Gold set and whole-context baseline (RAG at 8K vs full dictionary at 38K)
+- Type: evaluation
+- New: `evaluation/test_sentences/gold_sentences.json` (25 Yopowi/English pairs with known answers, supplied by Eric) and
+  `evaluation/gold_eval.py` (`--mode rag|full`), scored in both directions against the answers (exact after
+  lowercasing and dropping punctuation and hyphens; character similarity; word F1; YV). Tests first
+  (`tests/test_gold_eval.py`, red: `No module named 'evaluation.gold_eval'`, then `cannot import name 'english_index'`).
+  `pytest -m "unit or db or spark"` → `267 passed, 10 deselected`.
+- `full` mode = no retrieval: the whole dictionary and all 68 grammar rules in every prompt (about 28.5K–29.2K
+  tokens), same model, same JSON contract.
+- LM Studio context set from here through its REST API (`POST /api/v1/models/load`, `context_length`, `parallel 1`).
+  - RAG at 8,192: gold set EN→YO 13/25 exact, YO→EN 23/25 exact. Standard eval (`--tag final_8k`): RT 0.898 · 75%,
+    YV 0.954, E2 93.5%, LAT p50 13.0 s, against 0.871 · 65% at 38K. The bigger context is not what made LM Studio slow.
+  - Whole context at 38,447: the M4 mini ran out of GPU memory after about 6 calls (`[METAL] Command buffer execution
+    failed: Insufficient Memory`), twice, including right after a reload. Not usable there.
+  - Restored afterwards: 38,447, `parallel 4` (the settings found).
+- Moved to Ollama on the MacBook (48 GB), Eric's choice, both modes on the same machine. Context set with two model
+  variants that reuse the `gpt-oss:20b` weights (`ollama create gpt-oss-ctx8k` / `gpt-oss-ctx38k`, `PARAMETER num_ctx`).
+- Problem: first whole-context run 0/25 exact. Debugged by reading the model's reasoning:
+  - Not truncation: the model quoted the first and last dictionary lines exactly.
+  - The model could not look words up: its reasoning looped ("We have 'eat' as 'eat' maybe…") for 3,500 tokens and it
+    answered `kid [eat] [bread]`; asked only "which words mean bread, eat, I?" it invented `yik` and `i`.
+    High reasoning effort: same loop, 9,404 output tokens, empty answer.
+  - Cause: the list was target-first (`khipkhe (verb): eat`); English → target needs a lookup by English meaning.
+    With an English-first index (`eat: khipkhe`, sorted by English) the same prompt gave `kid chakhipkhe ngahki`.
+  - Trap: the first English-first index (with part-of-speech labels) was 35.9K tokens; with the grammar it went over
+    38,447 and **Ollama silently dropped the start of the prompt** (reported 19,226 prompt tokens, grammar gone).
+    Without the labels: 28.5K. Check `usage.prompt_tokens` against the expected size.
+  - Fix: `english_index()` for EN→YO; target-first dictionary kept for YO→EN.
+- Results, Ollama `gpt-oss:20b`, gold set (25 pairs per direction):
+
+| Mode · context | Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 |
+|---|---|---|---|---|---|---|
+| RAG · 8K | EN→YO | 12/25 = 48% | 0.883 | 0.850 | 0.947 | 1.7 s · 5.2 s |
+| RAG · 8K | YO→EN | 20/25 = 80% | 0.951 | 0.951 | – | 1.5 s · 2.8 s |
+| Whole context · 38K | EN→YO | 5/25 = 20% | 0.734 | 0.591 | 0.833 | 5.4 s · 124 s |
+| Whole context · 38K | YO→EN | 0/25 = 0% | 0.480 | 0.276 | – | 27 s · 137 s |
+
+- Reading: retrieval wins clearly in both directions. Whole context fails worst on YO→EN because the words are
+  inflected (`chakhipkhe` = cha- + khipkhe) and the model has to strip affixes before it can look them up; it reads
+  them as unrelated entries ("Kid chakhipkhe ngahki." → "I enjoy leisure."). The RAG pipeline's foreign parser does
+  that step in code. Prompts are 45× larger (about 29K vs 650 tokens) and much slower.
+- RAG misses on the gold set point at grammar gaps, not retrieval: copula `geu` (model writes `gewa`), possessor after
+  the noun (`nohisu kigch` = my dog; model writes `kigch nohisu`), `ndik` as object pronoun, `chakimb`/`itkimbikhsa`
+  verb forms, and `golch` (fish) read back as meat.
+- Result files (not committed): `evaluation/results/gold_rag_8k.json`, `final_8k.json`, `gold_full_38k_oom.json`,
+  `gold_full_38k.json` (LM Studio, OOM), `gold_rag_8k_ollama.json`, `gold_full_38k_ollama.json`.
