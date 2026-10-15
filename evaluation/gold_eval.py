@@ -1,14 +1,20 @@
 """Gold-set evaluation: translate the 25 known sentence pairs in both directions and score against the answers.
 
-Two modes, same model:
+Two modes, same model, same instructions (the app's own prompt templates), same settings:
   rag   the app as built: English parser + dictionary lookup + selected grammar rules (TranslationEngine).
-  full  the "whole context" baseline: no lookup; every request sends the complete dictionary and grammar.
+  full  the "whole context" baseline: no lookup; every request carries the complete dictionary and all grammar rules
+        in the template's data slots (English-first index for EN->target, target-first dictionary for target->EN).
 
-Usage: python -m evaluation.gold_eval --mode rag|full --tag <run-name> [--context N] [--limit N]
---context only records the server's loaded context length in the results; it does not change the server.
+The LLM is Ollama's native /api/chat with the settings in evaluation/gold_config.py (--client native, the default),
+or the app's configured provider (--client app). Each row is scored, logged to fact_translation under one dim_run,
+and written to evaluation/results/<tag>.json with the per-call stats.
+
+Usage: python -m evaluation.gold_eval --mode rag|full --tag <run-name> [--limit N] [--directions en_to_target ...]
+       [--no-log] [--client native|app] [--context N]
 """
 
 import argparse
+import collections
 import datetime as dt
 import json
 import os
@@ -17,11 +23,11 @@ import statistics
 import time
 from pathlib import Path
 
-from langchain_core.prompts import ChatPromptTemplate
 from rapidfuzz import fuzz
 
-from app.controller.translator import translate
+from app.controller.translator import PROMPT_VERSION, PROMPTS, TEMPLATE_HASH, translate
 from app.grammar import Grammar, SqlGrammarSource
+from app.llm.ollama_native import ContextOverflowError, ReasoningExhaustedError
 from app.registry import LanguageRegistry, resolve_lang_code
 from app.scoring import lemma_f1, normalize_for_rt, rt_score
 from evaluation.metrics import percentile
@@ -32,43 +38,7 @@ GOLD = HERE / "test_sentences" / "gold_sentences.json"
 RESULTS = HERE / "results"
 DIRECTIONS = ("en_to_target", "target_to_en")
 LABELS = {"en_to_target": "EN→YO", "target_to_en": "YO→EN"}
-
-FULL_SYSTEM_TO_TARGET = """You translate English into {lang_name}, a constructed language. You know {lang_name} ONLY from the dictionary and grammar given here.
-
-How to translate:
-1. Use only {lang_name} words from the dictionary, spelled exactly as given. Never invent words.
-2. Apply the grammar rules: follow the word order, attach prefixes and suffixes directly to the word with no hyphen or space (pick the form whose condition fits the stem), and write particles as separate words.
-3. Write {lang_name} spelling, never IPA.
-4. If an English word is not in the dictionary, keep it in [square brackets].
-5. Translate the meaning only; do not add words that are not in the source.
-
-Grammar rules:
-{grammar}
-
-Dictionary (English meaning: {lang_name} word), sorted by English; for the same meaning the more specific word comes first:
-{dictionary}
-
-Reply with ONLY one JSON object and no other text: {{"translation": "<the {lang_name} sentence>", "notes": "<one short sentence about your choices>"}}"""
-
-FULL_SYSTEM_TO_ENGLISH = """You translate {lang_name}, a constructed language, into English. You know {lang_name} ONLY from the dictionary and grammar given here.
-
-How to translate:
-1. Split each {lang_name} word into a dictionary word plus any prefixes and suffixes from the grammar rules.
-2. Use the grammar rules to recover tense, person, plural, questions and word order.
-3. Write natural English. Keep unknown words as they are.
-
-Grammar rules:
-{grammar}
-
-Dictionary ({lang_name} word (part of speech): English meanings):
-{dictionary}
-
-Reply with ONLY one JSON object and no other text: {{"translation": "<the English sentence>", "notes": "<one short sentence about your choices>"}}"""
-
-FULL_PROMPTS = {
-    "en_to_target": ChatPromptTemplate.from_messages([("system", FULL_SYSTEM_TO_TARGET), ("human", "Translate this English text into {lang_name}.\n\nEnglish: {source_text}")]),
-    "target_to_en": ChatPromptTemplate.from_messages([("system", FULL_SYSTEM_TO_ENGLISH), ("human", "Translate this {lang_name} text into English.\n\n{lang_name}: {source_text}")]),
-}
+CONTEXT_MODES = {"rag": "rag", "full": "full_context"}
 
 
 def load_gold(path: Path = GOLD) -> list[dict]:
@@ -110,9 +80,15 @@ def english_index(registry: LanguageRegistry) -> str:
 
 
 def full_context_messages(direction: str, source_text: str, lang_name: str, dictionary: str, grammar_text: str):
-    if direction not in FULL_PROMPTS:
-        raise ValueError(f"unknown direction {direction!r}")
-    return FULL_PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text, dictionary=dictionary, source_text=source_text)
+    """The app's templates (identical instructions to RAG); the whole dictionary fills the data slot."""
+    if direction == "en_to_target":
+        return PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text or "(none)", source_text=source_text,
+                                                  entries=dictionary, oov="none")
+    if direction == "target_to_en":
+        analyses = f"(no word analyses in this mode; the whole dictionary follows, as word (part of speech): meanings)\n{dictionary}"
+        return PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text or "(none)", source_text=source_text,
+                                                  analyses=analyses)
+    raise ValueError(f"unknown direction {direction!r}")
 
 
 def _ms(started: float) -> int:
@@ -120,8 +96,7 @@ def _ms(started: float) -> int:
 
 
 class FullContextTranslator:
-    """Baseline: the same LLM and JSON contract, but the whole dictionary and grammar in every prompt
-    (English-first index for English -> target, target-first dictionary for target -> English)."""
+    """Baseline: the same LLM, templates and JSON contract, but the whole dictionary and all grammar rules every time."""
 
     def __init__(self, llm, registry: LanguageRegistry, grammar: Grammar):
         self.llm, self.registry = llm, registry
@@ -142,7 +117,7 @@ class RagTranslator:
     """The app as built (TranslationEngine), one direction per call."""
 
     def __init__(self, engine):
-        self.engine = engine
+        self.engine, self.llm = engine, engine.llm
 
     def translate(self, text: str, direction: str) -> dict:
         code = self.engine.registry.code
@@ -150,6 +125,14 @@ class RagTranslator:
         outcome = self.engine.translate(text, src, tgt)
         return {"translation": outcome.translation, "attempts": outcome.attempts, "timings": outcome.timings,
                 "tokens_in": outcome.tokens_in, "tokens_out": outcome.tokens_out}
+
+
+def status_of(exc: Exception) -> str:
+    if isinstance(exc, ContextOverflowError):
+        return "CONTEXT_OVERFLOW"
+    if isinstance(exc, ReasoningExhaustedError) or isinstance(exc.__cause__, ReasoningExhaustedError):
+        return "REASONING_EXHAUSTED"
+    return "ERROR"
 
 
 def _summary(rows: list[dict], direction: str) -> dict:
@@ -165,29 +148,37 @@ def _summary(rows: list[dict], direction: str) -> dict:
     tokens = [r["tokens_in"] for r in rows if r.get("tokens_in")]
     out["tokens_in_mean"] = round(statistics.fmean(tokens)) if tokens else 0
     out["errors"] = sum(1 for r in rows if r.get("error"))
+    out["statuses"] = dict(collections.Counter(r["status"] for r in rows))
     return out
 
 
-def run_gold(translator, pairs: list[dict], registry: LanguageRegistry, grammar: Grammar, progress=None) -> dict:
-    """Both directions over all pairs. Errors are recorded (scored 0), not raised."""
+def run_gold(translator, pairs: list[dict], registry: LanguageRegistry, grammar: Grammar, progress=None, log=None,
+             directions=DIRECTIONS) -> dict:
+    """Both directions over all pairs. Errors are recorded (scored 0, with a status), not raised."""
     results = {}
-    for direction in DIRECTIONS:
+    llm_calls = getattr(getattr(translator, "llm", None), "calls", None)
+    for direction in directions:
         source_key, gold_key = ("english", "yopowi") if direction == "en_to_target" else ("yopowi", "english")
         rows = []
         for i, pair in enumerate(pairs, 1):
             row = {"id": pair["id"], "source": pair[source_key], "gold": pair[gold_key]}
+            first_call = len(llm_calls) if llm_calls is not None else 0
             try:
                 out = translator.translate(pair[source_key], direction)
                 row.update(output=out["translation"], attempts=out["attempts"], timings=out["timings"],
-                           tokens_in=out["tokens_in"], tokens_out=out["tokens_out"])
+                           tokens_in=out["tokens_in"], tokens_out=out["tokens_out"], status="OK")
             except Exception as exc:  # noqa: BLE001 - keep going, report the failure
-                row.update(output="", error=f"{type(exc).__name__}: {exc}")
+                row.update(output="", error=f"{type(exc).__name__}: {exc}", status=status_of(exc))
+            if llm_calls is not None:
+                row["calls"] = llm_calls[first_call:]
             if direction == "en_to_target":
                 row.update(target_scores(row["gold"], row["output"]))
                 row["yv"] = round(yv_rate(row["output"], registry, grammar), 4) if row["output"] else 0.0
             else:
                 row.update(english_scores(row["gold"], row["output"]))
             rows.append(row)
+            if log:
+                log(direction, row)
             if progress:
                 progress(direction, i, len(pairs), row)
         results[direction] = {"summary": _summary(rows, direction), "rows": rows}
@@ -198,6 +189,8 @@ def summary_table(results: dict) -> str:
     head = f"Gold set · mode {results['mode']} · context {results.get('context') or '?'} · {results['model']} · tag {results['tag']}"
     lines = [head, "", "| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |", "|---|---|---|---|---|---|---|---|"]
     for d in DIRECTIONS:
+        if d not in results:
+            continue
         s = results[d]["summary"]
         sim = s.get("char_mean", s.get("fuzzy_mean", 0.0))
         f1 = s.get("word_f1_mean", s.get("f1_mean", 0.0))
@@ -208,44 +201,89 @@ def summary_table(results: dict) -> str:
     return "\n".join(lines)
 
 
+def make_fact_logger(connect, registry: LanguageRegistry, llm, run_id: int, mode: str):
+    """fact_translation row per gold row; both modes share the app's prompt version (identical instructions)."""
+    from app.analytics import log_translation
+
+    def write(direction: str, row: dict) -> None:
+        conn = connect()
+        try:
+            log_translation(
+                conn, lang_id=registry.lang_id, provider=getattr(llm, "provider", "ollama"), model=llm.model,
+                prompt_version=PROMPT_VERSION, template_hash=TEMPLATE_HASH, direction=direction,
+                retrieval_enabled=mode == "rag", source_text=row["source"], output_text=row["output"] or None,
+                latency_ms=(row.get("timings") or {}).get("total_ms"), tokens_in=row.get("tokens_in"), tokens_out=row.get("tokens_out"),
+                run_id=run_id, context_mode=CONTEXT_MODES[mode], item_id=row["id"], reference_text=row["gold"],
+                exact_match=row["exact"], similarity=row.get("char", row.get("fuzzy")),
+                validity=row.get("yv") if direction == "en_to_target" else None, status=row["status"],
+            )
+        finally:
+            conn.close()
+
+    return write
+
+
 def main(argv: list[str] | None = None) -> dict:
+    from app.analytics import register_run
     from app.controller.router import TranslationEngine
     from app.llm.client import get_llm_client
     from app.llm.embeddings import get_embedder
+    from app.llm.ollama_native import OllamaNativeClient
     from app.services.vector_service import DEFAULT_THRESHOLD, PgVectorSearcher
     from db.connection import connect
+    from evaluation.gold_config import RUN_CONFIG
 
     parser = argparse.ArgumentParser(prog="python -m evaluation.gold_eval")
     parser.add_argument("--mode", choices=("rag", "full"), required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "lmstudio"))
+    parser.add_argument("--client", choices=("native", "app"), default="native",
+                        help="native: Ollama /api/chat with evaluation/gold_config.py (default); app: LLM_PROVIDER's adapter")
+    parser.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "lmstudio"), help="--client app only")
+    parser.add_argument("--context", type=int, default=None, help="--client app only: the server's context length, recorded")
     parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE"))
-    parser.add_argument("--context", type=int, default=None, help="the server's loaded context length, recorded in the results")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--directions", nargs="+", choices=DIRECTIONS, default=list(DIRECTIONS))
+    parser.add_argument("--no-log", action="store_true", help="do not write fact_translation / dim_run rows")
     args = parser.parse_args(argv)
 
     started = time.perf_counter()
     conn = connect()
     code = resolve_lang_code(conn, args.lang_code)
     registry = LanguageRegistry.load(conn, code)
-    conn.close()
     grammar_source = SqlGrammarSource(connect, code)
     grammar = grammar_source.grammar()
-    llm = get_llm_client(args.provider)
+    if args.client == "native":
+        llm = OllamaNativeClient(RUN_CONFIG)
+        context, settings = RUN_CONFIG["options"]["num_ctx"], {k: v for k, v in RUN_CONFIG.items() if k != "base_url"}
+    else:
+        llm = get_llm_client(args.provider)
+        context, settings = args.context, {"provider": args.provider}
+    settings = {**settings, "mode": args.mode, "client": args.client}
     if args.mode == "rag":
         embedder = get_embedder()
         engine = TranslationEngine(registry, llm, PgVectorSearcher(connect, embedder, registry.lang_id), DEFAULT_THRESHOLD, grammar=grammar_source)
         translator = RagTranslator(engine)
+        settings["embed_model"] = embedder.model
     else:
         translator = FullContextTranslator(llm, registry, grammar)
     pairs = load_gold()[: args.limit]
 
-    def progress(direction, i, n, row):
-        print(f"[{LABELS[direction]} {i}/{n}] {row['source']!r} -> {row['output']!r} | gold {row['gold']!r} | exact {row['exact']} {row.get('error', '')}", flush=True)
+    log = None
+    if not args.no_log:
+        run_id = register_run(conn, tag=args.tag, suite="gold", context_length=context, settings=settings)
+        log = make_fact_logger(connect, registry, llm, run_id, args.mode)
+    conn.close()
 
-    results = {"tag": args.tag, "mode": args.mode, "context": args.context, "provider": args.provider, "model": llm.model,
+    def progress(direction, i, n, row):
+        call = (row.get("calls") or [{}])[-1]
+        stats = " ".join(f"{k}={call.get(k)}" for k in ("prompt_tokens", "prompt_eval_count", "eval_count", "done_reason", "thinking_len", "content_len", "parse_ok") if k in call)
+        print(f"[{LABELS[direction]} {i}/{n}] {row['source']!r} -> {row['output']!r} | gold {row['gold']!r} | exact {row['exact']} "
+              f"| {row['status']} {stats} {row.get('error', '')}", flush=True)
+
+    results = {"tag": args.tag, "mode": args.mode, "context": context, "client": args.client, "settings": settings,
+               "provider": getattr(llm, "provider", args.provider), "model": llm.model,
                "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": code, "n_pairs": len(pairs)}
-    results.update(run_gold(translator, pairs, registry, grammar, progress))
+    results.update(run_gold(translator, pairs, registry, grammar, progress, log, directions=args.directions))
     results["seconds"] = round(time.perf_counter() - started, 1)
     results["summary_table"] = summary_table(results)
     RESULTS.mkdir(exist_ok=True)

@@ -23,6 +23,15 @@ CREATE TABLE IF NOT EXISTS dim_date (
     month        SMALLINT NOT NULL,
     iso_week     SMALLINT NOT NULL
 );
+-- One row per evaluation run (run_eval / gold_eval). App requests have no run (run_id NULL).
+CREATE TABLE IF NOT EXISTS dim_run (
+    run_id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tag            TEXT NOT NULL UNIQUE,            -- '--tag' of the run, e.g. 'gold_full_ollama'
+    suite          TEXT NOT NULL CHECK (suite IN ('standard','gold')),
+    context_length INTEGER,                         -- the model's context window for the run (num_ctx), if known
+    settings       JSONB NOT NULL DEFAULT '{}'::jsonb, -- request settings (think, temperature, seed, ...)
+    started_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 -- lang (from the core schema) is reused as the language dimension.
 CREATE TABLE IF NOT EXISTS fact_translation (
     translation_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -41,3 +50,19 @@ CREATE TABLE IF NOT EXISTS fact_translation (
     e2_accuracy       REAL,                         -- held-out word accuracy, when scored
     e3_roundtrip      REAL                          -- round-trip similarity, when scored
 );
+-- Evaluation fields (schema change approved by Eric, 2026-10-15). Nullable: app requests leave most of them empty.
+ALTER TABLE fact_translation
+    ADD COLUMN IF NOT EXISTS run_id         INTEGER REFERENCES dim_run(run_id),
+    ADD COLUMN IF NOT EXISTS context_mode   TEXT,     -- rag | no_retrieval | full_context (whole dictionary in the prompt)
+    ADD COLUMN IF NOT EXISTS item_id        TEXT,     -- test item: s01, gs-001, an E2 gloss
+    ADD COLUMN IF NOT EXISTS reference_text TEXT,     -- the known correct answer (gold set)
+    ADD COLUMN IF NOT EXISTS exact_match    BOOLEAN,  -- output = reference (normalized)
+    ADD COLUMN IF NOT EXISTS similarity     REAL,     -- output vs reference, 0..1
+    ADD COLUMN IF NOT EXISTS validity       REAL,     -- YV: share of target-language words that are real words
+    ADD COLUMN IF NOT EXISTS status         TEXT;     -- OK | ERROR | CONTEXT_OVERFLOW | REASONING_EXHAUSTED
+-- Upgrade path: rows written before context_mode existed.
+UPDATE fact_translation SET context_mode = CASE WHEN retrieval_enabled THEN 'rag' ELSE 'no_retrieval' END WHERE context_mode IS NULL;
+ALTER TABLE fact_translation DROP CONSTRAINT IF EXISTS fact_translation_context_mode_check;
+ALTER TABLE fact_translation ADD CONSTRAINT fact_translation_context_mode_check
+    CHECK (context_mode IN ('rag','no_retrieval','full_context'));
+CREATE INDEX IF NOT EXISTS fact_translation_run_idx ON fact_translation (run_id);

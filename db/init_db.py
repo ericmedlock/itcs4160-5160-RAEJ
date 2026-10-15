@@ -55,7 +55,7 @@ SCHEMA_FILES = (DB_DIR / "postgres_schema.sql", DB_DIR / "analytics_schema.sql",
 OLD_TABLES = ("dict_2_gloss", "language_glosses", "dictionary")
 
 # Current schema, listed in safe drop order (children before parents).
-ANALYTICS_TABLES = ("fact_translation", "dim_model", "dim_prompt", "dim_date")
+ANALYTICS_TABLES = ("fact_translation", "dim_run", "dim_model", "dim_prompt", "dim_date")
 CORE_TABLES = (
     "sense_embedding", "derivation_part", "derivation", "sense",
     "lexeme", "grammar_rule", "pos", "lang",

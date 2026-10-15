@@ -1,6 +1,7 @@
 """Run the evaluation suite (build plan 8.6) and write evaluation/results/<tag>.json + fact_translation rows.
 
-Usage: python -m evaluation.run_eval --provider lmstudio --tag <run-name> [--limit N] [--skip-e1] [--skip-e2] [--skip-r5]
+Usage: python -m evaluation.run_eval --provider lmstudio --tag <run-name> [--context N] [--limit N] [--skip-e1] [--skip-e2] [--skip-r5]
+Each run is one dim_run row (by tag; re-running a tag replaces its fact rows).
 """
 
 import argparse
@@ -11,7 +12,7 @@ import statistics
 import time
 from pathlib import Path
 
-from app.analytics import log_translation
+from app.analytics import log_translation, register_run
 from app.controller.router import TranslationEngine
 from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH
 from app.grammar import SqlGrammarSource
@@ -33,7 +34,7 @@ RESULTS = HERE / "results"
 STAGES = ("parse_ms", "retrieve_ms", "llm_ms", "back_ms", "total_ms")
 
 
-def _log(conn, engine, provider, row, retrieval, e2=None):
+def _log(conn, engine, provider, row, retrieval, e2=None, run_id=None):
     outcome = row.get("outcome")
     log_translation(
         conn, lang_id=engine.registry.lang_id, provider=provider, model=engine.llm.model, prompt_version=PROMPT_VERSION,
@@ -41,6 +42,8 @@ def _log(conn, engine, provider, row, retrieval, e2=None):
         source_text=row.get("english") or row.get("gloss"), output_text=row.get("forward") or row.get("output"),
         latency_ms=(row.get("timings") or {}).get("total_ms"), tokens_in=row.get("tokens_in"), tokens_out=row.get("tokens_out"),
         oov_count=len(outcome.oov) if outcome else None, e2_accuracy=e2, e3_roundtrip=row.get("rt"),
+        run_id=run_id, item_id=row.get("id") or row.get("gloss"), validity=row.get("yv"),
+        status="ERROR" if row.get("error") else "OK",
     )
 
 
@@ -94,6 +97,7 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--skip-e1", action="store_true")
     parser.add_argument("--skip-e2", action="store_true")
     parser.add_argument("--skip-r5", action="store_true")
+    parser.add_argument("--context", type=int, default=None, help="the LLM server's context length for this run, recorded in dim_run")
     args = parser.parse_args(argv)
 
     started = time.perf_counter()
@@ -105,6 +109,8 @@ def main(argv: list[str] | None = None) -> dict:
     vector = PgVectorSearcher(connect, embedder, registry.lang_id)
     engine = TranslationEngine(registry, llm, vector, DEFAULT_THRESHOLD, grammar=SqlGrammarSource(connect, args.lang_code))
     sentences = json.loads(SENTENCES.read_text())["sentences"][: args.limit]
+    run_id = register_run(conn, tag=args.tag, suite="standard", context_length=args.context,
+                          settings={"provider": args.provider, "embed_model": embedder.model, "limit": args.limit})
 
     results = {"tag": args.tag, "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                "provider": args.provider, "model": llm.model, "embed_model": embedder.model, "prompt_version": PROMPT_VERSION,
@@ -119,7 +125,7 @@ def main(argv: list[str] | None = None) -> dict:
         row = run_round_trip(engine, sentence, retrieval=True)
         on_rows.append(row)
         progress("RT on", i, len(sentences), row)
-        _log(conn, engine, args.provider, row, True)
+        _log(conn, engine, args.provider, row, True, run_id=run_id)
     results["rt"] = {"summary": summarize_rt([r["rt"] for r in on_rows], args.rt_threshold),
                      "f1_mean": round(statistics.fmean(r["f1"] for r in on_rows), 4) if on_rows else 0.0,
                      "yv_mean": round(statistics.fmean(r["yv"] for r in on_rows), 4) if on_rows else 0.0,
@@ -132,7 +138,7 @@ def main(argv: list[str] | None = None) -> dict:
             row = run_round_trip(engine, sentence, retrieval=False)
             off_rows.append(row)
             progress("RT off", i, len(sentences), row)
-            _log(conn, engine, args.provider, row, False)
+            _log(conn, engine, args.provider, row, False, run_id=run_id)
         results["e1"] = {**compare(on_rows, off_rows, args.rt_threshold), "off_rows": _strip(off_rows)}
 
     if not args.skip_e2:
@@ -152,7 +158,7 @@ def main(argv: list[str] | None = None) -> dict:
             rows.append(row)
             if i % 20 == 0 or i == len(sample):
                 print(f"[E2 {i}/{len(sample)}] correct so far {correct}", flush=True)
-            _log(conn, engine, args.provider, row, True, e2=1.0 if row["correct"] else 0.0)
+            _log(conn, engine, args.provider, row, True, e2=1.0 if row["correct"] else 0.0, run_id=run_id)
         results["e2"] = {"n": len(rows), "correct": correct, "accuracy": round(correct / len(rows), 4) if rows else 0.0,
                          "seed": args.seed, "rows": _strip(rows)}
 

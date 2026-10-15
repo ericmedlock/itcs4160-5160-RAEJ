@@ -78,29 +78,35 @@ def test_english_index_is_sorted_by_english_meaning(registry):
 
 
 @pytest.mark.unit
-def test_full_context_messages_put_the_sentence_last(registry, grammar):
-    dictionary = dictionary_text(registry)
+def test_full_context_uses_the_same_instructions_as_rag(registry, grammar):
+    """Identical instructions in both modes: the app's own templates; only the data block differs."""
+    from app.controller.translator import build_messages
+
     grammar_text = grammar.render(list(grammar.rules.values()))
-    for direction, source in (("en_to_target", "I eat bread."), ("target_to_en", "Kid chakhipkhe ngahki.")):
-        messages = full_context_messages(direction, source, registry.name, dictionary, grammar_text)
-        system, human = messages[0].content, messages[-1].content
-        assert grammar_text in system and dictionary in system  # same prefix every call (prompt cache)
-        assert source in human and dictionary not in human
+    full = full_context_messages("en_to_target", "I eat bread.", registry.name, english_index(registry), grammar_text)
+    rag = build_messages("en_to_target", "I eat bread.", registry.name, grammar_text, entries=[], oov=[])
+    assert full[0].content == rag[0].content  # same system message (instructions + grammar)
+    assert full[1].content.split("Dictionary entries")[0] == rag[1].content.split("Dictionary entries")[0]
+    assert "\nbread: ngahki\n" in full[1].content
+
+    full = full_context_messages("target_to_en", "Kid chakhipkhe ngahki.", registry.name, dictionary_text(registry), grammar_text)
+    rag = build_messages("target_to_en", "Kid chakhipkhe ngahki.", registry.name, grammar_text, analyses_text="x")
+    assert full[0].content == rag[0].content
+    assert full[1].content.split("Word analyses:")[0] == rag[1].content.split("Word analyses:")[0]
+    assert "\nngahki (noun): bread\n" in full[1].content
     with pytest.raises(ValueError):
-        full_context_messages("sideways", "x", registry.name, dictionary, grammar_text)
+        full_context_messages("sideways", "x", registry.name, "", grammar_text)
 
 
 @pytest.mark.unit
-def test_full_context_translator_sends_whole_dictionary_and_grammar(registry, grammar):
+def test_full_context_translator_sends_whole_dictionary_and_all_rules(registry, grammar):
     llm = FakeLLM([reply("kid chakhipkhe ngahki")])
     translator = FullContextTranslator(llm, registry, grammar)
     out = translator.translate("I eat bread.", "en_to_target")
     assert out["translation"] == "kid chakhipkhe ngahki" and out["attempts"] == 1
-    system = llm.prompts[0][0].content
-    assert system.count("\n") > registry.counts["sense"]
-    assert "\nbread: ngahki\n" in system  # English -> target: English-first index
-    translator.translate("Kid chakhipkhe ngahki.", "target_to_en")
-    assert "\nngahki (noun): bread\n" in llm.prompts[1][0].content  # target -> English: target-first dictionary
+    human = llm.prompts[0][1].content
+    assert human.count("\n") > registry.counts["sense"]
+    assert all(grammar.render_one(r) in llm.prompts[0][0].content for r in grammar.rules.values())
     assert "llm_ms" in out["timings"]
 
 
@@ -125,3 +131,43 @@ def test_run_gold_scores_both_directions_and_keeps_going_after_errors(registry, 
     assert to_english["summary"]["n"] == 2
     table = summary_table({"tag": "t", "mode": "full", "context": 38447, "model": "m", **results})
     assert "| EN→YO" in table and "| YO→EN" in table
+    assert to_target["rows"][0]["status"] == "OK" and to_target["rows"][1]["status"] == "ERROR"
+
+
+@pytest.mark.unit
+def test_run_gold_records_overflow_and_exhaustion_statuses_and_logs_every_row(registry, grammar):
+    from app.llm.ollama_native import ContextOverflowError, ReasoningExhaustedError
+
+    pairs = load_gold(GOLD)[:2]
+
+    class Translator:
+        calls = []
+
+        def translate(self, text, direction):
+            if direction == "target_to_en":
+                raise ReasoningExhaustedError("REASONING_EXHAUSTED: empty content")
+            raise ContextOverflowError("CONTEXT_OVERFLOW: 50000 + 4096 > 49152")
+
+    logged = []
+    results = run_gold(Translator(), pairs, registry, grammar, log=lambda direction, row: logged.append((direction, row["id"], row["status"])))
+    assert [r["status"] for r in results["en_to_target"]["rows"]] == ["CONTEXT_OVERFLOW"] * 2
+    assert [r["status"] for r in results["target_to_en"]["rows"]] == ["REASONING_EXHAUSTED"] * 2
+    assert results["en_to_target"]["summary"]["statuses"] == {"CONTEXT_OVERFLOW": 2}
+    assert logged == [("en_to_target", "gs-001", "CONTEXT_OVERFLOW"), ("en_to_target", "gs-002", "CONTEXT_OVERFLOW"),
+                      ("target_to_en", "gs-001", "REASONING_EXHAUSTED"), ("target_to_en", "gs-002", "REASONING_EXHAUSTED")]
+
+
+@pytest.mark.unit
+def test_run_gold_keeps_per_call_stats_from_the_llm(registry, grammar):
+    pairs = load_gold(GOLD)[:1]
+
+    class Translator:
+        def __init__(self):
+            self.llm = type("L", (), {"calls": []})()
+
+        def translate(self, text, direction):
+            self.llm.calls.append({"prompt_tokens": 7, "status": "OK"})
+            return {"translation": "x", "attempts": 1, "timings": {"total_ms": 1}, "tokens_in": 7, "tokens_out": 1}
+
+    results = run_gold(Translator(), pairs, registry, grammar)
+    assert results["en_to_target"]["rows"][0]["calls"] == [{"prompt_tokens": 7, "status": "OK"}]

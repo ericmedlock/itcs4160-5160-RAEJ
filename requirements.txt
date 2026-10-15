@@ -14,3 +14,4 @@ pyarrow
 rapidfuzz
 httpx
 requests
+tiktoken

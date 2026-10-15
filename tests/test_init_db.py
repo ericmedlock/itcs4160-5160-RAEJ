@@ -230,6 +230,43 @@ def test_dim_model_accepts_ollama_and_old_databases_upgrade(conn):
     conn.commit()
 
 
+EVAL_COLUMNS = ("run_id", "context_mode", "item_id", "reference_text", "exact_match", "similarity", "validity", "status")
+
+
+@db
+def test_eval_run_columns_and_old_fact_rows_upgrade(conn):
+    """Schema change (approved by Eric, 2026-10-15): dim_run + per-row evaluation columns; old rows get context_mode."""
+    assert idb.init_db(conn, input_fn=_no_prompt, interactive=False) == 0
+    with conn.cursor() as cur:  # simulate a database created before the change, with one RAG and one no-retrieval row
+        cur.execute("ALTER TABLE fact_translation " + ", ".join(f"DROP COLUMN {c}" for c in EVAL_COLUMNS))
+        cur.execute("DROP TABLE dim_run")
+        cur.execute("INSERT INTO lang (code, name) VALUES ('xx', 'X') RETURNING lang_id")
+        lang_id = cur.fetchone()[0]
+        cur.execute("INSERT INTO dim_model (provider, model_name) VALUES ('ollama', 'm') RETURNING model_id")
+        model_id = cur.fetchone()[0]
+        cur.execute("INSERT INTO dim_prompt (version, template_hash) VALUES ('v1', 'h') RETURNING prompt_id")
+        prompt_id = cur.fetchone()[0]
+        cur.execute("INSERT INTO dim_date VALUES (20261015, '2026-10-15', 2026, 10, 42)")
+        for on in (True, False):
+            cur.execute("""INSERT INTO fact_translation (date_key, lang_id, model_id, prompt_id, direction, retrieval_enabled, source_text)
+                           VALUES (20261015, %s, %s, %s, 'en_to_target', %s, 'x')""", (lang_id, model_id, prompt_id, on))
+    conn.commit()
+    assert idb.init_db(conn, input_fn=_no_prompt, interactive=False) == 0
+    with conn.cursor() as cur:
+        cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'fact_translation'")
+        assert set(EVAL_COLUMNS) <= {r[0] for r in cur.fetchall()}
+        cur.execute("SELECT retrieval_enabled, context_mode FROM fact_translation ORDER BY retrieval_enabled")
+        assert cur.fetchall() == [(False, "no_retrieval"), (True, "rag")]
+        cur.execute("INSERT INTO dim_run (tag, suite, context_length) VALUES ('t', 'gold', 49152) RETURNING run_id")
+        assert cur.fetchone()[0]
+        cur.execute("SAVEPOINT bad")
+        with pytest.raises(psycopg2.errors.CheckViolation):
+            cur.execute("UPDATE fact_translation SET context_mode = 'bogus'")
+        cur.execute("ROLLBACK TO SAVEPOINT bad")
+    conn.commit()
+    assert "dim_run" in idb.ANALYTICS_TABLES
+
+
 # ---------------------------------------------------------------- Gate 4: external Postgres without pgvector
 class _NoVectorCursor:
     """Stands in for a Postgres server that has no pgvector package (only pg_available_extensions is consulted)."""
