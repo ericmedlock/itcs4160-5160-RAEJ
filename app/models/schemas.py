@@ -23,11 +23,18 @@ class DictionaryEntry(BaseModel):
 class GrammarRule(BaseModel):
     """A single grammar rule or morphology record, as stored in the Grammar DB (Postgres JSONB)."""
 
-    id: str
-    language: str
+    # id: str
+    # language: str
+    # concept_tags: list[str]
+    # description: str
+    # # TODO: shape this further once real grammar source material is ingested
+    rule_id: int | None = None
+    lang_id : int | None = None
+    rule_key: str
+    kind: str
     concept_tags: list[str]
-    description: str
-    # TODO: shape this further once real grammar source material is ingested
+    doc: dict[str, object]
+    source_hash: str
 
 
 class ParsedSegment(BaseModel):
@@ -54,3 +61,57 @@ class TranslationResult(BaseModel):
     direction: str
     is_fallback: bool = False
     fallback_reason: str | None = None
+
+class Lexeme(BaseModel):
+    lexeme_id: int | None = None
+    lang_id: int | None = None
+    spelling: str
+    ipa: str
+    pos_code: str
+    raw_english: str
+    sense_count: int
+    is_polysemous_hub: bool | None = None
+    is_derived: bool = False
+    source: str = "vulgar"
+    source_row_hash: str
+
+class Sense(BaseModel):
+    sense_id: int | None = None
+    lexeme_id: int | None = None
+    sense_order: int
+    gloss: str
+    gloss_norm: str
+    qualifier: str | None = None
+
+class SenseRecord(BaseModel):
+    sense_order: int
+    gloss: str
+    gloss_norm: str
+    qualifier: str | None = None
+
+
+class LexemeRecord(BaseModel):
+    lang_code: str
+    spelling: str
+    ipa: str
+    pos_code: str
+    raw_english: str
+    sense_count: int
+    source: str = "vulgar"
+    source_row_hash: str
+    senses: list[SenseRecord]
+
+class Derivation(BaseModel):
+    derivation_id: int | None = None
+    derived_lexeme_id: int | None = None
+    english_head: str
+    recipe: str
+
+class DerivationPart(BaseModel):
+    derivation_id: int | None = None
+    part_order: int
+    part_kind: str
+    base_lexeme_id: int | None = None
+    ref_text: str
+
+

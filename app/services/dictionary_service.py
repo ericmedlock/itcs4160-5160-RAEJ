@@ -7,18 +7,149 @@ A lookup miss should route through app.controller.fallback rather than
 fail silently.
 """
 
-from app.models.schemas import DictionaryEntry
+from psycopg2.extras import RealDictCursor
+
+from app.models.schemas import Lexeme, Sense, Derivation, DerivationPart
 
 
-def get_entry_by_id(dictionary_id: str) -> DictionaryEntry | None:
-    """Fetch a single dictionary entry by its ID.
+def lookup_by_spelling(
+    word: str,
+    *,
+    lang: str,
+    conn,
+) -> list[Lexeme]:
+    """Find dictionary entries with an exact spelling."""
 
-    Returns None if no entry is found; callers should route that to
-    app.controller.fallback.handle_no_match.
-    """
-    raise NotImplementedError
+    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        # RealDictCursor returns rows with named fields.
+        # We can pass those fields directly into our Pydantic models.
+
+        cursor.execute(
+            """
+            SELECT x.*
+            FROM lexeme AS x
+            JOIN lang AS l ON l.lang_id = x.lang_id
+            WHERE l.code = %s
+              AND x.spelling = %s
+            ORDER BY x.lexeme_id
+            """,
+            (lang, word),
+        )
+        # Restrict the search to the supplied language.
+        # Compare the spelling exactly.
+        # Return every matching entry because homographs are allowed.
+        # %s placeholders keep values separate from the SQL command.
+
+        rows = cursor.fetchall()
+        # Retrieve all matching database rows.
+
+    return [Lexeme(**row) for row in rows]
+    # Convert each row into a Lexeme object.
+    # **row supplies the dictionary's fields as named arguments.
+    # No matches produces an empty list.
 
 
-def search_by_word(word: str, language: str) -> list[DictionaryEntry]:
-    """Search dictionary entries by exact/fuzzy word match in a given language."""
-    raise NotImplementedError
+def lookup_by_gloss(
+    english: str,
+    *,
+    lang: str,
+    conn,
+) -> list[tuple[Lexeme, Sense]]:
+    """Find words and senses matching a normalized English meaning."""
+
+    # Import here to reuse the existing normalization function.
+    # The ingestion parser must not import this service back.
+    from app.ingestion.parse_dictionary import normalize_gloss
+
+    gloss_norm, _ = normalize_gloss(english)
+    # Apply the same cleaning used during dictionary ingestion.
+    # Example: "Button (pushbutton)" becomes "button".
+    # _ means we do not need the returned qualifier for this lookup.
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(
+            """
+            SELECT
+                to_jsonb(x) AS lexeme_data,
+                to_jsonb(s) AS sense_data
+            FROM sense AS s
+            JOIN lexeme AS x ON x.lexeme_id = s.lexeme_id
+            JOIN lang AS l ON l.lang_id = x.lang_id
+            WHERE l.code = %s
+              AND s.gloss_norm = %s
+            ORDER BY x.sense_count, x.lexeme_id, s.sense_order
+            """,
+            (lang, gloss_norm),
+        )
+        # Find matching meanings and their parent words.
+        # to_jsonb keeps the word fields and sense fields in separate groups.
+        # psycopg2 converts these JSONB values into Python dictionaries.
+        # Lower sense_count comes first: more specific words appear first.
+
+        rows = cursor.fetchall()
+
+    return [
+        (
+            Lexeme(**row["lexeme_data"]),
+            Sense(**row["sense_data"]),
+        )
+        for row in rows
+    ]
+    # Each result contains two objects:
+    # (the dictionary word, the meaning that matched).
+    # No matches produces an empty list.
+
+
+def get_derivation(
+    lexeme_id: int,
+    *,
+    conn,
+) -> list[tuple[Derivation, list[DerivationPart]]]:
+    """Get a word's derivation recipes and their ordered parts."""
+
+    results: list[tuple[Derivation, list[DerivationPart]]] = []
+    # Collect each recipe together with its pieces.
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(
+            """
+            SELECT *
+            FROM derivation
+            WHERE derived_lexeme_id = %s
+            ORDER BY derivation_id
+            """,
+            (lexeme_id,),
+        )
+        # Find recipes belonging to this word.
+        # lexeme_id is globally unique, so no language argument is needed.
+
+        recipe_rows = cursor.fetchall()
+        # Fetch recipes before using this cursor for the parts queries.
+
+        for row in recipe_rows:
+            derivation = Derivation(**row)
+            # Convert the recipe row into its shared model.
+
+            cursor.execute(
+                """
+                SELECT *
+                FROM derivation_part
+                WHERE derivation_id = %s
+                ORDER BY part_order
+                """,
+                (derivation.derivation_id,),
+            )
+            # Find this recipe's pieces.
+            # ORDER BY preserves the original construction sequence.
+
+            parts = [
+                DerivationPart(**part_row)
+                for part_row in cursor.fetchall()
+            ]
+            # Convert each piece into a DerivationPart object.
+
+            results.append((derivation, parts))
+            # Keep this recipe attached to its own ordered parts.
+
+    return results
+    # A word with no stored derivation returns an empty list.

@@ -19,54 +19,197 @@ All functions take `lang` = lang.code (e.g. "yopowi"). An unknown lang
 raises ValueError; it never returns an empty list silently.
 """
 
+"""Language-scoped grammar lookups with SQL on every call."""
+
+import os
+import unicodedata
+from contextlib import contextmanager
+from threading import Lock
+
+from dotenv import load_dotenv
+from psycopg2 import sql
+from psycopg2.extras import Json, RealDictCursor
+from psycopg2.pool import ThreadedConnectionPool
+
 from app.models.schemas import GrammarRule
 
 
-def get_grammar_rules(concept_tags: list[str], lang: str) -> list[GrammarRule]:
-    """Rules whose concept_tags contain ALL of `concept_tags`, ordered by rule_key.
+_pool = None
+_pool_lock = Lock()
+# One process-wide connection pool.
+# The lock prevents two threads from creating it simultaneously.
 
-    Uses the GIN index on concept_tags (@> operator):
-        WHERE l.code = %s AND g.concept_tags @> %s::text[]
+def get_pool():
+    """Create the pool when the first query needs it."""
 
-    Example: get_grammar_rules(["verb", "past", "1sg"], "yopowi")
-             -> [VERB.PAST.1SG]
-    Used by app.controller.translator to assemble the translation prompt.
-    """
-    raise NotImplementedError
+    global _pool
 
+    with _pool_lock:
+        if _pool is None:
+            load_dotenv()
 
-def get_rules_by_kind(kind: str, lang: str) -> list[GrammarRule]:
-    """All rules of one kind, ordered by rule_key.
+            _pool = ThreadedConnectionPool(
+                minconn=1,
+                maxconn=5,
+                host=os.getenv("POSTGRES_HOST", "localhost"),
+                port=int(os.getenv("POSTGRES_PORT", "5432")),
+                user=os.getenv("POSTGRES_USER"),
+                password=os.getenv("POSTGRES_PASSWORD"),
+                dbname=os.getenv("POSTGRES_DB"),
+            )
+            # Use the same connection settings as the existing app.
+            # The pool size is an implementation choice.
 
-    kind is one of: typology, orthography, affix, particle, pronoun_set,
-    possessive_set, collision. Typology and orthography are needed for
-    every prompt.
-    """
-    raise NotImplementedError
+    return _pool
 
+def close_pool() -> None:
+    """Close pooled connections when the application shuts down."""
+
+    global _pool
+
+    with _pool_lock:
+        if _pool is not None:
+            _pool.closeall()
+            _pool = None
+
+@contextmanager
+def grammar_connection():
+    """Borrow a connection for one lookup."""
+
+    pool = get_pool()
+    conn = pool.getconn()
+
+    try:
+        with conn:
+            yield conn
+            # Finish the transaction on success or roll back on failure.
+    finally:
+        pool.putconn(conn)
+        # Return the connection even when the lookup raises an error.
+
+def query_rules(
+    lang: str,
+    condition,
+    parameters: tuple,
+    order_by,
+) -> list[GrammarRule]:
+    """Execute a grammar query after verifying the language."""
+
+    with grammar_connection() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute(
+                "SELECT lang_id FROM lang WHERE code = %s",
+                (lang,),
+            )
+
+            language = cursor.fetchone()
+
+            if language is None:
+                raise ValueError(f"Unknown language: {lang!r}")
+                # An unknown language must not silently return [].
+
+            statement = sql.SQL(
+                """
+                SELECT g.*
+                FROM grammar_rule AS g
+                WHERE g.lang_id = %s
+                  AND ({condition})
+                ORDER BY {order_by}
+                """
+            ).format(
+                condition=condition,
+                order_by=order_by,
+            )
+            # condition and order_by are internal SQL fragments.
+            # User-supplied values are passed separately below.
+
+            cursor.execute(
+                statement,
+                (language["lang_id"],) + parameters,
+            )
+
+            return [
+                GrammarRule(**row)
+                for row in cursor.fetchall()
+            ]
+
+def get_grammar_rules(
+    concept_tags: list[str],
+    lang: str,
+) -> list[GrammarRule]:
+    """Find rules containing ALL requested tags."""
+
+    return query_rules(
+        lang,
+        sql.SQL("g.concept_tags @> %s::text[]"),
+        (concept_tags,),
+        sql.SQL("g.rule_key"),
+    )
+    # @> tests whether the stored array contains every requested tag.
+
+def get_rules_by_kind(
+    kind: str,
+    lang: str,
+) -> list[GrammarRule]:
+    """Find all rules of one category."""
+
+    return query_rules(
+        lang,
+        sql.SQL("g.kind = %s"),
+        (kind,),
+        sql.SQL("g.rule_key"),
+    )
 
 def get_all_rules(lang: str) -> list[GrammarRule]:
-    """Every rule for the language, ordered by kind, then rule_key.
+    """Return all rules, ordered by category and key."""
 
-    Used for the full-context baseline (spec section 13). Yopowi: 68 rules.
-    """
-    raise NotImplementedError
+    return query_rules(
+        lang,
+        sql.SQL("TRUE"),
+        (),
+        sql.SQL("g.kind, g.rule_key"),
+    )
 
+def get_morphology_info(
+    ipa_segment: str,
+    lang: str,
+) -> dict:
+    """Find matching morphology rules and collision information."""
 
-def get_morphology_info(ipa_segment: str, lang: str) -> dict:
-    """Affix/particle rules that can produce `ipa_segment`, plus any collision.
+    ipa_segment = unicodedata.normalize("NFC", ipa_segment)
 
-    Matches allomorphs via the GIN jsonb_path_ops index on doc:
-        WHERE g.doc->'allomorphs' @> jsonb_build_array(
-                jsonb_build_object('ipa', %s))
-    and adds the COLLISION.<ipa_segment> rule if it exists, so the parser
-    knows e.g. "ᵐba" may be the future particle OR the word 'should'.
-    `ipa_segment` is IPA, NFC-normalized (affix conditions apply to IPA,
-    not spelling).
+    rules = query_rules(
+        lang,
+        sql.SQL(
+            """
+            (
+                g.kind IN ('affix', 'particle')
+                AND g.doc @> %s::jsonb
+            )
+            OR (
+                g.kind = 'collision'
+                AND g.rule_key = %s
+            )
+            """
+        ),
+        (
+            Json({"allomorphs": [{"ipa": ipa_segment}]}),
+            f"COLLISION.{ipa_segment}",
+        ),
+        sql.SQL("g.rule_key"),
+    )
+    # Test containment on the whole doc column so the existing
+    # GIN index on doc can support this lookup.
 
-    Example: get_morphology_info("ᵐba", "yopowi")
-             -> VERB.FUTURE + the COLLISION.ᵐba doc
-    Used by app.controller.foreign_parser to interpret source text with
-    no trained NLP model available.
-    """
-    raise NotImplementedError
+    return {
+        "rules": [
+            rule for rule in rules
+            if rule.kind in {"affix", "particle"}
+        ],
+        "collisions": [
+            rule for rule in rules
+            if rule.kind == "collision"
+        ],
+    }
+    # The spec requires both kinds of information.
+    # These two return-dictionary keys are an implementation choice.
