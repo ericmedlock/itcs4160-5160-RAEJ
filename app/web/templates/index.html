@@ -30,5 +30,25 @@
   </form>
 
   <!-- TODO: render TranslationResult here, and a round-trip mode toggle -->
+
+  <h2>Service status</h2>
+  <ul>
+    <li>Backend (/health): <span id="status-backend">checking…</span></li>
+    <li>Postgres (/health/db): <span id="status-db">checking…</span></li>
+  </ul>
+  <script>
+    async function check(url, id, pick) {
+      const el = document.getElementById(id);
+      try {
+        const res = await fetch(url);
+        const body = await res.json();
+        el.textContent = res.ok ? pick(body) : "DOWN: " + (body.detail || res.status);
+      } catch (err) {
+        el.textContent = "DOWN: " + err;
+      }
+    }
+    check("/health", "status-backend", b => b.status.toUpperCase());
+    check("/health/db", "status-db", b => "OK (" + b.postgres.split(" on ")[0] + ")");
+  </script>
 </body>
 </html>

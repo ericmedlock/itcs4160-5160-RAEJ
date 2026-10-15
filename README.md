@@ -1,11 +1,39 @@
 # RAEJ
 
-A bidirectional, retrieval-augmented machine translation system for
+## Team
+
+- Ryan Brown
+- Alec Pike
+- Eric Medlock
+- Justin (last name TBD)
+
+## Project description
+
+RAEJ is a bidirectional, retrieval-augmented machine translation system for
 low-resource and constructed languages, built as a team project for
-ITCS 5160. RAEJ translates between English and a target language
-(a constructed language, or Cherokee) in either direction, explicit
-direction and language selection is made by the user in the UI —
-there is no language auto-detection.
+ITCS 4160/5160. It translates between English and a target language in
+either direction, and the user picks the direction explicitly (there is no
+language auto-detection). Instead of relying on what an LLM already knows,
+RAEJ looks up the relevant dictionary entries and grammar rules for each
+sentence in PostgreSQL (with pgvector for semantic matching) and gives only
+that context to the LLM, so a small local model can translate a language it
+has never seen.
+
+## Run locally
+
+Requirements: Docker Desktop (or Docker Engine + the Compose plugin).
+
+1. `cp .env.example .env` and replace the placeholder values (passwords,
+   LLM settings). `.env` is gitignored; never commit it.
+2. `docker compose up --build`
+3. Open:
+   - <http://localhost:8000/> — web frontend (translation form + service status)
+   - <http://localhost:8000/health> — backend liveness, returns `{"status": "ok"}`
+   - <http://localhost:8000/health/db> — runs `SELECT version()` against
+     PostgreSQL; returns 200 with the version, or 503 if the DB is unreachable
+4. Stop with `docker compose down` (add `-v` to also delete the database volume).
+
+Tests: `pip install -r requirements.txt`, then `pytest`.
 
 ## Architecture
 
@@ -39,22 +67,14 @@ there is no language auto-detection.
   comparison (E1), held-out dictionary word accuracy (E2), and round-trip
   consistency (E3).
 
-## Setup
-
-1. `pip install -r requirements.txt`
-2. `python -m spacy download en_core_web_sm`
-3. `cp .env.example .env` and fill in your DB connection strings and
-   chosen `LLM_PROVIDER` settings.
-4. For the Postgres + app stack: `cp .env.example .env`
-   (edit passwords), then `docker compose up -d`. See `setup.sh` for
-   one-time EC2 host setup.
-5. Run the app: `uvicorn app.main:app --reload` (or `docker compose up`).
-
 ## Web framework
 
-This project uses **FastAPI** (+ Uvicorn) for the web layer.
+This project uses **FastAPI** (+ Uvicorn) for the backend and Jinja2
+templates for the frontend page.
 
 ## Status
 
-Scaffolding only — see TODOs throughout `app/`, `evaluation/`, and `db/`
-for unimplemented pieces.
+Sprint 2: the stack starts with one command, the backend serves the
+frontend page and health checks, and `/health/db` queries PostgreSQL.
+Translation itself is still scaffolding; see TODOs throughout `app/`,
+`evaluation/`, and `db/`.
