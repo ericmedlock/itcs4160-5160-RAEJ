@@ -27,3 +27,25 @@ Running list of decisions that must appear in the Sprint 2 project report.
 - The derivation recipe for "feel (perceive, sense)" in `Yopowi.vulgar` used a comma where the
   dictionary uses semicolons; the original file was corrected (approved by team) rather than
   adding a parsing exception.
+
+## Database technology evaluation
+
+- **TypeDB for grammar rules: evaluated, not adopted.** Suggested by Dr. Cheng (Oct 15, 2026).
+  Open this part of the report by thanking her for the suggestion, so it's clear we followed up.
+  - Where TypeDB fits: rules-based NLP / rule-based machine translation (e.g. Apertium), where the
+    system holds a formal model of the grammar (morphemes, affix slots, word classes, agreement)
+    and computes translations by applying those rules. TypeDB's typed entities, relations and
+    functions suit that well. Note: TypeDB 3.x replaced rules/automatic inference with explicitly
+    called functions.
+  - Why we didn't adopt it: our design never needs a formal, machine-executable grammar. Rules are
+    stored as text in Postgres (JSONB), the relevant ones are retrieved per request, and the LLM
+    applies them in context. That sidesteps the formal-encoding problem rather than solving it.
+  - Honest trade-off: the LLM doesn't guarantee correct or consistent rule application; it can
+    misapply or ignore rules. The round-trip evaluation and baseline-vs-RAG comparison measure
+    that risk.
+  - Practical reasons: a second database server adds setup for the professor, who runs the app on
+    her own Postgres + Ollama; Yopowi's grammar is small and has gaps, leaving little for a
+    reasoning engine to work with; schedule (Sprint 3 is the required Spark work).
+  - Future work: if evaluation shows the LLM repeatedly gets grammar (e.g. affixes) wrong, TypeDB
+    is the planned home for a rule-based layer that checks or generates morphology. Optional
+    spike: model Yopowi's affix rules in TypeDB and compare.
