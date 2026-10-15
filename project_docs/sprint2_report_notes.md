@@ -11,7 +11,8 @@ Running list of decisions that must appear in the Sprint 2 project report.
   - Who/how decided (Oct 15, 2026): Alec chose noun-first to match the documented
     adjectives-after-noun order. The opposite order is also defensible (postposition languages
     usually put the possessor first), so we document it as our choice.
-  - Consequence: the same convention is given to the model as a team-supplied grammar note, so
+  - Consequence: the same convention is given to the model as a team-supplied grammar note
+    (SCRUM-122, Sprint 3), so
     the gold set doesn't penalize the model for something no source tells it. Sentences using it
     are tagged `possessive` and can be reported separately.
 - **Checking:** each pair is checked by one other teammate (not two), due to limited time.
