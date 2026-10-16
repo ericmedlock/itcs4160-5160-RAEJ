@@ -5,7 +5,7 @@
 - Ryan Brown
 - Alec Pike
 - Eric Medlock
-- Justin (last name TBD)
+- Justin Maccreery
 
 ## Project description
 
