@@ -192,3 +192,19 @@ def test_native_config_think_values():
     assert ge.native_config(RUN_CONFIG, think="false")["think"] is False
     assert ge.native_config(RUN_CONFIG, think="high")["think"] == "high"
     assert ge.native_config(RUN_CONFIG) == RUN_CONFIG
+
+
+def test_native_config_overrides_num_ctx_and_sampling_options():
+    from evaluation.gold_config import RUN_CONFIG
+
+    cfg = ge.native_config(RUN_CONFIG, num_ctx=8192, options={"top_p": 0.95, "top_k": 20})
+    assert cfg["options"]["num_ctx"] == 8192
+    assert cfg["options"]["top_p"] == 0.95 and cfg["options"]["top_k"] == 20
+    assert cfg["options"]["seed"] == RUN_CONFIG["options"]["seed"]
+    assert RUN_CONFIG["options"]["num_ctx"] == 49152 and "top_k" not in RUN_CONFIG["options"]
+
+
+def test_parse_option_values():
+    assert ge.parse_options(["top_k=20", "top_p=0.95", "presence_penalty=1.5", "stop=x"]) == {
+        "top_k": 20, "top_p": 0.95, "presence_penalty": 1.5, "stop": "x"}
+    assert ge.parse_options(None) == {}

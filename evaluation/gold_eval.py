@@ -223,14 +223,33 @@ def make_fact_logger(connect, registry: LanguageRegistry, llm, run_id: int, mode
     return write
 
 
-def native_config(base: dict, model: str | None = None, think: str | None = None) -> dict:
-    """A copy of RUN_CONFIG with only `model` and/or `think` changed ("true"/"false" become booleans for Qwen)."""
-    cfg = dict(base)
+def native_config(base: dict, model: str | None = None, think: str | None = None,
+                  num_ctx: int | None = None, options: dict | None = None) -> dict:
+    """A copy of RUN_CONFIG with the given overrides ("true"/"false" think values become booleans for Qwen)."""
+    cfg = {**base, "options": {**base["options"], **(options or {})}}
     if model:
         cfg["model"] = model
     if think is not None:
         cfg["think"] = {"true": True, "false": False}.get(think.lower(), think)
+    if num_ctx:
+        cfg["options"]["num_ctx"] = num_ctx
     return cfg
+
+
+def parse_options(pairs: list[str] | None) -> dict:
+    """["top_k=20", "top_p=0.95"] -> {"top_k": 20, "top_p": 0.95}; non-numbers stay strings."""
+    out = {}
+    for pair in pairs or []:
+        key, value = pair.split("=", 1)
+        for cast in (int, float):
+            try:
+                out[key] = cast(value)
+                break
+            except ValueError:
+                continue
+        else:
+            out[key] = value
+    return out
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -255,6 +274,9 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--directions", nargs="+", choices=DIRECTIONS, default=list(DIRECTIONS))
     parser.add_argument("--model", default=None, help="--client native only: override RUN_CONFIG's model")
     parser.add_argument("--think", default=None, help="--client native only: override RUN_CONFIG's think (true|false|low|medium|high)")
+    parser.add_argument("--num-ctx", type=int, default=None, help="--client native only: override options.num_ctx")
+    parser.add_argument("--option", action="append", default=None, metavar="KEY=VALUE",
+                        help="--client native only: override one Ollama option, e.g. --option top_k=20 (repeatable)")
     parser.add_argument("--no-log", action="store_true", help="do not write fact_translation / dim_run rows")
     args = parser.parse_args(argv)
 
@@ -265,7 +287,7 @@ def main(argv: list[str] | None = None) -> dict:
     grammar_source = SqlGrammarSource(connect, code)
     grammar = grammar_source.grammar()
     if args.client == "native":
-        config = native_config(RUN_CONFIG, args.model, args.think)
+        config = native_config(RUN_CONFIG, args.model, args.think, args.num_ctx, parse_options(args.option))
         llm = OllamaNativeClient(config)
         context, settings = config["options"]["num_ctx"], {k: v for k, v in config.items() if k != "base_url"}
     else:
