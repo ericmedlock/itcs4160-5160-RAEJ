@@ -1,9 +1,10 @@
 """Gold-set evaluation: translate the 25 known sentence pairs in both directions and score against the answers.
 
-Two modes, same model, same instructions (the app's own prompt templates), same settings:
-  rag   the app as built: English parser + dictionary lookup + selected grammar rules (TranslationEngine).
-  full  the "whole context" baseline: no lookup; every request carries the complete dictionary and all grammar rules
-        in the template's data slots (English-first index for EN->target, target-first dictionary for target->EN).
+Two modes, same model, same settings:
+  rag   the app as built: English parser + dictionary lookup + selected grammar rules (TranslationEngine), prompt v1.
+  full  the "whole context" baseline: no lookup; every request carries the complete dictionary, an affix table and all
+        other grammar rules (English-first index for EN->target, A-Z target dictionary for target->EN), with its own
+        prompt (FULL_PROMPT_VERSION): the v1 templates assume per-word lookups that this mode does not have.
 
 The LLM is Ollama's native /api/chat with the settings in evaluation/gold_config.py (--client native, the default),
 or the app's configured provider (--client app). Each row is scored, logged to fact_translation under one dim_run,
@@ -15,6 +16,7 @@ Usage: python -m evaluation.gold_eval --mode rag|full --tag <run-name> [--limit 
 
 import argparse
 import collections
+import hashlib
 import datetime as dt
 import json
 import os
@@ -25,7 +27,9 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from app.controller.translator import PROMPT_VERSION, PROMPTS, TEMPLATE_HASH, translate
+from langchain_core.prompts import ChatPromptTemplate
+
+from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH, translate
 from app.grammar import Grammar, SqlGrammarSource
 from app.llm.ollama_native import ContextOverflowError, ReasoningExhaustedError
 from app.registry import LanguageRegistry, resolve_lang_code
@@ -65,10 +69,10 @@ def english_scores(gold: str, output: str) -> dict:
 
 
 def dictionary_text(registry: LanguageRegistry) -> str:
-    """One line per word, spelling only (no IPA) to keep the whole dictionary inside the context window."""
+    """One line per word, A-Z by spelling, spelling only (no IPA) to keep the whole dictionary inside the context window."""
     lexicon = registry.lexicon
     return "\n".join(f"{lx.spelling} ({lexicon.pos_label(lx.pos_code)}): " + "; ".join(s.gloss for s in lx.senses)
-                     for lx in sorted(lexicon.lexemes.values(), key=lambda x: x.lexeme_id))
+                     for lx in sorted(lexicon.lexemes.values(), key=lambda x: (x.spelling.lower(), x.lexeme_id)))
 
 
 def english_index(registry: LanguageRegistry) -> str:
@@ -79,16 +83,97 @@ def english_index(registry: LanguageRegistry) -> str:
     return "\n".join(f"{gloss}: {lx.spelling}" for gloss, lx in rows)
 
 
-def full_context_messages(direction: str, source_text: str, lang_name: str, dictionary: str, grammar_text: str):
-    """The app's templates (identical instructions to RAG); the whole dictionary fills the data slot."""
-    if direction == "en_to_target":
-        return PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text or "(none)", source_text=source_text,
-                                                  entries=dictionary, oov="none")
-    if direction == "target_to_en":
-        analyses = f"(no word analyses in this mode; the whole dictionary follows, as word (part of speech): meanings)\n{dictionary}"
-        return PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text or "(none)", source_text=source_text,
-                                                  analyses=analyses)
-    raise ValueError(f"unknown direction {direction!r}")
+CONDITIONS = {"#V": "when the stem starts with a vowel", "V#": "when the stem ends with a vowel"}
+
+
+def affix_table(grammar: Grammar) -> str:
+    """One line per affix form or particle, in spelling: "cha- = VERB.PRESENT.1SG (verb, present, 1SG) · prefix, always"."""
+    lines = []
+    for rule in sorted((r for r in grammar.rules.values() if r.kind in ("affix", "particle")), key=lambda r: r.rule_key):
+        meaning = ", ".join(([rule.doc["pos"]] if rule.doc.get("pos") else []) + [str(v) for v in rule.doc.get("features", {}).values()])
+        allomorphs = rule.doc.get("allomorphs", [])
+        conditional = any(a.get("if") for a in allomorphs)
+        for a in allomorphs:
+            spelling = grammar.spell(a["ipa"])
+            if rule.kind == "particle":
+                form, where = spelling, f"separate word, {a['position'].replace('_', ' ')}"
+            else:
+                form = f"{spelling}-" if a["position"] == "prefix" else f"-{spelling}"
+                when = CONDITIONS.get(a.get("if"), f"if {a['if']}") if a.get("if") else ("otherwise" if conditional else "always")
+                where = f"{a['position']}, {when}"
+            lines.append(f"{form} = {rule.rule_key} ({meaning}) · {where}")
+    return "\n".join(lines)
+
+
+def full_context_grammar(grammar: Grammar) -> str:
+    """All grammar rules except affixes and particles, which the affix table already lists."""
+    return grammar.render([r for r in grammar.rules.values() if r.kind not in ("affix", "particle")])
+
+
+# Whole-context prompts (v2). Everything that is the same on every call comes first and the sentence comes last: models
+# read a long context better with the question at the end, and Ollama can reuse the cached prefix between calls.
+FULL_SYSTEM_TO_TARGET = """You translate English into {lang_name}, a constructed language. You know {lang_name} ONLY from the grammar rules, affix table and English index given here. The index is the complete dictionary, so every {lang_name} word you may use is in it.
+
+How to translate:
+1. For each English word, find its line in the English index (sorted A to Z, "English meaning: {lang_name} word"). Use only words from the index, spelled exactly as given. Never invent words.
+2. If an English word has several {lang_name} words, use the first one unless the sentence clearly needs another.
+3. Find each grammatical meaning you need (tense and person, plural, possessive, comparison, question and so on) in the affix table. Attach prefixes and suffixes directly to the stem with no hyphen or space, picking the form whose condition fits the stem. Particles are separate words.
+4. Put the words in the order the grammar rules give.
+5. Look each word up at most twice. If it is still missing, keep the English word in [square brackets] and move on; do not search the index again and again.
+6. Translate the meaning only; do not add words that are not in the source. Write {lang_name} spelling, never IPA.
+
+Reply with ONLY one JSON object and no other text: {{"translation": "<the {lang_name} sentence>", "notes": "<one short sentence about your choices>"}}"""
+
+FULL_HUMAN_TO_TARGET = """Grammar rules:
+{grammar}
+
+Affix table ("form = meaning · where it goes"; "cha-" is a prefix, "-sk" a suffix):
+{affixes}
+
+English index (English meaning: {lang_name} word, A to Z):
+{dictionary}
+
+Translate this English text into {lang_name}, using the method in your instructions.
+
+English: {source_text}"""
+
+FULL_SYSTEM_TO_ENGLISH = """You translate {lang_name}, a constructed language, into English. You know {lang_name} ONLY from the grammar rules, affix table and dictionary given here. The dictionary is complete, so every stem is in it.
+
+How to translate each {lang_name} word:
+1. Look the whole word up in the dictionary (sorted A to Z by {lang_name} spelling). If it is there, use that meaning.
+2. If it is not there, check the affix table: remove the longest prefix or suffix that matches the start or end of the word, then look up what is left. A word can carry up to two affixes. Small separate words may be particles from the affix table.
+3. Look each word up at most twice. If you still cannot find it, keep it as it is and move on; do not search the dictionary again and again.
+Then use the grammar rules to recover tense, person, plural, questions and word order, and write natural English.
+
+Reply with ONLY one JSON object and no other text: {{"translation": "<the English sentence>", "notes": "<one short sentence about your choices>"}}"""
+
+FULL_HUMAN_TO_ENGLISH = """Grammar rules:
+{grammar}
+
+Affix table ("form = meaning · where it goes"; "cha-" is a prefix, "-sk" a suffix):
+{affixes}
+
+Dictionary ({lang_name} word (part of speech): meanings, A to Z):
+{dictionary}
+
+Translate this {lang_name} text into English, using the method in your instructions.
+
+{lang_name}: {source_text}"""
+
+FULL_PROMPT_VERSION = "full-v2"
+FULL_PROMPTS = {
+    "en_to_target": ChatPromptTemplate.from_messages([("system", FULL_SYSTEM_TO_TARGET), ("human", FULL_HUMAN_TO_TARGET)]),
+    "target_to_en": ChatPromptTemplate.from_messages([("system", FULL_SYSTEM_TO_ENGLISH), ("human", FULL_HUMAN_TO_ENGLISH)]),
+}
+FULL_TEMPLATE_HASH = hashlib.sha1("\n".join([FULL_SYSTEM_TO_TARGET, FULL_HUMAN_TO_TARGET, FULL_SYSTEM_TO_ENGLISH,
+                                             FULL_HUMAN_TO_ENGLISH]).encode()).hexdigest()
+
+
+def full_context_messages(direction: str, source_text: str, lang_name: str, dictionary: str, grammar_text: str, affixes: str):
+    if direction not in FULL_PROMPTS:
+        raise ValueError(f"unknown direction {direction!r}")
+    return FULL_PROMPTS[direction].format_messages(lang_name=lang_name, grammar=grammar_text or "(none)", affixes=affixes or "(none)",
+                                                   dictionary=dictionary, source_text=source_text)
 
 
 def _ms(started: float) -> int:
@@ -96,15 +181,15 @@ def _ms(started: float) -> int:
 
 
 class FullContextTranslator:
-    """Baseline: the same LLM, templates and JSON contract, but the whole dictionary and all grammar rules every time."""
+    """Baseline: the same LLM and JSON contract, but the whole dictionary, affix table and grammar every time (prompt full-v2)."""
 
     def __init__(self, llm, registry: LanguageRegistry, grammar: Grammar):
         self.llm, self.registry = llm, registry
         self.dictionaries = {"en_to_target": english_index(registry), "target_to_en": dictionary_text(registry)}
-        self.grammar_text = grammar.render(list(grammar.rules.values()))
+        self.grammar_text, self.affixes = full_context_grammar(grammar), affix_table(grammar)
 
     def translate(self, text: str, direction: str) -> dict:
-        messages = full_context_messages(direction, text, self.registry.name, self.dictionaries[direction], self.grammar_text)
+        messages = full_context_messages(direction, text, self.registry.name, self.dictionaries[direction], self.grammar_text, self.affixes)
         started = time.perf_counter()
         result = translate(self.llm, messages)
         llm_ms = _ms(started)
@@ -202,15 +287,17 @@ def summary_table(results: dict) -> str:
 
 
 def make_fact_logger(connect, registry: LanguageRegistry, llm, run_id: int, mode: str):
-    """fact_translation row per gold row; both modes share the app's prompt version (identical instructions)."""
+    """fact_translation row per gold row, under the prompt version the mode actually used."""
     from app.analytics import log_translation
+
+    version, template_hash = (PROMPT_VERSION, TEMPLATE_HASH) if mode == "rag" else (FULL_PROMPT_VERSION, FULL_TEMPLATE_HASH)
 
     def write(direction: str, row: dict) -> None:
         conn = connect()
         try:
             log_translation(
                 conn, lang_id=registry.lang_id, provider=getattr(llm, "provider", "ollama"), model=llm.model,
-                prompt_version=PROMPT_VERSION, template_hash=TEMPLATE_HASH, direction=direction,
+                prompt_version=version, template_hash=template_hash, direction=direction,
                 retrieval_enabled=mode == "rag", source_text=row["source"], output_text=row["output"] or None,
                 latency_ms=(row.get("timings") or {}).get("total_ms"), tokens_in=row.get("tokens_in"), tokens_out=row.get("tokens_out"),
                 run_id=run_id, context_mode=CONTEXT_MODES[mode], item_id=row["id"], reference_text=row["gold"],
@@ -301,6 +388,7 @@ def main(argv: list[str] | None = None) -> dict:
         settings["embed_model"] = embedder.model
     else:
         translator = FullContextTranslator(llm, registry, grammar)
+        settings["prompt_version"] = FULL_PROMPT_VERSION
     pairs = load_gold()[: args.limit]
 
     log = None

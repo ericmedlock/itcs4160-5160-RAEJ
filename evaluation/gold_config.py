@@ -11,6 +11,6 @@ RUN_CONFIG = {
     "model": "gpt-oss:20b",
     "think": "low",
     "keep_alive": "30m",
-    "options": {"num_ctx": 49152, "num_predict": 4096, "temperature": 1.0, "top_p": 1.0, "seed": 42},
+    "options": {"num_ctx": 49152, "num_predict": 8192, "temperature": 1.0, "top_p": 1.0, "seed": 42},
     "timeout_s": 600,
 }

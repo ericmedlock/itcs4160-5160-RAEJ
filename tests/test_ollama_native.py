@@ -32,7 +32,7 @@ def client(post, **overrides):
 
 def test_run_config_is_one_block_with_the_requested_settings():
     assert RUN_CONFIG["model"] == "gpt-oss:20b" and RUN_CONFIG["think"] == "low" and RUN_CONFIG["keep_alive"] == "30m"
-    assert RUN_CONFIG["options"] == {"num_ctx": 49152, "num_predict": 4096, "temperature": 1.0, "top_p": 1.0, "seed": 42}
+    assert RUN_CONFIG["options"] == {"num_ctx": 49152, "num_predict": 8192, "temperature": 1.0, "top_p": 1.0, "seed": 42}
     assert RUN_CONFIG["timeout_s"] == 600
     assert RUN_CONFIG["base_url"].endswith(":11434")
 
@@ -72,12 +72,12 @@ def test_unparseable_content_is_flagged_not_hidden():
 
 def test_guard_refuses_to_send_a_prompt_that_would_overflow_the_context():
     post = FakePost()
-    llm = client(post, options={**RUN_CONFIG["options"], "num_ctx": 4200})  # 4096 reserved for the answer
+    llm = client(post, options={**RUN_CONFIG["options"], "num_ctx": 8300})  # 8192 reserved for the answer
     big = [SystemMessage("word " * 500), HumanMessage("x")]
     with pytest.raises(ContextOverflowError, match="CONTEXT_OVERFLOW"):
         llm.generate(big)
     assert post.calls == []  # never sent: Ollama would truncate silently
-    assert llm.calls[-1]["status"] == "CONTEXT_OVERFLOW" and llm.calls[-1]["prompt_tokens"] > 104
+    assert llm.calls[-1]["status"] == "CONTEXT_OVERFLOW" and llm.calls[-1]["prompt_tokens"] > 108
 
 
 def test_empty_content_after_hitting_the_length_limit_is_reasoning_exhausted():

@@ -58,12 +58,14 @@ def test_english_scores():
 
 
 @pytest.mark.unit
-def test_dictionary_text_lists_every_word_once(registry):
+def test_dictionary_text_lists_every_word_once_sorted_by_spelling(registry):
     text = dictionary_text(registry)
     lines = text.splitlines()
     assert len(lines) == registry.counts["lexeme"]
     assert any(line.startswith("ngahki ") and "bread" in line for line in lines)
     assert not re.search(r"\s/[^/\s]+/", text)  # spelling only, no "/IPA/", to save context
+    keys = [line.split(" (")[0].lower() for line in lines]
+    assert keys == sorted(keys)  # A-Z, so a stem can be found by scanning to it
 
 
 @pytest.mark.unit
@@ -79,36 +81,84 @@ def test_english_index_is_sorted_by_english_meaning(registry):
 
 
 @pytest.mark.unit
-def test_full_context_uses_the_same_instructions_as_rag(registry, grammar):
-    """Identical instructions in both modes: the app's own templates; only the data block differs."""
-    from app.controller.translator import build_messages
-
-    grammar_text = grammar.render(list(grammar.rules.values()))
-    full = full_context_messages("en_to_target", "I eat bread.", registry.name, english_index(registry), grammar_text)
-    rag = build_messages("en_to_target", "I eat bread.", registry.name, grammar_text, entries=[], oov=[])
-    assert full[0].content == rag[0].content  # same system message (instructions + grammar)
-    assert full[1].content.split("Dictionary entries")[0] == rag[1].content.split("Dictionary entries")[0]
-    assert "\nbread: ngahki\n" in full[1].content
-
-    full = full_context_messages("target_to_en", "Kid chakhipkhe ngahki.", registry.name, dictionary_text(registry), grammar_text)
-    rag = build_messages("target_to_en", "Kid chakhipkhe ngahki.", registry.name, grammar_text, analyses_text="x")
-    assert full[0].content == rag[0].content
-    assert full[1].content.split("Word analyses:")[0] == rag[1].content.split("Word analyses:")[0]
-    assert "\nngahki (noun): bread\n" in full[1].content
-    with pytest.raises(ValueError):
-        full_context_messages("sideways", "x", registry.name, "", grammar_text)
+def test_affix_table_lists_every_affix_form_and_particle(grammar):
+    lines = ge.affix_table(grammar).splitlines()
+    assert len(lines) == len(grammar.affix_forms)
+    assert any(line.startswith("cha- ") and "VERB.PRESENT.1SG" in line for line in lines)
+    assert any(line.startswith("-isk ") and "DER.ADVERB" in line for line in lines)
+    assert any(line.startswith("-sk ") and "DER.ADVERB" in line and "ends with a vowel" in line for line in lines)
+    assert any(line.startswith("mba ") and "VERB.FUTURE" in line and "separate word" in line for line in lines)
+    assert not any("ʧ" in line.split()[0] for line in lines)  # spelling, not IPA
 
 
 @pytest.mark.unit
-def test_full_context_translator_sends_whole_dictionary_and_all_rules(registry, grammar):
+def test_full_context_grammar_leaves_out_affix_rules(grammar):
+    text = ge.full_context_grammar(grammar)
+    affixes = [r for r in grammar.rules.values() if r.kind in ("affix", "particle")]
+    assert affixes and not any(grammar.render_one(r) in text for r in affixes)  # these are in the affix table
+    kept = [r for r in grammar.rules.values() if r.kind not in ("affix", "particle")]
+    assert kept and all(grammar.render_one(r) in text for r in kept)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("direction,source,other", [("en_to_target", "I eat bread.", "We ate fish."),
+                                                    ("target_to_en", "Kid chakhipkhe ngahki.", "Ni ngekhipkhe golch.")])
+def test_full_context_prompt_v2_puts_the_sentence_last(registry, grammar, direction, source, other):
+    data = {"en_to_target": english_index(registry), "target_to_en": dictionary_text(registry)}[direction]
+    affixes, grammar_text = ge.affix_table(grammar), ge.full_context_grammar(grammar)
+    one = full_context_messages(direction, source, registry.name, data, grammar_text, affixes)
+    two = full_context_messages(direction, other, registry.name, data, grammar_text, affixes)
+    assert one[0].content == two[0].content  # one system message for every call
+    human = one[1].content
+    assert data in human and affixes in human and grammar_text in one[0].content + human
+    assert human.rstrip().endswith(source)  # the sentence is the last thing the model reads
+    assert human.index(data) < human.rindex(source)
+    shared = human[: human.rindex(source)]
+    assert two[1].content.startswith(shared.rsplit("\n", 2)[0])  # same prefix on every call (Ollama reuses its KV cache)
+    assert "at most twice" in one[0].content  # stop searching instead of looping until num_predict
+    assert "comes with its possible analyses" not in one[0].content  # v1 promised analyses that whole-context mode lacks
+
+
+@pytest.mark.unit
+def test_full_context_prompt_has_its_own_version(registry, grammar):
+    from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH
+
+    assert ge.FULL_PROMPT_VERSION != PROMPT_VERSION and ge.FULL_TEMPLATE_HASH != TEMPLATE_HASH
+    with pytest.raises(ValueError):
+        full_context_messages("sideways", "x", registry.name, "", "", "")
+
+
+@pytest.mark.unit
+def test_full_context_translator_sends_whole_dictionary_affixes_and_rules(registry, grammar):
     llm = FakeLLM([reply("kid chakhipkhe ngahki")])
     translator = FullContextTranslator(llm, registry, grammar)
     out = translator.translate("I eat bread.", "en_to_target")
     assert out["translation"] == "kid chakhipkhe ngahki" and out["attempts"] == 1
-    human = llm.prompts[0][1].content
-    assert human.count("\n") > registry.counts["sense"]
-    assert all(grammar.render_one(r) in llm.prompts[0][0].content for r in grammar.rules.values())
+    prompt = llm.prompts[0][0].content + llm.prompts[0][1].content
+    assert english_index(registry) in prompt and ge.affix_table(grammar) in prompt and ge.full_context_grammar(grammar) in prompt
     assert "llm_ms" in out["timings"]
+
+
+@pytest.mark.unit
+def test_fact_logger_records_the_prompt_version_of_each_mode(registry):
+    from app.controller.translator import PROMPT_VERSION
+
+    seen = []
+
+    class Conn:
+        def close(self):
+            pass
+
+    import app.analytics as analytics
+    original = analytics.log_translation
+    analytics.log_translation = lambda conn, **kw: seen.append(kw["prompt_version"])
+    try:
+        row = {"source": "s", "output": "o", "id": "gs-001", "gold": "g", "exact": True, "char": 1.0, "status": "OK"}
+        for mode in ("rag", "full"):
+            ge.make_fact_logger(Conn, registry, FakeLLM([]), 1, mode)("en_to_target", row)
+    finally:
+        analytics.log_translation = original
+    assert seen == [PROMPT_VERSION, ge.FULL_PROMPT_VERSION]
 
 
 @pytest.mark.unit
@@ -147,7 +197,7 @@ def test_run_gold_records_overflow_and_exhaustion_statuses_and_logs_every_row(re
         def translate(self, text, direction):
             if direction == "target_to_en":
                 raise ReasoningExhaustedError("REASONING_EXHAUSTED: empty content")
-            raise ContextOverflowError("CONTEXT_OVERFLOW: 50000 + 4096 > 49152")
+            raise ContextOverflowError("CONTEXT_OVERFLOW: 50000 + 8192 > 49152")
 
     logged = []
     results = run_gold(Translator(), pairs, registry, grammar, log=lambda direction, row: logged.append((direction, row["id"], row["status"])))
