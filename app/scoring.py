@@ -6,11 +6,13 @@ from app.nlp.lemmatizer import LemmaNormalizer
 
 ARTICLES = {"a", "an", "the"}
 _nlp = LemmaNormalizer().nlp
+# Typographic quotes -> ASCII, so "teacher’s" and "teacher's" tokenize the same.
+_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201c": '"', "\u201d": '"'})
 
 
 def normalize_for_rt(text: str) -> list[str]:
     """Lowercase spaCy lemmas without punctuation or articles."""
-    return [t.lemma_.lower() for t in _nlp(text or "") if not (t.is_punct or t.is_space) and t.lemma_.lower() not in ARTICLES]
+    return [t.lemma_.lower() for t in _nlp((text or "").translate(_QUOTES)) if not (t.is_punct or t.is_space) and t.lemma_.lower() not in ARTICLES]
 
 
 def rt_score(original: str, back: str) -> float:

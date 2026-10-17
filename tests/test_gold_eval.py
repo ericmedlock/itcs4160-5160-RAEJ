@@ -208,3 +208,9 @@ def test_parse_option_values():
     assert ge.parse_options(["top_k=20", "top_p=0.95", "presence_penalty=1.5", "stop=x"]) == {
         "top_k": 20, "top_p": 0.95, "presence_penalty": 1.5, "stop": "x"}
     assert ge.parse_options(None) == {}
+
+
+def test_english_exact_ignores_curly_vs_straight_quotes():
+    assert ge.english_scores("The teacher’s book is new.", "The teacher's book is new.")["exact"] is True
+    assert ge.english_scores("“Yes,” she said.", '"Yes," she said.')["exact"] is True
+    assert ge.english_scores("The teacher’s book is new.", "The teacher's book is old.")["exact"] is False
