@@ -10,6 +10,7 @@ from evaluation.gold_eval import (
     FullContextTranslator, dictionary_text, english_index, english_scores, full_context_messages, load_gold, normalize_target,
     run_gold, summary_table, target_scores,
 )
+from evaluation import gold_eval as ge
 from tests.fakes import FakeLLM
 
 GOLD = Path(__file__).resolve().parents[1] / "evaluation" / "test_sentences" / "gold_sentences.json"
@@ -171,3 +172,23 @@ def test_run_gold_keeps_per_call_stats_from_the_llm(registry, grammar):
 
     results = run_gold(Translator(), pairs, registry, grammar)
     assert results["en_to_target"]["rows"][0]["calls"] == [{"prompt_tokens": 7, "status": "OK"}]
+
+
+# ---------------------------------------------------------------- model / think overrides
+def test_native_config_overrides_only_model_and_think():
+    from evaluation.gold_config import RUN_CONFIG
+
+    cfg = ge.native_config(RUN_CONFIG, model="qwen3.6:35b-a3b", think="true")
+    assert cfg["model"] == "qwen3.6:35b-a3b"
+    assert cfg["think"] is True
+    assert {k: v for k, v in cfg.items() if k not in ("model", "think")} == {
+        k: v for k, v in RUN_CONFIG.items() if k not in ("model", "think")}
+    assert RUN_CONFIG["model"] == "gpt-oss:20b"  # the shared block is not mutated
+
+
+def test_native_config_think_values():
+    from evaluation.gold_config import RUN_CONFIG
+
+    assert ge.native_config(RUN_CONFIG, think="false")["think"] is False
+    assert ge.native_config(RUN_CONFIG, think="high")["think"] == "high"
+    assert ge.native_config(RUN_CONFIG) == RUN_CONFIG

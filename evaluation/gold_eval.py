@@ -223,6 +223,16 @@ def make_fact_logger(connect, registry: LanguageRegistry, llm, run_id: int, mode
     return write
 
 
+def native_config(base: dict, model: str | None = None, think: str | None = None) -> dict:
+    """A copy of RUN_CONFIG with only `model` and/or `think` changed ("true"/"false" become booleans for Qwen)."""
+    cfg = dict(base)
+    if model:
+        cfg["model"] = model
+    if think is not None:
+        cfg["think"] = {"true": True, "false": False}.get(think.lower(), think)
+    return cfg
+
+
 def main(argv: list[str] | None = None) -> dict:
     from app.analytics import register_run
     from app.controller.router import TranslationEngine
@@ -243,6 +253,8 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--lang-code", default=os.environ.get("RAEJ_LANG_CODE"))
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--directions", nargs="+", choices=DIRECTIONS, default=list(DIRECTIONS))
+    parser.add_argument("--model", default=None, help="--client native only: override RUN_CONFIG's model")
+    parser.add_argument("--think", default=None, help="--client native only: override RUN_CONFIG's think (true|false|low|medium|high)")
     parser.add_argument("--no-log", action="store_true", help="do not write fact_translation / dim_run rows")
     args = parser.parse_args(argv)
 
@@ -253,8 +265,9 @@ def main(argv: list[str] | None = None) -> dict:
     grammar_source = SqlGrammarSource(connect, code)
     grammar = grammar_source.grammar()
     if args.client == "native":
-        llm = OllamaNativeClient(RUN_CONFIG)
-        context, settings = RUN_CONFIG["options"]["num_ctx"], {k: v for k, v in RUN_CONFIG.items() if k != "base_url"}
+        config = native_config(RUN_CONFIG, args.model, args.think)
+        llm = OllamaNativeClient(config)
+        context, settings = config["options"]["num_ctx"], {k: v for k, v in config.items() if k != "base_url"}
     else:
         llm = get_llm_client(args.provider)
         context, settings = args.context, {"provider": args.provider}
