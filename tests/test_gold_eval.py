@@ -81,61 +81,52 @@ def test_english_index_is_sorted_by_english_meaning(registry):
 
 
 @pytest.mark.unit
-def test_affix_table_lists_every_affix_form_and_particle(grammar):
-    lines = ge.affix_table(grammar).splitlines()
-    assert len(lines) == len(grammar.affix_forms)
-    assert any(line.startswith("cha- ") and "VERB.PRESENT.1SG" in line for line in lines)
-    assert any(line.startswith("-isk ") and "DER.ADVERB" in line for line in lines)
-    assert any(line.startswith("-sk ") and "DER.ADVERB" in line and "ends with a vowel" in line for line in lines)
-    assert any(line.startswith("mba ") and "VERB.FUTURE" in line and "separate word" in line for line in lines)
-    assert not any("ʧ" in line.split()[0] for line in lines)  # spelling, not IPA
-
-
-@pytest.mark.unit
-def test_full_context_grammar_leaves_out_affix_rules(grammar):
-    text = ge.full_context_grammar(grammar)
-    affixes = [r for r in grammar.rules.values() if r.kind in ("affix", "particle")]
-    assert affixes and not any(grammar.render_one(r) in text for r in affixes)  # these are in the affix table
-    kept = [r for r in grammar.rules.values() if r.kind not in ("affix", "particle")]
-    assert kept and all(grammar.render_one(r) in text for r in kept)
-
-
-@pytest.mark.unit
 @pytest.mark.parametrize("direction,source,other", [("en_to_target", "I eat bread.", "We ate fish."),
                                                     ("target_to_en", "Kid chakhipkhe ngahki.", "Ni ngekhipkhe golch.")])
-def test_full_context_prompt_v2_puts_the_sentence_last(registry, grammar, direction, source, other):
+def test_full_context_prompt_v3_puts_the_sentence_last_with_all_grammar(registry, grammar, direction, source, other):
     data = {"en_to_target": english_index(registry), "target_to_en": dictionary_text(registry)}[direction]
-    affixes, grammar_text = ge.affix_table(grammar), ge.full_context_grammar(grammar)
-    one = full_context_messages(direction, source, registry.name, data, grammar_text, affixes)
-    two = full_context_messages(direction, other, registry.name, data, grammar_text, affixes)
-    assert one[0].content == two[0].content  # one system message for every call
+    grammar_text = grammar.render(list(grammar.rules.values()))
+    one = full_context_messages(direction, source, registry.name, data, grammar_text)
+    two = full_context_messages(direction, other, registry.name, data, grammar_text)
+    assert one[0].content == two[0].content  # one system message (instructions + every grammar rule) for every call
+    assert grammar_text in one[0].content
     human = one[1].content
-    assert data in human and affixes in human and grammar_text in one[0].content + human
+    assert data in human
     assert human.rstrip().endswith(source)  # the sentence is the last thing the model reads
     assert human.index(data) < human.rindex(source)
-    shared = human[: human.rindex(source)]
-    assert two[1].content.startswith(shared.rsplit("\n", 2)[0])  # same prefix on every call (Ollama reuses its KV cache)
-    assert "at most twice" in one[0].content  # stop searching instead of looping until num_predict
-    assert "comes with its possible analyses" not in one[0].content  # v1 promised analyses that whole-context mode lacks
+    assert two[1].content.startswith(human[: human.index(data) + len(data)])  # same prefix on every call (KV cache reuse)
+    assert "at most twice" not in one[0].content  # v2's lookup cap did not shorten reasoning
+    assert "Affix table" not in one[0].content + human  # v2's table read worse than the grammar text
+
+
+@pytest.mark.unit
+def test_full_context_v3_instructions(registry, grammar):
+    grammar_text = grammar.render(list(grammar.rules.values()))
+    to_target = full_context_messages("en_to_target", "I eat bread.", registry.name, english_index(registry), grammar_text)[0].content
+    assert "pick the form whose condition fits the stem" in to_target  # v1's English -> target rules
+    to_english = full_context_messages("target_to_en", "Kid chakhipkhe ngahki.", registry.name, dictionary_text(registry), grammar_text)[0].content
+    assert "comes with its possible analyses" not in to_english  # v1 promised analyses that whole-context mode lacks
+    assert "prefix or suffix" in to_english and "look up" in to_english  # strip affixes, then look up the stem
 
 
 @pytest.mark.unit
 def test_full_context_prompt_has_its_own_version(registry, grammar):
     from app.controller.translator import PROMPT_VERSION, TEMPLATE_HASH
 
+    assert ge.FULL_PROMPT_VERSION == "full-v3"
     assert ge.FULL_PROMPT_VERSION != PROMPT_VERSION and ge.FULL_TEMPLATE_HASH != TEMPLATE_HASH
     with pytest.raises(ValueError):
-        full_context_messages("sideways", "x", registry.name, "", "", "")
+        full_context_messages("sideways", "x", registry.name, "", "")
 
 
 @pytest.mark.unit
-def test_full_context_translator_sends_whole_dictionary_affixes_and_rules(registry, grammar):
+def test_full_context_translator_sends_whole_dictionary_and_all_rules(registry, grammar):
     llm = FakeLLM([reply("kid chakhipkhe ngahki")])
     translator = FullContextTranslator(llm, registry, grammar)
     out = translator.translate("I eat bread.", "en_to_target")
     assert out["translation"] == "kid chakhipkhe ngahki" and out["attempts"] == 1
-    prompt = llm.prompts[0][0].content + llm.prompts[0][1].content
-    assert english_index(registry) in prompt and ge.affix_table(grammar) in prompt and ge.full_context_grammar(grammar) in prompt
+    assert english_index(registry) in llm.prompts[0][1].content
+    assert all(grammar.render_one(r) in llm.prompts[0][0].content for r in grammar.rules.values())
     assert "llm_ms" in out["timings"]
 
 
