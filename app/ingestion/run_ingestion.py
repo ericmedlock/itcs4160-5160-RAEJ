@@ -266,7 +266,6 @@ def main() -> None:
     parser.add_argument("--dictionary", required=True, type=Path)
     parser.add_argument("--vulgar", required=True, type=Path)
     parser.add_argument("--supplement", type=Path)
-    parser.add_argument("--supplement", type=Path)
 
     # Add an optional embedding step after dictionary and grammar ingestion.
     parser.add_argument(
@@ -286,10 +285,10 @@ def main() -> None:
     )
 
     if args.embed:
-    # The existing ingestion run has finished and committed.
-    # Embeddings use a separate connection so each vector batch can commit.
-    #
-    # Use an alias because this file already defines a function named run.
+        # The existing ingestion run has finished and committed.
+        # Embeddings use a separate connection so each vector batch can commit.
+        #
+        # Use an alias because this file already defines a function named run.
         from app.ingestion.run_embeddings import run as run_embedding_job
 
         report["embeddings"] = run_embedding_job(
