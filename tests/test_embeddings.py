@@ -1,0 +1,545 @@
+import copy
+from types import SimpleNamespace
+
+import pytest
+import requests
+
+from app.ingestion.embedder import Embedder, EmbedSettings
+from app.ingestion.embed_and_index import embed_and_index
+from app.services import vector_service
+
+
+def vector(number=1):
+    # Produce a valid test vector without calling Nomic.
+    return [float(number)] + [0.0] * 767
+
+
+class Response:
+    # Simulate the parts of a requests response used by Embedder.
+
+    def __init__(self, data):
+        self.data = data
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"data": self.data}
+
+
+class HTTP:
+    # Capture requests and return either valid or deliberately malformed data.
+
+    def __init__(self, malformed=None):
+        self.calls = []
+        self.malformed = malformed
+
+    def post(self, url, **kwargs):
+        self.calls.append((url, kwargs))
+
+        if self.malformed is not None:
+            return Response(self.malformed)
+
+        # Reverse the records to check that Embedder restores input order.
+        return Response([
+            {
+                "index": index,
+                "embedding": vector(index + 1),
+            }
+            for index in reversed(
+                range(len(kwargs["json"]["input"]))
+            )
+        ])
+
+
+class FakeEmbedder:
+    # Replace the real model for indexing and lookup tests.
+
+    def __init__(
+        self,
+        model_key="ollama/nomic-embed-text",
+        fail_call=None,
+    ):
+        self.model_key = model_key
+        self.calls = []
+        self.fail_call = fail_call
+
+    def embed_documents(self, texts):
+        self.calls.append(texts)
+
+        if len(self.calls) == self.fail_call:
+            raise RuntimeError("Server stopped")
+
+        return [vector() for _ in texts]
+
+    def embed_query(self, text):
+        self.calls.append(text)
+        return vector()
+
+
+class Cursor:
+    # Simulate the database operations used by indexing and vector lookup.
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def execute(self, sql, params=None):
+        self.conn.queries.append((sql, params))
+
+        if "SET LOCAL hnsw.ef_search" in sql:
+            return
+
+        if "LEFT JOIN sense_embedding" in sql:
+            model, lang = params
+
+            self.result = [
+                (
+                    sense_id,
+                    gloss,
+                    label,
+                    self.conn.stored.get(
+                        (sense_id, model),
+                        (None,),
+                    )[0],
+                )
+                for sense_id, gloss, label in self.conn.senses
+            ]
+
+        elif "INSERT INTO sense_embedding" in sql:
+            sense_id, model, text, values = params
+            self.conn.stored[(sense_id, model)] = (
+                text,
+                values,
+            )
+
+        elif "1 - (e.embedding" in sql:
+            self.result = self.conn.search_rows
+
+        else:
+            raise AssertionError("Unexpected SQL")
+
+    def fetchall(self):
+        return self.result
+
+
+class DB:
+    # Model stored state and transaction rollback.
+    # This checks application logic, not PostgreSQL's SQL parser.
+
+    autocommit = False
+
+    def __init__(self):
+        self.senses = [
+            (1, "button (pushbutton)", "noun"),
+            (2, "eat", "verb"),
+        ]
+
+        self.stored = {}
+        self.queries = []
+        self.search_rows = []
+
+    def cursor(self, **kwargs):
+        return Cursor(self)
+
+    def __enter__(self):
+        self.snapshot = copy.deepcopy(self.stored)
+        return self
+
+    def __exit__(self, error_type, *args):
+        if error_type:
+            self.stored = self.snapshot
+
+
+@pytest.mark.parametrize(
+    "provider,model",
+    [
+        ("lmstudio", "text-embedding-nomic-embed-text-v1.5"),
+        ("ollama", "nomic-embed-text"),
+    ],
+)
+def test_provider_defaults_and_exact_identity(
+    monkeypatch,
+    provider,
+    model,
+):
+    # Prevent your real .env from affecting this configuration test.
+    monkeypatch.setattr(
+        "app.ingestion.embedder.load_dotenv",
+        lambda: None,
+    )
+
+    for key in (
+        "EMBED_BASE_URL",
+        "EMBED_MODEL",
+        "EMBED_API_KEY",
+        "LMSTUDIO_API_KEY",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    monkeypatch.setenv("EMBED_PROVIDER", provider)
+
+    settings = EmbedSettings.from_env()
+
+    assert settings.model == model
+    assert settings.model_key == f"{provider}/{model}"
+    assert settings.api_key == ""
+
+
+def test_env_overrides_and_existing_lmstudio_key(monkeypatch):
+    monkeypatch.setattr(
+        "app.ingestion.embedder.load_dotenv",
+        lambda: None,
+    )
+
+    monkeypatch.setenv("EMBED_PROVIDER", "lmstudio")
+    monkeypatch.setenv(
+        "EMBED_BASE_URL",
+        "https://example.test/v1/",
+    )
+    monkeypatch.setenv("EMBED_MODEL", "custom-build")
+    monkeypatch.setenv("LMSTUDIO_API_KEY", "fake-test-key")
+    monkeypatch.delenv("EMBED_API_KEY", raising=False)
+
+    settings = EmbedSettings.from_env()
+
+    assert settings.base_url == "https://example.test/v1"
+    assert settings.model == "custom-build"
+    assert settings.api_key == "fake-test-key"
+
+
+def test_prefixes_response_reordering_and_query():
+    http = HTTP()
+
+    client = Embedder(
+        EmbedSettings(
+            "ollama",
+            "http://localhost:11434/v1",
+            "nomic-embed-text",
+        ),
+        http,
+    )
+
+    result = client.embed_documents([
+        "button [noun]",
+        "eat [verb]",
+    ])
+
+    assert [item[0] for item in result] == [1, 2]
+
+    url, kwargs = http.calls[0]
+
+    assert url.endswith("/v1/embeddings")
+    assert kwargs["json"]["input"] == [
+        "search_document: button [noun]",
+        "search_document: eat [verb]",
+    ]
+
+    assert "Authorization" not in kwargs["headers"]
+
+    assert client.embed_query("eat") == vector()
+
+    assert http.calls[-1][1]["json"]["input"] == [
+        "search_query: eat"
+    ]
+
+
+def test_batches_of_64():
+    http = HTTP()
+
+    client = Embedder(
+        EmbedSettings(
+            "lmstudio",
+            "https://example.test/v1",
+            "nomic",
+            "fake",
+        ),
+        http,
+    )
+
+    assert len(client.embed_documents(["meaning"] * 65)) == 65
+
+    assert [
+        len(call[1]["json"]["input"])
+        for call in http.calls
+    ] == [64, 1]
+
+    assert http.calls[0][1]["headers"]["Authorization"] == (
+        "Bearer fake"
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "search_document: eat",
+        "search_query: eat",
+        "",
+        "  ",
+    ],
+)
+def test_bad_input_never_sent(text):
+    http = HTTP()
+
+    client = Embedder(
+        EmbedSettings(
+            "ollama",
+            "http://localhost:11434/v1",
+            "nomic",
+        ),
+        http,
+    )
+
+    with pytest.raises(ValueError):
+        client.embed_documents([text])
+
+    assert not http.calls
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        [
+            {"index": 0, "embedding": vector()},
+            {"index": 0, "embedding": vector()},
+        ],
+        [{"index": 2, "embedding": vector()}],
+        [{"index": 0, "embedding": [1.0]}],
+        [{"index": 0, "embedding": [0.0] * 768}],
+        [{"index": 0, "embedding": [float("nan")] * 768}],
+    ],
+)
+def test_bad_server_response_rejected(data):
+    client = Embedder(
+        EmbedSettings(
+            "ollama",
+            "http://localhost:11434/v1",
+            "nomic",
+        ),
+        HTTP(data),
+    )
+
+    with pytest.raises(ValueError):
+        client.embed_documents(["eat"])
+
+
+def test_connection_error_has_actionable_safe_message():
+    class BrokenHTTP:
+        def post(self, *args, **kwargs):
+            raise requests.ConnectionError(
+                "sensitive response detail"
+            )
+
+    client = Embedder(
+        EmbedSettings(
+            "lmstudio",
+            "https://example.test/v1",
+            "nomic",
+        ),
+        BrokenHTTP(),
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="loaded/pulled",
+    ) as error:
+        client.embed_query("eat")
+
+    assert "sensitive" not in str(error.value)
+
+
+def test_first_run_second_run_changed_sense_and_other_model():
+    conn = DB()
+    fake = FakeEmbedder()
+
+    first = embed_and_index(conn, "yopowi", fake)
+
+    assert (
+        first["embedded"],
+        first["updated"],
+        first["unchanged"],
+    ) == (2, 0, 0)
+
+    assert conn.stored[(1, fake.model_key)][0] == (
+        "search_document: button (pushbutton) [noun]"
+    )
+
+    assert fake.calls[0] == [
+        "button (pushbutton) [noun]",
+        "eat [verb]",
+    ]
+
+    fake.calls.clear()
+
+    second = embed_and_index(conn, "yopowi", fake)
+
+    # An unchanged second run must make no model requests.
+    assert second["unchanged"] == 2
+    assert second["embedded"] == 0
+    assert not fake.calls
+
+    # Changing one meaning should update only its embedding.
+    conn.senses[0] = (1, "press button", "noun")
+
+    third = embed_and_index(conn, "yopowi", fake)
+
+    assert third["updated"] == 1
+    assert third["unchanged"] == 1
+
+    # Another provider/model should receive separate rows.
+    other = FakeEmbedder(
+        "lmstudio/text-embedding-nomic-embed-text-v1.5"
+    )
+
+    assert embed_and_index(
+        conn,
+        "yopowi",
+        other,
+    )["embedded"] == 2
+
+    assert len(conn.stored) == 4
+
+
+def test_resume_after_later_batch_failure():
+    conn = DB()
+
+    with pytest.raises(RuntimeError):
+        embed_and_index(
+            conn,
+            "yopowi",
+            FakeEmbedder(fail_call=2),
+            batch_size=1,
+        )
+
+    # The first batch remains saved after the second request fails.
+    assert len(conn.stored) == 1
+
+    report = embed_and_index(
+        conn,
+        "yopowi",
+        FakeEmbedder(),
+        batch_size=1,
+    )
+
+    assert report["unchanged"] == 1
+    assert report["embedded"] == 1
+
+
+def row(sense_id, lexeme_id, count, score):
+    # Build one simulated sense-level search result.
+    return {
+        "sense_id": sense_id,
+        "lexeme_id": lexeme_id,
+        "spelling": f"word{lexeme_id}",
+        "pos_code": "v",
+        "gloss": "meaning",
+        "sense_count": count,
+        "source": "supplement",
+        "score": score,
+    }
+
+
+def test_one_word_best_sense_and_specificity_ties():
+    rows = [
+        row(1, 10, 29, 0.8),
+        row(2, 10, 29, 0.9),
+        row(3, 20, 1, 0.9),
+    ]
+
+    result = vector_service.collapse_candidates(rows, 10)
+
+    # Word 20 wins the tied score because it has fewer meanings.
+    assert [candidate.lexeme_id for candidate in result] == [20, 10]
+
+    # Word 10 appears once, represented by its best-scoring sense.
+    assert result[1].sense_id == 2
+
+
+def test_exact_match_skips_embedding_and_threshold(monkeypatch):
+    word = SimpleNamespace(
+        lexeme_id=10,
+        spelling="kult",
+        pos_code="v",
+        sense_count=29,
+        source="vulgar",
+    )
+
+    sense = SimpleNamespace(
+        sense_id=1,
+        gloss="eat",
+    )
+
+    monkeypatch.setattr(
+        vector_service,
+        "lookup_by_gloss",
+        lambda *args, **kwargs: [(word, sense)],
+    )
+
+    fake = FakeEmbedder()
+
+    result = vector_service.semantic_search(
+        "eat",
+        lang="yopowi",
+        conn=DB(),
+        embedder=fake,
+    )
+
+    assert result[0].score == 1
+    assert not fake.calls
+
+
+def test_vector_path_filters_model_and_applies_threshold(monkeypatch):
+    # Force an exact-match miss so the vector path executes.
+    monkeypatch.setattr(
+        vector_service,
+        "lookup_by_gloss",
+        lambda *args, **kwargs: [],
+    )
+
+    conn = DB()
+    fake = FakeEmbedder()
+
+    conn.search_rows = [
+        row(1, 10, 29, 0.7),
+        row(2, 20, 1, 0.7),
+    ]
+
+    result = vector_service.semantic_search(
+        "consume",
+        lang="yopowi",
+        conn=conn,
+        embedder=fake,
+        threshold=0.6,
+    )
+
+    assert result[0].lexeme_id == 20
+
+    sql, parameters = conn.queries[-1]
+
+    assert parameters[1:3] == (
+        "yopowi",
+        fake.model_key,
+    )
+
+    # Default top_k=10 means the query requests 30 nearest senses.
+    assert parameters[-1] == 30
+    assert "ORDER BY e.embedding <=>" in sql
+    assert "e.model = %s" in sql
+
+    assert any(
+        "SET LOCAL hnsw.ef_search = 100" in command
+        for command, _ in conn.queries
+    )
+
+    assert vector_service.semantic_search(
+        "consume",
+        lang="yopowi",
+        conn=conn,
+        embedder=fake,
+        threshold=0.8,
+    ) == []
