@@ -14,3 +14,23 @@ def test_vector_service_semantic_search_returns_ranked_results() -> None:
 def test_grammar_service_two_query_types() -> None:
     """TODO: assert grammar_service exposes both morphology and grammar-rule queries."""
     pass  # TODO: implement
+
+
+def test_dictionary_search_by_word_normalizes_and_maps_rows(monkeypatch) -> None:
+    from app import db
+    from app.services import dictionary_service
+
+    calls = []
+
+    def fake_fetch_all(query, params):
+        calls.append((query, params))
+        return [(7, 11, "yopowi", "yald", "jald", "n", "water", None)]
+
+    monkeypatch.setattr(db, "fetch_all", fake_fetch_all)
+    entries = dictionary_service.search_by_word("  Water ", "yopowi")
+
+    assert calls == [(dictionary_service.SEARCH_SQL, ("yopowi", "water"))]
+    assert [e.model_dump() for e in entries] == [{
+        "lexeme_id": 7, "sense_id": 11, "lang": "yopowi", "spelling": "yald",
+        "ipa": "jald", "pos_code": "n", "gloss_norm": "water", "qualifier": None,
+    }]

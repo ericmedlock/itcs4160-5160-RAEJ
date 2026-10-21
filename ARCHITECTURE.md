@@ -28,12 +28,13 @@ language auto-detection.
 | LM Studio connection CLI | `app/llm/lmstudio_cli.py` | **Done**, tested |
 | English lemmatizer (spaCy) | `app/nlp/lemmatizer.py` | **Done**, tested |
 | Grammar service | `app/services/grammar_service.py` | Contract + SQL documented, bodies stubbed |
-| Dictionary / vector services | `app/services/` | Stub |
+| Dictionary service | `app/services/dictionary_service.py` | `search_by_word` **done** (exact SQL match on `gloss_norm`); `get_entry_by_id` stub |
+| Vector service | `app/services/vector_service.py` | Stub |
 | LLM adapters + factory | `app/llm/base.py`, `client.py`, `*_adapter.py` | Factory works; adapters stubbed |
 | Controller (router, parsers, translator, fallback) | `app/controller/` | Stub |
 | Health checks | `app/main.py`, `app/db.py` | **Done**, tested: `/health` (liveness), `/health/db` (runs `SELECT version()`, 503 if Postgres is down) |
-| Web UI | `app/web/` | `GET /` renders the form + service status; `POST /translate` stubbed |
-| Ingestion pipeline | `app/ingestion/` | Stub |
+| Web UI | `app/web/` | **Single-word demo:** pick one of 15 English words, `POST /translate` shows its Yopowi matches and the SQL that ran (no LLM) |
+| Ingestion pipeline | `app/ingestion/` | Dictionary CSV → `lang`, `lexeme`, `sense` **done** (`load_dictionary.py`, `split_senses`, `normalize_gloss`); derivations, supplement, grammar, embeddings stubbed |
 | Evaluation (E1/E2/E3) | `evaluation/` | Stub; gold set empty |
 | Gold-set draft builder | `build_gold.py` | Standalone script (plain Python, reads `YopowiDictionary.csv`) |
 
@@ -68,7 +69,7 @@ Web UI  (translated text, or an explicit fallback result)
 
 | Step | Module | Notes |
 | --- | --- | --- |
-| Web form | `app/web/routes.py`, `templates/index.html` | `GET /`, `POST /translate` |
+| Web form | `app/web/routes.py`, `templates/index.html` | `GET /`, `POST /translate` (today: single-word SQL lookup, bypasses the router) |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult` |
 | English parser | `app/controller/english_parser.py` | Should use `app/nlp/lemmatizer.LemmaNormalizer` |
 | Foreign parser | `app/controller/foreign_parser.py` | LLM-based; uses `grammar_service.get_morphology_info` |
@@ -134,6 +135,10 @@ the shapes passed between layers. `DictionaryEntry` mirrors a
 
 ## 6. LLM backend abstraction
 
+**Deprecated for the Sprint 2 demo.** Nothing in the running stack calls an
+LLM, and Compose passes no LLM settings. The code below stays in place for
+later work.
+
 - `app/llm/base.py` defines `LLMClient` with `generate()` and `embed()`. Callers depend only on this interface.
 - `app/llm/client.py` provides `get_llm_client()`, which picks the adapter from `LLM_PROVIDER`.
 - Each adapter will wrap `langchain_openai.ChatOpenAI`. LM Studio and Ollama both expose OpenAI-compatible endpoints.
@@ -160,7 +165,9 @@ It talks to the server with `requests` and does not go through `LLMClient`.
 data/conlang/ ─┬─ parse_dictionary.py ──► lexeme, sense, derivation*
                ├─ parse_grammar.py    ──► grammar_rule
                └─ embed_and_index.py  ──► sense_embedding
-                  (orchestrated by app/ingestion/run_ingestion.py; all stubbed)
+                  (orchestrated by app/ingestion/run_ingestion.py; stubbed)
+
+data/conlang/YopowiDictionary.csv ── load_dictionary.py ──► lang, lexeme, sense   (working)
 ```
 
 - **Source files** are in `data/conlang/`: `YopowiDictionary.csv`, `Yopowi.vulgar`, `YopowiGrammar.html`, `YopowiFull.html`, `YopowiSupplement.csv`, plus a supplemental vocab reference.
@@ -189,24 +196,31 @@ forward and back, then fuzzy-match the result against the original.
 
 | Path | Purpose |
 | --- | --- |
-| `docker-compose.yml` | Two services: `postgres` (`pgvector/pgvector:pg16`) and `python-app` (built from `app/Dockerfile`, port 8000) |
+| `docker-compose.yml` | Two services: `postgres` (`pgvector/pgvector:pg16`, port 5432) and `python-app` (port 8000). On a new volume Postgres loads `db/raej_demo_seed.sql`. No LLM settings |
+| `db/raej_demo_seed.sql` | `pg_dump` of schema + Yopowi dictionary (`lang`, `pos`, `lexeme`, `sense`), made with `load_dictionary.py`; regenerate steps are in its header |
 | `app/Dockerfile` | Python 3.14 slim image that runs `uvicorn app.main:app` |
 | `.dockerignore` | Keeps `.env`, `.venv`, `data/` and `evaluation/results/` out of the image |
-| `setup.sh` | One-time Docker setup on an EC2 host |
-| `.env.example` | Lists every env var; copy it to `.env` (git-ignored) |
+| `setup.sh` | Sprint 2 demo: checks Docker, creates `.env`, starts the stack, loads the seed into an empty DB, checks `/health`, `/health/db` and one lookup, prints URLs |
+| `setup_sh.bak` | Previous EC2/venv bootstrap script, kept for reference (deprecated) |
+| `.env.example` | Lists every env var; copy it to `.env` (git-ignored). The demo needs only `POSTGRES_*`; the LLM variables are commented out as deprecated |
 
-The LLM server is always external to the Compose stack. Inside the container,
-point the provider's base URL at the LLM host, not at `localhost`.
+No LLM runs in, or is configured for, the Sprint 2 stack. When one is
+added, it stays external to Compose, and the container must point at the
+LLM host, not at `localhost`.
 
 ## 10. Commands
 
 ```bash
 pip install -r requirements.txt
 python -m spacy download en_core_web_sm   # needed by app/nlp and its tests
-cp .env.example .env                      # then fill in values
-docker compose up -d postgres
-python db/init_db.py
-uvicorn app.main:app --reload             # /, /health and /health/db work today
+./setup.sh                                # the whole demo stack, checked end to end
+docker compose down                       # stop (-v also deletes the database)
+
+# Developing against the host instead:
+cp .env.example .env
+docker compose up -d postgres             # new volume loads db/raej_demo_seed.sql
+uvicorn app.main:app --reload             # /, /translate, /health and /health/db
+python -m app.ingestion.load_dictionary   # reload the dictionary from CSV (idempotent)
 pytest                                    # DB tests need RAEJ_TEST_DSN;
                                           # live LM Studio test needs RAEJ_LIVE_LMSTUDIO=1
 ```

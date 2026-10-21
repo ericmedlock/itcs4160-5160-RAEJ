@@ -12,6 +12,8 @@ from typing import Callable
 
 import psycopg2
 
+VERSION_QUERY = "SELECT version()"
+
 
 class DatabaseUnavailable(Exception):
     """Postgres could not be reached or the query failed."""
@@ -36,8 +38,24 @@ def postgres_version(connect: Callable = connect) -> str:
         raise DatabaseUnavailable(str(exc).strip()) from exc
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT version()")
+            cur.execute(VERSION_QUERY)
             return cur.fetchone()[0]
+    except psycopg2.Error as exc:
+        raise DatabaseUnavailable(str(exc).strip()) from exc
+    finally:
+        conn.close()
+
+
+def fetch_all(query: str, params: tuple = (), connect: Callable = connect) -> list[tuple]:
+    """Run a read-only query and return every row."""
+    try:
+        conn = connect()
+    except psycopg2.Error as exc:
+        raise DatabaseUnavailable(str(exc).strip()) from exc
+    try:
+        with conn.cursor() as cur:
+            cur.execute(query, params)
+            return cur.fetchall()
     except psycopg2.Error as exc:
         raise DatabaseUnavailable(str(exc).strip()) from exc
     finally:

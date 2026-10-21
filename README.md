@@ -21,19 +21,33 @@ has never seen.
 
 ## Run locally
 
-Requirements: Docker Desktop (or Docker Engine + the Compose plugin).
+Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
+`curl`. No Python and no LLM are needed for the Sprint 2 demo.
 
-1. `cp .env.example .env` and replace the placeholder values (passwords,
-   LLM settings). `.env` is gitignored; never commit it.
-2. `docker compose up --build`
+**Quick start:** `./setup.sh` starts everything, loads the data, checks
+every endpoint and prints the URLs. Or by hand:
+
+1. `cp .env.example .env` and change the placeholder password if you like.
+   `.env` is gitignored; never commit it.
+2. `docker compose up --build`. The first time the database volume is
+   created, Postgres loads `db/raej_demo_seed.sql` (schema + the Yopowi
+   dictionary). To load it into a Postgres of your own instead:
+   `psql -U <user> -d <db> -f db/raej_demo_seed.sql` (empty database,
+   pgvector available).
 3. Open:
-   - <http://localhost:8000/> — web frontend (translation form + service status)
+   - <http://localhost:8000/> — web frontend: pick an English word and
+     click Translate to see its Yopowi matches, looked up live in PostgreSQL
+     (no LLM), plus service status
    - <http://localhost:8000/health> — backend liveness, returns `{"status": "ok"}`
    - <http://localhost:8000/health/db> — runs `SELECT version()` against
-     PostgreSQL; returns 200 with the version, or 503 if the DB is unreachable
+     PostgreSQL; returns 200 with a message naming the query, the query, and
+     its result (the server version), or 503 if the DB is unreachable
 4. Stop with `docker compose down` (add `-v` to also delete the database volume).
 
 Tests: `pip install -r requirements.txt`, then `pytest`.
+
+Services, ports, storage and configuration are documented in
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Architecture
 

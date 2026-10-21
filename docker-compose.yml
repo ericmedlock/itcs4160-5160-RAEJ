@@ -1,16 +1,19 @@
 # docker-compose.yml
 #
-# Stack: PostgreSQL (+ pgvector) + a custom Python app.
-# LLMs are external: LM Studio (OpenAI-compatible server on a separate host)
-# or the hosted OpenAI API, selected with LLM_PROVIDER.
-# Intended to run on an EC2 instance (Amazon Linux 2023 / Ubuntu) with
-# Docker + the Docker Compose plugin installed. See setup.sh for the
-# one-time host setup steps.
+# Stack (Sprint 2 demo): PostgreSQL (+ pgvector) + the Python app.
+# No LLM is used: the home page does a single-word English -> Yopowi lookup
+# with SQL only.
 #
 # Usage:
-#   1. cp .env.example .env   (then edit the passwords)
-#   2. docker compose up -d
-#   3. docker compose logs -f
+#   ./setup.sh                  (does all of the below and checks the result)
+# or by hand:
+#   1. cp .env.example .env     (then edit the password)
+#   2. docker compose up -d --build
+#   3. open http://localhost:8000/
+#
+# Data: the first time the postgres_data volume is created, Postgres runs
+# db/raej_demo_seed.sql (schema + Yopowi dictionary). An existing volume is
+# left alone; ./setup.sh loads the seed into it if it's empty.
 #
 # NOTE on security groups: only open 5432 to the outside world
 # if you actually need external access to those services. For most setups,
@@ -30,8 +33,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db/raej_demo_seed.sql:/docker-entrypoint-initdb.d/raej_demo_seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-appdb}"]
+      # -h 127.0.0.1 (TCP): during first-time init Postgres only listens on its
+      # socket, so this stays unhealthy until the seed has finished loading.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-appdb}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -50,22 +56,11 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-lmstudio}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
       POSTGRES_DB: ${POSTGRES_DB:-appdb}
-      # Inside this container "localhost" is the container itself. Point
-      # LMSTUDIO_BASE_URL at the LM Studio host, e.g. its DuckDNS URL, or
-      # http://host.docker.internal:1234/v1 if LM Studio runs on this machine.
-      LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
-      LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-}
-      LMSTUDIO_API_KEY: ${LMSTUDIO_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - ./app:/srv/app
     networks:

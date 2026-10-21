@@ -1,6 +1,5 @@
-<!-- Placeholder translation form. No language auto-detection: the user
-     explicitly picks source language, target language, and (implicitly,
-     via that choice) translation direction. -->
+<!-- Single-word demo: pick an English word, the backend looks it up in the
+     Yopowi dictionary with one SQL query (no LLM) and shows the matches. -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,27 +8,34 @@
 </head>
 <body>
   <h1>RAEJ Translator</h1>
+  <p>English → Yopowi, one word at a time. Live lookup in PostgreSQL, no LLM.</p>
   <form method="post" action="/translate">
-    <label for="source_text">Text</label>
-    <textarea id="source_text" name="source_text" required></textarea>
-
-    <label for="source_lang">Source language</label>
-    <select id="source_lang" name="source_lang">
-      <option value="en">English</option>
-      <option value="target">Target language</option>
-      <!-- TODO: populate from supported language config -->
+    <label for="word">English word</label>
+    <select id="word" name="word">
+      {% for w in words %}
+      <option value="{{ w }}"{% if w == word %} selected{% endif %}>{{ w }}</option>
+      {% endfor %}
     </select>
-
-    <label for="target_lang">Target language</label>
-    <select id="target_lang" name="target_lang">
-      <option value="target">Target language</option>
-      <option value="en">English</option>
-    </select>
-
     <button type="submit">Translate</button>
   </form>
 
-  <!-- TODO: render TranslationResult here, and a round-trip mode toggle -->
+  {% if word %}
+  <h2>Output</h2>
+  {% if error %}
+  <p><strong>Could not query PostgreSQL:</strong> {{ error }}</p>
+  {% elif entries %}
+  <p>"{{ word }}" in Yopowi ({{ entries|length }} match{{ "es" if entries|length != 1 }}, most specific first):</p>
+  <ol>
+    {% for e in entries %}
+    <li><strong>{{ e.spelling }}</strong> /{{ e.ipa }}/ ({{ e.pos_code }}){% if e.qualifier %} — {{ e.qualifier }}{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>No match for "{{ word }}" in the Yopowi dictionary.</p>
+  {% endif %}
+  <p>Query the backend ran (lang_code = '{{ lang }}', gloss_norm = '{{ word }}'):</p>
+  <pre>{{ query }}</pre>
+  {% endif %}
 
   <h2>Service status</h2>
   <ul>
@@ -42,13 +48,14 @@
       try {
         const res = await fetch(url);
         const body = await res.json();
-        el.textContent = res.ok ? pick(body) : "DOWN: " + (body.detail || res.status);
+        el.textContent = res.ok ? pick(body)
+          : "DOWN: " + ([body.message, body.detail].filter(Boolean).join(" ") || res.status);
       } catch (err) {
         el.textContent = "DOWN: " + err;
       }
     }
     check("/health", "status-backend", b => b.status.toUpperCase());
-    check("/health/db", "status-db", b => "OK (" + b.postgres.split(" on ")[0] + ")");
+    check("/health/db", "status-db", b => "OK: ran " + b.query + " → " + b.result.split(" on ")[0]);
   </script>
 </body>
 </html>
