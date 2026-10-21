@@ -757,8 +757,8 @@ selection differs.
 build_baseline_context(conn, lang_code, out_path):
   writes "## Grammar\n" + render_grammar(all rules) + "\n## Dictionary\n"
   + render_lexicon(all lexemes, vulgar + supplement)
-  to data/gold/<lang_code>/baseline_context.txt (gold layer = app-ready
-  output, rebuildable any time).
+  to data/processed/<lang_code>/baseline_context.txt (app-ready output,
+  rebuildable any time).
   Report characters, lines, and tokens if a tokenizer is available.
 Measured on the prototype DB (Oct 11, o200k tokenizer, same format):
   dictionary 24,271 tokens + grammar rules 4,084 tokens = ~28.4k tokens.

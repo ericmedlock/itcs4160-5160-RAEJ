@@ -4,7 +4,7 @@
 # LLMs are external: LM Studio (OpenAI-compatible server on a separate host)
 # or the hosted OpenAI API, selected with LLM_PROVIDER.
 # Intended to run on an EC2 instance (Amazon Linux 2023 / Ubuntu) with
-# Docker + the Docker Compose plugin installed. See setup-ec2.sh for the
+# Docker + the Docker Compose plugin installed. See setup.sh for the
 # one-time host setup steps.
 #
 # Usage:

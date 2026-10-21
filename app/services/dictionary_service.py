@@ -1,8 +1,8 @@
 """
 Dictionary DB query interface (Postgres/SQL).
 
-Stores dictionary entries: word, gloss, part of speech, romanization.
-Linked to the Vector DB by dictionary ID (see app.services.vector_service).
+Reads the lexeme and sense tables (via the v_gloss_candidates view).
+Linked to the Vector DB by sense_id (see app.services.vector_service).
 A lookup miss should route through app.controller.fallback rather than
 fail silently.
 """
@@ -10,8 +10,8 @@ fail silently.
 from app.models.schemas import DictionaryEntry
 
 
-def get_entry_by_id(dictionary_id: str) -> DictionaryEntry | None:
-    """Fetch a single dictionary entry by its ID.
+def get_entry_by_id(sense_id: int) -> DictionaryEntry | None:
+    """Fetch a single dictionary entry by its sense_id.
 
     Returns None if no entry is found; callers should route that to
     app.controller.fallback.handle_no_match.
@@ -19,6 +19,6 @@ def get_entry_by_id(dictionary_id: str) -> DictionaryEntry | None:
     raise NotImplementedError
 
 
-def search_by_word(word: str, language: str) -> list[DictionaryEntry]:
-    """Search dictionary entries by exact/fuzzy word match in a given language."""
+def search_by_word(word: str, lang: str) -> list[DictionaryEntry]:
+    """Search dictionary entries by exact/fuzzy word match in a given lang (lang.code)."""
     raise NotImplementedError

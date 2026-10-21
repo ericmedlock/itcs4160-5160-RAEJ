@@ -42,14 +42,16 @@ Tests: `pip install -r requirements.txt`, then `pytest`.
   (spaCy) or an LLM-based **foreign-language parser** (used because no
   trained NLP model exists for the target language).
 - A **Grammar store** (Postgres `grammar_rule` table, JSONB documents)
-  holds morphology info and grammar rules. It is loaded into an in-memory
-  grammar registry at app startup and queried separately by the
+  holds morphology info and grammar rules. It is queried with SQL at
+  request time (no in-memory registry or startup cache), separately by the
   foreign-language parser and the main translator.
 - A **Vector DB** (Postgres + pgvector, via LangChain's `PGVector` store
-  from `langchain-postgres`) stores embeddings of dictionary glosses for
-  semantic matching between English terms and target-language words.
-- A **Dictionary DB** (Postgres) stores dictionary entries (word, gloss,
-  part of speech, romanization), linked to the Vector DB by dictionary ID.
+  from `langchain-postgres`) stores one embedding per dictionary sense
+  (`sense_embedding`) for semantic matching between English terms and
+  target-language words.
+- A **Dictionary DB** (Postgres `lexeme` and `sense` tables) stores
+  dictionary entries (spelling, IPA, part of speech, English glosses),
+  linked to the Vector DB by `sense_id`.
 - A **Main Translator** (LLM) assembles dictionary entries, grammar rules,
   a translation direction flag, and the source text into a translated
   sentence.
@@ -61,7 +63,7 @@ Tests: `pip install -r requirements.txt`, then `pytest`.
   the Main Translator uses LangChain prompt templates to assemble the
   translation prompt.
 - A build-time **ingestion pipeline** (`app/ingestion/`) parses source
-  dictionary and grammar materials, generates embeddings, and populates
+  dictionary and grammar materials from `data/conlang/`, generates embeddings, and populates
   the relational, JSONB, and vector tables in Postgres. It is idempotent and language-agnostic.
 - An **evaluation harness** (`evaluation/`) scores retrieval on/off
   comparison (E1), held-out dictionary word accuracy (E2), and round-trip
@@ -78,3 +80,6 @@ Sprint 2: the stack starts with one command, the backend serves the
 frontend page and health checks, and `/health/db` queries PostgreSQL.
 Translation itself is still scaffolding; see TODOs throughout `app/`,
 `evaluation/`, and `db/`.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for what is implemented and what is
+still a stub.

@@ -10,24 +10,26 @@ from pydantic import BaseModel
 
 
 class DictionaryEntry(BaseModel):
-    """A single dictionary entry, as stored in the Dictionary DB (Postgres)."""
+    """One sense of a dictionary word: a v_gloss_candidates row (lexeme + sense)."""
 
-    id: str
-    word: str
-    gloss: str
-    part_of_speech: str
-    romanization: str | None = None
-    language: str
+    lexeme_id: int
+    sense_id: int
+    lang: str  # lang.code, e.g. "yopowi"
+    spelling: str
+    ipa: str
+    pos_code: str
+    gloss_norm: str
+    qualifier: str | None = None
 
 
 class GrammarRule(BaseModel):
-    """A single grammar rule or morphology record, as stored in the Grammar DB (Postgres JSONB)."""
+    """One row of the grammar_rule table (rule body is the JSONB doc)."""
 
-    id: str
-    language: str
+    rule_key: str  # e.g. "VERB.PAST.1SG"
+    lang: str  # lang.code, e.g. "yopowi"
+    kind: str
     concept_tags: list[str]
-    description: str
-    # TODO: shape this further once real grammar source material is ingested
+    doc: dict
 
 
 class ParsedSegment(BaseModel):

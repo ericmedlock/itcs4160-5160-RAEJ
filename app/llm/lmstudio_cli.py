@@ -9,7 +9,7 @@ Usage (from the repo root, venv active):
     python -m app.llm.lmstudio_cli                 # check connection, then chat
     python -m app.llm.lmstudio_cli --check         # connection check only
     python -m app.llm.lmstudio_cli --once "Say pong"
-    python -m app.llm.lmstudio_cli --url http://Erics-M4-mini.local:1234/v1
+    python -m app.llm.lmstudio_cli --url http://my-lmstudio-host.local:1234/v1
 
 Interactive commands:
     :models          list models the server has

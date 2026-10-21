@@ -84,7 +84,8 @@ CREATE TABLE IF NOT EXISTS derivation_part (
 
 -- ------------------------------------------------------------- grammar
 -- One JSONB document per rule; replaces the MongoDB grammar store.
--- Loaded into an in-memory GrammarRegistry at app startup.
+-- Queried with SQL at request time by app/services/grammar_service.py
+-- (no in-memory registry or startup cache).
 CREATE TABLE IF NOT EXISTS grammar_rule (
     rule_id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     lang_id      SMALLINT NOT NULL REFERENCES lang(lang_id) ON DELETE CASCADE,
