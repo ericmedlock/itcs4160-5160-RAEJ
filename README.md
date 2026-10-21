@@ -24,8 +24,15 @@ has never seen.
 Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
 `curl`. No Python and no LLM are needed for the Sprint 2 demo.
 
-**Quick start:** `./setup.sh` starts everything, loads the data, checks
-every endpoint and prints the URLs. Or by hand:
+*************  Quick start:  ******************************* 
+
+`./setup.sh` starts everything, loads the data, checks
+every endpoint and prints the URLs. 
+By loading the inital URL ("localhost:8000/" by default) you can run a basic query against our DB and see a health check OK for the web frontend and the DB Backend (page is doing a SELECT version() against postgres on the default port ) you can see everything is running. 
+
+****************** END of Quick Start ******************
+
+You can also load everything by hand instead of using setup.sh by following the below instructions: 
 
 1. `cp .env.example .env` and change the placeholder password if you like.
    `.env` is gitignored; never commit it.
