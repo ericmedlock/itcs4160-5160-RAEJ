@@ -1,0 +1,40 @@
+key,type,summary,status,assignee,epic,sprint,points,priority,created,updated,description
+SCRUM-61,Epic,Data & Ingestion,To Do,,,, ,Medium,2026-09-14,2026-09-14,"conlang dictionary + grammar, loaded into the SQL, vector, and NoSQL stores"
+SCRUM-62,Epic,RAG Engine,To Do,,,,,Medium,2026-09-14,2026-09-14,"retrieval lookups, controller orchestration, prompting, LLM generation"
+SCRUM-63,Epic,Transfer Training (Stretch),To Do,,,,,Medium,2026-09-14,2026-09-14,"fine-tuned model branch, held until the RAG path clears evaluation"
+SCRUM-64,Epic,Web Front End,To Do,,,,,Medium,2026-09-14,2026-09-14,"form in, translation out"
+SCRUM-65,Epic,Evaluation & Benchmarking,To Do,,,,,Medium,2026-09-14,2026-09-14,"test corpus, retrieval on/off, held-out accuracy, round-trip, RAG vs. fine-tuned comparison"
+SCRUM-66,Epic,Project & Deliverables,To Do,,,,,Medium,2026-09-14,2026-09-14,"repo, Jira, course milestones, report, demo"
+SCRUM-82,Epic,Infrastructure,To Do,,,,,Medium,2026-09-17,2026-09-17,
+SCRUM-67,Story,Generate Dictionary in VulgarLang,Done,apike5 (Alec),SCRUM-61 Data & Ingestion,Sprint 1 (closed),,Medium,2026-09-14,2026-09-30,
+SCRUM-68,Story,Generate Grammar in VulgarLang,Done,apike5 (Alec),SCRUM-61 Data & Ingestion,Sprint 1 (closed),,Medium,2026-09-14,2026-09-30,
+SCRUM-72,Story,Fix Github Repo Naming Issue (ITCE instead of ITCS),Done,Eric Medlock,SCRUM-82 Infrastructure,Sprint 1 (closed),,Medium,2026-09-14,2026-09-20,
+SCRUM-73,Story,Define Class Structure/Module Structure for Python Libraries,Done,Eric Medlock,SCRUM-82 Infrastructure,Sprint 1 (closed),,Medium,2026-09-14,2026-09-25,
+SCRUM-79,Story,Finish User Story Backlog,Done,Eric Medlock,SCRUM-66 Project & Deliverables,Sprint 1 (closed),3,Medium,2026-09-14,2026-09-25,
+SCRUM-80,Story,Setup EC2 or Azure or GCP instance for shared resources and demos,Done,jmaccree (Justin),SCRUM-82 Infrastructure,Sprint 1 (closed),,Medium,2026-09-16,2026-09-30,
+SCRUM-100,Task,Lemma Normalization Module,Done,rbrow221 (Ryan),,Sprint 1 (closed),,High,2026-09-18,2026-09-30,"As a [NLP developer], I want to reduce inflected word forms to their dictionary base form (lemma), so that downstream lookup, matching, and generation steps can operate on a consistent root form instead of every surface variant."
+SCRUM-102,Task,Investigate cloud instance,Done,jmaccree (Justin),SCRUM-82 Infrastructure,Sprint 1 (closed),,Medium,2026-09-19,2026-09-26,
+SCRUM-70,Story,Create shared Postgresql Vector DB and standard DB,Done,jmaccree (Justin),SCRUM-82 Infrastructure,Sprint 2 (active),,Medium,2026-09-14,2026-10-13,
+SCRUM-71,Story,Define Table Structures for DB Schemas,Done,Eric Medlock,SCRUM-82 Infrastructure,Sprint 2 (active),,Medium,2026-09-14,2026-10-11,
+SCRUM-81,Story,Setup Postgres & Network Access via EC2,Done,jmaccree (Justin),SCRUM-82 Infrastructure,Sprint 2 (active),,Medium,2026-09-16,2026-10-13,
+SCRUM-98,Task,Define Libraries/tools to use,Done,Eric Medlock,SCRUM-82 Infrastructure,Sprint 2 (active),,Medium,2026-09-17,2026-10-03,
+SCRUM-103,Story,Setup M4-Mini as replacement EC2,Done,Eric Medlock,SCRUM-82 Infrastructure,Sprint 2 (active),,Medium,2026-09-26,2026-10-13,
+SCRUM-104,Story,Draft Sprint 1 Report,Done,Eric Medlock,SCRUM-66 Project & Deliverables,Sprint 2 (active),,Medium,2026-09-27,2026-10-03,
+SCRUM-105,Task,Sprint 2 Project Report,To Do,,,Sprint 2 (active),,Medium,2026-10-13,2026-10-13,
+SCRUM-74,Story,Create Ingestion Process for Dictionary to Vector DB,To Do,,SCRUM-61 Data & Ingestion,Backlog,,Medium,2026-09-14,2026-09-17,
+SCRUM-75,Story,Create Ingestion Process for Grammer to MongoDB (or ???),To Do,,SCRUM-61 Data & Ingestion,Backlog,,Medium,2026-09-14,2026-09-17,
+SCRUM-85,Story,Build Vector Lookup Module (Python) - Query Vector DB for Candidate Words,To Do,,,Backlog,,High,2026-09-17,2026-09-17,
+SCRUM-86,Story,LLM Call: Identify Grammar Concepts Needed for Sentence,To Do,,,Backlog,,High,2026-09-17,2026-09-17,
+SCRUM-87,Story,Build Grammar Fetch Module (Python) - Query NoSQL for Matched Rules,To Do,,,Backlog,,High,2026-09-17,2026-09-17,
+SCRUM-88,Story,Build Prompt Assembly Module (Python) - Combine Vocabulary + Grammar + Source Sentence,To Do,,,Backlog,,High,2026-09-17,2026-09-17,
+SCRUM-89,Story,LLM Call: Generate Translated Sentence from Assembled Prompt,To Do,,,Backlog,,High,2026-09-17,2026-09-17,
+SCRUM-90,Story,Wire Controller End-to-End (Segment -> Grammar -> Vector -> Assemble -> Generate),To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-91,Story,Build Basic Web Form (Input Sentence + Target Language),To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-92,Story,Display Returned Translation on Web Front End,To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-93,Story,Build Held-Out Test Sentence Set (Gold Standard),To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-94,Story,Score Held-Out Word Accuracy vs. Retrieval On/Off,To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-95,Story,Draft Final Report / Demo Outline,To Do,,,Backlog,,Low,2026-09-17,2026-09-17,
+SCRUM-96,Task,Define Test Framework Epic Stories,To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-97,Task,Handle empty retrieval results,To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-99,Task,Define Evaluation and Benchmarking Epic Stories,To Do,,,Backlog,,Medium,2026-09-17,2026-09-17,
+SCRUM-101,Task,Which Model/Models? OpenAI API?,To Do,,,Backlog,,Medium,2026-09-19,2026-09-19,

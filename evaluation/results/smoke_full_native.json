@@ -1,0 +1,81 @@
+{
+  "tag": "smoke_full_native",
+  "mode": "full",
+  "context": 49152,
+  "client": "native",
+  "settings": {
+    "model": "gpt-oss:20b",
+    "think": "low",
+    "keep_alive": "30m",
+    "options": {
+      "num_ctx": 49152,
+      "num_predict": 4096,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 42
+    },
+    "timeout_s": 600,
+    "mode": "full",
+    "client": "native"
+  },
+  "provider": "ollama",
+  "model": "gpt-oss:20b",
+  "started_at": "2026-10-15T21:55:10+00:00",
+  "lang": "yopowi",
+  "n_pairs": 1,
+  "en_to_target": {
+    "summary": {
+      "n": 1,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "char_mean": 0.9231,
+      "word_f1_mean": 0.6667,
+      "yv_mean": 1.0,
+      "latency_ms": {
+        "p50": 19082,
+        "p95": 19082
+      },
+      "tokens_in_mean": 28574,
+      "errors": 0,
+      "statuses": {
+        "OK": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "I eat bread.",
+        "gold": "Kid chakhipkhe ngahki.",
+        "output": "kid khipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 19082,
+          "total_ms": 19082
+        },
+        "tokens_in": 28574,
+        "tokens_out": 193,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28571,
+            "prompt_eval_count": 28574,
+            "eval_count": 193,
+            "done_reason": "stop",
+            "thinking_len": 367,
+            "content_len": 247,
+            "prompt_eval_duration": 15302641000,
+            "total_duration": 19071861000,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.9231,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      }
+    ]
+  },
+  "seconds": 19.1,
+  "summary_table": "Gold set · mode full · context 49152 · gpt-oss:20b · tag smoke_full_native\n\n| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |\n|---|---|---|---|---|---|---|---|\n| EN→YO | 0/1 = 0% | 0.923 | 0.667 | 1.000 | 19082 · 19082 ms | 28574 | 0 |"
+}

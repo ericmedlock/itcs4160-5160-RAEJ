@@ -82,9 +82,9 @@ def client_for(url, key=GOOD_KEY, model="openai/gpt-oss-20b"):
 
 # ---------------------------------------------------------------- config
 @pytest.mark.parametrize("given, expected", [
-    ("https://erics-mac-mini.tail189dc1.ts.net/v1/chat/completions", "https://erics-mac-mini.tail189dc1.ts.net/v1"),
-    ("https://erics-mac-mini.tail189dc1.ts.net/v1", "https://erics-mac-mini.tail189dc1.ts.net/v1"),
-    ("http://Erics-M4-mini.local:1234/v1/", "http://Erics-M4-mini.local:1234/v1"),
+    ("https://my-host.example.ts.net/v1/chat/completions", "https://my-host.example.ts.net/v1"),
+    ("https://my-host.example.ts.net/v1", "https://my-host.example.ts.net/v1"),
+    ("http://my-lmstudio-host.local:1234/v1/", "http://my-lmstudio-host.local:1234/v1"),
     ("http://localhost:1234/v1/models", "http://localhost:1234/v1"),
 ])
 @pytest.mark.unit
