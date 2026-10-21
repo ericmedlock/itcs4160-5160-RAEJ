@@ -1,0 +1,7000 @@
+{
+  "tag": "final",
+  "started_at": "2026-10-14T20:07:06+00:00",
+  "provider": "lmstudio",
+  "model": "openai/gpt-oss-20b",
+  "embed_model": "text-embedding-nomic-embed-text-v1.5",
+  "prompt_version": "v1",
+  "vector_threshold": 0.8,
+  "lang": "yopowi",
+  "lang_name": "Yopowi",
+  "registry_counts": {
+    "lexeme": 3015,
+    "sense": 4402,
+    "grammar_rule": 68
+  },
+  "rt": {
+    "summary": {
+      "mean": 0.8711,
+      "median": 1.0,
+      "pass_rate": 0.65,
+      "n": 40,
+      "threshold": 0.8
+    },
+    "f1_mean": 0.8549,
+    "yv_mean": 0.9438,
+    "rows": [
+      {
+        "id": "s01",
+        "english": "I eat bread.",
+        "retrieval": true,
+        "forward": "kid cha-khipkhe ngahki",
+        "back": "I eat bread.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5926,
+          "back_ms": 4382,
+          "total_ms": 10322
+        },
+        "attempts": 2,
+        "tokens_in": 1203,
+        "tokens_out": 329
+      },
+      {
+        "id": "s02",
+        "english": "You drink water.",
+        "retrieval": true,
+        "forward": "lus tsegakhku yald",
+        "back": "You drink water.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5193,
+          "back_ms": 5591,
+          "total_ms": 10801
+        },
+        "attempts": 2,
+        "tokens_in": 1248,
+        "tokens_out": 306
+      },
+      {
+        "id": "s03",
+        "english": "She walks to the river.",
+        "retrieval": true,
+        "forward": "kankh gelis khalcho mbil",
+        "back": "She gelis to the river.",
+        "rt": 0.7059,
+        "f1": 0.75,
+        "yv": 0.75,
+        "english_leak": false,
+        "unknown_tokens": [
+          "gelis"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 8716,
+          "back_ms": 6376,
+          "total_ms": 15106
+        },
+        "attempts": 2,
+        "tokens_in": 1189,
+        "tokens_out": 460
+      },
+      {
+        "id": "s04",
+        "english": "We see the moon.",
+        "retrieval": true,
+        "forward": "ni inge gch ndebsa",
+        "back": "We are sick, gch moon.",
+        "rt": 0.6,
+        "f1": 0.5,
+        "yv": 0.75,
+        "english_leak": false,
+        "unknown_tokens": [
+          "gch"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 15627,
+          "back_ms": 12224,
+          "total_ms": 27866
+        },
+        "attempts": 2,
+        "tokens_in": 1246,
+        "tokens_out": 882
+      },
+      {
+        "id": "s05",
+        "english": "You all sleep in the house.",
+        "retrieval": true,
+        "forward": "eng oche khiknawch ko",
+        "back": "You all sleep in the house.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5439,
+          "back_ms": 6760,
+          "total_ms": 12216
+        },
+        "attempts": 2,
+        "tokens_in": 1255,
+        "tokens_out": 373
+      },
+      {
+        "id": "s06",
+        "english": "They carry the fish.",
+        "retrieval": true,
+        "forward": "ho na-khild golch",
+        "back": "They bring meat.",
+        "rt": 0.4667,
+        "f1": 0.3333,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3958,
+          "back_ms": 6146,
+          "total_ms": 10120
+        },
+        "attempts": 2,
+        "tokens_in": 1367,
+        "tokens_out": 268
+      },
+      {
+        "id": "s07",
+        "english": "I walked to the city.",
+        "retrieval": true,
+        "forward": "kid ndi-liws ngol mbil",
+        "back": "I walked to city.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5703,
+          "back_ms": 4608,
+          "total_ms": 10328
+        },
+        "attempts": 2,
+        "tokens_in": 1259,
+        "tokens_out": 284
+      },
+      {
+        "id": "s08",
+        "english": "You ate the apple.",
+        "retrieval": true,
+        "forward": "lus tsukhipkhe nong",
+        "back": "You ate an apple.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5128,
+          "back_ms": 5887,
+          "total_ms": 11032
+        },
+        "attempts": 2,
+        "tokens_in": 1224,
+        "tokens_out": 312
+      },
+      {
+        "id": "s09",
+        "english": "He saw the dog.",
+        "retrieval": true,
+        "forward": "wu hegch nohisu",
+        "back": "He was a document dog.",
+        "rt": 0.4286,
+        "f1": 0.5714,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5935,
+          "back_ms": 18761,
+          "total_ms": 24713
+        },
+        "attempts": 2,
+        "tokens_in": 1285,
+        "tokens_out": 768
+      },
+      {
+        "id": "s10",
+        "english": "We drank water.",
+        "retrieval": true,
+        "forward": "ni ngegakhku yald",
+        "back": "We drank water.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.1PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4377,
+          "back_ms": 5170,
+          "total_ms": 9565
+        },
+        "attempts": 2,
+        "tokens_in": 1243,
+        "tokens_out": 239
+      },
+      {
+        "id": "s11",
+        "english": "You all ran.",
+        "retrieval": true,
+        "forward": "tsi tsumbikhsa",
+        "back": "You all ran.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7241,
+          "back_ms": 12493,
+          "total_ms": 19752
+        },
+        "attempts": 2,
+        "tokens_in": 1171,
+        "tokens_out": 664
+      },
+      {
+        "id": "s12",
+        "english": "They slept.",
+        "retrieval": true,
+        "forward": "ho wooche",
+        "back": "They wooche.",
+        "rt": 0.381,
+        "f1": 0.5,
+        "yv": 0.5,
+        "english_leak": false,
+        "unknown_tokens": [
+          "wooche"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 4990,
+          "back_ms": 5112,
+          "total_ms": 10118
+        },
+        "attempts": 2,
+        "tokens_in": 1179,
+        "tokens_out": 283
+      },
+      {
+        "id": "s13",
+        "english": "I will eat fish.",
+        "retrieval": true,
+        "forward": "kid mba khipkhe golch",
+        "back": "I will eat meat.",
+        "rt": 0.7333,
+        "f1": 0.75,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4194,
+          "back_ms": 6796,
+          "total_ms": 11007
+        },
+        "attempts": 2,
+        "tokens_in": 1347,
+        "tokens_out": 282
+      },
+      {
+        "id": "s14",
+        "english": "They will go to the mountain.",
+        "retrieval": true,
+        "forward": "ho mba wo cheb mbil",
+        "back": "They should go to the mountain.",
+        "rt": 0.76,
+        "f1": 0.8,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7109,
+          "back_ms": 5602,
+          "total_ms": 12727
+        },
+        "attempts": 2,
+        "tokens_in": 1456,
+        "tokens_out": 331
+      },
+      {
+        "id": "s15",
+        "english": "She is eating bread.",
+        "retrieval": true,
+        "forward": "kankh mbils gegipkhe ngahki",
+        "back": "She is eating bread.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.75,
+        "english_leak": false,
+        "unknown_tokens": [
+          "gegipkhe"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG",
+          "VERB.PROGRESSIVE"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8162,
+          "back_ms": 4198,
+          "total_ms": 12378
+        },
+        "attempts": 2,
+        "tokens_in": 1232,
+        "tokens_out": 358
+      },
+      {
+        "id": "s16",
+        "english": "We are walking.",
+        "retrieval": true,
+        "forward": "ni iliws",
+        "back": "We walk",
+        "rt": 0.8235,
+        "f1": 0.8,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL",
+          "VERB.PROGRESSIVE"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8541,
+          "back_ms": 3608,
+          "total_ms": 12167
+        },
+        "attempts": 2,
+        "tokens_in": 1256,
+        "tokens_out": 372
+      },
+      {
+        "id": "s17",
+        "english": "He has eaten the apple.",
+        "retrieval": true,
+        "forward": "wu yu-khipkhe nong",
+        "back": "He has eaten an apple.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PERFECT",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 6143,
+          "back_ms": 7032,
+          "total_ms": 13193
+        },
+        "attempts": 2,
+        "tokens_in": 1378,
+        "tokens_out": 352
+      },
+      {
+        "id": "s18",
+        "english": "I have seen the sun.",
+        "retrieval": true,
+        "forward": "kid yu-gegch numb",
+        "back": "I see the sun.",
+        "rt": 0.7826,
+        "f1": 0.8571,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PERFECT",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5497,
+          "back_ms": 9422,
+          "total_ms": 14936
+        },
+        "attempts": 2,
+        "tokens_in": 1333,
+        "tokens_out": 417
+      },
+      {
+        "id": "s19",
+        "english": "The bread was eaten.",
+        "retrieval": true,
+        "forward": "ngahki yikhipkhe.",
+        "back": "Bread is eaten.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PASSIVE",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5673,
+          "back_ms": 4942,
+          "total_ms": 10632
+        },
+        "attempts": 2,
+        "tokens_in": 1131,
+        "tokens_out": 307
+      },
+      {
+        "id": "s20",
+        "english": "The house was built.",
+        "retrieval": true,
+        "forward": "khiknawch yikanall",
+        "back": "House was built.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PASSIVE",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4064,
+          "back_ms": 5518,
+          "total_ms": 9599
+        },
+        "attempts": 2,
+        "tokens_in": 1163,
+        "tokens_out": 291
+      },
+      {
+        "id": "s21",
+        "english": "Eat the bread!",
+        "retrieval": true,
+        "forward": "e-khipkhe ngahki",
+        "back": "Eat bread.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.IMPERATIVE"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 4583,
+          "back_ms": 2358,
+          "total_ms": 6958
+        },
+        "attempts": 2,
+        "tokens_in": 1059,
+        "tokens_out": 181
+      },
+      {
+        "id": "s22",
+        "english": "Walk to the river!",
+        "retrieval": true,
+        "forward": "e-liws mbil khalcho",
+        "back": "Walk to the river.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.IMPERATIVE"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3447,
+          "back_ms": 2765,
+          "total_ms": 6229
+        },
+        "attempts": 2,
+        "tokens_in": 1078,
+        "tokens_out": 176
+      },
+      {
+        "id": "s23",
+        "english": "Do you see the tree?",
+        "retrieval": true,
+        "forward": "lus ndatsegegch ughotte",
+        "back": "Do you see the tree?",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG",
+          "VERB.QUESTION"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 10718,
+          "back_ms": 5733,
+          "total_ms": 16469
+        },
+        "attempts": 2,
+        "tokens_in": 1304,
+        "tokens_out": 493
+      },
+      {
+        "id": "s24",
+        "english": "Did they eat the fish?",
+        "retrieval": true,
+        "forward": "ho nda-wukhipkhe golch",
+        "back": "Did they eat meat?",
+        "rt": 0.75,
+        "f1": 0.75,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3PL",
+          "VERB.QUESTION"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8061,
+          "back_ms": 11468,
+          "total_ms": 19546
+        },
+        "attempts": 2,
+        "tokens_in": 1393,
+        "tokens_out": 594
+      },
+      {
+        "id": "s25",
+        "english": "The dogs run.",
+        "retrieval": true,
+        "forward": "otnanohisu nambikhsa",
+        "back": "Dogs run.",
+        "rt": 0.9333,
+        "f1": 0.5,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "NOUN.PLURAL",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7954,
+          "back_ms": 5751,
+          "total_ms": 13723
+        },
+        "attempts": 2,
+        "tokens_in": 1160,
+        "tokens_out": 389
+      },
+      {
+        "id": "s26",
+        "english": "I see the trees.",
+        "retrieval": true,
+        "forward": "kid cha-gegch otn-ughotte",
+        "back": "I see trees.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "NOUN.PLURAL",
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5477,
+          "back_ms": 5016,
+          "total_ms": 10511
+        },
+        "attempts": 2,
+        "tokens_in": 1289,
+        "tokens_out": 310
+      },
+      {
+        "id": "s27",
+        "english": "My dog sleeps.",
+        "retrieval": true,
+        "forward": "kigch nohisu geoche",
+        "back": "My dog sleeps.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "POSS.DET.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8364,
+          "back_ms": 2558,
+          "total_ms": 10939
+        },
+        "attempts": 2,
+        "tokens_in": 1151,
+        "tokens_out": 333
+      },
+      {
+        "id": "s28",
+        "english": "The child's book is big.",
+        "retrieval": true,
+        "forward": "we-tsisk ge-wa mbani",
+        "back": "Our book is big.",
+        "rt": 0.6857,
+        "f1": 0.6667,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "NOUN.POSSESSIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8539,
+          "back_ms": 7815,
+          "total_ms": 16372
+        },
+        "attempts": 2,
+        "tokens_in": 1270,
+        "tokens_out": 447
+      },
+      {
+        "id": "s29",
+        "english": "The tree is bigger.",
+        "retrieval": true,
+        "forward": "ughotte gewa hibmani",
+        "back": "Tree is hibmani.",
+        "rt": 0.7692,
+        "f1": 0.6667,
+        "yv": 0.6667,
+        "english_leak": false,
+        "unknown_tokens": [
+          "hibmani"
+        ],
+        "oov": [],
+        "rules": [
+          "ADJ.COMPARATIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 6556,
+          "back_ms": 3825,
+          "total_ms": 10399
+        },
+        "attempts": 2,
+        "tokens_in": 1152,
+        "tokens_out": 292
+      },
+      {
+        "id": "s30",
+        "english": "This mountain is the tallest.",
+        "retrieval": true,
+        "forward": "kits cheb gewa nihel",
+        "back": "This mountain is high.",
+        "rt": 0.7619,
+        "f1": 0.75,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ADJ.SUPERLATIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7982,
+          "back_ms": 12608,
+          "total_ms": 20609
+        },
+        "attempts": 2,
+        "tokens_in": 1255,
+        "tokens_out": 597
+      },
+      {
+        "id": "s31",
+        "english": "The big dog eats.",
+        "retrieval": true,
+        "forward": "nohisu mbani ge-khipkhe",
+        "back": "The big dog eats.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4768,
+          "back_ms": 5703,
+          "total_ms": 10489
+        },
+        "attempts": 2,
+        "tokens_in": 1127,
+        "tokens_out": 324
+      },
+      {
+        "id": "s32",
+        "english": "I see a small cat.",
+        "retrieval": true,
+        "forward": "kid chagegch ngats yo",
+        "back": "I see a small cat.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7776,
+          "back_ms": 6760,
+          "total_ms": 14554
+        },
+        "attempts": 2,
+        "tokens_in": 1348,
+        "tokens_out": 438
+      },
+      {
+        "id": "s33",
+        "english": "The cat sleeps in the house.",
+        "retrieval": true,
+        "forward": "ngats geoche khiknawch ko",
+        "back": "Cat sleeps in house.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7438,
+          "back_ms": 4405,
+          "total_ms": 11859
+        },
+        "attempts": 2,
+        "tokens_in": 1155,
+        "tokens_out": 365
+      },
+      {
+        "id": "s34",
+        "english": "We walk with the dog.",
+        "retrieval": true,
+        "forward": "ni iliws nohisu kinkh",
+        "back": "We walk the dog with.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 9286,
+          "back_ms": 8378,
+          "total_ms": 17682
+        },
+        "attempts": 2,
+        "tokens_in": 1314,
+        "tokens_out": 567
+      },
+      {
+        "id": "s35",
+        "english": "The dog devours the bread.",
+        "retrieval": true,
+        "forward": "nohisu ge-khitutsne ngahki",
+        "back": "Dog devastates bread.",
+        "rt": 0.7429,
+        "f1": 0.6667,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 61,
+          "llm_ms": 8115,
+          "back_ms": 4095,
+          "total_ms": 12288
+        },
+        "attempts": 2,
+        "tokens_in": 1114,
+        "tokens_out": 380
+      },
+      {
+        "id": "s36",
+        "english": "I like the xylophone.",
+        "retrieval": true,
+        "forward": "kid chainbudn xylophone",
+        "back": "I like xylophone.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.6667,
+        "english_leak": false,
+        "unknown_tokens": [
+          "xylophone"
+        ],
+        "oov": [
+          "xylophone"
+        ],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7955,
+          "back_ms": 3888,
+          "total_ms": 11860
+        },
+        "attempts": 2,
+        "tokens_in": 1191,
+        "tokens_out": 383
+      },
+      {
+        "id": "s37",
+        "english": "I eat the apple.",
+        "retrieval": true,
+        "forward": "kid chakhipkhe nong",
+        "back": "I eat an apple",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3632,
+          "back_ms": 3688,
+          "total_ms": 7338
+        },
+        "attempts": 2,
+        "tokens_in": 1199,
+        "tokens_out": 229
+      },
+      {
+        "id": "s38",
+        "english": "They take the fish.",
+        "retrieval": true,
+        "forward": "ho napye golch",
+        "back": "They eat meat.",
+        "rt": 0.5185,
+        "f1": 0.3333,
+        "yv": 0.6667,
+        "english_leak": false,
+        "unknown_tokens": [
+          "napye"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4969,
+          "back_ms": 5090,
+          "total_ms": 10077
+        },
+        "attempts": 2,
+        "tokens_in": 1297,
+        "tokens_out": 317
+      },
+      {
+        "id": "s39",
+        "english": "I understand you.",
+        "retrieval": true,
+        "forward": "kid chakol lus",
+        "back": "I understand you",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3926,
+          "back_ms": 5120,
+          "total_ms": 9063
+        },
+        "attempts": 2,
+        "tokens_in": 1256,
+        "tokens_out": 281
+      },
+      {
+        "id": "s40",
+        "english": "My friend will walk to the city.",
+        "retrieval": true,
+        "forward": "kigch nelp mba liws mbil ngol",
+        "back": "My friend will walk to the city.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 1.0,
+        "english_leak": false,
+        "unknown_tokens": [],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "POSS.DET.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5478,
+          "back_ms": 6470,
+          "total_ms": 11966
+        },
+        "attempts": 2,
+        "tokens_in": 1360,
+        "tokens_out": 328
+      }
+    ]
+  },
+  "latency": {
+    "parse_ms": {
+      "p50": 3,
+      "p95": 3,
+      "mean": 3
+    },
+    "retrieve_ms": {
+      "p50": 0,
+      "p95": 0,
+      "mean": 2
+    },
+    "llm_ms": {
+      "p50": 5930,
+      "p95": 9358,
+      "mean": 6566
+    },
+    "back_ms": {
+      "p50": 5596,
+      "p95": 12499,
+      "mean": 6353
+    },
+    "total_ms": {
+      "p50": 11860,
+      "p95": 20814,
+      "mean": 12938
+    }
+  },
+  "e1": {
+    "on": {
+      "rt": {
+        "mean": 0.8711,
+        "median": 1.0,
+        "pass_rate": 0.65,
+        "n": 40,
+        "threshold": 0.8
+      },
+      "yv_mean": 0.9438,
+      "english_leak_rate": 0.0,
+      "errors": 0
+    },
+    "off": {
+      "rt": {
+        "mean": 0.9198,
+        "median": 1.0,
+        "pass_rate": 0.825,
+        "n": 40,
+        "threshold": 0.8
+      },
+      "yv_mean": 0.335,
+      "english_leak_rate": 0.925,
+      "errors": 0
+    },
+    "rt_mean_delta": -0.0487,
+    "yv_mean_delta": 0.6088,
+    "off_rows": [
+      {
+        "id": "s01",
+        "english": "I eat bread.",
+        "retrieval": false,
+        "forward": "kid cha-[eat] [bread]",
+        "back": "I eat bread.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "eat",
+          "bread"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 10308,
+          "back_ms": 5838,
+          "total_ms": 16163
+        },
+        "attempts": 2,
+        "tokens_in": 1160,
+        "tokens_out": 492
+      },
+      {
+        "id": "s02",
+        "english": "You drink water.",
+        "retrieval": false,
+        "forward": "lus [drink] [water]",
+        "back": "You drink water.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "drink",
+          "water"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5907,
+          "back_ms": 5922,
+          "total_ms": 11846
+        },
+        "attempts": 2,
+        "tokens_in": 1130,
+        "tokens_out": 370
+      },
+      {
+        "id": "s03",
+        "english": "She walks to the river.",
+        "retrieval": false,
+        "forward": "kankh ge[walk] [to] [river]",
+        "back": "She walks to river.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.4,
+        "english_leak": true,
+        "unknown_tokens": [
+          "walk",
+          "to",
+          "river"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 11555,
+          "back_ms": 10406,
+          "total_ms": 21977
+        },
+        "attempts": 2,
+        "tokens_in": 1167,
+        "tokens_out": 695
+      },
+      {
+        "id": "s04",
+        "english": "We see the moon.",
+        "retrieval": false,
+        "forward": "[We] [see] [the] [moon].",
+        "back": "We see the moon.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.25,
+        "english_leak": true,
+        "unknown_tokens": [
+          "see",
+          "the",
+          "moon"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 3683,
+          "back_ms": 5643,
+          "total_ms": 9341
+        },
+        "attempts": 2,
+        "tokens_in": 1139,
+        "tokens_out": 259
+      },
+      {
+        "id": "s05",
+        "english": "You all sleep in the house.",
+        "retrieval": false,
+        "forward": "tsi [sleep] [house] in",
+        "back": "You all sleep in the house.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.25,
+        "english_leak": true,
+        "unknown_tokens": [
+          "sleep",
+          "house",
+          "in"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 10617,
+          "back_ms": 4914,
+          "total_ms": 15548
+        },
+        "attempts": 2,
+        "tokens_in": 1137,
+        "tokens_out": 495
+      },
+      {
+        "id": "s06",
+        "english": "They carry the fish.",
+        "retrieval": false,
+        "forward": "ho [carry] fish",
+        "back": "They carry fish.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "carry",
+          "fish"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 11200,
+          "back_ms": 3406,
+          "total_ms": 14623
+        },
+        "attempts": 2,
+        "tokens_in": 1167,
+        "tokens_out": 484
+      },
+      {
+        "id": "s07",
+        "english": "I walked to the city.",
+        "retrieval": false,
+        "forward": "kid ndiwalk [city] to",
+        "back": "I walked to the city.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.25,
+        "english_leak": true,
+        "unknown_tokens": [
+          "ndiwalk",
+          "city",
+          "to"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.1SG"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 12261,
+          "back_ms": 4401,
+          "total_ms": 16678
+        },
+        "attempts": 2,
+        "tokens_in": 1132,
+        "tokens_out": 530
+      },
+      {
+        "id": "s08",
+        "english": "You ate the apple.",
+        "retrieval": false,
+        "forward": "lus [ate] [apple]",
+        "back": "You give apple.",
+        "rt": 0.8148,
+        "f1": 0.6667,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "ate",
+          "apple"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.2SG"
+        ],
+        "timings": {
+          "parse_ms": 4,
+          "retrieve_ms": 0,
+          "llm_ms": 9182,
+          "back_ms": 9624,
+          "total_ms": 18824
+        },
+        "attempts": 2,
+        "tokens_in": 1117,
+        "tokens_out": 612
+      },
+      {
+        "id": "s09",
+        "english": "He saw the dog.",
+        "retrieval": false,
+        "forward": "wu [saw] [dog]",
+        "back": "He saw dog",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "saw",
+          "dog"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7611,
+          "back_ms": 5200,
+          "total_ms": 12827
+        },
+        "attempts": 2,
+        "tokens_in": 1233,
+        "tokens_out": 416
+      },
+      {
+        "id": "s10",
+        "english": "We drank water.",
+        "retrieval": false,
+        "forward": "ni [drank] [water]",
+        "back": "We drank water.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "drank",
+          "water"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.1PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 7812,
+          "back_ms": 3487,
+          "total_ms": 11315
+        },
+        "attempts": 2,
+        "tokens_in": 1151,
+        "tokens_out": 348
+      },
+      {
+        "id": "s11",
+        "english": "You all ran.",
+        "retrieval": false,
+        "forward": "tsi [ran]",
+        "back": "You all ran.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "ran"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.2SG"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 6625,
+          "back_ms": 7554,
+          "total_ms": 14196
+        },
+        "attempts": 2,
+        "tokens_in": 1101,
+        "tokens_out": 405
+      },
+      {
+        "id": "s12",
+        "english": "They slept.",
+        "retrieval": false,
+        "forward": "ho [slept]",
+        "back": "They slept.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "slept"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 5417,
+          "back_ms": 3071,
+          "total_ms": 8505
+        },
+        "attempts": 2,
+        "tokens_in": 1157,
+        "tokens_out": 271
+      },
+      {
+        "id": "s13",
+        "english": "I will eat fish.",
+        "retrieval": false,
+        "forward": "kid mba [eat] [fish]",
+        "back": "I will eat fish.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "eat",
+          "fish"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5089,
+          "back_ms": 4116,
+          "total_ms": 9223
+        },
+        "attempts": 2,
+        "tokens_in": 1215,
+        "tokens_out": 270
+      },
+      {
+        "id": "s14",
+        "english": "They will go to the mountain.",
+        "retrieval": false,
+        "forward": "ho mba [go] [mountain] to",
+        "back": "They should go to the mountain.",
+        "rt": 0.76,
+        "f1": 0.8,
+        "yv": 0.6,
+        "english_leak": true,
+        "unknown_tokens": [
+          "mountain",
+          "to"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 9363,
+          "back_ms": 5748,
+          "total_ms": 15125
+        },
+        "attempts": 2,
+        "tokens_in": 1303,
+        "tokens_out": 488
+      },
+      {
+        "id": "s15",
+        "english": "She is eating bread.",
+        "retrieval": false,
+        "forward": "kankh ge-eat bread",
+        "back": "She ate bread.",
+        "rt": 0.8966,
+        "f1": 0.8571,
+        "yv": 0.3333,
+        "english_leak": false,
+        "unknown_tokens": [
+          "geeat",
+          "bread"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG",
+          "VERB.PROGRESSIVE"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 5328,
+          "back_ms": 4682,
+          "total_ms": 10024
+        },
+        "attempts": 2,
+        "tokens_in": 1128,
+        "tokens_out": 304
+      },
+      {
+        "id": "s16",
+        "english": "We are walking.",
+        "retrieval": false,
+        "forward": "ni i-[walk]",
+        "back": "We walk.",
+        "rt": 0.8235,
+        "f1": 0.8,
+        "yv": 0.6667,
+        "english_leak": true,
+        "unknown_tokens": [
+          "walk"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL",
+          "VERB.PROGRESSIVE"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 4167,
+          "back_ms": 7887,
+          "total_ms": 12071
+        },
+        "attempts": 2,
+        "tokens_in": 1248,
+        "tokens_out": 341
+      },
+      {
+        "id": "s17",
+        "english": "He has eaten the apple.",
+        "retrieval": false,
+        "forward": "wu yu-eat [apple]",
+        "back": "He ate an apple.",
+        "rt": 0.8276,
+        "f1": 0.8571,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "yueat",
+          "apple"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PERFECT",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 7952,
+          "back_ms": 5253,
+          "total_ms": 13222
+        },
+        "attempts": 2,
+        "tokens_in": 1238,
+        "tokens_out": 426
+      },
+      {
+        "id": "s18",
+        "english": "I have seen the sun.",
+        "retrieval": false,
+        "forward": "kid yu-[see] [sun]",
+        "back": "I ask to see the sun.",
+        "rt": 0.7333,
+        "f1": 0.6667,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "see",
+          "sun"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PERFECT",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8436,
+          "back_ms": 6347,
+          "total_ms": 14801
+        },
+        "attempts": 2,
+        "tokens_in": 1291,
+        "tokens_out": 432
+      },
+      {
+        "id": "s19",
+        "english": "The bread was eaten.",
+        "retrieval": false,
+        "forward": "[bread] yeaten",
+        "back": "Bread ate.",
+        "rt": 0.8571,
+        "f1": 0.8,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "bread",
+          "yeaten"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PASSIVE",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 13243,
+          "back_ms": 5596,
+          "total_ms": 18856
+        },
+        "attempts": 2,
+        "tokens_in": 1045,
+        "tokens_out": 599
+      },
+      {
+        "id": "s20",
+        "english": "The house was built.",
+        "retrieval": false,
+        "forward": "[house] yi-he-build.",
+        "back": "House builds.",
+        "rt": 0.88,
+        "f1": 0.8,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "house",
+          "yihebuild"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PASSIVE",
+          "VERB.PAST.3SG"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 10281,
+          "back_ms": 4764,
+          "total_ms": 15063
+        },
+        "attempts": 2,
+        "tokens_in": 1047,
+        "tokens_out": 463
+      },
+      {
+        "id": "s21",
+        "english": "Eat the bread!",
+        "retrieval": false,
+        "forward": "e-[eat]",
+        "back": "Eat something.",
+        "rt": 0.4545,
+        "f1": 0.5,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "eat"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.IMPERATIVE"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 7448,
+          "back_ms": 5265,
+          "total_ms": 12729
+        },
+        "attempts": 2,
+        "tokens_in": 1024,
+        "tokens_out": 362
+      },
+      {
+        "id": "s22",
+        "english": "Walk to the river!",
+        "retrieval": false,
+        "forward": "[you] [walk] to [river]",
+        "back": "You walk to river.",
+        "rt": 0.8667,
+        "f1": 0.8571,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "you",
+          "walk",
+          "to",
+          "river"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.IMPERATIVE"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 8276,
+          "back_ms": 4401,
+          "total_ms": 12691
+        },
+        "attempts": 2,
+        "tokens_in": 1005,
+        "tokens_out": 383
+      },
+      {
+        "id": "s23",
+        "english": "Do you see the tree?",
+        "retrieval": false,
+        "forward": "lus nda-tse[see] [tree]",
+        "back": "You give the tree.",
+        "rt": 0.7143,
+        "f1": 0.5714,
+        "yv": 0.25,
+        "english_leak": true,
+        "unknown_tokens": [
+          "ndatse",
+          "see",
+          "tree"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.2SG",
+          "VERB.QUESTION"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 11846,
+          "back_ms": 4811,
+          "total_ms": 16675
+        },
+        "attempts": 2,
+        "tokens_in": 1160,
+        "tokens_out": 513
+      },
+      {
+        "id": "s24",
+        "english": "Did they eat the fish?",
+        "retrieval": false,
+        "forward": "ho ndaweat i fish?",
+        "back": "They do which fish?",
+        "rt": 0.7059,
+        "f1": 0.75,
+        "yv": 0.5,
+        "english_leak": false,
+        "unknown_tokens": [
+          "ndaweat",
+          "fish"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PAST.3PL",
+          "VERB.QUESTION"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 12563,
+          "back_ms": 9708,
+          "total_ms": 22288
+        },
+        "attempts": 2,
+        "tokens_in": 1274,
+        "tokens_out": 694
+      },
+      {
+        "id": "s25",
+        "english": "The dogs run.",
+        "retrieval": false,
+        "forward": "[dogs] [run]",
+        "back": "dogs run",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "dogs",
+          "run"
+        ],
+        "oov": [],
+        "rules": [
+          "NOUN.PLURAL",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 6337,
+          "back_ms": 3382,
+          "total_ms": 9736
+        },
+        "attempts": 2,
+        "tokens_in": 1043,
+        "tokens_out": 277
+      },
+      {
+        "id": "s26",
+        "english": "I see the trees.",
+        "retrieval": false,
+        "forward": "kid [see] [trees]",
+        "back": "I see trees.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "see",
+          "trees"
+        ],
+        "oov": [],
+        "rules": [
+          "NOUN.PLURAL",
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 10048,
+          "back_ms": 4459,
+          "total_ms": 14525
+        },
+        "attempts": 2,
+        "tokens_in": 1139,
+        "tokens_out": 458
+      },
+      {
+        "id": "s27",
+        "english": "My dog sleeps.",
+        "retrieval": false,
+        "forward": "kigch [dog] [sleeps]",
+        "back": "My dog sleeps.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "dog",
+          "sleeps"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "POSS.DET.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 8565,
+          "back_ms": 3793,
+          "total_ms": 12374
+        },
+        "attempts": 2,
+        "tokens_in": 1071,
+        "tokens_out": 367
+      },
+      {
+        "id": "s28",
+        "english": "The child's book is big.",
+        "retrieval": false,
+        "forward": "we-child book big [is]",
+        "back": "The child holds the big book.",
+        "rt": 0.7179,
+        "f1": 0.6667,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "book",
+          "big"
+        ],
+        "oov": [],
+        "rules": [
+          "NOUN.POSSESSIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 18487,
+          "back_ms": 7083,
+          "total_ms": 25588
+        },
+        "attempts": 2,
+        "tokens_in": 1074,
+        "tokens_out": 799
+      },
+      {
+        "id": "s29",
+        "english": "The tree is bigger.",
+        "retrieval": false,
+        "forward": "[tree] [is] [bigger]",
+        "back": "Tree is bigger.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "tree",
+          "bigger"
+        ],
+        "oov": [],
+        "rules": [
+          "ADJ.COMPARATIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 10102,
+          "back_ms": 4916,
+          "total_ms": 15035
+        },
+        "attempts": 2,
+        "tokens_in": 1048,
+        "tokens_out": 459
+      },
+      {
+        "id": "s30",
+        "english": "This mountain is the tallest.",
+        "retrieval": false,
+        "forward": "[this] [mountain] [tallest] [is]",
+        "back": "This mountain is the tallest.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.25,
+        "english_leak": true,
+        "unknown_tokens": [
+          "this",
+          "mountain",
+          "tallest"
+        ],
+        "oov": [],
+        "rules": [
+          "ADJ.SUPERLATIVE",
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 14153,
+          "back_ms": 5781,
+          "total_ms": 19952
+        },
+        "attempts": 2,
+        "tokens_in": 1065,
+        "tokens_out": 628
+      },
+      {
+        "id": "s31",
+        "english": "The big dog eats.",
+        "retrieval": false,
+        "forward": "[big] [dog] [eats].",
+        "back": "Eat big dog.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "big",
+          "dog"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 9388,
+          "back_ms": 5325,
+          "total_ms": 14730
+        },
+        "attempts": 2,
+        "tokens_in": 1036,
+        "tokens_out": 449
+      },
+      {
+        "id": "s32",
+        "english": "I see a small cat.",
+        "retrieval": false,
+        "forward": "kid cha-[see] [cat] [small]",
+        "back": "I see the cat small.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.4,
+        "english_leak": true,
+        "unknown_tokens": [
+          "see",
+          "cat",
+          "small"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8453,
+          "back_ms": 6424,
+          "total_ms": 14895
+        },
+        "attempts": 2,
+        "tokens_in": 1172,
+        "tokens_out": 491
+      },
+      {
+        "id": "s33",
+        "english": "The cat sleeps in the house.",
+        "retrieval": false,
+        "forward": "[cat] [sleeps] [house] [in]",
+        "back": "The cat sleeps in the house.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "cat",
+          "sleeps",
+          "house",
+          "in"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 14959,
+          "back_ms": 5119,
+          "total_ms": 20094
+        },
+        "attempts": 2,
+        "tokens_in": 1024,
+        "tokens_out": 637
+      },
+      {
+        "id": "s34",
+        "english": "We walk with the dog.",
+        "retrieval": false,
+        "forward": "ni iwalk dog with",
+        "back": "We iwalk dog with.",
+        "rt": 0.9697,
+        "f1": 0.75,
+        "yv": 0.25,
+        "english_leak": false,
+        "unknown_tokens": [
+          "iwalk",
+          "dog",
+          "with"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1PL"
+        ],
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 10717,
+          "back_ms": 4130,
+          "total_ms": 14865
+        },
+        "attempts": 2,
+        "tokens_in": 1156,
+        "tokens_out": 486
+      },
+      {
+        "id": "s35",
+        "english": "The dog devours the bread.",
+        "retrieval": false,
+        "forward": "[dog] [devours]",
+        "back": "dog devours",
+        "rt": 0.7692,
+        "f1": 0.8,
+        "yv": 0.0,
+        "english_leak": true,
+        "unknown_tokens": [
+          "dog",
+          "devours"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "TYPOLOGY",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 12221,
+          "back_ms": 2866,
+          "total_ms": 15103
+        },
+        "attempts": 2,
+        "tokens_in": 1004,
+        "tokens_out": 466
+      },
+      {
+        "id": "s36",
+        "english": "I like the xylophone.",
+        "retrieval": false,
+        "forward": "kid cha-[like] xylophone",
+        "back": "I like the xylophone.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.5,
+        "english_leak": true,
+        "unknown_tokens": [
+          "like",
+          "xylophone"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8363,
+          "back_ms": 7785,
+          "total_ms": 16165
+        },
+        "attempts": 2,
+        "tokens_in": 1166,
+        "tokens_out": 531
+      },
+      {
+        "id": "s37",
+        "english": "I eat the apple.",
+        "retrieval": false,
+        "forward": "kid cha-eat [apple]",
+        "back": "I eat an apple.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "chaeat",
+          "apple"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 6211,
+          "back_ms": 4303,
+          "total_ms": 10531
+        },
+        "attempts": 2,
+        "tokens_in": 1107,
+        "tokens_out": 320
+      },
+      {
+        "id": "s38",
+        "english": "They take the fish.",
+        "retrieval": false,
+        "forward": "ho [take] [fish].",
+        "back": "They take fish.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "take",
+          "fish"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.3PL"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4493,
+          "back_ms": 2844,
+          "total_ms": 7354
+        },
+        "attempts": 2,
+        "tokens_in": 1168,
+        "tokens_out": 227
+      },
+      {
+        "id": "s39",
+        "english": "I understand you.",
+        "retrieval": false,
+        "forward": "kid [understand] wamb",
+        "back": "I understand you.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.6667,
+        "english_leak": true,
+        "unknown_tokens": [
+          "understand"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "PRON.SET",
+          "TYPOLOGY",
+          "VERB.PRESENT.1SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 8024,
+          "back_ms": 3895,
+          "total_ms": 11935
+        },
+        "attempts": 2,
+        "tokens_in": 1125,
+        "tokens_out": 369
+      },
+      {
+        "id": "s40",
+        "english": "My friend will walk to the city.",
+        "retrieval": false,
+        "forward": "kigch [friend] mba [walk] [city] to",
+        "back": "My friend will walk to the city.",
+        "rt": 1.0,
+        "f1": 1.0,
+        "yv": 0.3333,
+        "english_leak": true,
+        "unknown_tokens": [
+          "friend",
+          "walk",
+          "city",
+          "to"
+        ],
+        "oov": [],
+        "rules": [
+          "ORTHOGRAPHY",
+          "POSS.DET.SET",
+          "TYPOLOGY",
+          "VERB.FUTURE",
+          "VERB.PRESENT.3SG"
+        ],
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 9724,
+          "back_ms": 5112,
+          "total_ms": 14854
+        },
+        "attempts": 2,
+        "tokens_in": 1201,
+        "tokens_out": 482
+      }
+    ]
+  },
+  "e2": {
+    "n": 200,
+    "correct": 186,
+    "accuracy": 0.93,
+    "seed": 4160,
+    "rows": [
+      {
+        "gloss": "surf",
+        "expected": [
+          "lawsi"
+        ],
+        "output": "lawsi",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2333,
+          "back_ms": 0,
+          "total_ms": 2349
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "side",
+        "expected": [
+          "yok"
+        ],
+        "output": "yok",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2224,
+          "back_ms": 0,
+          "total_ms": 2245
+        },
+        "tokens_in": 444,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "diaper",
+        "expected": [
+          "ndembo"
+        ],
+        "output": "ndembo",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2231,
+          "back_ms": 0,
+          "total_ms": 2251
+        },
+        "tokens_in": 446,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "graduate",
+        "expected": [
+          "mbilts"
+        ],
+        "output": "mbilts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2536,
+          "back_ms": 0,
+          "total_ms": 2556
+        },
+        "tokens_in": 446,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "plan",
+        "expected": [
+          "hal"
+        ],
+        "output": "hal",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3559,
+          "back_ms": 0,
+          "total_ms": 3580
+        },
+        "tokens_in": 458,
+        "tokens_out": 99,
+        "correct": true
+      },
+      {
+        "gloss": "alphabet",
+        "expected": [
+          "gong"
+        ],
+        "output": "gong",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2104,
+          "back_ms": 0,
+          "total_ms": 2118
+        },
+        "tokens_in": 444,
+        "tokens_out": 52,
+        "correct": true
+      },
+      {
+        "gloss": "spot",
+        "expected": [
+          "chos"
+        ],
+        "output": "chos",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2465,
+          "back_ms": 0,
+          "total_ms": 2486
+        },
+        "tokens_in": 444,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "ramp",
+        "expected": [
+          "kinchu"
+        ],
+        "output": "kinchu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2352
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "shovel",
+        "expected": [
+          "ong"
+        ],
+        "output": "ong",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2174,
+          "back_ms": 0,
+          "total_ms": 2194
+        },
+        "tokens_in": 445,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "miracle",
+        "expected": [
+          "tsegins"
+        ],
+        "output": "tsegins",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2496,
+          "back_ms": 0,
+          "total_ms": 2512
+        },
+        "tokens_in": 447,
+        "tokens_out": 64,
+        "correct": true
+      },
+      {
+        "gloss": "hour",
+        "expected": [
+          "kug"
+        ],
+        "output": "kug",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2259,
+          "back_ms": 0,
+          "total_ms": 2280
+        },
+        "tokens_in": 444,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "cake",
+        "expected": [
+          "ngahki tsach"
+        ],
+        "output": "ngahki",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2576,
+          "back_ms": 0,
+          "total_ms": 2595
+        },
+        "tokens_in": 447,
+        "tokens_out": 68,
+        "correct": false
+      },
+      {
+        "gloss": "anxiety",
+        "expected": [
+          "geng"
+        ],
+        "output": "geng",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2265,
+          "back_ms": 0,
+          "total_ms": 2286
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "attitude",
+        "expected": [
+          "noyloch"
+        ],
+        "output": "noyloch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2437,
+          "back_ms": 0,
+          "total_ms": 2454
+        },
+        "tokens_in": 446,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "span",
+        "expected": [
+          "wachi"
+        ],
+        "output": "wachi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2331,
+          "back_ms": 0,
+          "total_ms": 2350
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "cynic",
+        "expected": [
+          "khokse"
+        ],
+        "output": "khokse",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2840,
+          "back_ms": 0,
+          "total_ms": 2862
+        },
+        "tokens_in": 450,
+        "tokens_out": 74,
+        "correct": true
+      },
+      {
+        "gloss": "wizard",
+        "expected": [
+          "tsayk"
+        ],
+        "output": "tsayk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2226,
+          "back_ms": 0,
+          "total_ms": 2245
+        },
+        "tokens_in": 446,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "husband",
+        "expected": [
+          "kati"
+        ],
+        "output": "kati",
+        "timings": {
+          "parse_ms": 5,
+          "retrieve_ms": 0,
+          "llm_ms": 2337,
+          "back_ms": 0,
+          "total_ms": 2355
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "wildlife",
+        "expected": [
+          "ndibik lots"
+        ],
+        "output": "ndibik lots",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2698,
+          "back_ms": 0,
+          "total_ms": 2719
+        },
+        "tokens_in": 448,
+        "tokens_out": 71,
+        "correct": true
+      },
+      {
+        "gloss": "quality",
+        "expected": [
+          "wedn"
+        ],
+        "output": "wedn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2580,
+          "back_ms": 0,
+          "total_ms": 2599
+        },
+        "tokens_in": 445,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "spray",
+        "expected": [
+          "ults"
+        ],
+        "output": "ults",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2353,
+          "back_ms": 0,
+          "total_ms": 2371
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "budget",
+        "expected": [
+          "yits"
+        ],
+        "output": "yits",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2626,
+          "back_ms": 0,
+          "total_ms": 2639
+        },
+        "tokens_in": 445,
+        "tokens_out": 68,
+        "correct": true
+      },
+      {
+        "gloss": "freeze",
+        "expected": [
+          "chuswe"
+        ],
+        "output": "echuswe",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3664,
+          "back_ms": 0,
+          "total_ms": 3683
+        },
+        "tokens_in": 462,
+        "tokens_out": 101,
+        "correct": false
+      },
+      {
+        "gloss": "support",
+        "expected": [
+          "wolts"
+        ],
+        "output": "wolts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3152,
+          "back_ms": 0,
+          "total_ms": 3173
+        },
+        "tokens_in": 480,
+        "tokens_out": 81,
+        "correct": true
+      },
+      {
+        "gloss": "breed",
+        "expected": [
+          "oguyl",
+          "wilkh"
+        ],
+        "output": "wilkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3255,
+          "back_ms": 0,
+          "total_ms": 3276
+        },
+        "tokens_in": 461,
+        "tokens_out": 88,
+        "correct": true
+      },
+      {
+        "gloss": "escort",
+        "expected": [
+          "netn",
+          "walt"
+        ],
+        "output": "netn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2945,
+          "back_ms": 0,
+          "total_ms": 2966
+        },
+        "tokens_in": 477,
+        "tokens_out": 77,
+        "correct": true
+      },
+      {
+        "gloss": "dash",
+        "expected": [
+          "khunge"
+        ],
+        "output": "khunge",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2228,
+          "back_ms": 0,
+          "total_ms": 2249
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "bracelet",
+        "expected": [
+          "tsohahe"
+        ],
+        "output": "tsohahe",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2431,
+          "back_ms": 0,
+          "total_ms": 2451
+        },
+        "tokens_in": 447,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "intestine",
+        "expected": [
+          "genbe"
+        ],
+        "output": "genbe",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2249,
+          "back_ms": 0,
+          "total_ms": 2266
+        },
+        "tokens_in": 447,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "jelly",
+        "expected": [
+          "mbag"
+        ],
+        "output": "mbag",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2317,
+          "back_ms": 0,
+          "total_ms": 2338
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "breathe",
+        "expected": [
+          "ig"
+        ],
+        "output": "e-ig",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4608,
+          "back_ms": 0,
+          "total_ms": 4628
+        },
+        "tokens_in": 461,
+        "tokens_out": 135,
+        "correct": false
+      },
+      {
+        "gloss": "set",
+        "expected": [
+          "khawts"
+        ],
+        "output": "khawts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2322,
+          "back_ms": 0,
+          "total_ms": 2341
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "accompany",
+        "expected": [
+          "khillots"
+        ],
+        "output": "ekhillots",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3544,
+          "back_ms": 0,
+          "total_ms": 3564
+        },
+        "tokens_in": 463,
+        "tokens_out": 97,
+        "correct": false
+      },
+      {
+        "gloss": "number",
+        "expected": [
+          "khibn"
+        ],
+        "output": "khibn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2422,
+          "back_ms": 0,
+          "total_ms": 2442
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "penis",
+        "expected": [
+          "chei",
+          "mball"
+        ],
+        "output": "mball",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2544,
+          "back_ms": 0,
+          "total_ms": 2564
+        },
+        "tokens_in": 463,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "circus",
+        "expected": [
+          "lallol"
+        ],
+        "output": "lallol",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2233,
+          "back_ms": 0,
+          "total_ms": 2254
+        },
+        "tokens_in": 447,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "throat",
+        "expected": [
+          "hiwts wal"
+        ],
+        "output": "hiwts wal",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2435,
+          "back_ms": 0,
+          "total_ms": 2455
+        },
+        "tokens_in": 448,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "fur",
+        "expected": [
+          "himb",
+          "kokhi",
+          "nuk"
+        ],
+        "output": "himb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2944,
+          "back_ms": 0,
+          "total_ms": 2965
+        },
+        "tokens_in": 468,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "expose",
+        "expected": [
+          "hokh"
+        ],
+        "output": "hokh",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2648,
+          "back_ms": 0,
+          "total_ms": 2662
+        },
+        "tokens_in": 462,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "mumble",
+        "expected": [
+          "kakh"
+        ],
+        "output": "kakh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2946,
+          "back_ms": 0,
+          "total_ms": 2967
+        },
+        "tokens_in": 448,
+        "tokens_out": 78,
+        "correct": true
+      },
+      {
+        "gloss": "cull",
+        "expected": [
+          "ndakha"
+        ],
+        "output": "ndakha",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2638,
+          "back_ms": 0,
+          "total_ms": 2659
+        },
+        "tokens_in": 449,
+        "tokens_out": 64,
+        "correct": true
+      },
+      {
+        "gloss": "stir",
+        "expected": [
+          "hebsa"
+        ],
+        "output": "ehebsa",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3273,
+          "back_ms": 0,
+          "total_ms": 3294
+        },
+        "tokens_in": 462,
+        "tokens_out": 89,
+        "correct": false
+      },
+      {
+        "gloss": "fury",
+        "expected": [
+          "hissa",
+          "yocha"
+        ],
+        "output": "hissa",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2008,
+          "back_ms": 0,
+          "total_ms": 2026
+        },
+        "tokens_in": 455,
+        "tokens_out": 44,
+        "correct": true
+      },
+      {
+        "gloss": "button",
+        "expected": [
+          "abbig",
+          "tsull"
+        ],
+        "output": "tsull",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2534,
+          "back_ms": 0,
+          "total_ms": 2553
+        },
+        "tokens_in": 467,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "web",
+        "expected": [
+          "ndeokna"
+        ],
+        "output": "ndeokna",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2434,
+          "back_ms": 0,
+          "total_ms": 2454
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "bump",
+        "expected": [
+          "gotusk",
+          "ndubn"
+        ],
+        "output": "gotusk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3009,
+          "back_ms": 0,
+          "total_ms": 3030
+        },
+        "tokens_in": 456,
+        "tokens_out": 80,
+        "correct": true
+      },
+      {
+        "gloss": "tribunal",
+        "expected": [
+          "hud",
+          "kob",
+          "nopkhig"
+        ],
+        "output": "hud",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2371,
+          "back_ms": 0,
+          "total_ms": 2391
+        },
+        "tokens_in": 468,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "beak",
+        "expected": [
+          "ying kikh"
+        ],
+        "output": "ying kikh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5349,
+          "back_ms": 0,
+          "total_ms": 5369
+        },
+        "tokens_in": 449,
+        "tokens_out": 162,
+        "correct": true
+      },
+      {
+        "gloss": "tailor",
+        "expected": [
+          "yosilp"
+        ],
+        "output": "yosilp",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2284,
+          "back_ms": 0,
+          "total_ms": 2305
+        },
+        "tokens_in": 447,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "tragedy",
+        "expected": [
+          "wihkobn"
+        ],
+        "output": "wihkobn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2323,
+          "back_ms": 0,
+          "total_ms": 2343
+        },
+        "tokens_in": 449,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "combat",
+        "expected": [
+          "inw"
+        ],
+        "output": "inw",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2653,
+          "back_ms": 0,
+          "total_ms": 2669
+        },
+        "tokens_in": 445,
+        "tokens_out": 69,
+        "correct": true
+      },
+      {
+        "gloss": "justice",
+        "expected": [
+          "giws"
+        ],
+        "output": "giws",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2228,
+          "back_ms": 0,
+          "total_ms": 2248
+        },
+        "tokens_in": 445,
+        "tokens_out": 52,
+        "correct": true
+      },
+      {
+        "gloss": "officer",
+        "expected": [
+          "ndokh"
+        ],
+        "output": "ndokh",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2443,
+          "back_ms": 0,
+          "total_ms": 2457
+        },
+        "tokens_in": 447,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "face",
+        "expected": [
+          "tsots",
+          "wad"
+        ],
+        "output": "wad",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2636,
+          "back_ms": 0,
+          "total_ms": 2657
+        },
+        "tokens_in": 469,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "buffalo",
+        "expected": [
+          "anwe"
+        ],
+        "output": "anwe",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2342,
+          "back_ms": 0,
+          "total_ms": 2355
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "bargain",
+        "expected": [
+          "lucha"
+        ],
+        "output": "lucha",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2319,
+          "back_ms": 0,
+          "total_ms": 2339
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "chalk",
+        "expected": [
+          "gask"
+        ],
+        "output": "gask",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2552,
+          "back_ms": 0,
+          "total_ms": 2573
+        },
+        "tokens_in": 460,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "spur",
+        "expected": [
+          "yanhu"
+        ],
+        "output": "yanhu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2320,
+          "back_ms": 0,
+          "total_ms": 2340
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "census",
+        "expected": [
+          "eyl"
+        ],
+        "output": "eyl",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2243,
+          "back_ms": 0,
+          "total_ms": 2261
+        },
+        "tokens_in": 446,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "gene",
+        "expected": [
+          "woyt"
+        ],
+        "output": "woyt",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2351
+        },
+        "tokens_in": 446,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "tag",
+        "expected": [
+          "kata"
+        ],
+        "output": "kata",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2333,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 444,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "celebrity",
+        "expected": [
+          "nikolch"
+        ],
+        "output": "nikolch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2433,
+          "back_ms": 0,
+          "total_ms": 2453
+        },
+        "tokens_in": 447,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "soil",
+        "expected": [
+          "wuk"
+        ],
+        "output": "wuk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2025,
+          "back_ms": 0,
+          "total_ms": 2045
+        },
+        "tokens_in": 445,
+        "tokens_out": 45,
+        "correct": true
+      },
+      {
+        "gloss": "nostril",
+        "expected": [
+          "winpe"
+        ],
+        "output": "winpe",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2330,
+          "back_ms": 0,
+          "total_ms": 2351
+        },
+        "tokens_in": 448,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "dove",
+        "expected": [
+          "hokull"
+        ],
+        "output": "hokull",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2654,
+          "back_ms": 0,
+          "total_ms": 2674
+        },
+        "tokens_in": 446,
+        "tokens_out": 70,
+        "correct": true
+      },
+      {
+        "gloss": "grocer",
+        "expected": [
+          "kechuk"
+        ],
+        "output": "kechuk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2314,
+          "back_ms": 0,
+          "total_ms": 2333
+        },
+        "tokens_in": 449,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "stock",
+        "expected": [
+          "kotchusk"
+        ],
+        "output": "kotchusk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2643,
+          "back_ms": 0,
+          "total_ms": 2663
+        },
+        "tokens_in": 446,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "cheer",
+        "expected": [
+          "kawts",
+          "wikh"
+        ],
+        "output": "kawts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2618,
+          "back_ms": 0,
+          "total_ms": 2638
+        },
+        "tokens_in": 462,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "jar",
+        "expected": [
+          "nunpo"
+        ],
+        "output": "nunpo",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2455,
+          "back_ms": 0,
+          "total_ms": 2476
+        },
+        "tokens_in": 445,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "sugar",
+        "expected": [
+          "ndos"
+        ],
+        "output": "ndos",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2267,
+          "back_ms": 0,
+          "total_ms": 2288
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "elect",
+        "expected": [
+          "ndelkh"
+        ],
+        "output": "ndelkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2293,
+          "back_ms": 0,
+          "total_ms": 2312
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "candidate",
+        "expected": [
+          "wing"
+        ],
+        "output": "wing",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2539,
+          "back_ms": 0,
+          "total_ms": 2560
+        },
+        "tokens_in": 444,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "knowledge",
+        "expected": [
+          "kimbik"
+        ],
+        "output": "kimbik",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2333,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "staple",
+        "expected": [
+          "tsosk"
+        ],
+        "output": "tsosk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2740,
+          "back_ms": 0,
+          "total_ms": 2760
+        },
+        "tokens_in": 447,
+        "tokens_out": 69,
+        "correct": true
+      },
+      {
+        "gloss": "icon",
+        "expected": [
+          "lihi"
+        ],
+        "output": "lihi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "exclude",
+        "expected": [
+          "uhla"
+        ],
+        "output": "euhla",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3794,
+          "back_ms": 0,
+          "total_ms": 3814
+        },
+        "tokens_in": 461,
+        "tokens_out": 107,
+        "correct": false
+      },
+      {
+        "gloss": "student",
+        "expected": [
+          "kak"
+        ],
+        "output": "kak",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2199,
+          "back_ms": 0,
+          "total_ms": 2220
+        },
+        "tokens_in": 444,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "thorn",
+        "expected": [
+          "lilkh"
+        ],
+        "output": "lilkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2267,
+          "back_ms": 0,
+          "total_ms": 2287
+        },
+        "tokens_in": 445,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "bread",
+        "expected": [
+          "ngahki"
+        ],
+        "output": "ngahki",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2258,
+          "back_ms": 0,
+          "total_ms": 2278
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "flag",
+        "expected": [
+          "khis",
+          "kub"
+        ],
+        "output": "kub",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2370,
+          "back_ms": 0,
+          "total_ms": 2392
+        },
+        "tokens_in": 457,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "limp",
+        "expected": [
+          "tsang"
+        ],
+        "output": "tsang",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2534,
+          "back_ms": 0,
+          "total_ms": 2555
+        },
+        "tokens_in": 446,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "specimen",
+        "expected": [
+          "chigi"
+        ],
+        "output": "chigi",
+        "timings": {
+          "parse_ms": 4,
+          "retrieve_ms": 0,
+          "llm_ms": 2330,
+          "back_ms": 0,
+          "total_ms": 2350
+        },
+        "tokens_in": 479,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "whip",
+        "expected": [
+          "golkh"
+        ],
+        "output": "golkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2433,
+          "back_ms": 0,
+          "total_ms": 2453
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "lay",
+        "expected": [
+          "mbus"
+        ],
+        "output": "[lay]",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2843,
+          "back_ms": 0,
+          "total_ms": 2864
+        },
+        "tokens_in": 453,
+        "tokens_out": 74,
+        "correct": false
+      },
+      {
+        "gloss": "kink",
+        "expected": [
+          "hiltsi"
+        ],
+        "output": "hiltsi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2499,
+          "back_ms": 0,
+          "total_ms": 2520
+        },
+        "tokens_in": 450,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "skull",
+        "expected": [
+          "ndekis golt"
+        ],
+        "output": "ndekis",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4723,
+          "back_ms": 0,
+          "total_ms": 4744
+        },
+        "tokens_in": 449,
+        "tokens_out": 138,
+        "correct": false
+      },
+      {
+        "gloss": "dynamics",
+        "expected": [
+          "ongi"
+        ],
+        "output": "ongi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2174,
+          "back_ms": 0,
+          "total_ms": 2195
+        },
+        "tokens_in": 479,
+        "tokens_out": 50,
+        "correct": true
+      },
+      {
+        "gloss": "beetle",
+        "expected": [
+          "gane"
+        ],
+        "output": "gane",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2384,
+          "back_ms": 0,
+          "total_ms": 2405
+        },
+        "tokens_in": 464,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "violence",
+        "expected": [
+          "huheyk"
+        ],
+        "output": "huheyk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2235,
+          "back_ms": 0,
+          "total_ms": 2252
+        },
+        "tokens_in": 447,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "difference",
+        "expected": [
+          "hungene"
+        ],
+        "output": "hungene",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2537,
+          "back_ms": 0,
+          "total_ms": 2556
+        },
+        "tokens_in": 445,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "vinegar",
+        "expected": [
+          "nidn"
+        ],
+        "output": "nidn",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2345,
+          "back_ms": 0,
+          "total_ms": 2358
+        },
+        "tokens_in": 446,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "referendum",
+        "expected": [
+          "tsoli"
+        ],
+        "output": "tsoli",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2121,
+          "back_ms": 0,
+          "total_ms": 2142
+        },
+        "tokens_in": 447,
+        "tokens_out": 51,
+        "correct": true
+      },
+      {
+        "gloss": "birth",
+        "expected": [
+          "newpab"
+        ],
+        "output": "newpab",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2542,
+          "back_ms": 0,
+          "total_ms": 2562
+        },
+        "tokens_in": 446,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "waist",
+        "expected": [
+          "gach"
+        ],
+        "output": "gach",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2431,
+          "back_ms": 0,
+          "total_ms": 2452
+        },
+        "tokens_in": 445,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "drain",
+        "expected": [
+          "gomb",
+          "ndul"
+        ],
+        "output": "gomb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2741,
+          "back_ms": 0,
+          "total_ms": 2762
+        },
+        "tokens_in": 455,
+        "tokens_out": 70,
+        "correct": true
+      },
+      {
+        "gloss": "handcuff",
+        "expected": [
+          "kewch"
+        ],
+        "output": "kewch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3666,
+          "back_ms": 0,
+          "total_ms": 3687
+        },
+        "tokens_in": 451,
+        "tokens_out": 104,
+        "correct": true
+      },
+      {
+        "gloss": "laundry",
+        "expected": [
+          "mbolbapakh"
+        ],
+        "output": "mbolbapakh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2634,
+          "back_ms": 0,
+          "total_ms": 2655
+        },
+        "tokens_in": 449,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "foil",
+        "expected": [
+          "il lanpidi"
+        ],
+        "output": "il lanpidi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2331,
+          "back_ms": 0,
+          "total_ms": 2352
+        },
+        "tokens_in": 447,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "order",
+        "expected": [
+          "nges",
+          "ngesots"
+        ],
+        "output": "nges",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3161,
+          "back_ms": 0,
+          "total_ms": 3180
+        },
+        "tokens_in": 457,
+        "tokens_out": 86,
+        "correct": true
+      },
+      {
+        "gloss": "spa",
+        "expected": [
+          "yahilhu"
+        ],
+        "output": "yahilhu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2425,
+          "back_ms": 0,
+          "total_ms": 2445
+        },
+        "tokens_in": 451,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "village",
+        "expected": [
+          "ngebn yo"
+        ],
+        "output": "ngebn yo",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2537,
+          "back_ms": 0,
+          "total_ms": 2557
+        },
+        "tokens_in": 448,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "ink",
+        "expected": [
+          "yakhna"
+        ],
+        "output": "yakhna",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2750,
+          "back_ms": 0,
+          "total_ms": 2770
+        },
+        "tokens_in": 446,
+        "tokens_out": 73,
+        "correct": true
+      },
+      {
+        "gloss": "prisoner",
+        "expected": [
+          "linkhulch"
+        ],
+        "output": "linkhulch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2225,
+          "back_ms": 0,
+          "total_ms": 2245
+        },
+        "tokens_in": 448,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "tolerate",
+        "expected": [
+          "ok",
+          "tsilb"
+        ],
+        "output": "tsilb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2698,
+          "back_ms": 0,
+          "total_ms": 2719
+        },
+        "tokens_in": 488,
+        "tokens_out": 67,
+        "correct": true
+      },
+      {
+        "gloss": "contaminate",
+        "expected": [
+          "kupti",
+          "ndinde"
+        ],
+        "output": "ndinde",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2525,
+          "back_ms": 0,
+          "total_ms": 2544
+        },
+        "tokens_in": 483,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "ruler",
+        "expected": [
+          "yansulch"
+        ],
+        "output": "yansulch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2063,
+          "back_ms": 0,
+          "total_ms": 2084
+        },
+        "tokens_in": 448,
+        "tokens_out": 48,
+        "correct": true
+      },
+      {
+        "gloss": "patriot",
+        "expected": [
+          "ndiko"
+        ],
+        "output": "ndiko",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2501,
+          "back_ms": 0,
+          "total_ms": 2521
+        },
+        "tokens_in": 446,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "patent",
+        "expected": [
+          "guchu"
+        ],
+        "output": "guchu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2567,
+          "back_ms": 0,
+          "total_ms": 2588
+        },
+        "tokens_in": 447,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "contrast",
+        "expected": [
+          "obinde"
+        ],
+        "output": "obinde",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2842,
+          "back_ms": 0,
+          "total_ms": 2863
+        },
+        "tokens_in": 445,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "driver",
+        "expected": [
+          "lowsulch"
+        ],
+        "output": "lowsulch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2393,
+          "back_ms": 0,
+          "total_ms": 2413
+        },
+        "tokens_in": 446,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "farmer",
+        "expected": [
+          "gitkhachulch"
+        ],
+        "output": "gitkhachulch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2570,
+          "back_ms": 0,
+          "total_ms": 2590
+        },
+        "tokens_in": 449,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "nursery",
+        "expected": [
+          "ndag"
+        ],
+        "output": "ndag",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2256,
+          "back_ms": 0,
+          "total_ms": 2276
+        },
+        "tokens_in": 446,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "gamble",
+        "expected": [
+          "hulb"
+        ],
+        "output": "hulb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2433,
+          "back_ms": 0,
+          "total_ms": 2454
+        },
+        "tokens_in": 462,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "access",
+        "expected": [
+          "aynald"
+        ],
+        "output": "aynald",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2642,
+          "back_ms": 0,
+          "total_ms": 2663
+        },
+        "tokens_in": 445,
+        "tokens_out": 70,
+        "correct": true
+      },
+      {
+        "gloss": "daughter",
+        "expected": [
+          "nolb"
+        ],
+        "output": "nolb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2107,
+          "back_ms": 0,
+          "total_ms": 2127
+        },
+        "tokens_in": 445,
+        "tokens_out": 51,
+        "correct": true
+      },
+      {
+        "gloss": "prosecute",
+        "expected": [
+          "hets"
+        ],
+        "output": "hets",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2554,
+          "back_ms": 0,
+          "total_ms": 2575
+        },
+        "tokens_in": 463,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "prefer",
+        "expected": [
+          "chelch"
+        ],
+        "output": "chelch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3050,
+          "back_ms": 0,
+          "total_ms": 3070
+        },
+        "tokens_in": 462,
+        "tokens_out": 79,
+        "correct": true
+      },
+      {
+        "gloss": "choice",
+        "expected": [
+          "yuhongo"
+        ],
+        "output": "yuhongo",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2249,
+          "back_ms": 0,
+          "total_ms": 2269
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "test",
+        "expected": [
+          "alb",
+          "hu",
+          "yalb"
+        ],
+        "output": "alb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3028,
+          "back_ms": 0,
+          "total_ms": 3048
+        },
+        "tokens_in": 467,
+        "tokens_out": 80,
+        "correct": true
+      },
+      {
+        "gloss": "bit",
+        "expected": [
+          "hoba"
+        ],
+        "output": "hoba",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2338,
+          "back_ms": 0,
+          "total_ms": 2354
+        },
+        "tokens_in": 445,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "frown",
+        "expected": [
+          "chahilu"
+        ],
+        "output": "chahilu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2393,
+          "back_ms": 0,
+          "total_ms": 2414
+        },
+        "tokens_in": 449,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "belly",
+        "expected": [
+          "kilkh"
+        ],
+        "output": "kilkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2166,
+          "back_ms": 0,
+          "total_ms": 2187
+        },
+        "tokens_in": 446,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "effort",
+        "expected": [
+          "hik"
+        ],
+        "output": "hik",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 445,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "march",
+        "expected": [
+          "tsegch"
+        ],
+        "output": "tsegch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2434,
+          "back_ms": 0,
+          "total_ms": 2454
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "crawl",
+        "expected": [
+          "hatu"
+        ],
+        "output": "hatu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2440,
+          "back_ms": 0,
+          "total_ms": 2458
+        },
+        "tokens_in": 445,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "bridge",
+        "expected": [
+          "chehalt"
+        ],
+        "output": "chehalt",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2226,
+          "back_ms": 0,
+          "total_ms": 2247
+        },
+        "tokens_in": 445,
+        "tokens_out": 53,
+        "correct": true
+      },
+      {
+        "gloss": "intervention",
+        "expected": [
+          "yuhild"
+        ],
+        "output": "yuhild",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2436,
+          "back_ms": 0,
+          "total_ms": 2457
+        },
+        "tokens_in": 447,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "car",
+        "expected": [
+          "ndedn"
+        ],
+        "output": "ndedn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2330,
+          "back_ms": 0,
+          "total_ms": 2351
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "fatigue",
+        "expected": [
+          "mbayk"
+        ],
+        "output": "mbayk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2600,
+          "back_ms": 0,
+          "total_ms": 2620
+        },
+        "tokens_in": 447,
+        "tokens_out": 68,
+        "correct": true
+      },
+      {
+        "gloss": "call",
+        "expected": [
+          "chupkhu",
+          "nda",
+          "ngung",
+          "tsug"
+        ],
+        "output": "echupkhu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3393,
+          "back_ms": 0,
+          "total_ms": 3414
+        },
+        "tokens_in": 493,
+        "tokens_out": 88,
+        "correct": false
+      },
+      {
+        "gloss": "pose",
+        "expected": [
+          "wihbusk"
+        ],
+        "output": "wihbusk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3167,
+          "back_ms": 0,
+          "total_ms": 3188
+        },
+        "tokens_in": 463,
+        "tokens_out": 85,
+        "correct": true
+      },
+      {
+        "gloss": "kidney",
+        "expected": [
+          "ndoe"
+        ],
+        "output": "ndoe",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2317,
+          "back_ms": 0,
+          "total_ms": 2337
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "psychologist",
+        "expected": [
+          "iws kitchisulch"
+        ],
+        "output": "iws",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 4073,
+          "back_ms": 0,
+          "total_ms": 4094
+        },
+        "tokens_in": 450,
+        "tokens_out": 113,
+        "correct": false
+      },
+      {
+        "gloss": "rainbow",
+        "expected": [
+          "tsiswi nak"
+        ],
+        "output": "tsiswi nak",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5398,
+          "back_ms": 0,
+          "total_ms": 5418
+        },
+        "tokens_in": 447,
+        "tokens_out": 164,
+        "correct": true
+      },
+      {
+        "gloss": "carrot",
+        "expected": [
+          "ngodn"
+        ],
+        "output": "ngodn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2443,
+          "back_ms": 0,
+          "total_ms": 2463
+        },
+        "tokens_in": 447,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "success",
+        "expected": [
+          "hukebn"
+        ],
+        "output": "hukebn",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2536,
+          "back_ms": 0,
+          "total_ms": 2556
+        },
+        "tokens_in": 446,
+        "tokens_out": 65,
+        "correct": true
+      },
+      {
+        "gloss": "vampire",
+        "expected": [
+          "chaws"
+        ],
+        "output": "chaws",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2436,
+          "back_ms": 0,
+          "total_ms": 2456
+        },
+        "tokens_in": 447,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "waste",
+        "expected": [
+          "yugch"
+        ],
+        "output": "yugch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2435,
+          "back_ms": 0,
+          "total_ms": 2455
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "toe",
+        "expected": [
+          "ned ibli"
+        ],
+        "output": "ned ibli",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2436,
+          "back_ms": 0,
+          "total_ms": 2455
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "breakfast",
+        "expected": [
+          "yust"
+        ],
+        "output": "yust",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2538,
+          "back_ms": 0,
+          "total_ms": 2558
+        },
+        "tokens_in": 446,
+        "tokens_out": 64,
+        "correct": true
+      },
+      {
+        "gloss": "puddle",
+        "expected": [
+          "kewts"
+        ],
+        "output": "kewts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2433,
+          "back_ms": 0,
+          "total_ms": 2454
+        },
+        "tokens_in": 448,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "could",
+        "expected": [
+          "lest"
+        ],
+        "output": "[could]",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2330,
+          "back_ms": 0,
+          "total_ms": 2351
+        },
+        "tokens_in": 438,
+        "tokens_out": 58,
+        "correct": false
+      },
+      {
+        "gloss": "wedding",
+        "expected": [
+          "mbenho"
+        ],
+        "output": "mbenho",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2334,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 447,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "charge",
+        "expected": [
+          "geyoltsa"
+        ],
+        "output": "egeyoltsa",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 5814,
+          "back_ms": 0,
+          "total_ms": 5835
+        },
+        "tokens_in": 462,
+        "tokens_out": 175,
+        "correct": false
+      },
+      {
+        "gloss": "pea",
+        "expected": [
+          "weno"
+        ],
+        "output": "weno",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2222,
+          "back_ms": 0,
+          "total_ms": 2242
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "rope",
+        "expected": [
+          "kholl"
+        ],
+        "output": "kholl",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2541,
+          "back_ms": 0,
+          "total_ms": 2562
+        },
+        "tokens_in": 445,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "constellation",
+        "expected": [
+          "yowok"
+        ],
+        "output": "yowok",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2868,
+          "back_ms": 0,
+          "total_ms": 2889
+        },
+        "tokens_in": 447,
+        "tokens_out": 72,
+        "correct": true
+      },
+      {
+        "gloss": "chest",
+        "expected": [
+          "aho",
+          "mbol"
+        ],
+        "output": "mbol",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2514,
+          "back_ms": 0,
+          "total_ms": 2535
+        },
+        "tokens_in": 459,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "shooting star",
+        "expected": [
+          "gancho"
+        ],
+        "output": "kuno kich",
+        "timings": {
+          "parse_ms": 4,
+          "retrieve_ms": 0,
+          "llm_ms": 8710,
+          "back_ms": 0,
+          "total_ms": 8731
+        },
+        "tokens_in": 468,
+        "tokens_out": 276,
+        "correct": false
+      },
+      {
+        "gloss": "rat",
+        "expected": [
+          "khahu"
+        ],
+        "output": "khahu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2301,
+          "back_ms": 0,
+          "total_ms": 2321
+        },
+        "tokens_in": 461,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "haunt",
+        "expected": [
+          "mbugda"
+        ],
+        "output": "mbugda",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3203,
+          "back_ms": 0,
+          "total_ms": 3223
+        },
+        "tokens_in": 463,
+        "tokens_out": 87,
+        "correct": true
+      },
+      {
+        "gloss": "casino",
+        "expected": [
+          "hekhge"
+        ],
+        "output": "hekhge",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2381,
+          "back_ms": 0,
+          "total_ms": 2402
+        },
+        "tokens_in": 446,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "spank",
+        "expected": [
+          "kiho"
+        ],
+        "output": "kiho",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2946,
+          "back_ms": 0,
+          "total_ms": 2967
+        },
+        "tokens_in": 464,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "rhetoric",
+        "expected": [
+          "chall"
+        ],
+        "output": "chall",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2231,
+          "back_ms": 0,
+          "total_ms": 2251
+        },
+        "tokens_in": 446,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "assault",
+        "expected": [
+          "ketalkh"
+        ],
+        "output": "ketalkh",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3174,
+          "back_ms": 0,
+          "total_ms": 3195
+        },
+        "tokens_in": 447,
+        "tokens_out": 88,
+        "correct": true
+      },
+      {
+        "gloss": "talent",
+        "expected": [
+          "wundo"
+        ],
+        "output": "wundo",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2307,
+          "back_ms": 0,
+          "total_ms": 2328
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "fort",
+        "expected": [
+          "woch"
+        ],
+        "output": "woch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2330,
+          "back_ms": 0,
+          "total_ms": 2350
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "science",
+        "expected": [
+          "iws"
+        ],
+        "output": "iws",
+        "timings": {
+          "parse_ms": 4,
+          "retrieve_ms": 0,
+          "llm_ms": 2213,
+          "back_ms": 0,
+          "total_ms": 2235
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "betray",
+        "expected": [
+          "king"
+        ],
+        "output": "king",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2449,
+          "back_ms": 0,
+          "total_ms": 2470
+        },
+        "tokens_in": 445,
+        "tokens_out": 60,
+        "correct": true
+      },
+      {
+        "gloss": "vein",
+        "expected": [
+          "ehold"
+        ],
+        "output": "ehold",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2611,
+          "back_ms": 0,
+          "total_ms": 2632
+        },
+        "tokens_in": 446,
+        "tokens_out": 68,
+        "correct": true
+      },
+      {
+        "gloss": "currency",
+        "expected": [
+          "yayto"
+        ],
+        "output": "yayto",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2567,
+          "back_ms": 0,
+          "total_ms": 2587
+        },
+        "tokens_in": 445,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "place",
+        "expected": [
+          "yik"
+        ],
+        "output": "yik",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3151,
+          "back_ms": 0,
+          "total_ms": 3171
+        },
+        "tokens_in": 464,
+        "tokens_out": 85,
+        "correct": true
+      },
+      {
+        "gloss": "brothel",
+        "expected": [
+          "khiknawch hepi"
+        ],
+        "output": "khiknawch hepi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2838,
+          "back_ms": 0,
+          "total_ms": 2858
+        },
+        "tokens_in": 453,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "cement",
+        "expected": [
+          "keksi",
+          "kelt"
+        ],
+        "output": "keksi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2951,
+          "back_ms": 0,
+          "total_ms": 2971
+        },
+        "tokens_in": 462,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "summer",
+        "expected": [
+          "chult"
+        ],
+        "output": "chult",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2333,
+          "back_ms": 0,
+          "total_ms": 2352
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "joint",
+        "expected": [
+          "nukhnos"
+        ],
+        "output": "nukhnos",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2797,
+          "back_ms": 0,
+          "total_ms": 2818
+        },
+        "tokens_in": 446,
+        "tokens_out": 75,
+        "correct": true
+      },
+      {
+        "gloss": "victim",
+        "expected": [
+          "hetn",
+          "kogyos",
+          "wews"
+        ],
+        "output": "wews",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2478,
+          "back_ms": 0,
+          "total_ms": 2498
+        },
+        "tokens_in": 475,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "eagle",
+        "expected": [
+          "yes"
+        ],
+        "output": "yes",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2538,
+          "back_ms": 0,
+          "total_ms": 2558
+        },
+        "tokens_in": 445,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "pottery",
+        "expected": [
+          "gabows"
+        ],
+        "output": "gabows",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2228,
+          "back_ms": 0,
+          "total_ms": 2247
+        },
+        "tokens_in": 446,
+        "tokens_out": 54,
+        "correct": true
+      },
+      {
+        "gloss": "strawberry",
+        "expected": [
+          "khanbo"
+        ],
+        "output": "khanbo",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2339,
+          "back_ms": 0,
+          "total_ms": 2354
+        },
+        "tokens_in": 448,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "siege",
+        "expected": [
+          "mbosk"
+        ],
+        "output": "mbosk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2437,
+          "back_ms": 0,
+          "total_ms": 2458
+        },
+        "tokens_in": 446,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "organism",
+        "expected": [
+          "nide"
+        ],
+        "output": "nide",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2535,
+          "back_ms": 0,
+          "total_ms": 2556
+        },
+        "tokens_in": 446,
+        "tokens_out": 64,
+        "correct": true
+      },
+      {
+        "gloss": "scarf",
+        "expected": [
+          "khisa"
+        ],
+        "output": "khisa",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2350,
+          "back_ms": 0,
+          "total_ms": 2367
+        },
+        "tokens_in": 462,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "underwear",
+        "expected": [
+          "tsunga"
+        ],
+        "output": "tsunga",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2319,
+          "back_ms": 0,
+          "total_ms": 2339
+        },
+        "tokens_in": 446,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "moment",
+        "expected": [
+          "komb"
+        ],
+        "output": "komb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2433,
+          "back_ms": 0,
+          "total_ms": 2452
+        },
+        "tokens_in": 444,
+        "tokens_out": 61,
+        "correct": true
+      },
+      {
+        "gloss": "detain",
+        "expected": [
+          "chipech"
+        ],
+        "output": "chipech",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2475,
+          "back_ms": 0,
+          "total_ms": 2494
+        },
+        "tokens_in": 449,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "allocate",
+        "expected": [
+          "angull"
+        ],
+        "output": "e-angull",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3315,
+          "back_ms": 0,
+          "total_ms": 3335
+        },
+        "tokens_in": 461,
+        "tokens_out": 89,
+        "correct": false
+      },
+      {
+        "gloss": "lick",
+        "expected": [
+          "agi"
+        ],
+        "output": "agi",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2338,
+          "back_ms": 0,
+          "total_ms": 2354
+        },
+        "tokens_in": 445,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "wool",
+        "expected": [
+          "himb lag"
+        ],
+        "output": "himb lag",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2436,
+          "back_ms": 0,
+          "total_ms": 2457
+        },
+        "tokens_in": 447,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "interfere",
+        "expected": [
+          "kundikhek"
+        ],
+        "output": "kundikhek",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2609,
+          "back_ms": 0,
+          "total_ms": 2630
+        },
+        "tokens_in": 464,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "elbow",
+        "expected": [
+          "kihwu"
+        ],
+        "output": "kihwu",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2363,
+          "back_ms": 0,
+          "total_ms": 2383
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "ring",
+        "expected": [
+          "chinhotsa",
+          "his",
+          "nomb"
+        ],
+        "output": "chinhotsa",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 3076,
+          "back_ms": 0,
+          "total_ms": 3096
+        },
+        "tokens_in": 475,
+        "tokens_out": 80,
+        "correct": true
+      },
+      {
+        "gloss": "pest",
+        "expected": [
+          "tseylis"
+        ],
+        "output": "tseylis",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2506,
+          "back_ms": 0,
+          "total_ms": 2526
+        },
+        "tokens_in": 463,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "geography",
+        "expected": [
+          "iws ild"
+        ],
+        "output": "iws ild",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2448,
+          "back_ms": 0,
+          "total_ms": 2468
+        },
+        "tokens_in": 447,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "flirt",
+        "expected": [
+          "lold"
+        ],
+        "output": "lold",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2328,
+          "back_ms": 0,
+          "total_ms": 2342
+        },
+        "tokens_in": 446,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "spouse",
+        "expected": [
+          "kingug"
+        ],
+        "output": "kingug",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 446,
+        "tokens_out": 57,
+        "correct": true
+      },
+      {
+        "gloss": "summon",
+        "expected": [
+          "chine",
+          "lukag"
+        ],
+        "output": "lukag",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2847,
+          "back_ms": 0,
+          "total_ms": 2867
+        },
+        "tokens_in": 461,
+        "tokens_out": 72,
+        "correct": true
+      },
+      {
+        "gloss": "spill",
+        "expected": [
+          "guk"
+        ],
+        "output": "guk",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2267,
+          "back_ms": 0,
+          "total_ms": 2286
+        },
+        "tokens_in": 444,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "exhibit",
+        "expected": [
+          "ngoch"
+        ],
+        "output": "ngoch",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2295,
+          "back_ms": 0,
+          "total_ms": 2312
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "inhale",
+        "expected": [
+          "ndons"
+        ],
+        "output": "ndons",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2342,
+          "back_ms": 0,
+          "total_ms": 2354
+        },
+        "tokens_in": 446,
+        "tokens_out": 56,
+        "correct": true
+      },
+      {
+        "gloss": "critique",
+        "expected": [
+          "gewts"
+        ],
+        "output": "gewts",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2569,
+          "back_ms": 0,
+          "total_ms": 2590
+        },
+        "tokens_in": 462,
+        "tokens_out": 63,
+        "correct": true
+      },
+      {
+        "gloss": "monitor",
+        "expected": [
+          "chehbe",
+          "usahid"
+        ],
+        "output": "usahid",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2607,
+          "back_ms": 0,
+          "total_ms": 2627
+        },
+        "tokens_in": 462,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "tower",
+        "expected": [
+          "ndok"
+        ],
+        "output": "ndok",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2639,
+          "back_ms": 0,
+          "total_ms": 2660
+        },
+        "tokens_in": 445,
+        "tokens_out": 66,
+        "correct": true
+      },
+      {
+        "gloss": "unit",
+        "expected": [
+          "nimb"
+        ],
+        "output": "nimb",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2353
+        },
+        "tokens_in": 445,
+        "tokens_out": 55,
+        "correct": true
+      },
+      {
+        "gloss": "sister",
+        "expected": [
+          "kald"
+        ],
+        "output": "kald",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2331,
+          "back_ms": 0,
+          "total_ms": 2352
+        },
+        "tokens_in": 445,
+        "tokens_out": 58,
+        "correct": true
+      },
+      {
+        "gloss": "complain",
+        "expected": [
+          "helch",
+          "unw"
+        ],
+        "output": "helch",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2846,
+          "back_ms": 0,
+          "total_ms": 2865
+        },
+        "tokens_in": 477,
+        "tokens_out": 73,
+        "correct": true
+      },
+      {
+        "gloss": "dance",
+        "expected": [
+          "kihlu"
+        ],
+        "output": "kihlu",
+        "timings": {
+          "parse_ms": 2,
+          "retrieve_ms": 0,
+          "llm_ms": 2420,
+          "back_ms": 0,
+          "total_ms": 2433
+        },
+        "tokens_in": 445,
+        "tokens_out": 62,
+        "correct": true
+      },
+      {
+        "gloss": "winter",
+        "expected": [
+          "lils mbok"
+        ],
+        "output": "lils mbok",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2332,
+          "back_ms": 0,
+          "total_ms": 2349
+        },
+        "tokens_in": 447,
+        "tokens_out": 59,
+        "correct": true
+      },
+      {
+        "gloss": "conquest",
+        "expected": [
+          "chekha"
+        ],
+        "output": "chekha",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2052,
+          "back_ms": 0,
+          "total_ms": 2072
+        },
+        "tokens_in": 446,
+        "tokens_out": 47,
+        "correct": true
+      },
+      {
+        "gloss": "manage",
+        "expected": [
+          "tsich"
+        ],
+        "output": "tsich",
+        "timings": {
+          "parse_ms": 3,
+          "retrieve_ms": 0,
+          "llm_ms": 2636,
+          "back_ms": 0,
+          "total_ms": 2657
+        },
+        "tokens_in": 461,
+        "tokens_out": 66,
+        "correct": true
+      }
+    ]
+  },
+  "r5": {
+    "k": 5,
+    "recall": 0.9667,
+    "hits": 29,
+    "n": 30,
+    "rows": [
+      {
+        "probe": "devour",
+        "expected": "eat",
+        "hit": false,
+        "rank": null,
+        "top": [
+          [
+            "khitutsne",
+            "devastate",
+            0.844
+          ],
+          [
+            "khiwch",
+            "starve",
+            0.749
+          ],
+          [
+            "halkh",
+            "hunger",
+            0.745
+          ],
+          [
+            "libsa",
+            "feed",
+            0.742
+          ],
+          [
+            "ughaws",
+            "absorb",
+            0.739
+          ]
+        ]
+      },
+      {
+        "probe": "consume",
+        "expected": "eat",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "kult",
+            "eat",
+            0.861
+          ],
+          [
+            "khipkhe",
+            "eat",
+            0.848
+          ],
+          [
+            "ughaws",
+            "absorb",
+            0.789
+          ],
+          [
+            "epye",
+            "take",
+            0.787
+          ],
+          [
+            "wiswe",
+            "withdraw",
+            0.777
+          ]
+        ]
+      },
+      {
+        "probe": "sprint",
+        "expected": "run",
+        "hit": true,
+        "rank": 2,
+        "top": [
+          [
+            "kelho",
+            "exercise",
+            0.756
+          ],
+          [
+            "mbikhsa",
+            "run",
+            0.74
+          ],
+          [
+            "mbikhsalch",
+            "runner",
+            0.739
+          ],
+          [
+            "nduch",
+            "flash",
+            0.738
+          ],
+          [
+            "khunge",
+            "dash",
+            0.736
+          ]
+        ]
+      },
+      {
+        "probe": "stroll",
+        "expected": "walk",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "liws",
+            "walk",
+            0.905
+          ],
+          [
+            "mboyt",
+            "wander",
+            0.834
+          ],
+          [
+            "keltse",
+            "tread",
+            0.815
+          ],
+          [
+            "kohkik",
+            "hike",
+            0.781
+          ],
+          [
+            "ehe",
+            "step (footstep)",
+            0.767
+          ]
+        ]
+      },
+      {
+        "probe": "slumber",
+        "expected": "sleep",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "oche",
+            "sleep",
+            0.848
+          ],
+          [
+            "oche",
+            "sleep",
+            0.846
+          ],
+          [
+            "tsilch",
+            "nap",
+            0.798
+          ],
+          [
+            "olts",
+            "tired (needing sleep)",
+            0.785
+          ],
+          [
+            "anda",
+            "wake",
+            0.742
+          ]
+        ]
+      },
+      {
+        "probe": "observe",
+        "expected": "see",
+        "hit": true,
+        "rank": 3,
+        "top": [
+          [
+            "chehbe",
+            "watch",
+            0.839
+          ],
+          [
+            "cho",
+            "inspect",
+            0.832
+          ],
+          [
+            "gegch",
+            "look",
+            0.828
+          ],
+          [
+            "hedn",
+            "watch out",
+            0.817
+          ],
+          [
+            "wodyetko",
+            "inspect",
+            0.809
+          ]
+        ]
+      },
+      {
+        "probe": "gaze",
+        "expected": "look",
+        "hit": true,
+        "rank": 5,
+        "top": [
+          [
+            "ahkatn",
+            "glance",
+            0.897
+          ],
+          [
+            "waws",
+            "stare",
+            0.888
+          ],
+          [
+            "mbamb",
+            "eye",
+            0.841
+          ],
+          [
+            "chehbe",
+            "watch",
+            0.811
+          ],
+          [
+            "gegch",
+            "look",
+            0.8
+          ]
+        ]
+      },
+      {
+        "probe": "conclude",
+        "expected": "end",
+        "hit": true,
+        "rank": 4,
+        "top": [
+          [
+            "umb",
+            "finish",
+            0.831
+          ],
+          [
+            "yitslost",
+            "terminate",
+            0.79
+          ],
+          [
+            "umbilp",
+            "final",
+            0.781
+          ],
+          [
+            "umb",
+            "end",
+            0.778
+          ],
+          [
+            "mbabn",
+            "complete",
+            0.749
+          ]
+        ]
+      },
+      {
+        "probe": "hound",
+        "expected": "dog",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "nohisu",
+            "dog",
+            0.842
+          ],
+          [
+            "nonohisu",
+            "puppy",
+            0.805
+          ],
+          [
+            "tsikulch",
+            "hunter",
+            0.779
+          ],
+          [
+            "mbuk",
+            "beast",
+            0.763
+          ],
+          [
+            "lochuye",
+            "horse",
+            0.762
+          ]
+        ]
+      },
+      {
+        "probe": "feline",
+        "expected": "cat",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "ngats",
+            "cat",
+            0.897
+          ],
+          [
+            "nongats",
+            "kitten",
+            0.835
+          ],
+          [
+            "chohegch",
+            "pet",
+            0.813
+          ],
+          [
+            "lots",
+            "animal",
+            0.781
+          ],
+          [
+            "himb",
+            "fur",
+            0.757
+          ]
+        ]
+      },
+      {
+        "probe": "dwelling",
+        "expected": "house",
+        "hit": true,
+        "rank": 4,
+        "top": [
+          [
+            "khonw",
+            "inhabit",
+            0.802
+          ],
+          [
+            "khelka",
+            "room (of house)",
+            0.778
+          ],
+          [
+            "gi",
+            "home",
+            0.774
+          ],
+          [
+            "khiknawch",
+            "house",
+            0.763
+          ],
+          [
+            "kekhi",
+            "apartment",
+            0.754
+          ]
+        ]
+      },
+      {
+        "probe": "automobile",
+        "expected": "car",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "ndedn",
+            "car",
+            0.931
+          ],
+          [
+            "kulkh",
+            "vehicle",
+            0.903
+          ],
+          [
+            "yilb",
+            "engine",
+            0.838
+          ],
+          [
+            "cheylu",
+            "carriage",
+            0.775
+          ],
+          [
+            "hohohu",
+            "taxi",
+            0.763
+          ]
+        ]
+      },
+      {
+        "probe": "physician",
+        "expected": "doctor",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "khows",
+            "doctor",
+            0.901
+          ],
+          [
+            "mbepa",
+            "medicine",
+            0.804
+          ],
+          [
+            "mbepauyt",
+            "medical",
+            0.799
+          ],
+          [
+            "yolt",
+            "professor",
+            0.761
+          ],
+          [
+            "ikhsiguk",
+            "specialist",
+            0.757
+          ]
+        ]
+      },
+      {
+        "probe": "pupil",
+        "expected": "student",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "kak",
+            "student",
+            0.87
+          ],
+          [
+            "chelch",
+            "teacher",
+            0.795
+          ],
+          [
+            "che",
+            "school",
+            0.783
+          ],
+          [
+            "nig",
+            "kid",
+            0.782
+          ],
+          [
+            "wilts",
+            "education",
+            0.767
+          ]
+        ]
+      },
+      {
+        "probe": "timber",
+        "expected": "wood",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "ughotte",
+            "wood",
+            0.866
+          ],
+          [
+            "khakh",
+            "wood",
+            0.832
+          ],
+          [
+            "husk",
+            "trunk (of tree)",
+            0.806
+          ],
+          [
+            "kodyu",
+            "forest",
+            0.775
+          ],
+          [
+            "khanw",
+            "hull",
+            0.761
+          ]
+        ]
+      },
+      {
+        "probe": "lad",
+        "expected": "boy",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "kil",
+            "boy",
+            0.758
+          ],
+          [
+            "hektsi",
+            "rod",
+            0.74
+          ],
+          [
+            "chisk",
+            "guy",
+            0.727
+          ],
+          [
+            "chayle",
+            "male",
+            0.727
+          ],
+          [
+            "nig",
+            "kid",
+            0.726
+          ]
+        ]
+      },
+      {
+        "probe": "steed",
+        "expected": "horse",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "lochuye",
+            "horse",
+            0.753
+          ],
+          [
+            "wels",
+            "elk",
+            0.72
+          ],
+          [
+            "khats",
+            "saddle",
+            0.709
+          ],
+          [
+            "chaltsi",
+            "axle",
+            0.704
+          ],
+          [
+            "osk",
+            "stem",
+            0.701
+          ]
+        ]
+      },
+      {
+        "probe": "vessel",
+        "expected": "ship",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "achowpu",
+            "ship",
+            0.85
+          ],
+          [
+            "kikhkahe",
+            "ship",
+            0.818
+          ],
+          [
+            "wilp",
+            "channel (of water)",
+            0.787
+          ],
+          [
+            "khanw",
+            "hull",
+            0.785
+          ],
+          [
+            "kegdowpu",
+            "hull",
+            0.763
+          ]
+        ]
+      },
+      {
+        "probe": "blaze",
+        "expected": "fire",
+        "hit": true,
+        "rank": 2,
+        "top": [
+          [
+            "hil",
+            "flame",
+            0.859
+          ],
+          [
+            "ketya",
+            "fire",
+            0.842
+          ],
+          [
+            "wul",
+            "smoke",
+            0.781
+          ],
+          [
+            "gitest",
+            "ignite",
+            0.78
+          ],
+          [
+            "kugch",
+            "heat",
+            0.772
+          ]
+        ]
+      },
+      {
+        "probe": "brook",
+        "expected": "river",
+        "hit": true,
+        "rank": 2,
+        "top": [
+          [
+            "ninpend",
+            "creek",
+            0.78
+          ],
+          [
+            "khalcho",
+            "creek",
+            0.774
+          ],
+          [
+            "yung",
+            "bank (river)",
+            0.753
+          ],
+          [
+            "husk",
+            "trunk (of tree)",
+            0.742
+          ],
+          [
+            "ikh ughotte",
+            "branch (tree part)",
+            0.736
+          ]
+        ]
+      },
+      {
+        "probe": "summit",
+        "expected": "top",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "tsos",
+            "peak",
+            0.841
+          ],
+          [
+            "yolchik",
+            "elevation",
+            0.794
+          ],
+          [
+            "cheb",
+            "mountain",
+            0.789
+          ],
+          [
+            "nubsad",
+            "altitude",
+            0.788
+          ],
+          [
+            "gellel",
+            "plateau",
+            0.742
+          ]
+        ]
+      },
+      {
+        "probe": "instructor",
+        "expected": "teacher",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "chelch",
+            "teacher",
+            0.874
+          ],
+          [
+            "kiso",
+            "teach",
+            0.817
+          ],
+          [
+            "yolt",
+            "professor",
+            0.796
+          ],
+          [
+            "uhil",
+            "lesson",
+            0.779
+          ],
+          [
+            "kak",
+            "student",
+            0.761
+          ]
+        ]
+      },
+      {
+        "probe": "attire",
+        "expected": "clothes",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "apa",
+            "clothing",
+            0.917
+          ],
+          [
+            "tsawch",
+            "wardrobe",
+            0.893
+          ],
+          [
+            "mbowts",
+            "fashion",
+            0.892
+          ],
+          [
+            "kold",
+            "garment",
+            0.891
+          ],
+          [
+            "gust",
+            "dress",
+            0.88
+          ]
+        ]
+      },
+      {
+        "probe": "cash",
+        "expected": "money",
+        "hit": true,
+        "rank": 2,
+        "top": [
+          [
+            "yayto",
+            "currency",
+            0.85
+          ],
+          [
+            "wemb",
+            "money",
+            0.848
+          ],
+          [
+            "hub",
+            "coin",
+            0.807
+          ],
+          [
+            "hapkha",
+            "credit (of money)",
+            0.798
+          ],
+          [
+            "witdihi",
+            "wallet",
+            0.797
+          ]
+        ]
+      },
+      {
+        "probe": "tiny",
+        "expected": "small",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "yo",
+            "small",
+            0.9
+          ],
+          [
+            "mbing",
+            "short",
+            0.767
+          ],
+          [
+            "mbats",
+            "minor",
+            0.761
+          ],
+          [
+            "tsohik",
+            "barely",
+            0.748
+          ],
+          [
+            "lihel",
+            "compact",
+            0.742
+          ]
+        ]
+      },
+      {
+        "probe": "joyful",
+        "expected": "happy",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "elt",
+            "happy",
+            0.898
+          ],
+          [
+            "huelt",
+            "happiness",
+            0.873
+          ],
+          [
+            "yugisse",
+            "pleasure",
+            0.785
+          ],
+          [
+            "ihwens",
+            "glory",
+            0.774
+          ],
+          [
+            "kawts",
+            "cheer",
+            0.763
+          ]
+        ]
+      },
+      {
+        "probe": "sorrowful",
+        "expected": "sad",
+        "hit": true,
+        "rank": 2,
+        "top": [
+          [
+            "gik",
+            "sorrow",
+            0.911
+          ],
+          [
+            "nuls",
+            "sad",
+            0.85
+          ],
+          [
+            "hunuls",
+            "sadness",
+            0.836
+          ],
+          [
+            "ngos",
+            "mourn",
+            0.797
+          ],
+          [
+            "wihkobn",
+            "tragedy",
+            0.764
+          ]
+        ]
+      },
+      {
+        "probe": "rapid",
+        "expected": "fast",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "kuyti",
+            "quick",
+            0.875
+          ],
+          [
+            "ngolch",
+            "instant",
+            0.829
+          ],
+          [
+            "kuytisk",
+            "quickly",
+            0.816
+          ],
+          [
+            "hetkhe",
+            "speed",
+            0.793
+          ],
+          [
+            "kinchag",
+            "sudden",
+            0.782
+          ]
+        ]
+      },
+      {
+        "probe": "frigid",
+        "expected": "cold",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "mbok",
+            "cold",
+            0.781
+          ],
+          [
+            "khupi",
+            "cool (slightly cold)",
+            0.781
+          ],
+          [
+            "ndoyna",
+            "warm",
+            0.776
+          ],
+          [
+            "mbiws",
+            "frustrate",
+            0.766
+          ],
+          [
+            "chuswek",
+            "frost",
+            0.75
+          ]
+        ]
+      },
+      {
+        "probe": "youthful",
+        "expected": "young",
+        "hit": true,
+        "rank": 1,
+        "top": [
+          [
+            "iyatse",
+            "young",
+            0.915
+          ],
+          [
+            "yatse",
+            "youth",
+            0.902
+          ],
+          [
+            "yolkh",
+            "mature",
+            0.814
+          ],
+          [
+            "indo",
+            "adolescent",
+            0.783
+          ],
+          [
+            "ne",
+            "child (young human being)",
+            0.782
+          ]
+        ]
+      }
+    ]
+  },
+  "seconds": 1631.7,
+  "summary_table": "| ID | Metric | Result |\n|---|---|---|\n| RT | Round-trip fuzzy score (retrieval on) | mean 0.871 · median 1.000 · pass rate 65% (≥0.8) · n=40 |\n| RT-F1 | Lemma-set F1 (retrieval on) | mean 0.855 |\n| YV | Yopowi validity rate (retrieval on) | mean 0.944 |\n| E1 | Retrieval on vs off | RT 0.871 vs 0.920 (Δ -0.049) · YV 0.944 vs 0.335 (Δ +0.609) · English left in [brackets] 0% vs 92% |\n| E2 | Dictionary word accuracy | 186/200 = 93.0% (seed 4160) |\n| R@5 | Retrieval recall, OOV probes | 29/30 = 96.7% |\n| LAT | End-to-end round trip | p50 11860 ms · p95 20814 ms · parse p50 3 ms · retrieve p50 0 ms · llm p50 5930 ms · back p50 5596 ms |"
+}

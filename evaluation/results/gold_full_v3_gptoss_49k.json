@@ -1,0 +1,1645 @@
+{
+  "tag": "gold_full_v3_gptoss_49k",
+  "mode": "full",
+  "context": 49152,
+  "client": "native",
+  "settings": {
+    "model": "gpt-oss:20b",
+    "think": "low",
+    "keep_alive": "30m",
+    "options": {
+      "num_ctx": 49152,
+      "num_predict": 8192,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 42
+    },
+    "timeout_s": 600,
+    "mode": "full",
+    "client": "native",
+    "prompt_version": "full-v3"
+  },
+  "provider": "ollama",
+  "model": "gpt-oss:20b",
+  "started_at": "2026-10-17T16:26:06+00:00",
+  "lang": "yopowi",
+  "n_pairs": 25,
+  "en_to_target": {
+    "summary": {
+      "n": 25,
+      "exact": 3,
+      "exact_rate": 0.12,
+      "char_mean": 0.7408,
+      "word_f1_mean": 0.5624,
+      "yv_mean": 0.7987,
+      "latency_ms": {
+        "p50": 5561,
+        "p95": 8046
+      },
+      "tokens_in_mean": 28570,
+      "errors": 0,
+      "statuses": {
+        "OK": 25
+      }
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "I eat bread.",
+        "gold": "Kid chakhipkhe ngahki.",
+        "output": "kid tsekhipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 25585,
+          "total_ms": 25585
+        },
+        "tokens_in": 28568,
+        "tokens_out": 432,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28565,
+            "prompt_eval_count": 28568,
+            "eval_count": 432,
+            "done_reason": "stop",
+            "thinking_len": 1217,
+            "content_len": 151,
+            "prompt_eval_duration": 14777356000,
+            "total_duration": 25569527000,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8571,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-002",
+        "source": "I ate the bread.",
+        "gold": "Kid ndikhipkhe ngahki.",
+        "output": "kigch ndikhipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4328,
+          "total_ms": 4328
+        },
+        "tokens_in": 28569,
+        "tokens_out": 326,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 326,
+            "done_reason": "stop",
+            "thinking_len": 491,
+            "content_len": 523,
+            "prompt_eval_duration": 123394000,
+            "total_duration": 4317879250,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.9091,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-003",
+        "source": "You drink water.",
+        "gold": "Lus tsegakhku yald.",
+        "output": "lus tsegakhku yald",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4534,
+          "total_ms": 4534
+        },
+        "tokens_in": 28568,
+        "tokens_out": 348,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28565,
+            "prompt_eval_count": 28568,
+            "eval_count": 348,
+            "done_reason": "stop",
+            "thinking_len": 991,
+            "content_len": 134,
+            "prompt_eval_duration": 37902000,
+            "total_duration": 4523900209,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-004",
+        "source": "You saw the dog.",
+        "gold": "Lus tsugegch nohisu.",
+        "output": "lus tsgegch dog",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7571,
+          "total_ms": 7571
+        },
+        "tokens_in": 28569,
+        "tokens_out": 592,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 592,
+            "done_reason": "stop",
+            "thinking_len": 1693,
+            "content_len": 122,
+            "prompt_eval_duration": 39835000,
+            "total_duration": 7559666458,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.7647,
+        "word_f1": 0.3333,
+        "yv": 0.3333
+      },
+      {
+        "id": "gs-005",
+        "source": "She reads a book.",
+        "gold": "Kankh genang tsisk.",
+        "output": "kankh gegch eho",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5561,
+          "total_ms": 5561
+        },
+        "tokens_in": 28569,
+        "tokens_out": 431,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 431,
+            "done_reason": "stop",
+            "thinking_len": 1232,
+            "content_len": 143,
+            "prompt_eval_duration": 41257000,
+            "total_duration": 5550946458,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.6061,
+        "word_f1": 0.3333,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-006",
+        "source": "She gave the dog a bone.",
+        "gold": "Kankh helus nohisu kulbokhki.",
+        "output": "kankh helus nohisu [bone]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4299,
+          "total_ms": 4299
+        },
+        "tokens_in": 28571,
+        "tokens_out": 331,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28568,
+            "prompt_eval_count": 28571,
+            "eval_count": 331,
+            "done_reason": "stop",
+            "thinking_len": 878,
+            "content_len": 153,
+            "prompt_eval_duration": 45491000,
+            "total_duration": 4288266375,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8235,
+        "word_f1": 0.75,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-007",
+        "source": "We sleep in the house.",
+        "gold": "Ni ioche khiknawch ko.",
+        "output": "ni ioche ko khiknawch",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 8057,
+          "total_ms": 8057
+        },
+        "tokens_in": 28570,
+        "tokens_out": 633,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 633,
+            "done_reason": "stop",
+            "thinking_len": 1978,
+            "content_len": 170,
+            "prompt_eval_duration": 45799000,
+            "total_duration": 8045064125,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8571,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-008",
+        "source": "We ate fish.",
+        "gold": "Ni ngekhipkhe golch.",
+        "output": "ni ndi-khipkhe golch",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3927,
+          "total_ms": 3927
+        },
+        "tokens_in": 28568,
+        "tokens_out": 294,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28565,
+            "prompt_eval_count": 28568,
+            "eval_count": 294,
+            "done_reason": "stop",
+            "thinking_len": 743,
+            "content_len": 123,
+            "prompt_eval_duration": 96919000,
+            "total_duration": 3916910458,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8947,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-009",
+        "source": "You all write letters.",
+        "gold": "Tsi chisolle otnakhak.",
+        "output": "tsi cheisolle otnahubins",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3520,
+          "total_ms": 3520
+        },
+        "tokens_in": 28569,
+        "tokens_out": 270,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 270,
+            "done_reason": "stop",
+            "thinking_len": 708,
+            "content_len": 176,
+            "prompt_eval_duration": 41350000,
+            "total_duration": 3510063709,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8,
+        "word_f1": 0.3333,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-010",
+        "source": "You all ran to the tree.",
+        "gold": "Tsi itkimbikhsa ughotte mbil.",
+        "output": "tsi itkimbikhsa mbil ughotte",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5612,
+          "total_ms": 5612
+        },
+        "tokens_in": 28571,
+        "tokens_out": 437,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28568,
+            "prompt_eval_count": 28571,
+            "eval_count": 437,
+            "done_reason": "stop",
+            "thinking_len": 1207,
+            "content_len": 144,
+            "prompt_eval_duration": 41352000,
+            "total_duration": 5601555834,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.8214,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-011",
+        "source": "They sing a song.",
+        "gold": "Ho nuchteots uchte.",
+        "output": "ho nuchteots uchte",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4158,
+          "total_ms": 4158
+        },
+        "tokens_in": 28569,
+        "tokens_out": 319,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 319,
+            "done_reason": "stop",
+            "thinking_len": 877,
+            "content_len": 151,
+            "prompt_eval_duration": 40405000,
+            "total_duration": 4146981500,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-012",
+        "source": "They went to the market.",
+        "gold": "Ho wuwo khablodi mbil.",
+        "output": "ho wwo mbil khablodi",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7661,
+          "total_ms": 7661
+        },
+        "tokens_in": 28570,
+        "tokens_out": 603,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 603,
+            "done_reason": "stop",
+            "thinking_len": 1750,
+            "content_len": 182,
+            "prompt_eval_duration": 41279000,
+            "total_duration": 7647674750,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.7317,
+        "word_f1": 0.75,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-013",
+        "source": "I will drink water.",
+        "gold": "Kid mba gakhku yald.",
+        "output": "kid mba gakhku yald",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3572,
+          "total_ms": 3572
+        },
+        "tokens_in": 28569,
+        "tokens_out": 272,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 272,
+            "done_reason": "stop",
+            "thinking_len": 720,
+            "content_len": 168,
+            "prompt_eval_duration": 40773000,
+            "total_duration": 3562289458,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-014",
+        "source": "He is singing a song.",
+        "gold": "Wu mbils uchteots uchte.",
+        "output": "wu mbils gensing [song]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5930,
+          "total_ms": 5930
+        },
+        "tokens_in": 28570,
+        "tokens_out": 462,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 462,
+            "done_reason": "stop",
+            "thinking_len": 1385,
+            "content_len": 216,
+            "prompt_eval_duration": 49838000,
+            "total_duration": 5917572625,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.5455,
+        "word_f1": 0.5,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-015",
+        "source": "Give the dog a bone!",
+        "gold": "Elus nohisu kulbokhki!",
+        "output": "elus [dog] a [bone]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4271,
+          "total_ms": 4271
+        },
+        "tokens_in": 28570,
+        "tokens_out": 329,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 329,
+            "done_reason": "stop",
+            "thinking_len": 902,
+            "content_len": 157,
+            "prompt_eval_duration": 46473000,
+            "total_duration": 4259412209,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.5,
+        "word_f1": 0.2857,
+        "yv": 0.25
+      },
+      {
+        "id": "gs-016",
+        "source": "Will you eat the bread?",
+        "gold": "Lus mba ndakhipkhe ngahki?",
+        "output": "lus mba hekhipkhe nganhki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6471,
+          "total_ms": 6471
+        },
+        "tokens_in": 28570,
+        "tokens_out": 505,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 505,
+            "done_reason": "stop",
+            "thinking_len": 1518,
+            "content_len": 156,
+            "prompt_eval_duration": 46238000,
+            "total_duration": 6458457917,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.88,
+        "word_f1": 0.5,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-017",
+        "source": "The cat is in the house.",
+        "gold": "Ngats gekho khiknawch ko.",
+        "output": "ngats gene ni khiknawch",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5482,
+          "total_ms": 5482
+        },
+        "tokens_in": 28571,
+        "tokens_out": 424,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28568,
+            "prompt_eval_count": 28571,
+            "eval_count": 424,
+            "done_reason": "stop",
+            "thinking_len": 1113,
+            "content_len": 164,
+            "prompt_eval_duration": 69607000,
+            "total_duration": 5469395833,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.766,
+        "word_f1": 0.5,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-018",
+        "source": "The dogs are big.",
+        "gold": "Otnanohisu nu mbani.",
+        "output": "otna ngats nawa mbani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5150,
+          "total_ms": 5150
+        },
+        "tokens_in": 28569,
+        "tokens_out": 400,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 400,
+            "done_reason": "stop",
+            "thinking_len": 1173,
+            "content_len": 147,
+            "prompt_eval_duration": 39070000,
+            "total_duration": 5136885125,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.7,
+        "word_f1": 0.2857,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-019",
+        "source": "My mother has a red book.",
+        "gold": "Al kigch gekult tsisk ndikhu.",
+        "output": "weka gekult eho yoking",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7443,
+          "total_ms": 7443
+        },
+        "tokens_in": 28571,
+        "tokens_out": 580,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28568,
+            "prompt_eval_count": 28571,
+            "eval_count": 580,
+            "done_reason": "stop",
+            "thinking_len": 1587,
+            "content_len": 247,
+            "prompt_eval_duration": 48703000,
+            "total_duration": 7428863000,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.44,
+        "word_f1": 0.2222,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-020",
+        "source": "My dog is bigger.",
+        "gold": "Nohisu kigch geu himbani.",
+        "output": "kigch [dog] gewo hibmani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 8002,
+          "total_ms": 8002
+        },
+        "tokens_in": 28569,
+        "tokens_out": 626,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 626,
+            "done_reason": "stop",
+            "thinking_len": 1705,
+            "content_len": 242,
+            "prompt_eval_duration": 40399000,
+            "total_duration": 7989271084,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.6522,
+        "word_f1": 0.25,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-021",
+        "source": "Our house is the biggest.",
+        "gold": "Khiknawch lo geu nimbani.",
+        "output": "lo khiknawch wa nimbani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7550,
+          "total_ms": 7550
+        },
+        "tokens_in": 28570,
+        "tokens_out": 591,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 591,
+            "done_reason": "stop",
+            "thinking_len": 1665,
+            "content_len": 180,
+            "prompt_eval_duration": 46272000,
+            "total_duration": 7538702792,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.766,
+        "word_f1": 0.75,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-022",
+        "source": "They saw me.",
+        "gold": "Ho wugegch ndik.",
+        "output": "ho wsee ndik",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4711,
+          "total_ms": 4711
+        },
+        "tokens_in": 28568,
+        "tokens_out": 364,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28565,
+            "prompt_eval_count": 28568,
+            "eval_count": 364,
+            "done_reason": "stop",
+            "thinking_len": 972,
+            "content_len": 109,
+            "prompt_eval_duration": 38818000,
+            "total_duration": 4699204500,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.7407,
+        "word_f1": 0.6667,
+        "yv": 0.6667
+      },
+      {
+        "id": "gs-023",
+        "source": "I know that she reads.",
+        "gold": "Kid chakimb ke kankh genang.",
+        "output": "kid kimb ke kankh gread",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7806,
+          "total_ms": 7806
+        },
+        "tokens_in": 28570,
+        "tokens_out": 611,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28567,
+            "prompt_eval_count": 28570,
+            "eval_count": 611,
+            "done_reason": "stop",
+            "thinking_len": 1771,
+            "content_len": 168,
+            "prompt_eval_duration": 45916000,
+            "total_duration": 7793433292,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.84,
+        "word_f1": 0.6,
+        "yv": 0.8
+      },
+      {
+        "id": "gs-024",
+        "source": "The reader is happy.",
+        "gold": "Nangulch geu elt.",
+        "output": "[reader] is go",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7190,
+          "total_ms": 7190
+        },
+        "tokens_in": 28569,
+        "tokens_out": 562,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28566,
+            "prompt_eval_count": 28569,
+            "eval_count": 562,
+            "done_reason": "stop",
+            "thinking_len": 1667,
+            "content_len": 126,
+            "prompt_eval_duration": 41831000,
+            "total_duration": 7179009042,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.2143,
+        "word_f1": 0.0,
+        "yv": 0.6667
+      },
+      {
+        "id": "gs-025",
+        "source": "The teacher’s book is new.",
+        "gold": "Tsisk wechelch geu tsemb.",
+        "output": "weche eho ka go",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 2918,
+          "total_ms": 2918
+        },
+        "tokens_in": 28571,
+        "tokens_out": 218,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28568,
+            "prompt_eval_count": 28571,
+            "eval_count": 218,
+            "done_reason": "stop",
+            "thinking_len": 482,
+            "content_len": 192,
+            "prompt_eval_duration": 46836000,
+            "total_duration": 2907370625,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "char": 0.4103,
+        "word_f1": 0.0,
+        "yv": 1.0
+      }
+    ]
+  },
+  "target_to_en": {
+    "summary": {
+      "n": 25,
+      "exact": 1,
+      "exact_rate": 0.04,
+      "fuzzy_mean": 0.5165,
+      "f1_mean": 0.3589,
+      "latency_ms": {
+        "p50": 14952,
+        "p95": 41807
+      },
+      "tokens_in_mean": 29276,
+      "errors": 0,
+      "statuses": {
+        "OK": 25
+      }
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "Kid chakhipkhe ngahki.",
+        "gold": "I eat bread.",
+        "output": "I chakhipkhe recreation.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 23108,
+          "total_ms": 23108
+        },
+        "tokens_in": 29275,
+        "tokens_out": 660,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 660,
+            "done_reason": "stop",
+            "thinking_len": 1990,
+            "content_len": 244,
+            "prompt_eval_duration": 14650892000,
+            "total_duration": 23095366250,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.3529,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-002",
+        "source": "Kid ndikhipkhe ngahki.",
+        "gold": "I ate the bread.",
+        "output": "The ground today is here.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 13679,
+          "total_ms": 13679
+        },
+        "tokens_in": 29275,
+        "tokens_out": 1069,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 1069,
+            "done_reason": "stop",
+            "thinking_len": 3054,
+            "content_len": 123,
+            "prompt_eval_duration": 46881000,
+            "total_duration": 13668272625,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.3871,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-003",
+        "source": "Lus tsegakhku yald.",
+        "gold": "You drink water.",
+        "output": "Give available water.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 17096,
+          "total_ms": 17096
+        },
+        "tokens_in": 29275,
+        "tokens_out": 1337,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 1337,
+            "done_reason": "stop",
+            "thinking_len": 4094,
+            "content_len": 216,
+            "prompt_eval_duration": 99161000,
+            "total_duration": 17085934083,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.4,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-004",
+        "source": "Lus tsugegch nohisu.",
+        "gold": "You saw the dog.",
+        "output": "You see nothing.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 20723,
+          "total_ms": 20723
+        },
+        "tokens_in": 29275,
+        "tokens_out": 1626,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 1626,
+            "done_reason": "stop",
+            "thinking_len": 4735,
+            "content_len": 98,
+            "prompt_eval_duration": 47077000,
+            "total_duration": 20712890709,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.7692,
+        "f1": 0.6667
+      },
+      {
+        "id": "gs-005",
+        "source": "Kankh genang tsisk.",
+        "gold": "She reads a book.",
+        "output": "The hunting ship found a fact.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6736,
+          "total_ms": 6736
+        },
+        "tokens_in": 29275,
+        "tokens_out": 519,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 519,
+            "done_reason": "stop",
+            "thinking_len": 1654,
+            "content_len": 136,
+            "prompt_eval_duration": 49228000,
+            "total_duration": 6726644375,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.2857,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-006",
+        "source": "Kankh helus nohisu kulbokhki.",
+        "gold": "She gave the dog a bone.",
+        "output": "The shepherd’s help has no sense.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 24360,
+          "total_ms": 24360
+        },
+        "tokens_in": 29279,
+        "tokens_out": 1912,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29276,
+            "prompt_eval_count": 29279,
+            "eval_count": 1912,
+            "done_reason": "stop",
+            "thinking_len": 5947,
+            "content_len": 252,
+            "prompt_eval_duration": 50764000,
+            "total_duration": 24349161000,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.383,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-007",
+        "source": "Ni ioche khiknawch ko.",
+        "gold": "We sleep in the house.",
+        "output": "We slept on the roof.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7943,
+          "total_ms": 7943
+        },
+        "tokens_in": 29277,
+        "tokens_out": 609,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29274,
+            "prompt_eval_count": 29277,
+            "eval_count": 609,
+            "done_reason": "stop",
+            "thinking_len": 1678,
+            "content_len": 187,
+            "prompt_eval_duration": 139387000,
+            "total_duration": 7932304666,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.6667,
+        "f1": 0.5
+      },
+      {
+        "id": "gs-008",
+        "source": "Ni ngekhipkhe golch.",
+        "gold": "We ate fish.",
+        "output": "We committed a crime.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 8844,
+          "total_ms": 8844
+        },
+        "tokens_in": 29276,
+        "tokens_out": 686,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 686,
+            "done_reason": "stop",
+            "thinking_len": 1936,
+            "content_len": 213,
+            "prompt_eval_duration": 51807000,
+            "total_duration": 8832669167,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.4615,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-009",
+        "source": "Tsi chisolle otnakhak.",
+        "gold": "You all write letters.",
+        "output": "You all have knives.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 29231,
+          "total_ms": 29231
+        },
+        "tokens_in": 29276,
+        "tokens_out": 2290,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 2290,
+            "done_reason": "stop",
+            "thinking_len": 7469,
+            "content_len": 110,
+            "prompt_eval_duration": 50228000,
+            "total_duration": 29221354958,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.6316,
+        "f1": 0.5
+      },
+      {
+        "id": "gs-010",
+        "source": "Tsi itkimbikhsa ughotte mbil.",
+        "gold": "You all ran to the tree.",
+        "output": "You all went to mbil.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 45942,
+          "total_ms": 45942
+        },
+        "tokens_in": 29279,
+        "tokens_out": 3584,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29276,
+            "prompt_eval_count": 29279,
+            "eval_count": 3584,
+            "done_reason": "stop",
+            "thinking_len": 11749,
+            "content_len": 137,
+            "prompt_eval_duration": 63613000,
+            "total_duration": 45930878291,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5946,
+        "f1": 0.6
+      },
+      {
+        "id": "gs-011",
+        "source": "Ho nuchteots uchte.",
+        "gold": "They sing a song.",
+        "output": "They are sleeping.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 10432,
+          "total_ms": 10432
+        },
+        "tokens_in": 29274,
+        "tokens_out": 812,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29271,
+            "prompt_eval_count": 29274,
+            "eval_count": 812,
+            "done_reason": "stop",
+            "thinking_len": 2299,
+            "content_len": 188,
+            "prompt_eval_duration": 52849000,
+            "total_duration": 10421255125,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5185,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-012",
+        "source": "Ho wuwo khablodi mbil.",
+        "gold": "They went to the market.",
+        "output": "They wuwo khablodi mbil.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 43340,
+          "total_ms": 43340
+        },
+        "tokens_in": 29276,
+        "tokens_out": 3381,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 3381,
+            "done_reason": "stop",
+            "thinking_len": 10824,
+            "content_len": 189,
+            "prompt_eval_duration": 49052000,
+            "total_duration": 43329667042,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5,
+        "f1": 0.25
+      },
+      {
+        "id": "gs-013",
+        "source": "Kid mba gakhku yald.",
+        "gold": "I will drink water.",
+        "output": "I will drink water.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 10261,
+          "total_ms": 10261
+        },
+        "tokens_in": 29275,
+        "tokens_out": 797,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29272,
+            "prompt_eval_count": 29275,
+            "eval_count": 797,
+            "done_reason": "stop",
+            "thinking_len": 2508,
+            "content_len": 217,
+            "prompt_eval_duration": 51714000,
+            "total_duration": 10247258417,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": true,
+        "fuzzy": 1.0,
+        "f1": 1.0
+      },
+      {
+        "id": "gs-014",
+        "source": "Wu mbils uchteots uchte.",
+        "gold": "He is singing a song.",
+        "output": "Hundreds are staying.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 21832,
+          "total_ms": 21832
+        },
+        "tokens_in": 29276,
+        "tokens_out": 1706,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 1706,
+            "done_reason": "stop",
+            "thinking_len": 5529,
+            "content_len": 219,
+            "prompt_eval_duration": 52595000,
+            "total_duration": 21821793333,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.4667,
+        "f1": 0.2857
+      },
+      {
+        "id": "gs-015",
+        "source": "Elus nohisu kulbokhki!",
+        "gold": "Give the dog a bone!",
+        "output": "Workers, do not work!",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 12588,
+          "total_ms": 12588
+        },
+        "tokens_in": 29276,
+        "tokens_out": 978,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 978,
+            "done_reason": "stop",
+            "thinking_len": 2980,
+            "content_len": 169,
+            "prompt_eval_duration": 52667000,
+            "total_duration": 12577631416,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.3871,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-016",
+        "source": "Lus mba ndakhipkhe ngahki?",
+        "gold": "Will you eat the bread?",
+        "output": "The train should ndakhipkhe bread?",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7131,
+          "total_ms": 7131
+        },
+        "tokens_in": 29277,
+        "tokens_out": 548,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29274,
+            "prompt_eval_count": 29277,
+            "eval_count": 548,
+            "done_reason": "stop",
+            "thinking_len": 1628,
+            "content_len": 195,
+            "prompt_eval_duration": 57895000,
+            "total_duration": 7120230542,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.4681,
+        "f1": 0.25
+      },
+      {
+        "id": "gs-017",
+        "source": "Ngats gekho khiknawch ko.",
+        "gold": "The cat is in the house.",
+        "output": "Ngats is a house.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 14952,
+          "total_ms": 14952
+        },
+        "tokens_in": 29278,
+        "tokens_out": 1165,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29275,
+            "prompt_eval_count": 29278,
+            "eval_count": 1165,
+            "done_reason": "stop",
+            "thinking_len": 3245,
+            "content_len": 169,
+            "prompt_eval_duration": 58678000,
+            "total_duration": 14941761000,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.6897,
+        "f1": 0.5714
+      },
+      {
+        "id": "gs-018",
+        "source": "Otnanohisu nu mbani.",
+        "gold": "The dogs are big.",
+        "output": "Many screws at the bee.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 21776,
+          "total_ms": 21776
+        },
+        "tokens_in": 29276,
+        "tokens_out": 1701,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29273,
+            "prompt_eval_count": 29276,
+            "eval_count": 1701,
+            "done_reason": "stop",
+            "thinking_len": 5273,
+            "content_len": 183,
+            "prompt_eval_duration": 51793000,
+            "total_duration": 21765959375,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.2963,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-019",
+        "source": "Al kigch gekult tsisk ndikhu.",
+        "gold": "My mother has a red book.",
+        "output": "Al, the teacher had a fact, I.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 17309,
+          "total_ms": 17309
+        },
+        "tokens_in": 29277,
+        "tokens_out": 1351,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29274,
+            "prompt_eval_count": 29277,
+            "eval_count": 1351,
+            "done_reason": "stop",
+            "thinking_len": 4019,
+            "content_len": 250,
+            "prompt_eval_duration": 58644000,
+            "total_duration": 17298070584,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.4348,
+        "f1": 0.2
+      },
+      {
+        "id": "gs-020",
+        "source": "Nohisu kigch geu himbani.",
+        "gold": "My dog is bigger.",
+        "output": "Nohisu teaches himbani.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4744,
+          "total_ms": 4744
+        },
+        "tokens_in": 29278,
+        "tokens_out": 359,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29275,
+            "prompt_eval_count": 29278,
+            "eval_count": 359,
+            "done_reason": "stop",
+            "thinking_len": 953,
+            "content_len": 200,
+            "prompt_eval_duration": 60074000,
+            "total_duration": 4733663250,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.303,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-021",
+        "source": "Khiknawch lo geu nimbani.",
+        "gold": "Our house is the biggest.",
+        "output": "Our house is Nimbani.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 28976,
+          "total_ms": 28976
+        },
+        "tokens_in": 29279,
+        "tokens_out": 2260,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29276,
+            "prompt_eval_count": 29279,
+            "eval_count": 2260,
+            "done_reason": "stop",
+            "thinking_len": 6843,
+            "content_len": 188,
+            "prompt_eval_duration": 62248000,
+            "total_duration": 28965813875,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.6667,
+        "f1": 0.75
+      },
+      {
+        "id": "gs-022",
+        "source": "Ho wugegch ndik.",
+        "gold": "They saw me.",
+        "output": "They hid a brick for me.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 9645,
+          "total_ms": 9645
+        },
+        "tokens_in": 29274,
+        "tokens_out": 744,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29271,
+            "prompt_eval_count": 29274,
+            "eval_count": 744,
+            "done_reason": "stop",
+            "thinking_len": 1956,
+            "content_len": 183,
+            "prompt_eval_duration": 52203000,
+            "total_duration": 9634825250,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5161,
+        "f1": 0.5
+      },
+      {
+        "id": "gs-023",
+        "source": "Kid chakimb ke kankh genang.",
+        "gold": "I know that she reads.",
+        "output": "I love her.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 9949,
+          "total_ms": 9949
+        },
+        "tokens_in": 29277,
+        "tokens_out": 767,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29274,
+            "prompt_eval_count": 29277,
+            "eval_count": 767,
+            "done_reason": "stop",
+            "thinking_len": 2244,
+            "content_len": 238,
+            "prompt_eval_duration": 58776000,
+            "total_duration": 9938113708,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5333,
+        "f1": 0.5
+      },
+      {
+        "id": "gs-024",
+        "source": "Nangulch geu elt.",
+        "gold": "The reader is happy.",
+        "output": "The cousin is happy.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 35676,
+          "total_ms": 35676
+        },
+        "tokens_in": 29274,
+        "tokens_out": 2776,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29271,
+            "prompt_eval_count": 29274,
+            "eval_count": 2776,
+            "done_reason": "stop",
+            "thinking_len": 8486,
+            "content_len": 126,
+            "prompt_eval_duration": 46860000,
+            "total_duration": 35666625625,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.5333,
+        "f1": 0.6667
+      },
+      {
+        "id": "gs-025",
+        "source": "Tsisk wechelch geu tsemb.",
+        "gold": "The teacher’s book is new.",
+        "output": "Fact my teacher geu new.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 9896,
+          "total_ms": 9896
+        },
+        "tokens_in": 29277,
+        "tokens_out": 762,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 29274,
+            "prompt_eval_count": 29277,
+            "eval_count": 762,
+            "done_reason": "stop",
+            "thinking_len": 2308,
+            "content_len": 228,
+            "prompt_eval_duration": 61766000,
+            "total_duration": 9884778167,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": false,
+        "fuzzy": 0.6667,
+        "f1": 0.4
+      }
+    ]
+  },
+  "seconds": 618.4,
+  "summary_table": "Gold set · mode full · context 49152 · gpt-oss:20b · tag gold_full_v3_gptoss_49k\n\n| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |\n|---|---|---|---|---|---|---|---|\n| EN→YO | 3/25 = 12% | 0.741 | 0.562 | 0.799 | 5561 · 8046 ms | 28570 | 0 |\n| YO→EN | 1/25 = 4% | 0.516 | 0.359 | – | 14952 · 41807 ms | 29276 | 0 |"
+}

@@ -1,0 +1,872 @@
+{
+  "tag": "gold_full_38k_ollama",
+  "mode": "full",
+  "context": 38447,
+  "provider": "ollama",
+  "model": "gpt-oss-ctx38k",
+  "started_at": "2026-10-15T21:02:51+00:00",
+  "lang": "yopowi",
+  "n_pairs": 25,
+  "en_to_target": {
+    "summary": {
+      "n": 25,
+      "exact": 5,
+      "exact_rate": 0.2,
+      "char_mean": 0.7337,
+      "word_f1_mean": 0.5909,
+      "yv_mean": 0.8327,
+      "latency_ms": {
+        "p50": 5365,
+        "p95": 124220
+      },
+      "tokens_in_mean": 28546,
+      "errors": 0
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "I eat bread.",
+        "gold": "Kid chakhipkhe ngahki.",
+        "output": "kid chakhipkhe eho",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 20666,
+          "total_ms": 20666
+        },
+        "tokens_in": 28542,
+        "tokens_out": 264,
+        "exact": false,
+        "char": 0.8205,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-002",
+        "source": "I ate the bread.",
+        "gold": "Kid ndikhipkhe ngahki.",
+        "output": "kid ndikhipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3520,
+          "total_ms": 3520
+        },
+        "tokens_in": 28543,
+        "tokens_out": 291,
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-003",
+        "source": "You drink water.",
+        "gold": "Lus tsegakhku yald.",
+        "output": "lus tsegakhku yald",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3650,
+          "total_ms": 3650
+        },
+        "tokens_in": 28542,
+        "tokens_out": 297,
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-004",
+        "source": "You saw the dog.",
+        "gold": "Lus tsugegch nohisu.",
+        "output": "lus tsu-see dog",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 28050,
+          "total_ms": 28050
+        },
+        "tokens_in": 28543,
+        "tokens_out": 2377,
+        "exact": false,
+        "char": 0.6061,
+        "word_f1": 0.3333,
+        "yv": 0.3333
+      },
+      {
+        "id": "gs-005",
+        "source": "She reads a book.",
+        "gold": "Kankh genang tsisk.",
+        "output": "kankh gegch eho",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6151,
+          "total_ms": 6151
+        },
+        "tokens_in": 28543,
+        "tokens_out": 509,
+        "exact": false,
+        "char": 0.6061,
+        "word_f1": 0.3333,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-006",
+        "source": "She gave the dog a bone.",
+        "gold": "Kankh helus nohisu kulbokhki.",
+        "output": "kankh helus [dog] [bone]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5793,
+          "total_ms": 5793
+        },
+        "tokens_in": 28545,
+        "tokens_out": 395,
+        "exact": false,
+        "char": 0.6667,
+        "word_f1": 0.5,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-007",
+        "source": "We sleep in the house.",
+        "gold": "Ni ioche khiknawch ko.",
+        "output": "ni ioche khiknawch uk",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 8082,
+          "total_ms": 8082
+        },
+        "tokens_in": 28544,
+        "tokens_out": 669,
+        "exact": false,
+        "char": 0.9524,
+        "word_f1": 0.75,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-008",
+        "source": "We ate fish.",
+        "gold": "Ni ngekhipkhe golch.",
+        "output": "ni ndikhipkhe golch",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4519,
+          "total_ms": 4519
+        },
+        "tokens_in": 28542,
+        "tokens_out": 363,
+        "exact": false,
+        "char": 0.8947,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-009",
+        "source": "You all write letters.",
+        "gold": "Tsi chisolle otnakhak.",
+        "output": "eng chisolle otnahubins",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4178,
+          "total_ms": 4178
+        },
+        "tokens_in": 28543,
+        "tokens_out": 338,
+        "exact": false,
+        "char": 0.6818,
+        "word_f1": 0.3333,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-010",
+        "source": "You all ran to the tree.",
+        "gold": "Tsi itkimbikhsa ughotte mbil.",
+        "output": "tsi itki-mbikhsa mbil ughotte",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3672,
+          "total_ms": 3672
+        },
+        "tokens_in": 28545,
+        "tokens_out": 298,
+        "exact": false,
+        "char": 0.8214,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-011",
+        "source": "They sing a song.",
+        "gold": "Ho nuchteots uchte.",
+        "output": "ho nas[sing] uchte",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5044,
+          "total_ms": 5044
+        },
+        "tokens_in": 28543,
+        "tokens_out": 411,
+        "exact": false,
+        "char": 0.6286,
+        "word_f1": 0.5714,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-012",
+        "source": "They went to the market.",
+        "gold": "Ho wuwo khablodi mbil.",
+        "output": "ho wuw mbil khablodi",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5361,
+          "total_ms": 5361
+        },
+        "tokens_in": 28544,
+        "tokens_out": 436,
+        "exact": false,
+        "char": 0.7317,
+        "word_f1": 0.75,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-013",
+        "source": "I will drink water.",
+        "gold": "Kid mba gakhku yald.",
+        "output": "kid mba gakhku yald",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 2313,
+          "total_ms": 2313
+        },
+        "tokens_in": 28543,
+        "tokens_out": 182,
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-014",
+        "source": "He is singing a song.",
+        "gold": "Wu mbils uchteots uchte.",
+        "output": "wu wa [sing] yotna",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 37196,
+          "total_ms": 37196
+        },
+        "tokens_in": 28544,
+        "tokens_out": 3013,
+        "exact": false,
+        "char": 0.359,
+        "word_f1": 0.25,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-015",
+        "source": "Give the dog a bone!",
+        "gold": "Elus nohisu kulbokhki!",
+        "output": "elus nohisu kulbokhki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3496,
+          "total_ms": 3496
+        },
+        "tokens_in": 28544,
+        "tokens_out": 264,
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-016",
+        "source": "Will you eat the bread?",
+        "gold": "Lus mba ndakhipkhe ngahki?",
+        "output": "lus mba nda-khipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6456,
+          "total_ms": 6456
+        },
+        "tokens_in": 28544,
+        "tokens_out": 406,
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-017",
+        "source": "The cat is in the house.",
+        "gold": "Ngats gekho khiknawch ko.",
+        "output": "ngats kho ko khiknawch",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4188,
+          "total_ms": 4188
+        },
+        "tokens_in": 28545,
+        "tokens_out": 312,
+        "exact": false,
+        "char": 0.8261,
+        "word_f1": 0.75,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-018",
+        "source": "The dogs are big.",
+        "gold": "Otnanohisu nu mbani.",
+        "output": "otna-nohisu nawa mbani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4279,
+          "total_ms": 4279
+        },
+        "tokens_in": 28543,
+        "tokens_out": 319,
+        "exact": false,
+        "char": 0.9,
+        "word_f1": 0.6667,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-019",
+        "source": "My mother has a red book.",
+        "gold": "Al kigch gekult tsisk ndikhu.",
+        "output": "kigch kulka kult [red] eho",
+        "attempts": 2,
+        "timings": {
+          "llm_ms": 145976,
+          "total_ms": 145976
+        },
+        "tokens_in": 28582,
+        "tokens_out": 419,
+        "exact": false,
+        "char": 0.5385,
+        "word_f1": 0.2,
+        "yv": 0.8
+      },
+      {
+        "id": "gs-020",
+        "source": "My dog is bigger.",
+        "gold": "Nohisu kigch geu himbani.",
+        "output": "kigch nohisu wa hibmani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 9432,
+          "total_ms": 9432
+        },
+        "tokens_in": 28543,
+        "tokens_out": 602,
+        "exact": false,
+        "char": 0.5957,
+        "word_f1": 0.5,
+        "yv": 0.75
+      },
+      {
+        "id": "gs-021",
+        "source": "Our house is the biggest.",
+        "gold": "Khiknawch lo geu nimbani.",
+        "output": "no khiknawch wa nimbani",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5365,
+          "total_ms": 5365
+        },
+        "tokens_in": 28544,
+        "tokens_out": 391,
+        "exact": false,
+        "char": 0.766,
+        "word_f1": 0.5,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-022",
+        "source": "They saw me.",
+        "gold": "Ho wugegch ndik.",
+        "output": "ho wesh",
+        "attempts": 2,
+        "timings": {
+          "llm_ms": 217136,
+          "total_ms": 217136
+        },
+        "tokens_in": 28579,
+        "tokens_out": 5496,
+        "exact": false,
+        "char": 0.5455,
+        "word_f1": 0.4,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-023",
+        "source": "I know that she reads.",
+        "gold": "Kid chakimb ke kankh genang.",
+        "output": "kid gekimb ke kankh gekimb",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 7330,
+          "total_ms": 7330
+        },
+        "tokens_in": 28544,
+        "tokens_out": 437,
+        "exact": false,
+        "char": 0.7547,
+        "word_f1": 0.6,
+        "yv": 1.0
+      },
+      {
+        "id": "gs-024",
+        "source": "The reader is happy.",
+        "gold": "Nangulch geu elt.",
+        "output": "[reader] wa [happy]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 4957,
+          "total_ms": 4957
+        },
+        "tokens_in": 28543,
+        "tokens_out": 355,
+        "exact": false,
+        "char": 0.1935,
+        "word_f1": 0.0,
+        "yv": 0.3333
+      },
+      {
+        "id": "gs-025",
+        "source": "The teacher’s book is new.",
+        "gold": "Tsisk wechelch geu tsemb.",
+        "output": "we-[teacher] eho u [new]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5530,
+          "total_ms": 5530
+        },
+        "tokens_in": 28545,
+        "tokens_out": 397,
+        "exact": false,
+        "char": 0.4545,
+        "word_f1": 0.0,
+        "yv": 0.6
+      }
+    ]
+  },
+  "target_to_en": {
+    "summary": {
+      "n": 25,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "fuzzy_mean": 0.4796,
+      "f1_mean": 0.2756,
+      "latency_ms": {
+        "p50": 27256,
+        "p95": 136627
+      },
+      "tokens_in_mean": 29203,
+      "errors": 0
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "Kid chakhipkhe ngahki.",
+        "gold": "I eat bread.",
+        "output": "I enjoy leisure.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 76493,
+          "total_ms": 76493
+        },
+        "tokens_in": 29199,
+        "tokens_out": 5424,
+        "exact": false,
+        "fuzzy": 0.3077,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-002",
+        "source": "Kid ndikhipkhe ngahki.",
+        "gold": "I ate the bread.",
+        "output": "I made a trip to a place.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 29775,
+          "total_ms": 29775
+        },
+        "tokens_in": 29199,
+        "tokens_out": 2085,
+        "exact": false,
+        "fuzzy": 0.3871,
+        "f1": 0.25
+      },
+      {
+        "id": "gs-003",
+        "source": "Lus tsegakhku yald.",
+        "gold": "You drink water.",
+        "output": "You wash water.",
+        "attempts": 2,
+        "timings": {
+          "llm_ms": 141435,
+          "total_ms": 141435
+        },
+        "tokens_in": 29236,
+        "tokens_out": 408,
+        "exact": false,
+        "fuzzy": 0.6897,
+        "f1": 0.6667
+      },
+      {
+        "id": "gs-004",
+        "source": "Lus tsugegch nohisu.",
+        "gold": "You saw the dog.",
+        "output": "You all, tsugegch, nohisu.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 43190,
+          "total_ms": 43190
+        },
+        "tokens_in": 29199,
+        "tokens_out": 3030,
+        "exact": false,
+        "fuzzy": 0.4706,
+        "f1": 0.2857
+      },
+      {
+        "id": "gs-005",
+        "source": "Kankh genang tsisk.",
+        "gold": "She reads a book.",
+        "output": "Sheep genang fence.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 117396,
+          "total_ms": 117396
+        },
+        "tokens_in": 29199,
+        "tokens_out": 8258,
+        "exact": false,
+        "fuzzy": 0.4516,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-006",
+        "source": "Kankh helus nohisu kulbokhki.",
+        "gold": "She gave the dog a bone.",
+        "output": "The sheep has high social needs.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 46995,
+          "total_ms": 46995
+        },
+        "tokens_in": 29203,
+        "tokens_out": 3328,
+        "exact": false,
+        "fuzzy": 0.4091,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-007",
+        "source": "Ni ioche khiknawch ko.",
+        "gold": "We sleep in the house.",
+        "output": "We ioche khiknawch or.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 45949,
+          "total_ms": 45949
+        },
+        "tokens_in": 29201,
+        "tokens_out": 3230,
+        "exact": false,
+        "fuzzy": 0.4737,
+        "f1": 0.25
+      },
+      {
+        "id": "gs-008",
+        "source": "Ni ngekhipkhe golch.",
+        "gold": "We ate fish.",
+        "output": "We commit crime.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 22956,
+          "total_ms": 22956
+        },
+        "tokens_in": 29200,
+        "tokens_out": 1576,
+        "exact": false,
+        "fuzzy": 0.4615,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-009",
+        "source": "Tsi chisolle otnakhak.",
+        "gold": "You all write letters.",
+        "output": "You all face shoes.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 9655,
+          "total_ms": 9655
+        },
+        "tokens_in": 29200,
+        "tokens_out": 601,
+        "exact": false,
+        "fuzzy": 0.5946,
+        "f1": 0.5
+      },
+      {
+        "id": "gs-010",
+        "source": "Tsi itkimbikhsa ughotte mbil.",
+        "gold": "You all ran to the tree.",
+        "output": "You all ran.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 3714,
+          "total_ms": 3714
+        },
+        "tokens_in": 29203,
+        "tokens_out": 258,
+        "exact": false,
+        "fuzzy": 0.7333,
+        "f1": 0.75
+      },
+      {
+        "id": "gs-011",
+        "source": "Ho nuchteots uchte.",
+        "gold": "They sing a song.",
+        "output": "They silence at.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 66741,
+          "total_ms": 66741
+        },
+        "tokens_in": 29198,
+        "tokens_out": 4806,
+        "exact": false,
+        "fuzzy": 0.5517,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-012",
+        "source": "Ho wuwo khablodi mbil.",
+        "gold": "They went to the market.",
+        "output": "They 102 chaotic something.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 75656,
+          "total_ms": 75656
+        },
+        "tokens_in": 29200,
+        "tokens_out": 5417,
+        "exact": false,
+        "fuzzy": 0.4651,
+        "f1": 0.25
+      },
+      {
+        "id": "gs-013",
+        "source": "Kid mba gakhku yald.",
+        "gold": "I will drink water.",
+        "output": "The kid will drink water.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 5313,
+          "total_ms": 5313
+        },
+        "tokens_in": 29199,
+        "tokens_out": 281,
+        "exact": false,
+        "fuzzy": 0.9474,
+        "f1": 0.75
+      },
+      {
+        "id": "gs-014",
+        "source": "Wu mbils uchteots uchte.",
+        "gold": "He is singing a song.",
+        "output": "He is being uchte.",
+        "attempts": 2,
+        "timings": {
+          "llm_ms": 146557,
+          "total_ms": 146557
+        },
+        "tokens_in": 29237,
+        "tokens_out": 813,
+        "exact": false,
+        "fuzzy": 0.4138,
+        "f1": 0.5714
+      },
+      {
+        "id": "gs-015",
+        "source": "Elus nohisu kulbokhki!",
+        "gold": "Give the dog a bone!",
+        "output": "Elus nohisu kulbokhki!",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 10394,
+          "total_ms": 10394
+        },
+        "tokens_in": 29200,
+        "tokens_out": 644,
+        "exact": false,
+        "fuzzy": 0.2941,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-016",
+        "source": "Lus mba ndakhipkhe ngahki?",
+        "gold": "Will you eat the bread?",
+        "output": "Will you ask about leisure?",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 11448,
+          "total_ms": 11448
+        },
+        "tokens_in": 29201,
+        "tokens_out": 814,
+        "exact": false,
+        "fuzzy": 0.5909,
+        "f1": 0.4444
+      },
+      {
+        "id": "gs-017",
+        "source": "Ngats gekho khiknawch ko.",
+        "gold": "The cat is in the house.",
+        "output": "Ngats gekho khiknawch by.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 27256,
+          "total_ms": 27256
+        },
+        "tokens_in": 29202,
+        "tokens_out": 1954,
+        "exact": false,
+        "fuzzy": 0.359,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-018",
+        "source": "Otnanohisu nu mbani.",
+        "gold": "The dogs are big.",
+        "output": "Otnanohisu inside mbani.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 28144,
+          "total_ms": 28144
+        },
+        "tokens_in": 29200,
+        "tokens_out": 2012,
+        "exact": false,
+        "fuzzy": 0.3636,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-019",
+        "source": "Al kigch gekult tsisk ndikhu.",
+        "gold": "My mother has a red book.",
+        "output": "Mother teacher or canoe fact I asked.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 29111,
+          "total_ms": 29111
+        },
+        "tokens_in": 29201,
+        "tokens_out": 1985,
+        "exact": false,
+        "fuzzy": 0.4912,
+        "f1": 0.1667
+      },
+      {
+        "id": "gs-020",
+        "source": "Nohisu kigch geu himbani.",
+        "gold": "My dog is bigger.",
+        "output": "Nohisu teacher geu himbani.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 11225,
+          "total_ms": 11225
+        },
+        "tokens_in": 29202,
+        "tokens_out": 704,
+        "exact": false,
+        "fuzzy": 0.359,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-021",
+        "source": "Khiknawch lo geu nimbani.",
+        "gold": "Our house is the biggest.",
+        "output": "The other house or inside nimbani.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6189,
+          "total_ms": 6189
+        },
+        "tokens_in": 29203,
+        "tokens_out": 419,
+        "exact": false,
+        "fuzzy": 0.4,
+        "f1": 0.2222
+      },
+      {
+        "id": "gs-022",
+        "source": "Ho wugegch ndik.",
+        "gold": "They saw me.",
+        "output": "They hide the brick.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 6227,
+          "total_ms": 6227
+        },
+        "tokens_in": 29198,
+        "tokens_out": 429,
+        "exact": false,
+        "fuzzy": 0.64,
+        "f1": 0.3333
+      },
+      {
+        "id": "gs-023",
+        "source": "Kid chakimb ke kankh genang.",
+        "gold": "I know that she reads.",
+        "output": "Base runs and she goes.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 19181,
+          "total_ms": 19181
+        },
+        "tokens_in": 29201,
+        "tokens_out": 1376,
+        "exact": false,
+        "fuzzy": 0.4103,
+        "f1": 0.2
+      },
+      {
+        "id": "gs-024",
+        "source": "Nangulch geu elt.",
+        "gold": "The reader is happy.",
+        "output": "Leopard goes to the elt.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 22530,
+          "total_ms": 22530
+        },
+        "tokens_in": 29198,
+        "tokens_out": 1620,
+        "exact": false,
+        "fuzzy": 0.375,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-025",
+        "source": "Tsisk wechelch geu tsemb.",
+        "gold": "The teacher’s book is new.",
+        "output": "Fact something new.",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 25333,
+          "total_ms": 25333
+        },
+        "tokens_in": 29201,
+        "tokens_out": 1724,
+        "exact": false,
+        "fuzzy": 0.35,
+        "f1": 0.25
+      }
+    ]
+  },
+  "seconds": 1581.7,
+  "summary_table": "Gold set · mode full · context 38447 · gpt-oss-ctx38k · tag gold_full_38k_ollama\n\n| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |\n|---|---|---|---|---|---|---|---|\n| EN→YO | 5/25 = 20% | 0.734 | 0.591 | 0.833 | 5365 · 124220 ms | 28546 | 0 |\n| YO→EN | 0/25 = 0% | 0.480 | 0.276 | – | 27256 · 136627 ms | 29203 | 0 |"
+}

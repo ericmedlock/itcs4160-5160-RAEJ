@@ -1,11 +1,53 @@
 # RAEJ
 
-A bidirectional, retrieval-augmented machine translation system for
+## Team
+
+- Ryan Brown
+- Alec Pike
+- Eric Medlock
+- Justin Maccreery
+
+## Project description
+
+RAEJ is a bidirectional, retrieval-augmented machine translation system for
 low-resource and constructed languages, built as a team project for
-ITCS 5160. RAEJ translates between English and a target language
-(a constructed language, or Cherokee) in either direction, explicit
-direction and language selection is made by the user in the UI —
-there is no language auto-detection.
+ITCS 4160/5160. It translates between English and a target language in
+either direction, and the user picks the direction explicitly (there is no
+language auto-detection). Instead of relying on what an LLM already knows,
+RAEJ looks up the relevant dictionary entries and grammar rules for each
+sentence in PostgreSQL (with pgvector for semantic matching) and gives only
+that context to the LLM, so a small local model can translate a language it
+has never seen.
+
+## Run locally
+
+Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
+`curl`. No Python and no LLM are needed for the Sprint 2 demo.
+
+**Quick start:** `./setup.sh` starts everything, loads the data, checks
+every endpoint and prints the URLs. Or by hand:
+
+1. `cp .env.example .env` and change the placeholder password if you like.
+   `.env` is gitignored; never commit it.
+2. `docker compose up --build`. The first time the database volume is
+   created, Postgres loads `db/raej_demo_seed.sql` (schema + the Yopowi
+   dictionary). To load it into a Postgres of your own instead:
+   `psql -U <user> -d <db> -f db/raej_demo_seed.sql` (empty database,
+   pgvector available).
+3. Open:
+   - <http://localhost:8000/> — web frontend: pick an English word and
+     click Translate to see its Yopowi matches, looked up live in PostgreSQL
+     (no LLM), plus service status
+   - <http://localhost:8000/health> — backend liveness, returns `{"status": "ok"}`
+   - <http://localhost:8000/health/db> — runs `SELECT version()` against
+     PostgreSQL; returns 200 with a message naming the query, the query, and
+     its result (the server version), or 503 if the DB is unreachable
+4. Stop with `docker compose down` (add `-v` to also delete the database volume).
+
+Tests: `pip install -r requirements.txt`, then `pytest`.
+
+Services, ports, storage and configuration are documented in
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Architecture
 
@@ -14,14 +56,16 @@ there is no language auto-detection.
   (spaCy) or an LLM-based **foreign-language parser** (used because no
   trained NLP model exists for the target language).
 - A **Grammar store** (Postgres `grammar_rule` table, JSONB documents)
-  holds morphology info and grammar rules. It is loaded into an in-memory
-  grammar registry at app startup and queried separately by the
+  holds morphology info and grammar rules. It is queried with SQL at
+  request time (no in-memory registry or startup cache), separately by the
   foreign-language parser and the main translator.
 - A **Vector DB** (Postgres + pgvector, via LangChain's `PGVector` store
-  from `langchain-postgres`) stores embeddings of dictionary glosses for
-  semantic matching between English terms and target-language words.
-- A **Dictionary DB** (Postgres) stores dictionary entries (word, gloss,
-  part of speech, romanization), linked to the Vector DB by dictionary ID.
+  from `langchain-postgres`) stores one embedding per dictionary sense
+  (`sense_embedding`) for semantic matching between English terms and
+  target-language words.
+- A **Dictionary DB** (Postgres `lexeme` and `sense` tables) stores
+  dictionary entries (spelling, IPA, part of speech, English glosses),
+  linked to the Vector DB by `sense_id`.
 - A **Main Translator** (LLM) assembles dictionary entries, grammar rules,
   a translation direction flag, and the source text into a translated
   sentence.
@@ -33,28 +77,23 @@ there is no language auto-detection.
   the Main Translator uses LangChain prompt templates to assemble the
   translation prompt.
 - A build-time **ingestion pipeline** (`app/ingestion/`) parses source
-  dictionary and grammar materials, generates embeddings, and populates
+  dictionary and grammar materials from `data/conlang/`, generates embeddings, and populates
   the relational, JSONB, and vector tables in Postgres. It is idempotent and language-agnostic.
 - An **evaluation harness** (`evaluation/`) scores retrieval on/off
   comparison (E1), held-out dictionary word accuracy (E2), and round-trip
   consistency (E3).
 
-## Setup
-
-1. `pip install -r requirements.txt`
-2. `python -m spacy download en_core_web_sm`
-3. `cp .env.example .env` and fill in your DB connection strings and
-   chosen `LLM_PROVIDER` settings.
-4. For the Postgres + app stack: `cp .env.example .env`
-   (edit passwords), then `docker compose up -d`. See `setup.sh` for
-   one-time EC2 host setup.
-5. Run the app: `uvicorn app.main:app --reload` (or `docker compose up`).
-
 ## Web framework
 
-This project uses **FastAPI** (+ Uvicorn) for the web layer.
+This project uses **FastAPI** (+ Uvicorn) for the backend and Jinja2
+templates for the frontend page.
 
 ## Status
 
-Scaffolding only — see TODOs throughout `app/`, `evaluation/`, and `db/`
-for unimplemented pieces.
+Sprint 2: the stack starts with one command, the backend serves the
+frontend page and health checks, and `/health/db` queries PostgreSQL.
+Translation itself is still scaffolding; see TODOs throughout `app/`,
+`evaluation/`, and `db/`.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for what is implemented and what is
+still a stub.

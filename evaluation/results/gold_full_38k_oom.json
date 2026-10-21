@@ -1,0 +1,592 @@
+{
+  "tag": "gold_full_38k",
+  "mode": "full",
+  "context": 38447,
+  "provider": "lmstudio",
+  "model": "openai/gpt-oss-20b",
+  "started_at": "2026-10-15T20:03:52+00:00",
+  "lang": "yopowi",
+  "n_pairs": 25,
+  "en_to_target": {
+    "summary": {
+      "n": 25,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "char_mean": 0.0949,
+      "word_f1_mean": 0.0495,
+      "yv_mean": 0.0667,
+      "latency_ms": {
+        "p50": 13424,
+        "p95": 17779
+      },
+      "tokens_in_mean": 29252,
+      "errors": 21
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "I eat bread.",
+        "gold": "Kid chakhipkhe ngahki.",
+        "output": "kid cha [eat] [bread].",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 10962,
+          "total_ms": 10962
+        },
+        "tokens_in": 29251,
+        "tokens_out": 220,
+        "exact": false,
+        "char": 0.5263,
+        "word_f1": 0.2857,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-002",
+        "source": "I ate the bread.",
+        "gold": "Kid ndikhipkhe ngahki.",
+        "output": "kid ndieat [bread]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 13332,
+          "total_ms": 13332
+        },
+        "tokens_in": 29252,
+        "tokens_out": 280,
+        "exact": false,
+        "char": 0.5405,
+        "word_f1": 0.3333,
+        "yv": 0.3333
+      },
+      {
+        "id": "gs-003",
+        "source": "You drink water.",
+        "gold": "Lus tsegakhku yald.",
+        "output": "lus tse-[drink] [water].",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 13515,
+          "total_ms": 13515
+        },
+        "tokens_in": 29251,
+        "tokens_out": 284,
+        "exact": false,
+        "char": 0.5405,
+        "word_f1": 0.2857,
+        "yv": 0.5
+      },
+      {
+        "id": "gs-004",
+        "source": "You saw the dog.",
+        "gold": "Lus tsugegch nohisu.",
+        "output": "lus tsgegch [dog]",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 18532,
+          "total_ms": 18532
+        },
+        "tokens_in": 29252,
+        "tokens_out": 387,
+        "exact": false,
+        "char": 0.7647,
+        "word_f1": 0.3333,
+        "yv": 0.3333
+      },
+      {
+        "id": "gs-005",
+        "source": "She reads a book.",
+        "gold": "Kankh genang tsisk.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-006",
+        "source": "She gave the dog a bone.",
+        "gold": "Kankh helus nohisu kulbokhki.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-007",
+        "source": "We sleep in the house.",
+        "gold": "Ni ioche khiknawch ko.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-008",
+        "source": "We ate fish.",
+        "gold": "Ni ngekhipkhe golch.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-009",
+        "source": "You all write letters.",
+        "gold": "Tsi chisolle otnakhak.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-010",
+        "source": "You all ran to the tree.",
+        "gold": "Tsi itkimbikhsa ughotte mbil.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-011",
+        "source": "They sing a song.",
+        "gold": "Ho nuchteots uchte.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-012",
+        "source": "They went to the market.",
+        "gold": "Ho wuwo khablodi mbil.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-013",
+        "source": "I will drink water.",
+        "gold": "Kid mba gakhku yald.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-014",
+        "source": "He is singing a song.",
+        "gold": "Wu mbils uchteots uchte.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-015",
+        "source": "Give the dog a bone!",
+        "gold": "Elus nohisu kulbokhki!",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-016",
+        "source": "Will you eat the bread?",
+        "gold": "Lus mba ndakhipkhe ngahki?",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-017",
+        "source": "The cat is in the house.",
+        "gold": "Ngats gekho khiknawch ko.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-018",
+        "source": "The dogs are big.",
+        "gold": "Otnanohisu nu mbani.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-019",
+        "source": "My mother has a red book.",
+        "gold": "Al kigch gekult tsisk ndikhu.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-020",
+        "source": "My dog is bigger.",
+        "gold": "Nohisu kigch geu himbani.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-021",
+        "source": "Our house is the biggest.",
+        "gold": "Khiknawch lo geu nimbani.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-022",
+        "source": "They saw me.",
+        "gold": "Ho wugegch ndik.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-023",
+        "source": "I know that she reads.",
+        "gold": "Kid chakimb ke kankh genang.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-024",
+        "source": "The reader is happy.",
+        "gold": "Nangulch geu elt.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      },
+      {
+        "id": "gs-025",
+        "source": "The teacher’s book is new.",
+        "gold": "Tsisk wechelch geu tsemb.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "char": 0.0,
+        "word_f1": 0.0,
+        "yv": 0.0
+      }
+    ]
+  },
+  "target_to_en": {
+    "summary": {
+      "n": 25,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "fuzzy_mean": 0.0,
+      "f1_mean": 0.0,
+      "tokens_in_mean": 0,
+      "errors": 25
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "Kid chakhipkhe ngahki.",
+        "gold": "I eat bread.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-002",
+        "source": "Kid ndikhipkhe ngahki.",
+        "gold": "I ate the bread.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-003",
+        "source": "Lus tsegakhku yald.",
+        "gold": "You drink water.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-004",
+        "source": "Lus tsugegch nohisu.",
+        "gold": "You saw the dog.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-005",
+        "source": "Kankh genang tsisk.",
+        "gold": "She reads a book.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-006",
+        "source": "Kankh helus nohisu kulbokhki.",
+        "gold": "She gave the dog a bone.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-007",
+        "source": "Ni ioche khiknawch ko.",
+        "gold": "We sleep in the house.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-008",
+        "source": "Ni ngekhipkhe golch.",
+        "gold": "We ate fish.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-009",
+        "source": "Tsi chisolle otnakhak.",
+        "gold": "You all write letters.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-010",
+        "source": "Tsi itkimbikhsa ughotte mbil.",
+        "gold": "You all ran to the tree.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-011",
+        "source": "Ho nuchteots uchte.",
+        "gold": "They sing a song.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-012",
+        "source": "Ho wuwo khablodi mbil.",
+        "gold": "They went to the market.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-013",
+        "source": "Kid mba gakhku yald.",
+        "gold": "I will drink water.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-014",
+        "source": "Wu mbils uchteots uchte.",
+        "gold": "He is singing a song.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-015",
+        "source": "Elus nohisu kulbokhki!",
+        "gold": "Give the dog a bone!",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-016",
+        "source": "Lus mba ndakhipkhe ngahki?",
+        "gold": "Will you eat the bread?",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-017",
+        "source": "Ngats gekho khiknawch ko.",
+        "gold": "The cat is in the house.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-018",
+        "source": "Otnanohisu nu mbani.",
+        "gold": "The dogs are big.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-019",
+        "source": "Al kigch gekult tsisk ndikhu.",
+        "gold": "My mother has a red book.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-020",
+        "source": "Nohisu kigch geu himbani.",
+        "gold": "My dog is bigger.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-021",
+        "source": "Khiknawch lo geu nimbani.",
+        "gold": "Our house is the biggest.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-022",
+        "source": "Ho wugegch ndik.",
+        "gold": "They saw me.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-023",
+        "source": "Kid chakimb ke kankh genang.",
+        "gold": "I know that she reads.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-024",
+        "source": "Nangulch geu elt.",
+        "gold": "The reader is happy.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "gs-025",
+        "source": "Tsisk wechelch geu tsemb.",
+        "gold": "The teacher’s book is new.",
+        "output": "",
+        "error": "LLMUnavailableError: LM Studio returned HTTP 400: Error code: 400 - {'error': 'Error in iterating prediction stream: RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory).'}",
+        "exact": false,
+        "fuzzy": 0.0,
+        "f1": 0.0
+      }
+    ]
+  },
+  "seconds": 686.7,
+  "summary_table": "Gold set · mode full · context 38447 · openai/gpt-oss-20b · tag gold_full_38k\n\n| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |\n|---|---|---|---|---|---|---|---|\n| EN→YO | 0/25 = 0% | 0.095 | 0.050 | 0.067 | 13424 · 17779 ms | 29252 | 21 |\n| YO→EN | 0/25 = 0% | 0.000 | 0.000 | – | – | 0 | 25 |"
+}

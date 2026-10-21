@@ -1,0 +1,279 @@
+{
+  "model": "text-embedding-nomic-embed-text-v1.5",
+  "probes": [
+    {
+      "probe": "devour",
+      "expected": "eat",
+      "rank": 8,
+      "similarity": 0.727,
+      "top1": "khitutsne 'devastate' 0.844"
+    },
+    {
+      "probe": "consume",
+      "expected": "eat",
+      "rank": 1,
+      "similarity": 0.861,
+      "top1": "kult 'eat' 0.861"
+    },
+    {
+      "probe": "sprint",
+      "expected": "run",
+      "rank": 2,
+      "similarity": 0.74,
+      "top1": "kelho 'exercise' 0.756"
+    },
+    {
+      "probe": "stroll",
+      "expected": "walk",
+      "rank": 1,
+      "similarity": 0.905,
+      "top1": "liws 'walk' 0.905"
+    },
+    {
+      "probe": "slumber",
+      "expected": "sleep",
+      "rank": 1,
+      "similarity": 0.848,
+      "top1": "oche 'sleep' 0.848"
+    },
+    {
+      "probe": "observe",
+      "expected": "see",
+      "rank": 3,
+      "similarity": 0.828,
+      "top1": "chehbe 'watch' 0.839"
+    },
+    {
+      "probe": "gaze",
+      "expected": "look",
+      "rank": 5,
+      "similarity": 0.8,
+      "top1": "ahkatn 'glance' 0.897"
+    },
+    {
+      "probe": "conclude",
+      "expected": "end",
+      "rank": 4,
+      "similarity": 0.778,
+      "top1": "umb 'finish' 0.831"
+    },
+    {
+      "probe": "hound",
+      "expected": "dog",
+      "rank": 1,
+      "similarity": 0.842,
+      "top1": "nohisu 'dog' 0.842"
+    },
+    {
+      "probe": "feline",
+      "expected": "cat",
+      "rank": 1,
+      "similarity": 0.897,
+      "top1": "ngats 'cat' 0.897"
+    },
+    {
+      "probe": "dwelling",
+      "expected": "house",
+      "rank": 4,
+      "similarity": 0.763,
+      "top1": "khonw 'inhabit' 0.802"
+    },
+    {
+      "probe": "automobile",
+      "expected": "car",
+      "rank": 1,
+      "similarity": 0.931,
+      "top1": "ndedn 'car' 0.931"
+    },
+    {
+      "probe": "physician",
+      "expected": "doctor",
+      "rank": 1,
+      "similarity": 0.901,
+      "top1": "khows 'doctor' 0.901"
+    },
+    {
+      "probe": "pupil",
+      "expected": "student",
+      "rank": 1,
+      "similarity": 0.87,
+      "top1": "kak 'student' 0.870"
+    },
+    {
+      "probe": "timber",
+      "expected": "wood",
+      "rank": 1,
+      "similarity": 0.866,
+      "top1": "ughotte 'wood' 0.866"
+    },
+    {
+      "probe": "lad",
+      "expected": "boy",
+      "rank": 1,
+      "similarity": 0.758,
+      "top1": "kil 'boy' 0.758"
+    },
+    {
+      "probe": "steed",
+      "expected": "horse",
+      "rank": 1,
+      "similarity": 0.753,
+      "top1": "lochuye 'horse' 0.753"
+    },
+    {
+      "probe": "vessel",
+      "expected": "ship",
+      "rank": 1,
+      "similarity": 0.85,
+      "top1": "achowpu 'ship' 0.850"
+    },
+    {
+      "probe": "blaze",
+      "expected": "fire",
+      "rank": 2,
+      "similarity": 0.842,
+      "top1": "hil 'flame' 0.859"
+    },
+    {
+      "probe": "brook",
+      "expected": "river",
+      "rank": 2,
+      "similarity": 0.774,
+      "top1": "ninpend 'creek' 0.780"
+    },
+    {
+      "probe": "summit",
+      "expected": "top",
+      "rank": 1,
+      "similarity": 0.841,
+      "top1": "tsos 'peak' 0.841"
+    },
+    {
+      "probe": "instructor",
+      "expected": "teacher",
+      "rank": 1,
+      "similarity": 0.874,
+      "top1": "chelch 'teacher' 0.874"
+    },
+    {
+      "probe": "attire",
+      "expected": "clothes",
+      "rank": 1,
+      "similarity": 0.917,
+      "top1": "apa 'clothing' 0.917"
+    },
+    {
+      "probe": "cash",
+      "expected": "money",
+      "rank": 2,
+      "similarity": 0.848,
+      "top1": "yayto 'currency' 0.850"
+    },
+    {
+      "probe": "tiny",
+      "expected": "small",
+      "rank": 1,
+      "similarity": 0.9,
+      "top1": "yo 'small' 0.900"
+    },
+    {
+      "probe": "joyful",
+      "expected": "happy",
+      "rank": 1,
+      "similarity": 0.898,
+      "top1": "elt 'happy' 0.898"
+    },
+    {
+      "probe": "sorrowful",
+      "expected": "sad",
+      "rank": 2,
+      "similarity": 0.85,
+      "top1": "gik 'sorrow' 0.911"
+    },
+    {
+      "probe": "rapid",
+      "expected": "fast",
+      "rank": 1,
+      "similarity": 0.875,
+      "top1": "kuyti 'quick' 0.875"
+    },
+    {
+      "probe": "frigid",
+      "expected": "cold",
+      "rank": 1,
+      "similarity": 0.781,
+      "top1": "mbok 'cold' 0.781"
+    },
+    {
+      "probe": "youthful",
+      "expected": "young",
+      "rank": 1,
+      "similarity": 0.915,
+      "top1": "iyatse 'young' 0.915"
+    }
+  ],
+  "negatives": [
+    {
+      "probe": "xylophone",
+      "top1": "yilla 'music'",
+      "similarity": 0.761
+    },
+    {
+      "probe": "quantum",
+      "top1": "yul 'atom'",
+      "similarity": 0.759
+    },
+    {
+      "probe": "espresso",
+      "top1": "uknok 'coffee'",
+      "similarity": 0.777
+    },
+    {
+      "probe": "tuxedo",
+      "top1": "yunda 'suit'",
+      "similarity": 0.782
+    },
+    {
+      "probe": "browse",
+      "top1": "tsik 'look up'",
+      "similarity": 0.799
+    },
+    {
+      "probe": "skyscraper",
+      "top1": "ndok 'tower'",
+      "similarity": 0.846
+    },
+    {
+      "probe": "algorithm",
+      "top1": "ndawpi 'program'",
+      "similarity": 0.755
+    },
+    {
+      "probe": "satellite",
+      "top1": "nak 'sky'",
+      "similarity": 0.792
+    },
+    {
+      "probe": "laptop",
+      "top1": "tsisk ewch 'notebook'",
+      "similarity": 0.787
+    },
+    {
+      "probe": "podcast",
+      "top1": "lana 'media'",
+      "similarity": 0.73
+    }
+  ],
+  "threshold": 0.85,
+  "kept": 15,
+  "correct": 30,
+  "max_negative": 0.846,
+  "r5": 29,
+  "n": 30,
+  "correct_min": 0.727,
+  "correct_median": 0.849,
+  "negative_range": [
+    0.73,
+    0.846
+  ]
+}
