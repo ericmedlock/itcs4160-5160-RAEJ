@@ -1,0 +1,81 @@
+{
+  "tag": "smoke_full_qwen36",
+  "mode": "full",
+  "context": 49152,
+  "client": "native",
+  "settings": {
+    "model": "qwen3.6:35b-a3b",
+    "think": true,
+    "keep_alive": "30m",
+    "options": {
+      "num_ctx": 49152,
+      "num_predict": 4096,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 42
+    },
+    "timeout_s": 600,
+    "mode": "full",
+    "client": "native"
+  },
+  "provider": "ollama",
+  "model": "qwen3.6:35b-a3b",
+  "started_at": "2026-10-16T15:33:49+00:00",
+  "lang": "yopowi",
+  "n_pairs": 1,
+  "en_to_target": {
+    "summary": {
+      "n": 1,
+      "exact": 1,
+      "exact_rate": 1.0,
+      "char_mean": 1.0,
+      "word_f1_mean": 1.0,
+      "yv_mean": 1.0,
+      "latency_ms": {
+        "p50": 88997,
+        "p95": 88997
+      },
+      "tokens_in_mean": 29186,
+      "errors": 0,
+      "statuses": {
+        "OK": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "gs-001",
+        "source": "I eat bread.",
+        "gold": "Kid chakhipkhe ngahki.",
+        "output": "kid chakhipkhe ngahki",
+        "attempts": 1,
+        "timings": {
+          "llm_ms": 88997,
+          "total_ms": 88997
+        },
+        "tokens_in": 29186,
+        "tokens_out": 1409,
+        "status": "OK",
+        "calls": [
+          {
+            "prompt_tokens": 28571,
+            "prompt_eval_count": 29186,
+            "eval_count": 1409,
+            "done_reason": "stop",
+            "thinking_len": 4232,
+            "content_len": 152,
+            "prompt_eval_duration": 44341381000,
+            "total_duration": 88958568750,
+            "parse_ok": true,
+            "status": "OK"
+          }
+        ],
+        "exact": true,
+        "char": 1.0,
+        "word_f1": 1.0,
+        "yv": 1.0
+      }
+    ]
+  },
+  "seconds": 89.0,
+  "summary_table": "Gold set · mode full · context 49152 · qwen3.6:35b-a3b · tag smoke_full_qwen36\n\n| Direction | Exact | Similarity | Word F1 | YV | LAT p50 · p95 | Prompt tokens (mean) | Errors |\n|---|---|---|---|---|---|---|---|\n| EN→YO | 1/1 = 100% | 1.000 | 1.000 | 1.000 | 88997 · 88997 ms | 29186 | 0 |"
+}
