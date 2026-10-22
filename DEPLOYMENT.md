@@ -14,6 +14,13 @@ The Sprint 2 framework runs the first slice of that design. A web page lets
 the user pick an English word. The backend looks it up in the Yopowi
 dictionary with one SQL query and shows the matches, with no LLM involved.
 
+This is the architecture diagram from our CIO preview slide 11 (dashed
+parts are Sprint 3 work):
+
+![RAEJ architecture](docs/architecture.png)
+
+The two services that run today, in more detail:
+
 ```text
   Browser
      │  http://localhost:8000
@@ -146,7 +153,12 @@ docker compose down        # stop and remove containers; keeps the data volume
 docker compose down -v     # also delete the database volume (next start reloads the seed)
 ```
 
-## 6. Known issues and next steps
+## 6. Deploying to the k3s private cloud
+
+*Placeholder: the instructor will add this section after deploying the
+system to the course k3s cluster.*
+
+## 7. Known issues and next steps
 
 ### Known issues
 

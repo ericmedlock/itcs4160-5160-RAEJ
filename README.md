@@ -13,6 +13,7 @@
 - **Visibility:** private. The instructor (`qcheng1-prog`) has collaborator access.
 - **Default branch:** `main`. Each story is merged to `main` by pull request after one teammate reviews it.
 - **Issue tracking:** Jira project RAEJ (story keys `SCRUM-<n>`).
+- **Sprint 2 submission:** this repository's URL, with a `sprint2` branch holding the submitted snapshot.
 
 ## Project description
 
@@ -70,37 +71,61 @@ Services, ports, storage and configuration are documented in
 
 ## Architecture
 
-- A **direction router** sends input text to one of two parsers based on
-  the user's selected source language: a rule-based **English parser**
-  (spaCy) or an LLM-based **foreign-language parser** (used because no
-  trained NLP model exists for the target language).
-- A **Grammar store** (Postgres `grammar_rule` table, JSONB documents)
-  holds morphology info and grammar rules. It is queried with SQL at
-  request time (no in-memory registry or startup cache), separately by the
-  foreign-language parser and the main translator.
-- A **Vector DB** (Postgres + pgvector, via LangChain's `PGVector` store
-  from `langchain-postgres`) stores one embedding per dictionary sense
-  (`sense_embedding`) for semantic matching between English terms and
-  target-language words.
-- A **Dictionary DB** (Postgres `lexeme` and `sense` tables) stores
-  dictionary entries (spelling, IPA, part of speech, English glosses),
-  linked to the Vector DB by `sense_id`.
-- A **Main Translator** (LLM) assembles dictionary entries, grammar rules,
-  a translation direction flag, and the source text into a translated
-  sentence.
-- All LLM calls go through a single client interface
-  (`app/llm/client.py`) with one adapter per backend — LM Studio or the
-  OpenAI API — selected at runtime via the `LLM_PROVIDER` env var.
-  Each adapter wraps a **LangChain** chat model (`langchain-openai`; LM Studio
-  exposes an OpenAI-compatible endpoint) rather than calling a provider SDK directly, and
-  the Main Translator uses LangChain prompt templates to assemble the
-  translation prompt.
-- A build-time **ingestion pipeline** (`app/ingestion/`) parses source
-  dictionary and grammar materials from `data/conlang/`, generates embeddings, and populates
-  the relational, JSONB, and vector tables in Postgres. It is idempotent and language-agnostic.
-- An **evaluation harness** (`evaluation/`) scores retrieval on/off
-  comparison (E1), held-out dictionary word accuracy (E2), and round-trip
-  consistency (E3).
+![RAEJ architecture](docs/architecture.png)
+
+**Running today (Sprint 2).** Docker Compose starts two services on the
+`app_net` network:
+
+- `python-app` (FastAPI + Jinja2, port 8000): serves the web page and the
+  API from one container (`/`, `/translate`, `/health`, `/health/db`).
+- `postgres` (PostgreSQL 16 + pgvector, port 5432): all project data, in the
+  `postgres_data` volume. It loads `db/raej_demo_seed.sql` the first time
+  the volume is created.
+
+**One database, three kinds of storage** (`db/postgres_schema.sql`), all
+keyed by `lang_id`:
+
+- **Relational lexicon:** `lang`, `pos`, `lexeme` (one row per dictionary
+  word), `sense` (one row per English meaning), `derivation` and
+  `derivation_part` (how derived words are built), plus the
+  `v_gloss_candidates` view used for English → Yopowi lookup.
+- **Grammar as JSONB documents:** `grammar_rule` (one rule per row, GIN
+  indexes on `concept_tags` and `doc`). Replaces the MongoDB store from the
+  proposal. Rules are fetched with SQL at request time; there is no
+  in-memory registry or startup cache.
+- **Vectors:** `sense_embedding`, one Nomic Embed v1.5 vector (768 dims) per
+  English meaning, with an HNSW cosine index. Written directly with
+  psycopg2 (we don't use LangChain's `PGVector` store, which keeps its own
+  tables).
+- **Analytics:** an optional star schema (`db/analytics_schema.sql`:
+  `fact_translation` with `dim_model`, `dim_prompt`, `dim_date` and `lang`)
+  for logging translation and evaluation runs.
+
+**Ingestion** (`app/ingestion/`, run on demand, not a service) loads the
+source files in `data/conlang/`. It is idempotent and language-agnostic. The
+dictionary loader is on `main`; the derivation, grammar and embedding
+loaders are implemented on the `ryan` branch, in testing, with the merge
+expected early in Sprint 3.
+
+**Translation pipeline (Sprint 3 target):**
+
+- A **direction router** sends the text to a rule-based **English parser**
+  (spaCy) or an LLM-based **foreign-language parser**, based on the
+  user's selected source language (no auto-detection).
+- English words are resolved through an **OOV fallback cascade** (exact
+  match → POS-relaxed match → fuzzy trigram → vector similarity → build
+  from affix rules → flag as `<word>`); see
+  [docs/SearchPipelineAndFallbackStrategies.md](docs/SearchPipelineAndFallbackStrategies.md).
+- The **main translator** (LLM, LangChain prompt templates) composes the
+  sentence from the retrieved dictionary entries and grammar rules.
+- **LLM access** goes through one client interface (`app/llm/client.py`),
+  provider chosen in `.env`: LM Studio, Ollama or the OpenAI API, all over
+  OpenAI-compatible HTTP. The LM Studio connection CLI works today; the
+  translation adapters (including Ollama) are Sprint 3 work.
+
+**Evaluation** (`evaluation/`, Sprint 3) scores a validated gold-standard
+sentence set by round-trip translation, and compares RAG with a full-context
+baseline (the whole dictionary and grammar in every prompt).
 
 ## Web framework
 
