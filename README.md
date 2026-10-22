@@ -33,8 +33,13 @@ Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
 
 *************  Quick start:  ******************************* 
 
-`./setup.sh` starts everything, loads the data, checks
-every endpoint and prints the URLs. 
+1. `cp .env.example .env`
+2. If ports 8000 (app) or 5432 (Postgres) are already in use on your
+   machine, change them in `setup.sh` and/or `docker-compose.yml`.
+3. Run `./setup.sh`. It starts everything, loads the data, checks
+   every endpoint and prints the URLs.
+
+
 By loading the inital URL ("localhost:8000/" by default) you can run a basic query against our DB and see a health check OK for the web frontend and the DB Backend (page is doing a SELECT version() against postgres on the default port ) you can see everything is running. 
 
 ****************** END of Quick Start ******************
