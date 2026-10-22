@@ -92,7 +92,17 @@ none of them to the containers.
 ## 5. Running locally on Docker
 
 **Requirements:** Docker with the Compose plugin (Docker Desktop on
-macOS/Windows), `curl`, and free ports 8000 and 5432.
+macOS/Windows), `git`, `curl`, and free ports 8000 and 5432.
+
+### Get the code
+
+The repository is private: <https://github.com/ericmedlock/itcs4160-5160-RAEJ>.
+You need collaborator access (team members and the instructor, `qcheng1-prog`).
+
+```bash
+git clone https://github.com/ericmedlock/itcs4160-5160-RAEJ.git
+cd itcs4160-5160-RAEJ               # all commands below run from the repo root
+```
 
 ### Start
 

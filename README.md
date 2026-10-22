@@ -7,6 +7,13 @@
 - Eric Medlock
 - Justin Maccreery
 
+## Repository
+
+- **URL:** <https://github.com/ericmedlock/itcs4160-5160-RAEJ>
+- **Visibility:** private. The instructor (`qcheng1-prog`) has collaborator access.
+- **Default branch:** `main`. Each story is merged to `main` by pull request after one teammate reviews it.
+- **Issue tracking:** Jira project RAEJ (story keys `SCRUM-<n>`).
+
 ## Project description
 
 RAEJ is a bidirectional, retrieval-augmented machine translation system for
