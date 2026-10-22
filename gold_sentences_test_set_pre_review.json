@@ -6425,7 +6425,12 @@
           "3sg",
           "multi-meaning",
           "adjective"
-        ]
+        ],
+        "drafted_by":"Claude",
+        "initial_reviewed_by":"...",
+        "final_check_by":"...",
+        "status":"draft",
+        "notes":""
       }
     ]
   }
