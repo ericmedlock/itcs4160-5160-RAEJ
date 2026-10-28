@@ -28,11 +28,14 @@ def render_lexicon(rows) -> str:
     return "\n".join(f"{row.spelling},{row.pos_code},{row.raw_english}" for row in rows)
 
 
+def render_context(rules, rows) -> str:
+    """`## Grammar` + rendered rules + `## Dictionary` + rendered words; the prompt context in both modes."""
+    return "## Grammar\n" + render_grammar(rules) + "\n## Dictionary\n" + render_lexicon(rows)
+
+
 def render_full_context(lang: str) -> str:
     """The whole grammar and dictionary of `lang` (lang.code), as the baseline prompt context."""
-    return (
-        "## Grammar\n"
-        + render_grammar(grammar_service.get_all_rules(lang))
-        + "\n## Dictionary\n"
-        + render_lexicon(dictionary_service.get_all_lexemes(lang))
+    return render_context(
+        grammar_service.get_all_rules(lang),
+        dictionary_service.get_all_lexemes(lang),
     )

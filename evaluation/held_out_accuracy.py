@@ -10,7 +10,7 @@ def run_held_out_accuracy_eval(gold_standard_path: str) -> dict:
     """Score held-out dictionary word translation accuracy.
 
     Args:
-        gold_standard_path: path to evaluation/test_sentences/gold_standard.json.
+        gold_standard_path: path to data/gold_set.json.
 
     Returns:
         A dict of accuracy metrics.

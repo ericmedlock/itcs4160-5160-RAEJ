@@ -22,15 +22,22 @@ SEARCH_SQL = (
     "ORDER BY sense_count, lexeme_id, sense_id"
 )
 
-# Every lexeme of one language (vulgar + supplement), for the full-context prompt.
 # The column list is built from the Lexeme fields by name, so a new Lexeme field
 # without a matching lexeme column fails loudly instead of misaligning rows.
-ALL_LEXEMES_SQL = (
+_LEXEME_SELECT = (
     "SELECT " + ", ".join(f"x.{name}" for name in Lexeme.model_fields) + "\n"
     "FROM lexeme AS x JOIN lang AS l ON l.lang_id = x.lang_id\n"
-    "WHERE l.code = %s\n"
-    "ORDER BY x.spelling, x.lexeme_id"
+    "WHERE l.code = %s"
 )
+
+# Every lexeme of one language (vulgar + supplement), for the full-context prompt.
+ALL_LEXEMES_SQL = _LEXEME_SELECT + "\nORDER BY x.spelling, x.lexeme_id"
+
+# Chosen lexemes (e.g. RAG candidates), ordered like ALL_LEXEMES_SQL so both
+# prompt modes list the same word the same way.
+LEXEMES_BY_IDS_SQL = _LEXEME_SELECT + " AND x.lexeme_id = ANY(%s)\nORDER BY x.spelling, x.lexeme_id"
+
+LANG_NAME_SQL = "SELECT name FROM lang WHERE code = %s"
 
 def lookup_by_spelling(
     word: str,
@@ -90,6 +97,28 @@ def get_all_lexemes(lang: str) -> list[Lexeme]:
     """
     fields = Lexeme.model_fields
     return [Lexeme(**dict(zip(fields, row))) for row in db.fetch_all(ALL_LEXEMES_SQL, (lang,))]
+
+def get_lexemes_by_ids(ids: list[int], lang: str) -> list[Lexeme]:
+    """The lexemes with these ids in `lang` (lang.code), ordered by spelling, lexeme_id.
+
+    Turns vector_service.Candidate rows (which carry no raw_english) into
+    lexemes for app.prompting.render. Ids not in `lang` are left out.
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    fields = Lexeme.model_fields
+    rows = db.fetch_all(LEXEMES_BY_IDS_SQL, (lang, list(ids)))
+    return [Lexeme(**dict(zip(fields, row))) for row in rows]
+
+def get_lang_name(lang: str) -> str:
+    """Display name (lang.name) for a lang.code, e.g. "yopowi" -> "Yopowi".
+
+    Raises ValueError for an unknown lang, app.db.DatabaseUnavailable if
+    Postgres can't be queried.
+    """
+    rows = db.fetch_all(LANG_NAME_SQL, (lang,))
+    if not rows:
+        raise ValueError(f"Unknown language: {lang!r}")
+    return rows[0][0]
 
 def lookup_by_gloss(
     english: str,
