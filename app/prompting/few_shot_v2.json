@@ -1,0 +1,9 @@
+{
+  "_comment": "Worked examples for prompt v2 (few-shot). Taken from sentences 26-75 of gold_sentences_test_set_pre_review.json, never from the 25 test sentences in data/gold_set.json. A teammate checks them and fills checked_by before SCRUM-88 PR 2 merges.",
+  "checked_by": null,
+  "examples": [
+    {"id": "gs-057", "en": "We sleep in the house.", "yo": "Ni ioche khiknawch ko."},
+    {"id": "gs-068", "en": "The dogs are big.", "yo": "Otnanohisu nu mbani."},
+    {"id": "gs-066", "en": "Will you eat the bread?", "yo": "Lus mba ndatsekhipkhe ngahki?"}
+  ]
+}
