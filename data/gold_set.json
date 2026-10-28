@@ -1,0 +1,2342 @@
+{
+  "version": 1,
+  "lang": "yopowi",
+  "produced_by": "JPM",
+  "sentences": [
+    {
+      "id": "gs-001",
+      "en": "My mother will buy a blue umbrella at the market.",
+      "yo": "Al kigch mba gelub akhu ngolt khablodi chu.",
+      "ipa": "al kigʧ ᵐba gelub akhu ᵑgolt xablodi ʧu",
+      "en_4comp": "mother my    will buy   umbrella blue  market   at   ",
+      "yo_4comp": "Al     kigch mba  gelub akhu     ngolt khablodi chu. ",
+      "words": [
+        {
+          "en": "my",
+          "yo": "kigch",
+          "word_ipa": "kigʧ",
+          "gloss": "my",
+          "rule": [
+            "DET.POSS.1SG"
+          ]
+        },
+        {
+          "en": "mother",
+          "yo": "al",
+          "word_ipa": "al",
+          "gloss": "mother",
+          "rule": []
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "word_ipa": "ᵐba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "buy",
+          "yo": "gelub",
+          "word_ipa": "gelub",
+          "gloss": "buy, purchase",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "umbrella",
+          "yo": "akhu",
+          "word_ipa": "akhu",
+          "gloss": "umbrella",
+          "rule": []
+        },
+        {
+          "en": "blue",
+          "yo": "ngolt",
+          "word_ipa": "ᵑgolt",
+          "gloss": "blue",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "market",
+          "yo": "khablodi",
+          "word_ipa": "khablodi",
+          "gloss": "market",
+          "rule": []
+        },
+        {
+          "en": "at",
+          "yo": "chu",
+          "word_ipa": "ʧu",
+          "gloss": "at",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "DET.POSS.1SG",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "possessive",
+        "future",
+        "3sg",
+        "adjective",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "JPM",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-002",
+      "en": "The old man and his dog walk to the river every morning.",
+      "yo": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+      "ipa": "ʧitn jolx le nohisu ⁿdi naliws xalʧo ᵐbil ʦewʧ ʦunw ʦig",
+      "en_4comp": "man   old   and dog    his walk   river   to                every ",
+      "yo_4comp": "Chitn yolkh le  nohisu ndi naliws khalcho mbil tsewch tsunw tsig. ",
+      "words": [
+        {
+          "en": "man",
+          "yo": "chitn",
+          "word_ipa": "",
+          "gloss": "man",
+          "rule": []
+        },
+        {
+          "en": "old",
+          "yo": "yolkh",
+          "word_ipa": "",
+          "gloss": "old",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "and",
+          "yo": "le",
+          "word_ipa": "",
+          "gloss": "and",
+          "rule": [
+            "CONJ"
+          ]
+        },
+        {
+          "en": "his",
+          "yo": "ndi",
+          "word_ipa": "",
+          "gloss": "his",
+          "rule": [
+            "DET.POSS.3SG.M"
+          ]
+        },
+        {
+          "en": "dog",
+          "yo": "nohisu",
+          "word_ipa": "",
+          "gloss": "dog",
+          "rule": []
+        },
+        {
+          "en": "walk",
+          "yo": "naliws",
+          "word_ipa": "",
+          "gloss": "walk",
+          "rule": [
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "river",
+          "yo": "khalcho",
+          "word_ipa": "",
+          "gloss": "river",
+          "rule": []
+        },
+        {
+          "en": "to",
+          "yo": "mbil",
+          "word_ipa": "",
+          "gloss": "to, towards",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "every",
+          "yo": "tsig",
+          "word_ipa": "",
+          "gloss": "every, each",
+          "rule": [
+            "DET"
+          ]
+        },
+        {
+          "en": "morning",
+          "yo": "tsewch tsunw",
+          "word_ipa": "",
+          "gloss": "morning (noon + before)",
+          "rule": [
+            "COMPOUND"
+          ]
+        }
+      ],
+      "rules": [
+        "ADJ.POSTNOMINAL",
+        "CONJ",
+        "DET.POSS.3SG.M",
+        "VERB.PRESENT.3PL",
+        "POSTPOSITION",
+        "DET",
+        "COMPOUND",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "adjective",
+        "coordination",
+        "possessive",
+        "present",
+        "3pl",
+        "postposition",
+        "compound"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "JPM",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-003",
+      "en": "We should drink water after a long run in the sun.",
+      "yo": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+      "ipa": "ni iᵐba gaxku jald juᵐbixsa ʧul nuᵐb ko woxi",
+      "en_4comp": "we should drink  water run       long sun  in after  ",
+      "yo_4comp": "Ni imba   gakhku yald  yumbikhsa chul numb ko wokhi. ",
+      "words": [
+        {
+          "en": "we",
+          "yo": "ni",
+          "word_ipa": "",
+          "gloss": "we",
+          "rule": [
+            "PRON.NOM.1PL"
+          ]
+        },
+        {
+          "en": "should",
+          "yo": "imba",
+          "word_ipa": "",
+          "gloss": "should",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.1PL"
+          ]
+        },
+        {
+          "en": "drink",
+          "yo": "gakhku",
+          "word_ipa": "",
+          "gloss": "drink",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "water",
+          "yo": "yald",
+          "word_ipa": "",
+          "gloss": "water",
+          "rule": []
+        },
+        {
+          "en": "run",
+          "yo": "yumbikhsa",
+          "word_ipa": "",
+          "gloss": "run (act of running)",
+          "rule": [
+            "DERIV.ACT.OF"
+          ]
+        },
+        {
+          "en": "long",
+          "yo": "chul",
+          "word_ipa": "",
+          "gloss": "long",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "sun",
+          "yo": "numb",
+          "word_ipa": "",
+          "gloss": "sun",
+          "rule": []
+        },
+        {
+          "en": "in",
+          "yo": "ko",
+          "word_ipa": "",
+          "gloss": "in, within",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "after",
+          "yo": "wokhi",
+          "word_ipa": "",
+          "gloss": "after",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1PL",
+        "VERB.MODAL",
+        "VERB.PRESENT.1PL",
+        "VERB.BARE",
+        "DERIV.ACT.OF",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "modal",
+        "present",
+        "1pl",
+        "derivation",
+        "adjective",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-004",
+      "en": "I never eat salad for breakfast.",
+      "yo": "Kid ndins chakhipkhe agu yust li.",
+      "ipa": "kid ⁿdins ʧaxipxe agu just li",
+      "en_4comp": "I   never eat        salad breakfast for ",
+      "yo_4comp": "Kid ndins chakhipkhe agu   yust      li. ",
+      "words": [
+        {
+          "en": "I",
+          "yo": "kid",
+          "word_ipa": "",
+          "gloss": "I",
+          "rule": [
+            "PRON.NOM.1SG"
+          ]
+        },
+        {
+          "en": "never",
+          "yo": "ndins",
+          "gloss": "never",
+          "rule": [
+            "ADV"
+          ]
+        },
+        {
+          "en": "eat",
+          "yo": "chakhipkhe",
+          "gloss": "eat",
+          "rule": [
+            "VERB.PRESENT.1SG"
+          ]
+        },
+        {
+          "en": "salad",
+          "yo": "agu",
+          "gloss": "salad",
+          "rule": []
+        },
+        {
+          "en": "breakfast",
+          "yo": "yust",
+          "gloss": "breakfast",
+          "rule": []
+        },
+        {
+          "en": "for",
+          "yo": "li",
+          "gloss": "for (the purpose of)",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1SG",
+        "ADV",
+        "VERB.PRESENT.1SG",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO"
+      ],
+      "categories": [
+        "pronoun",
+        "present",
+        "1sg",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-005",
+      "en": "Your children can sing a song before they go to bed.",
+      "yo": "Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.",
+      "ipa": "otnane o naxol uʧteoʦ uʧte ho nawo ᵑgahoᵐb ᵐbil ʦunw",
+      "en_4comp": "children your can    sing     song  they go   bed     to   before ",
+      "yo_4comp": "Otnane   o    nakhol uchteots uchte ho   nawo ngahomb mbil tsunw. ",
+      "words": [
+        {
+          "en": "your",
+          "yo": "o",
+          "gloss": "your (singular)",
+          "rule": [
+            "DET.POSS.2SG"
+          ]
+        },
+        {
+          "en": "children",
+          "yo": "otnane",
+          "gloss": "child (young human being)",
+          "rule": [
+            "NOUN.PLURAL"
+          ]
+        },
+        {
+          "en": "can",
+          "yo": "nakhol",
+          "gloss": "can",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "sing",
+          "yo": "uchteots",
+          "gloss": "sing (song + to verb)",
+          "rule": [
+            "DERIV.NOUN.TO.VERB",
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "song",
+          "yo": "uchte",
+          "gloss": "song",
+          "rule": []
+        },
+        {
+          "en": "before",
+          "yo": "tsunw",
+          "gloss": "before",
+          "rule": [
+            "SUBORDINATOR"
+          ]
+        },
+        {
+          "en": "they",
+          "yo": "ho",
+          "gloss": "they",
+          "rule": [
+            "PRON.NOM.3PL"
+          ]
+        },
+        {
+          "en": "go",
+          "yo": "nawo",
+          "gloss": "go, leave (depart)",
+          "rule": [
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "bed",
+          "yo": "ngahomb",
+          "gloss": "bed",
+          "rule": []
+        },
+        {
+          "en": "to",
+          "yo": "mbil",
+          "gloss": "to, towards",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "DET.POSS.2SG",
+        "NOUN.PLURAL",
+        "VERB.MODAL",
+        "VERB.PRESENT.3PL",
+        "DERIV.NOUN.TO.VERB",
+        "VERB.BARE",
+        "SUBORDINATOR",
+        "PRON.NOM.3PL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "possessive",
+        "plural",
+        "modal",
+        "present",
+        "3pl",
+        "derivation",
+        "subordinate-clause",
+        "pronoun",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-006",
+      "en": "The bee will land on a red flower in our garden.",
+      "yo": "Amb mba getsad chiba ndikhu hid ngepkha lo ko.",
+      "ipa": "aᵐb ᵐba geʦad ʧiba ⁿdixu hid ᵑgepxa lo ko",
+      "en_4comp": "bee will land   flower red    on  garden  our in  ",
+      "yo_4comp": "Amb mba  getsad chiba  ndikhu hid ngepkha lo  ko. ",
+      "words": [
+        {
+          "en": "bee",
+          "yo": "amb",
+          "gloss": "bee",
+          "rule": []
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "land",
+          "yo": "getsad",
+          "gloss": "go down, descend",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "flower",
+          "yo": "chiba",
+          "gloss": "flower",
+          "rule": []
+        },
+        {
+          "en": "red",
+          "yo": "ndikhu",
+          "gloss": "red",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "on",
+          "yo": "hid",
+          "gloss": "on",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "our",
+          "yo": "lo",
+          "gloss": "our",
+          "rule": [
+            "DET.POSS.1PL"
+          ]
+        },
+        {
+          "en": "garden",
+          "yo": "ngepkha",
+          "gloss": "garden",
+          "rule": []
+        },
+        {
+          "en": "in",
+          "yo": "ko",
+          "gloss": "in, within",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "DET.POSS.1PL",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "future",
+        "3sg",
+        "adjective",
+        "postposition",
+        "possessive"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-007",
+      "en": "They often sail a small boat near the horizon.",
+      "yo": "Ho hublolch nambews achowpu yo alkh yeld.",
+      "ipa": "ho hublolʧ naᵐbews aʧowpu jo alx jeld",
+      "en_4comp": "they often    sail    boat    small horizon near  ",
+      "yo_4comp": "Ho   hublolch nambews achowpu yo    alkh    yeld. ",
+      "words": [
+        {
+          "en": "they",
+          "yo": "ho",
+          "gloss": "they",
+          "rule": [
+            "PRON.NOM.3PL"
+          ]
+        },
+        {
+          "en": "often",
+          "yo": "hublolch",
+          "gloss": "often",
+          "rule": [
+            "ADV"
+          ]
+        },
+        {
+          "en": "sail",
+          "yo": "nambews",
+          "gloss": "drift, sail",
+          "rule": [
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "boat",
+          "yo": "achowpu",
+          "gloss": "boat",
+          "rule": []
+        },
+        {
+          "en": "small",
+          "yo": "yo",
+          "gloss": "small",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "horizon",
+          "yo": "alkh",
+          "gloss": "horizon",
+          "rule": []
+        },
+        {
+          "en": "near",
+          "yo": "yeld",
+          "gloss": "near",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.3PL",
+        "ADV",
+        "VERB.PRESENT.3PL",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "present",
+        "3pl",
+        "adjective",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-008",
+      "en": "She would like a discount on that table.",
+      "yo": "Kankh gendets mbo akhuch tsedn awch hid.",
+      "ipa": "kanx geⁿdeʦ ᵐbo akhuʧ ʦedn awʧ hid",
+      "en_4comp": "she   would   like discount that  table on   ",
+      "yo_4comp": "Kankh gendets mbo  akhuch   tsedn awch  hid. ",
+      "words": [
+        {
+          "en": "she",
+          "yo": "kankh",
+          "gloss": "she",
+          "rule": [
+            "PRON.NOM.3SG.F"
+          ]
+        },
+        {
+          "en": "would",
+          "yo": "gendets",
+          "gloss": "would",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "like",
+          "yo": "mbo",
+          "gloss": "want, desire",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "discount",
+          "yo": "akhuch",
+          "gloss": "discount",
+          "rule": []
+        },
+        {
+          "en": "that",
+          "yo": "tsedn",
+          "gloss": "that",
+          "rule": [
+            "DEM"
+          ]
+        },
+        {
+          "en": "table",
+          "yo": "awch",
+          "gloss": "table",
+          "rule": []
+        },
+        {
+          "en": "on",
+          "yo": "hid",
+          "gloss": "on",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.3SG.F",
+        "VERB.MODAL",
+        "VERB.PRESENT.3SG",
+        "VERB.BARE",
+        "DEM",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "modal",
+        "present",
+        "3sg",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-009",
+      "en": "You can see the moon from the top of the hill.",
+      "yo": "Lus tsekhol gegch ndebsa tsos wetsodyo kis.",
+      "ipa": "lus ʦexol gegʧ ⁿdebsa ʦos weʦodjo kis",
+      "en_4comp": "you can     see   moon   top  of the hill from ",
+      "yo_4comp": "Lus tsekhol gegch ndebsa tsos wetsodyo    kis. ",
+      "words": [
+        {
+          "en": "you",
+          "yo": "lus",
+          "gloss": "you (singular)",
+          "rule": [
+            "PRON.NOM.2SG"
+          ]
+        },
+        {
+          "en": "can",
+          "yo": "tsekhol",
+          "gloss": "can",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.2SG"
+          ]
+        },
+        {
+          "en": "see",
+          "yo": "gegch",
+          "gloss": "see",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "moon",
+          "yo": "ndebsa",
+          "gloss": "moon",
+          "rule": []
+        },
+        {
+          "en": "of the hill",
+          "yo": "wetsodyo",
+          "gloss": "hill",
+          "rule": [
+            "NOUN.POSSESSOR"
+          ]
+        },
+        {
+          "en": "top",
+          "yo": "tsos",
+          "gloss": "top, peak",
+          "rule": []
+        },
+        {
+          "en": "from",
+          "yo": "kis",
+          "gloss": "from",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.2SG",
+        "VERB.MODAL",
+        "VERB.PRESENT.2SG",
+        "VERB.BARE",
+        "NOUN.POSSESSOR",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "modal",
+        "present",
+        "2sg",
+        "possessive",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-010",
+      "en": "A young girl will paint a picture of a buffalo.",
+      "yo": "Natyi iyatse mba getsendots ngilu anwe hill.",
+      "ipa": "natji ijaʦe ᵐba geʦeⁿdoʦ ᵑgilu anwe hill",
+      "en_4comp": "girl  young  will paint      picture buffalo of    ",
+      "yo_4comp": "Natyi iyatse mba  getsendots ngilu   anwe    hill. ",
+      "words": [
+        {
+          "en": "girl",
+          "yo": "natyi",
+          "gloss": "girl",
+          "rule": []
+        },
+        {
+          "en": "young",
+          "yo": "iyatse",
+          "gloss": "young (youth + having quality of)",
+          "rule": [
+            "DERIV.HAVING.QUALITY.OF",
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "paint",
+          "yo": "getsendots",
+          "gloss": "paint (paint + to verb)",
+          "rule": [
+            "DERIV.NOUN.TO.VERB",
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "picture",
+          "yo": "ngilu",
+          "gloss": "picture",
+          "rule": []
+        },
+        {
+          "en": "buffalo",
+          "yo": "anwe",
+          "gloss": "buffalo",
+          "rule": []
+        },
+        {
+          "en": "of",
+          "yo": "hill",
+          "gloss": "of",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "DERIV.HAVING.QUALITY.OF",
+        "ADJ.POSTNOMINAL",
+        "FUTURE.PARTICLE",
+        "DERIV.NOUN.TO.VERB",
+        "VERB.PRESENT.3SG",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "derivation",
+        "adjective",
+        "future",
+        "3sg",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-011",
+      "en": "I love the smell of rain at night.",
+      "yo": "Kid chainbudn wistilp yald hill ye chu.",
+      "ipa": "kid ʧainbudn wistilp jald hill je ʧu",
+      "en_4comp": "I   love      smell   rain of   night at   ",
+      "yo_4comp": "Kid chainbudn wistilp yald hill ye    chu. ",
+      "words": [
+        {
+          "en": "I",
+          "yo": "kid",
+          "gloss": "I",
+          "rule": [
+            "PRON.NOM.1SG"
+          ]
+        },
+        {
+          "en": "love",
+          "yo": "chainbudn",
+          "gloss": "like, love",
+          "rule": [
+            "VERB.PRESENT.1SG"
+          ]
+        },
+        {
+          "en": "smell",
+          "yo": "wistilp",
+          "gloss": "smell (smell + result of doing)",
+          "rule": [
+            "DERIV.RESULT.OF.DOING"
+          ]
+        },
+        {
+          "en": "rain",
+          "yo": "yald",
+          "gloss": "rain",
+          "rule": []
+        },
+        {
+          "en": "of",
+          "yo": "hill",
+          "gloss": "of",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "night",
+          "yo": "ye",
+          "gloss": "night",
+          "rule": []
+        },
+        {
+          "en": "at",
+          "yo": "chu",
+          "gloss": "at",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1SG",
+        "VERB.PRESENT.1SG",
+        "DERIV.RESULT.OF.DOING",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "present",
+        "1sg",
+        "derivation",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-012",
+      "en": "We will cook fish and rice for dinner tonight.",
+      "yo": "Ni mba iheb golch le wong gisk li tsimb.",
+      "ipa": "ni ᵐba iheb golʧ le woᵑg gisk li ʦiᵐb",
+      "en_4comp": "we will cook fish  and rice dinner for tonight ",
+      "yo_4comp": "Ni mba  iheb golch le  wong gisk   li  tsimb.  ",
+      "words": [
+        {
+          "en": "we",
+          "yo": "ni",
+          "gloss": "we",
+          "rule": [
+            "PRON.NOM.1PL"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "cook",
+          "yo": "iheb",
+          "gloss": "cook (prepare food)",
+          "rule": [
+            "VERB.PRESENT.1PL"
+          ]
+        },
+        {
+          "en": "fish",
+          "yo": "golch",
+          "gloss": "fish",
+          "rule": []
+        },
+        {
+          "en": "and",
+          "yo": "le",
+          "gloss": "and",
+          "rule": [
+            "CONJ"
+          ]
+        },
+        {
+          "en": "rice",
+          "yo": "wong",
+          "gloss": "rice",
+          "rule": []
+        },
+        {
+          "en": "dinner",
+          "yo": "gisk",
+          "gloss": "dinner",
+          "rule": []
+        },
+        {
+          "en": "for",
+          "yo": "li",
+          "gloss": "for (the purpose of)",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "tonight",
+          "yo": "tsimb",
+          "gloss": "tonight",
+          "rule": [
+            "ADV"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1PL",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.1PL",
+        "CONJ",
+        "POSTPOSITION",
+        "ADV",
+        "WORD.ORDER.SVO"
+      ],
+      "categories": [
+        "pronoun",
+        "future",
+        "1pl",
+        "coordination",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-013",
+      "en": "He could not find his key under the bed.",
+      "yo": "Wu nde helest hach yewtsig ndi ngahomb isk.",
+      "ipa": "wu ⁿde helest haʧ jewʦig ⁿdi ᵑgahoᵐb isk",
+      "en_4comp": "he not could  find key     his bed     under ",
+      "yo_4comp": "Wu nde helest hach yewtsig ndi ngahomb isk.  ",
+      "words": [
+        {
+          "en": "he",
+          "yo": "wu",
+          "gloss": "he",
+          "rule": [
+            "PRON.NOM.3SG.M"
+          ]
+        },
+        {
+          "en": "not",
+          "yo": "nde",
+          "gloss": "not",
+          "rule": [
+            "NEGATION"
+          ]
+        },
+        {
+          "en": "could",
+          "yo": "helest",
+          "gloss": "could",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PAST.3SG"
+          ]
+        },
+        {
+          "en": "find",
+          "yo": "hach",
+          "gloss": "find",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "his",
+          "yo": "ndi",
+          "gloss": "his",
+          "rule": [
+            "DET.POSS.3SG.M"
+          ]
+        },
+        {
+          "en": "key",
+          "yo": "yewtsig",
+          "gloss": "key",
+          "rule": []
+        },
+        {
+          "en": "bed",
+          "yo": "ngahomb",
+          "gloss": "bed",
+          "rule": []
+        },
+        {
+          "en": "under",
+          "yo": "isk",
+          "gloss": "under, below",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.3SG.M",
+        "NEGATION",
+        "VERB.MODAL",
+        "VERB.PAST.3SG",
+        "VERB.BARE",
+        "DET.POSS.3SG.M",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "negation",
+        "modal",
+        "past",
+        "3sg",
+        "possessive",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-014",
+      "en": "The politician will speak to the crowd tomorrow.",
+      "yo": "Atilch mba gekog kunas mbil khutn.",
+      "ipa": "atilʧ ᵐba gekog kunas ᵐbil xutn",
+      "en_4comp": "politician will speak crowd to   tomorrow ",
+      "yo_4comp": "Atilch     mba  gekog kunas mbil khutn.   ",
+      "words": [
+        {
+          "en": "politician",
+          "yo": "atilch",
+          "gloss": "politician (politics + doer)",
+          "rule": [
+            "DERIV.DOER"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "speak",
+          "yo": "gekog",
+          "gloss": "tell, speak",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "crowd",
+          "yo": "kunas",
+          "gloss": "crowd",
+          "rule": []
+        },
+        {
+          "en": "to",
+          "yo": "mbil",
+          "gloss": "to, towards",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "tomorrow",
+          "yo": "khutn",
+          "gloss": "tomorrow",
+          "rule": [
+            "ADV"
+          ]
+        }
+      ],
+      "rules": [
+        "DERIV.DOER",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "POSTPOSITION",
+        "ADV",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "derivation",
+        "future",
+        "3sg",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-015",
+      "en": "My father should modify the old engine before winter.",
+      "yo": "Kulka kigch gemba akh yilb yolkh lils mbok tsunw.",
+      "ipa": "kulka kigʧ geᵐba ax jilb jolx lils ᵐbok ʦunw",
+      "en_4comp": "father my    should modify engine old             before ",
+      "yo_4comp": "Kulka  kigch gemba  akh    yilb   yolkh lils mbok tsunw. ",
+      "words": [
+        {
+          "en": "my",
+          "yo": "kigch",
+          "gloss": "my",
+          "rule": [
+            "DET.POSS.1SG"
+          ]
+        },
+        {
+          "en": "father",
+          "yo": "kulka",
+          "gloss": "father",
+          "rule": []
+        },
+        {
+          "en": "should",
+          "yo": "gemba",
+          "gloss": "should",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "modify",
+          "yo": "akh",
+          "gloss": "modify",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "engine",
+          "yo": "yilb",
+          "gloss": "engine",
+          "rule": []
+        },
+        {
+          "en": "old",
+          "yo": "yolkh",
+          "gloss": "old",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "winter",
+          "yo": "lilsmbok",
+          "gloss": "winter (season + cold)",
+          "rule": [
+            "COMPOUND"
+          ]
+        },
+        {
+          "en": "before",
+          "yo": "tsunw",
+          "gloss": "before",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "DET.POSS.1SG",
+        "VERB.MODAL",
+        "VERB.PRESENT.3SG",
+        "VERB.BARE",
+        "ADJ.POSTNOMINAL",
+        "COMPOUND",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "possessive",
+        "modal",
+        "present",
+        "3sg",
+        "adjective",
+        "compound",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-016",
+      "en": "They never drink whiskey on a school night.",
+      "yo": "Ho ndins nagakhku ahe ye che hid.",
+      "ipa": "ho ⁿdins nagaxku ahe je ʧe hid",
+      "en_4comp": "they never drink    whiskey night school on   ",
+      "yo_4comp": "Ho   ndins nagakhku ahe     ye    che    hid. ",
+      "words": [
+        {
+          "en": "they",
+          "yo": "ho",
+          "gloss": "they",
+          "rule": [
+            "PRON.NOM.3PL"
+          ]
+        },
+        {
+          "en": "never",
+          "yo": "ndins",
+          "gloss": "never",
+          "rule": [
+            "ADV"
+          ]
+        },
+        {
+          "en": "drink",
+          "yo": "nagakhku",
+          "gloss": "drink",
+          "rule": [
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "whiskey",
+          "yo": "ahe",
+          "gloss": "whiskey",
+          "rule": []
+        },
+        {
+          "en": "school",
+          "yo": "che",
+          "gloss": "school",
+          "rule": [
+            "NOUN.MODIFIER"
+          ]
+        },
+        {
+          "en": "night",
+          "yo": "ye",
+          "gloss": "night",
+          "rule": []
+        },
+        {
+          "en": "on",
+          "yo": "hid",
+          "gloss": "on",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.3PL",
+        "ADV",
+        "VERB.PRESENT.3PL",
+        "NOUN.MODIFIER",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "present",
+        "3pl",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-017",
+      "en": "Each student will test the new equipment in the laboratory.",
+      "yo": "Albi kak mba gealb adn tsemb gulp ko.",
+      "ipa": "albi kak ᵐba gealb adn ʦeᵐb gulp ko",
+      "en_4comp": "each student will test  equipment new   laboratory in  ",
+      "yo_4comp": "Albi kak     mba  gealb adn       tsemb gulp       ko. ",
+      "words": [
+        {
+          "en": "each",
+          "yo": "albi",
+          "gloss": "each",
+          "rule": [
+            "DET"
+          ]
+        },
+        {
+          "en": "student",
+          "yo": "kak",
+          "gloss": "student",
+          "rule": []
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "test",
+          "yo": "gealb",
+          "gloss": "test",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "equipment",
+          "yo": "adn",
+          "gloss": "equipment",
+          "rule": []
+        },
+        {
+          "en": "new",
+          "yo": "tsemb",
+          "gloss": "new",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "laboratory",
+          "yo": "gulp",
+          "gloss": "laboratory",
+          "rule": []
+        },
+        {
+          "en": "in",
+          "yo": "ko",
+          "gloss": "in, within",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "DET",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "future",
+        "3sg",
+        "adjective",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-018",
+      "en": "I always glance at the clock during a long class.",
+      "yo": "Kid yak chaahkatn tsib chu hitsi chul yuytul.",
+      "ipa": "kid jak ʧaahkatn ʦib ʧu hiʦi ʧul jujtul",
+      "en_4comp": "I   always glance    clock at  class long during  ",
+      "yo_4comp": "Kid yak    chaahkatn tsib  chu hitsi chul yuytul. ",
+      "words": [
+        {
+          "en": "I",
+          "yo": "kid",
+          "gloss": "I",
+          "rule": [
+            "PRON.NOM.1SG"
+          ]
+        },
+        {
+          "en": "always",
+          "yo": "yak",
+          "gloss": "always",
+          "rule": [
+            "ADV"
+          ]
+        },
+        {
+          "en": "glance",
+          "yo": "chaahkatn",
+          "gloss": "glance",
+          "rule": [
+            "VERB.PRESENT.1SG"
+          ]
+        },
+        {
+          "en": "clock",
+          "yo": "tsib",
+          "gloss": "clock",
+          "rule": []
+        },
+        {
+          "en": "at",
+          "yo": "chu",
+          "gloss": "at",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "class",
+          "yo": "hitsi",
+          "gloss": "class",
+          "rule": []
+        },
+        {
+          "en": "long",
+          "yo": "chul",
+          "gloss": "long",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "during",
+          "yo": "yuytul",
+          "gloss": "during",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1SG",
+        "ADV",
+        "VERB.PRESENT.1SG",
+        "POSTPOSITION",
+        "ADJ.POSTNOMINAL",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "present",
+        "1sg",
+        "postposition",
+        "adjective"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-019",
+      "en": "The doll and the puppet sit on a shelf in my room.",
+      "yo": "Ad le ad nalaws nossi hid khelka kigch ko.",
+      "ipa": "ad le ad nalaws nossi hid xelka kigʧ ko",
+      "en_4comp": "puppet and puppet sit    shelf on  room   my    in  ",
+      "yo_4comp": "Ad     le  ad     nalaws nossi hid khelka kigch ko. ",
+      "words": [
+        {
+          "en": "doll",
+          "yo": "ad",
+          "gloss": "doll",
+          "rule": []
+        },
+        {
+          "en": "and",
+          "yo": "le",
+          "gloss": "and",
+          "rule": [
+            "CONJ"
+          ]
+        },
+        {
+          "en": "puppet",
+          "yo": "ad",
+          "gloss": "puppet",
+          "rule": []
+        },
+        {
+          "en": "sit",
+          "yo": "nalaws",
+          "gloss": "sit",
+          "rule": [
+            "VERB.PRESENT.3PL"
+          ]
+        },
+        {
+          "en": "shelf",
+          "yo": "nossi",
+          "gloss": "shelf",
+          "rule": []
+        },
+        {
+          "en": "on",
+          "yo": "hid",
+          "gloss": "on",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "my",
+          "yo": "kigch",
+          "gloss": "my",
+          "rule": [
+            "DET.POSS.1SG"
+          ]
+        },
+        {
+          "en": "room",
+          "yo": "khelka",
+          "gloss": "room (of house)",
+          "rule": []
+        },
+        {
+          "en": "in",
+          "yo": "ko",
+          "gloss": "in, within",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "CONJ",
+        "VERB.PRESENT.3PL",
+        "POSTPOSITION",
+        "DET.POSS.1SG",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "coordination",
+        "present",
+        "3pl",
+        "postposition",
+        "possessive"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-020",
+      "en": "You should soak the rice in water for an hour.",
+      "yo": "Lus tsemba ahweb wong yald ko kug ndoll.",
+      "ipa": "lus ʦeᵐba ahweb woᵑg jald ko kug ⁿdoll",
+      "en_4comp": "you should soak  rice water in hour for    ",
+      "yo_4comp": "Lus tsemba ahweb wong yald  ko kug  ndoll. ",
+      "words": [
+        {
+          "en": "you",
+          "yo": "lus",
+          "gloss": "you (singular)",
+          "rule": [
+            "PRON.NOM.2SG"
+          ]
+        },
+        {
+          "en": "should",
+          "yo": "tsemba",
+          "gloss": "should",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.2SG"
+          ]
+        },
+        {
+          "en": "soak",
+          "yo": "ahweb",
+          "gloss": "soak",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "rice",
+          "yo": "wong",
+          "gloss": "rice",
+          "rule": []
+        },
+        {
+          "en": "water",
+          "yo": "yald",
+          "gloss": "water",
+          "rule": []
+        },
+        {
+          "en": "in",
+          "yo": "ko",
+          "gloss": "in, within",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        },
+        {
+          "en": "hour",
+          "yo": "kug",
+          "gloss": "hour",
+          "rule": []
+        },
+        {
+          "en": "for",
+          "yo": "ndoll",
+          "gloss": "for (a period of time)",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.2SG",
+        "VERB.MODAL",
+        "VERB.PRESENT.2SG",
+        "VERB.BARE",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "modal",
+        "present",
+        "2sg",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-021",
+      "en": "Our dog will vanish if you open the gate.",
+      "yo": "Nohisu lo mba geach chi lus tselowalots mbesk.",
+      "ipa": "nohisu lo ᵐba geaʧ ʧi lus ʦelowaloʦ ᵐbesk",
+      "en_4comp": "dog    our will vanish if  you open        gate   ",
+      "yo_4comp": "Nohisu lo  mba  geach  chi lus tselowalots mbesk. ",
+      "words": [
+        {
+          "en": "our",
+          "yo": "lo",
+          "gloss": "our",
+          "rule": [
+            "DET.POSS.1PL"
+          ]
+        },
+        {
+          "en": "dog",
+          "yo": "nohisu",
+          "gloss": "dog",
+          "rule": []
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "vanish",
+          "yo": "geach",
+          "gloss": "vanish, disappear",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "if",
+          "yo": "chi",
+          "gloss": "if, when",
+          "rule": [
+            "SUBORDINATOR"
+          ]
+        },
+        {
+          "en": "you",
+          "yo": "lus",
+          "gloss": "you (singular)",
+          "rule": [
+            "PRON.NOM.2SG"
+          ]
+        },
+        {
+          "en": "open",
+          "yo": "tselowalots",
+          "gloss": "open (opening + to verb)",
+          "rule": [
+            "DERIV.NOUN.TO.VERB",
+            "VERB.PRESENT.2SG"
+          ]
+        },
+        {
+          "en": "gate",
+          "yo": "mbesk",
+          "gloss": "gate",
+          "rule": []
+        }
+      ],
+      "rules": [
+        "DET.POSS.1PL",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "SUBORDINATOR",
+        "PRON.NOM.2SG",
+        "DERIV.NOUN.TO.VERB",
+        "VERB.PRESENT.2SG",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "possessive",
+        "future",
+        "3sg",
+        "subordinate-clause",
+        "pronoun",
+        "derivation",
+        "2sg"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-022",
+      "en": "She will wake up early and walk to the beach.",
+      "yo": "Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.",
+      "ipa": "kanx ᵐba geanda xinsisk le ᵐba geliws ʦowso xotn ᵐbil",
+      "en_4comp": "she   will wake up early    and will walk                to    ",
+      "yo_4comp": "Kankh mba  geanda  khinsisk le  mba  geliws tsowso khotn mbil. ",
+      "words": [
+        {
+          "en": "she",
+          "yo": "kankh",
+          "gloss": "she",
+          "rule": [
+            "PRON.NOM.3SG.F"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "wake up",
+          "yo": "geanda",
+          "gloss": "wake, wake up",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "early",
+          "yo": "khinsisk",
+          "gloss": "early (early + adverb)",
+          "rule": [
+            "DERIV.ADVERB"
+          ]
+        },
+        {
+          "en": "and",
+          "yo": "le",
+          "gloss": "and",
+          "rule": [
+            "CONJ"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "walk",
+          "yo": "geliws",
+          "gloss": "walk",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "beach",
+          "yo": "tsowsokhotn",
+          "gloss": "beach (shore + sea)",
+          "rule": [
+            "COMPOUND"
+          ]
+        },
+        {
+          "en": "to",
+          "yo": "mbil",
+          "gloss": "to, towards",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.3SG.F",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "DERIV.ADVERB",
+        "CONJ",
+        "COMPOUND",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "future",
+        "3sg",
+        "derivation",
+        "coordination",
+        "compound",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-023",
+      "en": "We can supply food and clothing for the poor.",
+      "yo": "Ni ikhol akak anw le apa otnakehiwch kik kud.",
+      "ipa": "ni ixol akak anw le apa otnakehiwʧ kik kud",
+      "en_4comp": "we can   supply food and clothing the poor    poor for  ",
+      "yo_4comp": "Ni ikhol akak   anw  le  apa      otnakehiwch kik  kud. ",
+      "words": [
+        {
+          "en": "we",
+          "yo": "ni",
+          "gloss": "we",
+          "rule": [
+            "PRON.NOM.1PL"
+          ]
+        },
+        {
+          "en": "can",
+          "yo": "ikhol",
+          "gloss": "can",
+          "rule": [
+            "VERB.MODAL",
+            "VERB.PRESENT.1PL"
+          ]
+        },
+        {
+          "en": "supply",
+          "yo": "akak",
+          "gloss": "supply, cater",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "food",
+          "yo": "anw",
+          "gloss": "food",
+          "rule": []
+        },
+        {
+          "en": "and",
+          "yo": "le",
+          "gloss": "and",
+          "rule": [
+            "CONJ"
+          ]
+        },
+        {
+          "en": "clothing",
+          "yo": "apa",
+          "gloss": "clothes, clothing",
+          "rule": []
+        },
+        {
+          "en": "the poor",
+          "yo": "otnakehiwch",
+          "gloss": "person",
+          "rule": [
+            "NOUN.PLURAL"
+          ]
+        },
+        {
+          "en": "poor",
+          "yo": "kik",
+          "gloss": "poor",
+          "rule": [
+            "ADJ.POSTNOMINAL"
+          ]
+        },
+        {
+          "en": "for",
+          "yo": "kud",
+          "gloss": "for (in favor of)",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1PL",
+        "VERB.MODAL",
+        "VERB.PRESENT.1PL",
+        "VERB.BARE",
+        "CONJ",
+        "NOUN.PLURAL",
+        "ADJ.POSTNOMINAL",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "modal",
+        "present",
+        "1pl",
+        "coordination",
+        "plural",
+        "adjective",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-024",
+      "en": "The cat will lick her paw after a meal.",
+      "yo": "Ngats mba geagi als ka wopu wokhi.",
+      "ipa": "ᵑgaʦ ᵐba geagi als ka wopu woxi",
+      "en_4comp": "cat   will lick  paw her meal after  ",
+      "yo_4comp": "Ngats mba  geagi als ka  wopu wokhi. ",
+      "words": [
+        {
+          "en": "cat",
+          "yo": "ngats",
+          "gloss": "cat",
+          "rule": []
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "lick",
+          "yo": "geagi",
+          "gloss": "lick",
+          "rule": [
+            "VERB.PRESENT.3SG"
+          ]
+        },
+        {
+          "en": "her",
+          "yo": "ka",
+          "gloss": "her",
+          "rule": [
+            "DET.POSS.3SG.F"
+          ]
+        },
+        {
+          "en": "paw",
+          "yo": "als",
+          "gloss": "paw",
+          "rule": []
+        },
+        {
+          "en": "meal",
+          "yo": "wopu",
+          "gloss": "meal",
+          "rule": []
+        },
+        {
+          "en": "after",
+          "yo": "wokhi",
+          "gloss": "after",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.3SG",
+        "DET.POSS.3SG.F",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "future",
+        "3sg",
+        "possessive",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    },
+    {
+      "id": "gs-025",
+      "en": "I will convince my brother to visit the museum with me.",
+      "yo": "Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
+      "ipa": "kid ᵐba ʧaaⁿd ʦows kigʧ xist nilx ⁿdik kinx",
+      "en_4comp": "I   will convince brother my    visit museum me   with   ",
+      "yo_4comp": "Kid mba  chaand   tsows   kigch khist nilkh  ndik kinkh. ",
+      "words": [
+        {
+          "en": "I",
+          "yo": "kid",
+          "gloss": "I",
+          "rule": [
+            "PRON.NOM.1SG"
+          ]
+        },
+        {
+          "en": "will",
+          "yo": "mba",
+          "gloss": "future particle",
+          "rule": [
+            "FUTURE.PARTICLE"
+          ]
+        },
+        {
+          "en": "convince",
+          "yo": "chaand",
+          "gloss": "convince",
+          "rule": [
+            "VERB.PRESENT.1SG"
+          ]
+        },
+        {
+          "en": "my",
+          "yo": "kigch",
+          "gloss": "my",
+          "rule": [
+            "DET.POSS.1SG"
+          ]
+        },
+        {
+          "en": "brother",
+          "yo": "tsows",
+          "gloss": "brother",
+          "rule": []
+        },
+        {
+          "en": "visit",
+          "yo": "khist",
+          "gloss": "visit",
+          "rule": [
+            "VERB.BARE"
+          ]
+        },
+        {
+          "en": "museum",
+          "yo": "nilkh",
+          "gloss": "museum",
+          "rule": []
+        },
+        {
+          "en": "me",
+          "yo": "ndik",
+          "gloss": "me",
+          "rule": [
+            "PRON.ACC.1SG"
+          ]
+        },
+        {
+          "en": "with",
+          "yo": "kinkh",
+          "gloss": "with (accompanied by)",
+          "rule": [
+            "POSTPOSITION"
+          ]
+        }
+      ],
+      "rules": [
+        "PRON.NOM.1SG",
+        "FUTURE.PARTICLE",
+        "VERB.PRESENT.1SG",
+        "DET.POSS.1SG",
+        "VERB.BARE",
+        "PRON.ACC.1SG",
+        "POSTPOSITION",
+        "WORD.ORDER.SVO",
+        "NO.ARTICLES"
+      ],
+      "categories": [
+        "pronoun",
+        "future",
+        "1sg",
+        "possessive",
+        "postposition"
+      ],
+      "drafted_by": "Claude",
+      "initial_reviewed_by": "...",
+      "final_check_by": "...",
+      "status": "validated",
+      "notes": ""
+    }
+  ]
+}
