@@ -1,33 +1,117 @@
 """
 Main Translator (LLM).
 
-Assembles a prompt (via a LangChain PromptTemplate) from retrieved
-dictionary entries, grammar rules, a translation direction flag, and the
-original source text, then calls the configured LLM backend
-(app.llm.client) to generate the translated sentence. This is the final
-step in the runtime pipeline, after parsing and retrieval.
+Builds the RAG prompt (app.prompting.builder, mode="rag") from the
+retrieved dictionary words and grammar rules, calls the configured LLM
+backend (app.llm.client) and parses its JSON answer
+{"translation", "unknown_words", "notes"}. This is the final step in the
+runtime pipeline, after parsing and retrieval.
 """
 
-from app.models.schemas import DictionaryEntry, GrammarRule, TranslationResult
+import json
+from dataclasses import dataclass
+
+from app.controller import fallback
+from app.llm.base import LLMClient, LLMError
+from app.llm.client import get_llm_client
+from app.models.schemas import GrammarRule, Lexeme, TranslationResult
+from app.prompting.builder import build_prompt
+
+# One retry on a reply that isn't the JSON the prompt asks for.
+MAX_ATTEMPTS = 2
+
+
+@dataclass(frozen=True)
+class TranslationRun:
+    """A TranslationResult plus what the analytics log needs about the LLM call."""
+
+    result: TranslationResult
+    prompt_version: str
+    template_hash: str
+    provider: str
+    model: str
+    tokens_in: int | None
+    tokens_out: int | None
+
+
+def parse_reply(text: str) -> dict | None:
+    """The reply as a dict with a string "translation", or None if it isn't valid.
+
+    Tolerates a ```json fence and text around the JSON object.
+    """
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        return None
+    try:
+        reply = json.loads(text[start:end + 1])
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(reply, dict) or not isinstance(reply.get("translation"), str):
+        return None
+    return reply
+
+
+def _add_tokens(total: int | None, count: int | None) -> int | None:
+    return total if count is None else (total or 0) + count
 
 
 def translate(
     source_text: str,
     direction: str,
-    dictionary_entries: list[DictionaryEntry],
+    words: list[Lexeme],
     grammar_rules: list[GrammarRule],
-) -> TranslationResult:
+    *,
+    lang: str,
+    unknown_words: list[str] = (),
+    prompt_version: str = "v1",
+    llm: LLMClient | None = None,
+) -> TranslationRun:
     """Generate a translation using the main LLM.
 
     Args:
         source_text: original input text.
-        direction: translation direction flag (e.g. "en_to_target" or
-            "target_to_en").
-        dictionary_entries: retrieved dictionary entries relevant to the
-            source text.
-        grammar_rules: retrieved grammar rules relevant to the source text.
+        direction: translation direction flag, e.g. "en_to_target".
+        words: retrieved dictionary words (dictionary_service.get_lexemes_by_ids).
+        grammar_rules: grammar rules to put in the prompt.
+        lang: target lang.code, e.g. "yopowi".
+        unknown_words: source words retrieval couldn't match.
+        prompt_version: "v1" (zero-shot) or "v2" (few-shot).
+        llm: chat client; defaults to get_llm_client().
 
     Returns:
-        The generated TranslationResult.
+        The run; its result is a fallback (is_fallback=True, empty
+        translation) if the LLM can't be reached or its reply is not
+        valid JSON after one retry.
     """
-    raise NotImplementedError
+    llm = llm or get_llm_client()
+    bundle = build_prompt(source_text, direction, "rag", lang,
+                          words=words, rules=grammar_rules, prompt_version=prompt_version)
+    used = {
+        "words_used": [w.spelling for w in words],
+        "rules_used": [r.rule_key for r in grammar_rules],
+        "unknown_words": list(unknown_words),
+    }
+    model, tokens_in, tokens_out = llm.model, None, None
+
+    def run(result: TranslationResult) -> TranslationRun:
+        return TranslationRun(result, prompt_version, bundle.template_hash,
+                              llm.provider, model, tokens_in, tokens_out)
+
+    for _ in range(MAX_ATTEMPTS):
+        try:
+            reply = llm.generate(bundle.messages)
+        except LLMError as exc:
+            return run(fallback.error_result(direction, f"LLM unavailable: {exc}", **used))
+        model = reply.model
+        tokens_in = _add_tokens(tokens_in, reply.tokens_in)
+        tokens_out = _add_tokens(tokens_out, reply.tokens_out)
+        parsed = parse_reply(reply.text)
+        if parsed is not None:
+            break
+    else:
+        return run(fallback.error_result(
+            direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts", **used))
+
+    flagged = [w for w in parsed.get("unknown_words") or [] if isinstance(w, str)]
+    used["unknown_words"] += [w for w in flagged if w not in used["unknown_words"]]
+    return run(TranslationResult(translated_text=parsed["translation"], direction=direction, **used))

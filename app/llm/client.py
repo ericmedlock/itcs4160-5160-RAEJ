@@ -1,38 +1,93 @@
 """
 LLM client factory.
 
-Reads the LLM_PROVIDER env var (lmstudio | openai) and returns
-the matching adapter. This is the single entry point every other
-component (app.controller.foreign_parser, app.controller.translator,
-grammar concept identification) should use to obtain an LLMClient —
-never call a provider SDK or a langchain_* chat model class directly
-from elsewhere; go through the adapters in this package instead.
+One OpenAI-compatible chat client for every provider. LM Studio, Ollama
+and the OpenAI API all speak the same HTTP API, so the providers differ
+only in their default base URL and whether they need a key:
+
+    LLM_PROVIDER   lmstudio | ollama | openai   (default lmstudio)
+    LLM_BASE_URL   overrides the provider default below
+    LLM_API_KEY    optional for lmstudio and ollama, required for openai
+    LLM_MODEL      required; there is no built-in model name
+    LLM_TIMEOUT_SECONDS   per request, default 120
+
+get_llm_client() is the single entry point; never build a chat model or
+call a provider SDK directly from elsewhere.
 """
 
 import os
 
-from app.llm.base import LLMClient
-from app.llm.lmstudio_adapter import LMStudioAdapter
-from app.llm.openai_adapter import OpenAIAdapter
+import openai
+from langchain_core.messages import BaseMessage
+from langchain_openai import ChatOpenAI
 
-_PROVIDERS = {
-    "lmstudio": LMStudioAdapter,
-    "openai": OpenAIAdapter,
+from app.llm.base import LLMClient, LLMError, LLMReply
+from app.llm.lmstudio_cli import extract_final_answer
+
+DEFAULT_BASE_URLS = {
+    "lmstudio": "http://localhost:1234/v1",
+    "ollama": "http://localhost:11434/v1",
+    "openai": "https://api.openai.com/v1",
 }
+
+# The OpenAI client always sends a key; local servers ignore it.
+LOCAL_PLACEHOLDER_KEY = "not-needed"
+
+
+class OpenAICompatibleClient(LLMClient):
+    """LLMClient for any OpenAI-compatible server, via langchain_openai.ChatOpenAI."""
+
+    def __init__(self, provider: str, base_url: str, model: str,
+                 api_key: str | None = None, timeout: float = 120.0) -> None:
+        self.provider = provider
+        self.base_url = base_url
+        self.model = model
+        self._chat_model = ChatOpenAI(
+            model=model,
+            base_url=base_url,
+            api_key=api_key or LOCAL_PLACEHOLDER_KEY,
+            timeout=timeout,
+            max_retries=0,  # the translator decides about retries
+        )
+
+    def generate(self, messages: list[BaseMessage]) -> LLMReply:
+        try:
+            response = self._chat_model.invoke(messages)
+        except openai.OpenAIError as exc:
+            raise LLMError(f"{self.provider} at {self.base_url}: {exc}") from exc
+        usage = response.usage_metadata or {}
+        return LLMReply(
+            text=extract_final_answer(response.content),
+            model=response.response_metadata.get("model_name") or self.model,
+            tokens_in=usage.get("input_tokens"),
+            tokens_out=usage.get("output_tokens"),
+        )
 
 
 def get_llm_client(provider: str | None = None) -> LLMClient:
-    """Return the LLMClient adapter for the configured (or given) provider.
+    """Return the chat client for the configured (or given) provider.
 
     Args:
-        provider: one of "lmstudio", "openai". Defaults to the
-            LLM_PROVIDER env var.
+        provider: "lmstudio", "ollama" or "openai". Defaults to the
+            LLM_PROVIDER env var, then "lmstudio".
 
     Raises:
-        ValueError: if the provider name is not recognized.
+        ValueError: unknown provider, LLM_MODEL not set, or no
+            LLM_API_KEY for openai.
     """
-    provider = provider or os.environ.get("LLM_PROVIDER", "lmstudio")
-    adapter_cls = _PROVIDERS.get(provider)
-    if adapter_cls is None:
-        raise ValueError(f"Unknown LLM_PROVIDER: {provider!r}")
-    return adapter_cls()
+    provider = provider or os.environ.get("LLM_PROVIDER") or "lmstudio"
+    if provider not in DEFAULT_BASE_URLS:
+        raise ValueError(f"Unknown LLM_PROVIDER: {provider!r} (expected lmstudio, ollama or openai)")
+    model = os.environ.get("LLM_MODEL")
+    if not model:
+        raise ValueError("Set LLM_MODEL to the model to use (see .env.example)")
+    api_key = os.environ.get("LLM_API_KEY") or None
+    if provider == "openai" and not api_key:
+        raise ValueError("LLM_PROVIDER=openai needs LLM_API_KEY")
+    return OpenAICompatibleClient(
+        provider=provider,
+        base_url=os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URLS[provider],
+        model=model,
+        api_key=api_key,
+        timeout=float(os.environ.get("LLM_TIMEOUT_SECONDS", "120")),
+    )

@@ -1,1 +1,1 @@
-"""LLM client layer: common interface with one adapter per backend (LM Studio, OpenAI)."""
+"""LLM client layer: one OpenAI-compatible client for LM Studio, Ollama and the OpenAI API."""

@@ -1,36 +1,45 @@
 """
-Abstract base class defining the common LLM interface.
+Common LLM interface.
 
-Every component that needs an LLM (app.controller.foreign_parser,
-app.controller.translator, grammar concept identification) should depend
-on this interface only, never on a provider SDK directly, so backends
-can be swapped via the LLM_PROVIDER env var without touching call sites.
+Every component that needs an LLM (app.controller.translator, later the
+foreign parser) depends on this interface only, never on a provider SDK,
+so the backend can be switched with the LLM_PROVIDER env var without
+touching call sites. The one implementation (app.llm.client) talks to any
+OpenAI-compatible server: LM Studio, Ollama or the OpenAI API.
 
-Each concrete adapter (lmstudio_adapter.py, openai_adapter.py) wraps a
-LangChain chat model (langchain-openai) rather than calling a provider SDK directly. LangChain
-is used for its provider-agnostic chat model interface, prompt templates
-(app.controller.translator), and vector store integration
-(app.services.vector_service) — this ABC stays the thin, stable surface
-the rest of the app depends on, so swapping or upgrading the LangChain
-integration underneath never touches call sites.
+Embeddings are not part of this interface; they live in
+app.ingestion.embedder.
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from langchain_core.messages import BaseMessage
+
+
+class LLMError(Exception):
+    """The LLM could not be reached, rejected the request, or returned an error."""
+
+
+@dataclass(frozen=True)
+class LLMReply:
+    text: str  # final answer, reasoning markup stripped
+    model: str  # model name reported by the server
+    tokens_in: int | None = None
+    tokens_out: int | None = None
 
 
 class LLMClient(ABC):
-    """Common interface implemented by each backend adapter."""
+    """Common interface for a chat model backend."""
+
+    provider: str
+    model: str
 
     @abstractmethod
-    def generate(self, prompt: str, **kwargs) -> str:
-        """Generate a text completion for the given prompt."""
-        raise NotImplementedError
+    def generate(self, messages: list[BaseMessage]) -> LLMReply:
+        """Send chat messages and return the final answer.
 
-    @abstractmethod
-    def embed(self, text: str) -> list[float]:
-        """Generate an embedding vector for the given text.
-
-        Not every backend may support embeddings well; raise
-        NotImplementedError in adapters where this isn't applicable.
+        Raises:
+            LLMError: on any connection, auth or API error.
         """
         raise NotImplementedError

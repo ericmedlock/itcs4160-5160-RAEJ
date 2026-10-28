@@ -4,15 +4,25 @@
 -- Idempotent: safe to run repeatedly.
 CREATE TABLE IF NOT EXISTS dim_model (
     model_id     SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    provider     TEXT NOT NULL CHECK (provider IN ('lmstudio','openai')),
+    provider     TEXT NOT NULL CHECK (provider IN ('lmstudio','ollama','openai')),
     model_name   TEXT NOT NULL,                     -- 'qwen3.5-9b', 'gpt-4o-mini'
     UNIQUE (provider, model_name)
 );
 CREATE TABLE IF NOT EXISTS dim_prompt (
     prompt_id     SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    version       TEXT NOT NULL UNIQUE,             -- 'v1-llm-only'
-    template_hash TEXT NOT NULL
+    version       TEXT NOT NULL,                    -- 'v1', 'v2'
+    template_hash TEXT NOT NULL,                    -- a changed template is a new row
+    UNIQUE (version, template_hash)
 );
+-- CREATE TABLE IF NOT EXISTS doesn't change a table that already exists, so
+-- these bring an older database up to date (and are no-ops on a new one).
+ALTER TABLE dim_model DROP CONSTRAINT IF EXISTS dim_model_provider_check;
+ALTER TABLE dim_model ADD CONSTRAINT dim_model_provider_check
+    CHECK (provider IN ('lmstudio','ollama','openai'));
+ALTER TABLE dim_prompt DROP CONSTRAINT IF EXISTS dim_prompt_version_key;
+ALTER TABLE dim_prompt DROP CONSTRAINT IF EXISTS dim_prompt_version_template_hash_key;
+ALTER TABLE dim_prompt ADD CONSTRAINT dim_prompt_version_template_hash_key
+    UNIQUE (version, template_hash);
 CREATE TABLE IF NOT EXISTS dim_date (
     date_key     INTEGER PRIMARY KEY,               -- 20261010
     day          DATE NOT NULL UNIQUE,
