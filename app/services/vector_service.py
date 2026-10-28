@@ -9,19 +9,193 @@ A lookup miss (no match above similarity threshold) should route through
 app.controller.fallback rather than fail silently.
 """
 
-from app.models.schemas import DictionaryEntry
+import os
+from dataclasses import dataclass
+
+from dotenv import load_dotenv
+from psycopg2.extras import RealDictCursor
+
+from app.ingestion.embedder import Embedder, vector_literal
+from app.services.dictionary_service import lookup_by_gloss
 
 
-def semantic_search(query_text: str, top_k: int = 5) -> list[DictionaryEntry]:
-    """Embed query_text and return the top_k nearest dictionary entries by gloss similarity.
+@dataclass(frozen=True)
+class Candidate:
+    # One matching word, with the sense that produced its best score.
+    sense_id: int
+    lexeme_id: int
+    spelling: str
+    pos_code: str
+    gloss: str
+    sense_count: int
+    source: str
+    score: float
 
-    Returns an empty list if nothing is found within the similarity
-    threshold; callers should route that to
-    app.controller.fallback.handle_no_match.
-    """
-    raise NotImplementedError
+
+def collapse_candidates(rows, top_k):
+    # Keep each word's best-scoring sense, then rank the words.
+    best = {}
+
+    for row in rows:
+        candidate = Candidate(**row)
+        previous = best.get(candidate.lexeme_id)
+
+        # Several senses can belong to one word.
+        # Only its highest-scoring sense should represent that word.
+        if previous is None or candidate.score > previous.score:
+            best[candidate.lexeme_id] = candidate
+
+    return sorted(
+        best.values(),
+        key=lambda candidate: (
+            -candidate.score,        # Higher similarity first.
+            candidate.sense_count,   # More specific word wins tied scores.
+            candidate.lexeme_id,     # Stable final tie-break.
+        ),
+    )[:top_k]
 
 
-def embed_text(text: str) -> list[float]:
-    """Generate an embedding vector for the given text."""
-    raise NotImplementedError
+def semantic_search(
+    query_text,
+    *,
+    lang,
+    conn,
+    top_k=10,
+    embedder=None,
+    threshold=None,
+    vector_only=False,
+):
+    # Return matching Candidate objects.
+    #
+    # query_text:
+    #     The English word or phrase being searched.
+    #
+    # lang:
+    #     Restrict results to this language.
+    #
+    # conn:
+    #     A database connection owned by the caller.
+    #     Call this function inside with conn: so SET LOCAL has a transaction.
+    #
+    # vector_only:
+    #     Bypass exact matching for manual vector-quality checks.
+    #
+    # threshold:
+    #     An explicit cutoff, or SIMILARITY_THRESHOLD from .env.
+    #     Use -1.0 only when exploring results without a calibrated cutoff.
+
+    load_dotenv()
+
+    if top_k < 1:
+        raise ValueError("top_k must be positive")
+
+    if not vector_only:
+        # Reuse the dictionary lookup function you already implemented.
+        # It normalizes the query and returns (Lexeme, Sense) pairs.
+        exact_matches = lookup_by_gloss(
+            query_text,
+            lang=lang,
+            conn=conn,
+        )
+
+        if exact_matches:
+            rows = [
+                {
+                    "sense_id": sense.sense_id,
+                    "lexeme_id": word.lexeme_id,
+                    "spelling": word.spelling,
+                    "pos_code": word.pos_code,
+                    "gloss": sense.gloss,
+                    "sense_count": word.sense_count,
+                    "source": word.source,
+                    "score": 1.0,
+                }
+                for word, sense in exact_matches
+            ]
+
+            # Exact matching requires no request to the embedding model.
+            return collapse_candidates(rows, top_k)
+
+    if threshold is None:
+        configured = os.getenv("SIMILARITY_THRESHOLD")
+
+        # The specification says this threshold still needs calibration.
+        # Do not invent a production default.
+        if configured is None or not configured.strip():
+            raise ValueError(
+                "Calibrate SIMILARITY_THRESHOLD, "
+                "or pass threshold=-1.0 for exploration"
+            )
+
+        threshold = float(configured)
+
+    if not -1 <= threshold <= 1:
+        raise ValueError(
+            "Cosine threshold must be between -1 and 1"
+        )
+
+    embedder = embedder or Embedder()
+
+    # embed_query adds search_query: before contacting Nomic.
+    query_vector = embedder.embed_query(query_text)
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        # Follow Section 12's HNSW search setting.
+        # SET LOCAL applies only within the current transaction.
+        cursor.execute("SET LOCAL hnsw.ef_search = 100")
+
+        cursor.execute(
+            """
+            SELECT
+                s.sense_id,
+                x.lexeme_id,
+                x.spelling,
+                x.pos_code,
+                s.gloss,
+                x.sense_count,
+                x.source,
+                1 - (e.embedding <=> %s::vector) AS score
+            FROM sense_embedding AS e
+            JOIN sense AS s
+                ON s.sense_id = e.sense_id
+            JOIN lexeme AS x
+                ON x.lexeme_id = s.lexeme_id
+            JOIN lang AS l
+                ON l.lang_id = x.lang_id
+            WHERE l.code = %s
+              AND e.model = %s
+            ORDER BY e.embedding <=> %s::vector
+            LIMIT %s
+            """,
+            (
+                vector_literal(query_vector),
+                lang,
+                embedder.model_key,
+                vector_literal(query_vector),
+                top_k * 3,
+            ),
+        )
+
+        # <=> calculates cosine distance.
+        # 1 - distance produces similarity: higher is closer.
+        #
+        # Use the same provider/model identity used during embedding.
+        # Following Section 12, fetch top_k * 3 nearby senses before
+        # collapsing them into one result per dictionary word.
+        candidates = collapse_candidates(
+            cursor.fetchall(),
+            top_k,
+        )
+
+    # A weak best match returns [] so the caller can use its fallback.
+    if not candidates or candidates[0].score < threshold:
+        return []
+
+    return candidates
+
+
+def embed_text(text, *, embedder=None):
+    # Helper for callers that need only a query vector.
+    embedder = embedder or Embedder()
+
+    return embedder.embed_query(text)
