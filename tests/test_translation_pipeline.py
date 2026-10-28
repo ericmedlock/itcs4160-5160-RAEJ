@@ -96,6 +96,7 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(router.grammar_service, "get_rules_except_kind",
                         lambda kind, lang: [r for r in RULES if r.kind != kind])
     monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
     monkeypatch.setattr(router.analytics_service, "log_translation", fake_log)
     return seen
 

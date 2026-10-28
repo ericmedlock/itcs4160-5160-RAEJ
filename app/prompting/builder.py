@@ -21,13 +21,14 @@ from langchain_core.messages import BaseMessage
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.prompting import render
-from app.services import dictionary_service
+from app.services import dictionary_service, grammar_service
 
 SYSTEM_TEMPLATE = (
     "You translate between English and {lang_name}, a constructed language. "
     "Use ONLY the dictionary words and grammar rules provided. Do not invent words. "
     "If an English word has no entry, write it as [UNK:word]. "
     "Apply the grammar rules exactly (word order, affixes, particles). "
+    "Write {lang_name} in spelling, never IPA. "
     'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
 )
 
@@ -87,8 +88,8 @@ def build_prompt(
         source_text: the sentence to translate.
         direction: translation direction flag, e.g. "en_to_target".
         mode: "full" (whole grammar and dictionary of `lang`) or "rag"
-            (only `words` and `rules`; the caller includes the typology
-            and orthography rules).
+            (only `words` and `rules`; the ORTHOGRAPHY rule's spelling
+            table is fetched if `rules` doesn't include it).
         lang: lang.code, e.g. "yopowi".
         words: rag mode: objects with spelling, pos_code, raw_english
             (see dictionary_service.get_lexemes_by_ids). Ignored in full mode.
@@ -103,7 +104,14 @@ def build_prompt(
     if mode == "full":
         context = render.render_full_context(lang)
     elif mode == "rag":
-        context = render.render_context(rules or [], words or [])
+        rules = rules or []
+        # The spelling of each IPA form comes from the ORTHOGRAPHY rule;
+        # fetch it if the caller didn't include it.
+        table = None
+        if not any(rule.kind == "orthography" for rule in rules):
+            found = grammar_service.get_rules_by_kind("orthography", lang)
+            table = found[0].doc.get("ipa_to_spelling") if found else None
+        context = render.render_context(rules, words or [], spelling_table=table)
     else:
         raise ValueError(f"Unknown mode: {mode!r} (expected 'full' or 'rag')")
 
