@@ -29,8 +29,13 @@ has never seen.
 
 ## Run locally
 
-Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
-`curl`. No Python and no LLM are needed for the Sprint 2 demo.
+Requirements: Docker Desktop (or Docker Engine + the Compose plugin),
+`curl` and [Git LFS](https://git-lfs.com). No Python and no LLM are needed
+for the Sprint 2 demo.
+
+`db/raej_demo_seed.sql` is stored in Git LFS. Run `git lfs install` once
+before cloning; in a clone made without it, run `git lfs pull`. Without
+LFS the file is a 3-line pointer and the database loads empty.
 
 *************  Quick start:  ******************************* 
 
