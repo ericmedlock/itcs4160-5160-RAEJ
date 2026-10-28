@@ -25,6 +25,8 @@ RULES = [
     _rule("WORD_ORDER", "typology", {"order": "SOV", "nested": {"a": {}}}),
     _rule("FUTURE.PARTICLE", "particle", {"form": "mba", "note": "{not a variable}"}),
 ]
+ORTHOGRAPHY = _rule("ORTHOGRAPHY", "orthography", {"ipa_to_spelling": [["ᵐb", "mb"], ["ʧ", "ch"]]})
+FUTURE = _rule("VERB.FUTURE", "particle", {"allomorphs": [{"ipa": "ᵐba", "position": "before_verb"}]})
 LEXEMES = [
     _lexeme("akhu", "n", "umbrella"),
     _lexeme("al", "n", "mother"),
@@ -38,6 +40,8 @@ def fake_services(monkeypatch):
     monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(render.grammar_service, "get_all_rules", lambda lang: RULES)
     monkeypatch.setattr(render.dictionary_service, "get_all_lexemes", lambda lang: LEXEMES)
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind",
+                        lambda kind, lang: [ORTHOGRAPHY] if kind == "orthography" else [])
 
 
 def _build(mode, prompt_version="v1"):
@@ -68,6 +72,27 @@ def test_both_modes_render_context_first_and_sentence_last(mode) -> None:
 
 def test_identical_instructions_in_both_modes() -> None:
     assert _build("full").messages[0].content == _build("rag").messages[0].content
+
+
+def test_system_message_asks_for_spelling_not_ipa() -> None:
+    assert "Write Yopowi in spelling, never IPA." in _build("rag").messages[0].content
+
+
+def test_rag_fetches_the_spelling_table_when_orthography_is_not_given() -> None:
+    bundle = builder.build_prompt(SENTENCE, "en_to_target", "rag", "yopowi", words=[], rules=[FUTURE])
+
+    assert '"ipa":"ᵐba","spelling":"mba"' in bundle.messages[1].content
+
+
+def test_rag_uses_the_given_orthography_rule_without_fetching(monkeypatch) -> None:
+    def no_fetch(kind, lang):
+        raise AssertionError("should not fetch")
+
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", no_fetch)
+    bundle = builder.build_prompt(SENTENCE, "en_to_target", "rag", "yopowi", words=[],
+                                  rules=[FUTURE, ORTHOGRAPHY])
+
+    assert '"spelling":"mba"' in bundle.messages[1].content
 
 
 def test_system_message_shows_the_literal_json_reply_format() -> None:
