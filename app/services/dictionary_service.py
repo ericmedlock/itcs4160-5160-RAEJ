@@ -22,6 +22,16 @@ SEARCH_SQL = (
     "ORDER BY sense_count, lexeme_id, sense_id"
 )
 
+# Every lexeme of one language (vulgar + supplement), for the full-context prompt.
+# Columns are selected in Lexeme field order (get_all_lexemes relies on it).
+ALL_LEXEMES_SQL = (
+    "SELECT x.lexeme_id, x.lang_id, x.spelling, x.ipa, x.pos_code, x.raw_english,\n"
+    "       x.sense_count, x.is_polysemous_hub, x.is_derived, x.source, x.source_row_hash\n"
+    "FROM lexeme AS x JOIN lang AS l ON l.lang_id = x.lang_id\n"
+    "WHERE l.code = %s\n"
+    "ORDER BY x.spelling, x.lexeme_id"
+)
+
 def lookup_by_spelling(
     word: str,
     *,
@@ -72,6 +82,14 @@ def search_by_word(word: str, lang: str) -> list[DictionaryEntry]:
         DictionaryEntry(**dict(zip(fields, row)))
         for row in db.fetch_all(SEARCH_SQL, (lang, gloss_norm))
     ]
+
+def get_all_lexemes(lang: str) -> list[Lexeme]:
+    """Every lexeme in `lang` (lang.code), vulgar + supplement, ordered by spelling, lexeme_id.
+
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    fields = Lexeme.model_fields
+    return [Lexeme(**dict(zip(fields, row))) for row in db.fetch_all(ALL_LEXEMES_SQL, (lang,))]
 
 def lookup_by_gloss(
     english: str,
