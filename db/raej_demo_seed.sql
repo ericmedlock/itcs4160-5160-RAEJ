@@ -1,17 +1,23 @@
--- RAEJ Sprint 2 demo seed: schema + the Yopowi dictionary (lang, pos,
--- lexeme, sense). Everything else is empty. No owners or grants, so it
--- loads into any Postgres 16 that has the pgvector extension available.
+-- RAEJ demo seed: schema + the Yopowi dictionary (lang, pos, lexeme, sense),
+-- supplement words, derivations and grammar rules. Embeddings and the
+-- analytics tables are empty. No owners or grants, so it loads into any
+-- Postgres 16 that has the pgvector extension available.
 --
 -- Load into an EMPTY database (it creates the tables):
 --     psql -U <user> -d <db> -f db/raej_demo_seed.sql
 -- docker compose loads it automatically the first time the postgres volume
 -- is created; ./setup.sh loads it into an existing empty volume.
 --
--- Regenerate (after changing the schema or the dictionary loader):
---     python db/init_db.py --yes && python -m app.ingestion.load_dictionary
+-- Regenerate (after changing the schema, the loaders or data/conlang/),
+-- from a fresh EMPTY database so no embeddings or fact_translation rows get in:
+--     createdb -U <user> <db>
+--     POSTGRES_DB=<db> bash db/load_db.sh --yes
+--         (runs python db/init_db.py --yes, then python -m app.ingestion.run_ingestion
+--          --lang-code yopowi --lang-name Yopowi --dictionary data/conlang/YopowiDictionary.csv
+--          --vulgar data/conlang/Yopowi.vulgar --supplement data/conlang/YopowiSupplement.csv)
 --     pg_dump -U <user> -d <db> --no-owner --no-privileges \
 --         | grep -v '^\\\(un\)\?restrict ' > db/raej_demo_seed.sql
---     then put this header back on top.
+--     then put this header back on top. Use pg_dump 16 (e.g. docker exec postgres pg_dump ...).
 
 --
 -- PostgreSQL database dump
@@ -112,7 +118,7 @@ CREATE TABLE public.dim_model (
     model_id smallint NOT NULL,
     provider text NOT NULL,
     model_name text NOT NULL,
-    CONSTRAINT dim_model_provider_check CHECK ((provider = ANY (ARRAY['lmstudio'::text, 'openai'::text])))
+    CONSTRAINT dim_model_provider_check CHECK ((provider = ANY (ARRAY['lmstudio'::text, 'ollama'::text, 'openai'::text])))
 );
 
 
@@ -362,6 +368,353 @@ CREATE VIEW public.v_gloss_candidates AS
 --
 
 COPY public.derivation (derivation_id, derived_lexeme_id, english_head, recipe) FROM stdin;
+1	1251	this	this:dem
+2	2296	that	that:dem
+3	2741	what	what:det
+4	724	which	which:det
+5	417	clean	clean:adj
+6	896	work	work_(be_employed):v
+7	331	change	change:v
+8	277	use	use:v
+9	1321	care	care:v
+10	2988	report	report:v
+11	1352	need	need_(require):v
+12	2686	support	support:v
+13	451	plan	plan:n
+14	1233	answer	answer:v
+15	2297	national	nation-RELATING.TO
+16	1999	cultural	culture-RELATING.TO
+17	2973	study	study:v-ACT.OF
+18	799	fashionable	fashion-HAVING.QUALITY.OF
+19	712	civilization	civilized-QUALITY.OF.BEING
+20	1455	lawyer	law-DOER
+21	489	chef	cook:v-DOER
+22	826	author	write-DOER
+23	807	friendly	friend-HAVING.QUALITY.OF
+24	2945	thought	think-ACT.OF
+25	1212	knowledge	know_(a_fact)-PRODUCT.OF
+26	657	violence	violent-QUALITY.OF.BEING
+27	113	teacher	school-DOER
+28	854	young	youth-HAVING.QUALITY.OF
+29	690	sickness	sick-QUALITY.OF.BEING
+30	687	beauty	beautiful-QUALITY.OF.BEING
+31	2384	govern	government-NOUN.TO.VERB
+32	2631	believe	belief-NOUN.TO.VERB
+33	649	length	long-QUALITY.OF.BEING
+34	2894	service	serve-ACT.OF
+35	713	power	powerful-QUALITY.OF.BEING
+36	2116	lover	love:v-DOER
+37	2500	meet	meeting-NOUN.TO.VERB
+38	812	urban	city-HAVING.QUALITY.OF
+39	797	healthy	health-HAVING.QUALITY.OF
+40	2353	hunter	hunt:v-DOER
+41	1926	warrior	war-DOER
+42	1522	open	opening-NOUN.TO.VERB
+43	2966	memory	remember-ACT.OF
+44	2982	death	die-ACT.OF
+45	1427	dead	die-RESULT.OF.DOING
+46	2472	killer	kill-DOER
+47	1044	vendor	sell-DOER
+48	1043	sale	sell
+49	85	economic	economy-RELATING.TO
+50	667	strength	strong-QUALITY.OF.BEING
+51	675	possibility	possible-QUALITY.OF.BEING
+52	2940	decision	decide-ACT.OF
+53	1525	driver	drive-DOER
+54	715	truth	true-QUALITY.OF.BEING
+55	691	difference	different-QUALITY.OF.BEING
+56	2941	agreement	agree-ACT.OF
+57	759	central	center-HAVING.QUALITY.OF
+58	773	lucky	luck-HAVING.QUALITY.OF
+59	2974	cost	cost:v-ACT.OF
+60	857	expensive	cost:n-HAVING.QUALITY.OF
+61	2956	description	describe-ACT.OF
+62	3013	suggestion	suggest-ACT.OF
+63	946	personal	person-RELATING.TO
+64	1739	simply	simple-ADVERB
+65	2960	choice	choose-ACT.OF
+66	2999	defense	defend-ACT.OF
+67	2838	behavior	behave-ACT.OF
+68	1391	quickly	quick-ADVERB
+69	672	foreigner	foreign-QUALITY.OF.BEING
+70	2305	recently	late-ADVERB
+71	1931	usually	usual-ADVERB
+72	2991	movement	move-ACT.OF
+73	1831	artist	art-DOER
+74	2975	response	respond-ACT.OF
+75	2895	treatment	treat-ACT.OF
+76	2961	protection	protect-ACT.OF
+77	698	sadness	sad-QUALITY.OF.BEING
+78	651	happiness	happy-QUALITY.OF.BEING
+79	2942	preparation	prepare-ACT.OF
+80	666	success	successful-QUALITY.OF.BEING
+81	2980	argument	argue-ACT.OF
+82	711	ability	able-QUALITY.OF.BEING
+83	2967	recognition	recognize-ACT.OF
+84	2964	growth	grow-ACT.OF
+85	2996	loss	lose-ACT.OF
+86	2158	religious	religion-RELATING.TO
+87	2994	election	elect-ACT.OF
+88	1480	fail	failure-NOUN.TO.VERB
+89	2946	analysis	analyze-ACT.OF
+90	2965	arrival	arrive-ACT.OF
+91	674	skill	skilled-QUALITY.OF.BEING
+92	1560	clearly	clear-ADVERB
+93	3008	discussion	discuss-ACT.OF
+94	230	hot	heat-HAVING.QUALITY.OF
+95	2959	proof	prove-ACT.OF
+96	1456	legal	law-RELATING.TO
+97	2521	final	finish-RESULT.OF.DOING
+98	374	farmer	farm-DOER
+99	849	scientist	science-DOER
+100	1092	visitor	visit:v-DOER
+101	830	spelling	spell-PRODUCT.OF
+102	855	painful	pain-HAVING.QUALITY.OF
+103	661	width	wide-QUALITY.OF.BEING
+104	655	height	high-QUALITY.OF.BEING
+105	3012	flight	fly-ACT.OF
+106	47	politician	politics-DOER
+107	49	political	politics-RELATING.TO
+108	2537	weigh	weight-NOUN.TO.VERB
+109	839	heavy	weight-HAVING.QUALITY.OF
+110	1216	suddenly	sudden-ADVERB
+111	2963	discovery	discover-ACT.OF
+112	669	distance	distant-QUALITY.OF.BEING
+113	833	golden	gold-HAVING.QUALITY.OF
+114	3010	division	divide-ACT.OF
+115	2902	poet	poem-DOER
+116	851	dirty	dirt-HAVING.QUALITY.OF
+117	2603	broken	break:v-RESULT.OF.DOING
+118	1073	accompany	company-NOUN.TO.VERB
+119	717	darkness	dark-QUALITY.OF.BEING
+120	2365	natural	nature-RELATING.TO
+121	3009	destruction	destroy-ACT.OF
+122	692	anger	angry-QUALITY.OF.BEING
+123	852	sexual	sex:n-HAVING.QUALITY.OF
+124	853	homosexual	sexual same
+125	1616	runner	run-DOER
+126	136	florist	flower-DOER
+127	804	greedy	greed-HAVING.QUALITY.OF
+128	2976	settlement (village)	settle-ACT.OF
+129	1603	sailor	sail:v-DOER
+130	2955	feeling	feel_(perceive;_sense)-ACT.OF
+131	1188	dancer	dance:v-DOER
+132	2489	sing	song-NOUN.TO.VERB
+133	2488	singer	song-DOER
+134	647	fertility	fertile-QUALITY.OF.BEING
+135	716	subtlety	subtle-QUALITY.OF.BEING
+136	658	irony	ironic-QUALITY.OF.BEING
+137	120	oral	mouth-RELATING.TO
+138	745	anxious	anxiety-HAVING.QUALITY.OF
+139	847	psychology	science mind
+140	848	psychologist	psychology-DOER
+141	2575	excite	excitement-NOUN.TO.VERB
+142	776	risky	risk-HAVING.QUALITY.OF
+143	777	dangerous	danger-HAVING.QUALITY.OF
+144	2479	painter	paint-DOER
+145	1973	gardener	garden-DOER
+146	1529	cafe	shop coffee
+147	1612	armory	weapon-PLACE.OF
+148	2831	locksmith	lock:n-DOER
+149	196	drugstore	drug-PLACE.OF
+150	938	grocer	vegetable-PLACE.OF
+151	1753	technological	technology-RELATING.TO
+152	834	evident	evidence-HAVING.QUALITY.OF
+153	898	product (item made)	produce_(manufacture)-PRODUCT.OF
+154	2885	offensive	offend-TENDING.TO
+155	579	graveyard	grave-PLACE.OF
+156	2983	hearing	hear-ACT.OF
+157	2418	winery	wine-PLACE.OF
+158	2134	puppy	dog-DIM
+159	2132	kitten	cat-DIM
+160	1068	mansion	house-AUG
+161	1471	prisoner	prison-DOER
+162	735	silent	silence-HAVING.QUALITY.OF
+163	236	frost	freeze-PRODUCT.OF
+164	656	perfection	perfect-QUALITY.OF.BEING
+165	1322	careful	care-TENDING.TO
+166	2953	pleasure	please:v-ACT.OF
+167	755	messy	mess-HAVING.QUALITY.OF
+168	760	bloody	blood-HAVING.QUALITY.OF
+169	2972	reflection	reflect-ACT.OF
+170	842	confident	confidence-HAVING.QUALITY.OF
+171	2512	criminal	crime-DOER
+172	1595	medical	medicine-RELATING.TO
+173	856	proud	pride-HAVING.QUALITY.OF
+174	721	assassin	assassinate-DOER
+175	1156	certainly	certain-ADVERB
+176	316	exactly	exact-ADVERB
+177	2970	circulation	circulate-ACT.OF
+178	2858	existence	exist-ACT.OF
+179	110	conquer	conquest-NOUN.TO.VERB
+180	1214	trader	trade:v-DOER
+181	3006	advertisement	advertise-ACT.OF
+182	2377	library	book:n-PLACE.OF
+183	779	factory	make:v-PLACE.OF
+184	2336	manager	manage-DOER
+185	2522	finally	final-ADVERB
+186	2957	intervention	intervene-ACT.OF
+187	2990	repetition	repeat-ACT.OF
+188	1702	player	play-DOER
+189	436	dealer	deal-DOER
+190	2608	reserve	reservation-NOUN.TO.VERB
+191	971	reverse	reversal-NOUN.TO.VERB
+192	126	academic	academy-RELATING.TO
+193	1376	infection	infect-PRODUCT.OF
+194	756	furious	fury-HAVING.QUALITY.OF
+195	2954	appearance (act of appearing)	appear-ACT.OF
+196	566	boring	bore-TENDING.TO
+197	2345	authorize	authority-NOUN.TO.VERB
+198	818	reasonable	reason-HAVING.QUALITY.OF
+199	2160	logical	logic-RELATING.TO
+200	2022	sticky	stick:v-TENDING.TO
+201	2308	employer	employ-DOER
+202	1235	previously	previous-ADVERB
+203	2777	ruler	rule:v-DOER
+204	229	especially	special-ADVERB
+205	2984	entrance	enter-ACT.OF
+206	1763	organization	organize-PRODUCT.OF
+207	310	shiny	shine-TENDING.TO
+208	686	tension	tense:adj-QUALITY.OF.BEING
+209	1681	suspicious	suspect-RESULT.OF.DOING
+210	2978	victory	win-ACT.OF
+211	1453	probably	probable-ADVERB
+212	665	absence	absent-QUALITY.OF.BEING
+213	982	tourist	travel:v-DOER
+214	718	moisture	moist-QUALITY.OF.BEING
+215	899	building	build-PRODUCT.OF
+216	2985	emphasis	emphasize-ACT.OF
+217	460	guilty	blame-RESULT.OF.DOING
+218	2908	permission	allow-ACT.OF
+219	342	criticize	critique-NOUN.TO.VERB
+220	343	critical	criticize-TENDING.TO
+221	967	insurance	secure-PRODUCT.OF
+222	2103	judge	judge-DOER
+223	216	complex	complicate-RESULT.OF.DOING
+224	2839	action (movement)	act-ACT.OF
+225	1394	certificate	certify-PRODUCT.OF
+226	3014	pressure	push:v-ACT.OF
+227	1781	leader	head
+228	2947	exam	examine-ACT.OF
+229	400	sewer	drain:v-PRODUCT.OF
+230	129	internal	interior-RELATING.TO
+231	2968	explanation	explain-ACT.OF
+232	1129	dentist	doctor tooth
+233	1066	court (of law)	house trial
+234	1897	toe	finger foot
+235	2089	future	time next
+236	556	wool	fur sheep
+237	1467	eyelid	lid eye
+238	1597	eyelash	hair eye
+239	572	eyeball	ball eye
+240	1465	winter	season cold
+241	1957	village	town small
+242	765	branch (tree part)	arm tree
+243	1933	cake	bread sweet
+244	2692	restaurant	meal-PLACE.OF
+245	1067	brothel	house whore
+246	2172	menu	list food
+247	583	middle class	class middle
+248	582	lower class	class low
+249	159	ocean	lake mother
+250	2441	beach	shore sea
+251	2115	romance	love big
+252	2796	midnight	night middle
+253	2590	essence	quality real
+254	846	astronomy	science star
+255	2376	notebook	book:n note
+256	1262	citizen	member country_(nation)
+257	845	geography	science earth
+258	1338	populate	population-NOUN.TO.VERB
+259	732	ham	leg pig
+260	2194	prototype	type:n father
+261	271	backpack	bag back
+262	2807	necklace	chain neck
+263	781	foil	paper metal
+264	161	coconut	nut milk
+265	2412	earring	curl ear
+266	2614	dusk	down sun
+267	2453	fingerprint	print:v finger
+268	1924	crusade	war holy
+269	118	lipstick	lip red
+270	2380	rainbow	arc sky
+271	1834	razor	blade shave
+272	2118	fox	dog yellow
+273	1664	agony	emotion flame
+274	1001	glacier	river ice
+275	1962	peninsula	island half
+276	1958	resort	village holiday
+277	2328	morning	noon before
+278	710	fun	fun:adj-QUALITY.OF.BEING
+279	789	hate	hate:v
+280	2995	value	value:v-ACT.OF
+281	2155	joint	join:v
+282	1634	record	record_(written_account)-NOUN.TO.VERB
+283	1800	life (living organism)	live:v-PRODUCT.OF
+284	685	fat (bodily substance)	fat:adj-QUALITY.OF.BEING
+285	2007	history	story long
+286	751	hungry	hunger-HAVING.QUALITY.OF
+287	643	name	name:n
+288	866	offer	offer:n-NOUN.TO.VERB
+289	2862	cut	cut:v-PRODUCT.OF
+290	2317	experience	experience:v
+291	2948	control	control:v-ACT.OF
+292	2864	rate	rate:v
+293	626	hope	hope:v
+294	825	drawing	draw-PRODUCT.OF
+295	532	cause	cause:v
+296	557	pubic hair	fur sex:n
+297	2780	hint	hint:v
+298	186	decade	year ten
+299	762	have sex	make sex:n
+300	888	laugh	laugh:v
+301	1949	guess	guess:v
+302	301	drink	drink:v
+303	2520	end	finish
+304	1504	flirtatious	flirt-TENDING.TO
+305	1037	container	contain-DOER
+306	791	bright	light:v-HAVING.QUALITY.OF
+307	2998	return	return:v-ACT.OF
+308	1981	help	help:v
+309	2977	start	start:v-ACT.OF
+310	2759	test	test:v-ACT.OF
+311	2848	place	place:n
+312	1655	fight	fight:v
+313	1644	lie	lie:v
+314	1645	liar	lie:v-DOER
+315	2185	sleep	sleep:v
+316	1951	dream	dream:n
+317	2782	footprint	press foot
+318	2868	beak	nose bird
+319	589	throat	pipe air
+320	782	comfortable	comfort-HAVING.QUALITY.OF
+321	83	crack	crack:n
+322	1608	damage	damage:v-PRODUCT.OF
+323	2034	owner	own-DOER
+324	811	relationship	relate-PRODUCT.OF
+325	2326	respect	respect:v
+326	545	snow	snow:n
+327	1890	cauldron	pot-AUG
+328	2429	roof	top house
+329	2110	sock	shoe-DIM
+330	1821	trunk (large box)	box-AUG
+331	2121	cheap	market-DIM
+332	2919	ancient	old-AUG
+333	1782	skull	head hard
+334	1989	attractive	attract-TENDING.TO
+335	705	interrupt	between-break:v
+336	1053	up	up:adv
+337	172	detention	detain-PRODUCT.OF
+338	2915	elevation	elevate-PRODUCT.OF
+339	2765	glasses	glass eye
+340	2417	excuse	excuse:v
+341	841	bleed	blood-NOUN.TO.VERB
+342	1183	abuse	abuse:n-NOUN.TO.VERB
+343	2247	research	research:n
+344	478	athlete	sport-DOER
+345	1975	order	order:n-NOUN.TO.VERB
+346	1801	wildlife	life_(living_organism) animal
+347	3011	kiss	kiss:v-ACT.OF
 \.
 
 
@@ -370,6 +723,660 @@ COPY public.derivation (derivation_id, derived_lexeme_id, english_head, recipe) 
 --
 
 COPY public.derivation_part (derivation_id, part_order, part_kind, base_lexeme_id, ref_text) FROM stdin;
+1	1	base	1250	this:dem
+2	1	base	2295	that:dem
+3	1	base	2740	what:det
+4	1	base	722	which:det
+5	1	base	416	clean:adj
+6	1	base	895	work_(be_employed):v
+7	1	base	330	change:v
+8	1	base	276	use:v
+9	1	base	1320	care:v
+10	1	base	2987	report:v
+11	1	base	1351	need_(require):v
+12	1	base	2685	support:v
+13	1	base	450	plan:n
+14	1	base	1232	answer:v
+15	1	base	2294	nation
+15	2	affix	\N	RELATING.TO
+16	1	base	1997	culture
+16	2	affix	\N	RELATING.TO
+17	1	base	327	study:v
+17	2	affix	\N	ACT.OF
+18	1	base	1674	fashion
+18	2	affix	\N	HAVING.QUALITY.OF
+19	1	base	2361	civilized
+19	2	affix	\N	QUALITY.OF.BEING
+20	1	base	1449	law
+20	2	affix	\N	DOER
+21	1	base	485	cook:v
+21	2	affix	\N	DOER
+22	1	base	824	write
+22	2	affix	\N	DOER
+23	1	base	1909	friend
+23	2	affix	\N	HAVING.QUALITY.OF
+24	1	base	180	think
+24	2	affix	\N	ACT.OF
+25	1	base	1211	know_(a_fact)
+25	2	affix	\N	PRODUCT.OF
+26	1	base	528	violent
+26	2	affix	\N	QUALITY.OF.BEING
+27	1	base	97	school
+27	2	affix	\N	DOER
+28	1	base	2788	youth
+28	2	affix	\N	HAVING.QUALITY.OF
+29	1	base	1154	sick
+29	2	affix	\N	QUALITY.OF.BEING
+30	1	base	1726	beautiful
+30	2	affix	\N	QUALITY.OF.BEING
+31	1	base	2383	government
+31	2	affix	\N	NOUN.TO.VERB
+32	1	base	2627	belief
+32	2	affix	\N	NOUN.TO.VERB
+33	1	base	223	long
+33	2	affix	\N	QUALITY.OF.BEING
+34	1	base	2183	serve
+34	2	affix	\N	ACT.OF
+35	1	base	2464	powerful
+35	2	affix	\N	QUALITY.OF.BEING
+36	1	base	800	love:v
+36	2	affix	\N	DOER
+37	1	base	2499	meeting
+37	2	affix	\N	NOUN.TO.VERB
+38	1	base	1956	city
+38	2	affix	\N	HAVING.QUALITY.OF
+39	1	base	1632	health
+39	2	affix	\N	HAVING.QUALITY.OF
+40	1	base	2346	hunt:v
+40	2	affix	\N	DOER
+41	1	base	1923	war
+41	2	affix	\N	DOER
+42	1	base	1521	opening
+42	2	affix	\N	NOUN.TO.VERB
+43	1	base	1008	remember
+43	2	affix	\N	ACT.OF
+44	1	base	1426	die
+44	2	affix	\N	ACT.OF
+45	1	base	1426	die
+45	2	affix	\N	RESULT.OF.DOING
+46	1	base	2471	kill
+46	2	affix	\N	DOER
+47	1	base	1042	sell
+47	2	affix	\N	DOER
+48	1	base	1042	sell
+49	1	base	84	economy
+49	2	affix	\N	RELATING.TO
+50	1	base	956	strong
+50	2	affix	\N	QUALITY.OF.BEING
+51	1	base	1384	possible
+51	2	affix	\N	QUALITY.OF.BEING
+52	1	base	127	decide
+52	2	affix	\N	ACT.OF
+53	1	base	1524	drive
+53	2	affix	\N	DOER
+54	1	base	2593	true
+54	2	affix	\N	QUALITY.OF.BEING
+55	1	base	1968	different
+55	2	affix	\N	QUALITY.OF.BEING
+56	1	base	152	agree
+56	2	affix	\N	ACT.OF
+57	1	base	725	center
+57	2	affix	\N	HAVING.QUALITY.OF
+58	1	base	1307	luck
+58	2	affix	\N	HAVING.QUALITY.OF
+59	1	base	1217	cost:v
+59	2	affix	\N	ACT.OF
+60	1	base	2974	cost:n
+60	2	affix	\N	HAVING.QUALITY.OF
+61	1	base	539	describe
+61	2	affix	\N	ACT.OF
+62	1	base	2779	suggest
+62	2	affix	\N	ACT.OF
+63	1	base	945	person
+63	2	affix	\N	RELATING.TO
+64	1	base	1738	simple
+64	2	affix	\N	ADVERB
+65	1	base	619	choose
+65	2	affix	\N	ACT.OF
+66	1	base	2039	defend
+66	2	affix	\N	ACT.OF
+67	1	base	203	behave
+67	2	affix	\N	ACT.OF
+68	1	base	1390	quick
+68	2	affix	\N	ADVERB
+69	1	base	1133	foreign
+69	2	affix	\N	QUALITY.OF.BEING
+70	1	base	2304	late
+70	2	affix	\N	ADVERB
+71	1	base	1930	usual
+71	2	affix	\N	ADVERB
+72	1	base	1623	move
+72	2	affix	\N	ACT.OF
+73	1	base	1827	art
+73	2	affix	\N	DOER
+74	1	base	1232	respond
+74	2	affix	\N	ACT.OF
+75	1	base	396	treat
+75	2	affix	\N	ACT.OF
+76	1	base	653	protect
+76	2	affix	\N	ACT.OF
+77	1	base	2161	sad
+77	2	affix	\N	QUALITY.OF.BEING
+78	1	base	264	happy
+78	2	affix	\N	QUALITY.OF.BEING
+79	1	base	165	prepare
+79	2	affix	\N	ACT.OF
+80	1	base	935	successful
+80	2	affix	\N	QUALITY.OF.BEING
+81	1	base	1403	argue
+81	2	affix	\N	ACT.OF
+82	1	base	2357	able
+82	2	affix	\N	QUALITY.OF.BEING
+83	1	base	1008	recognize
+83	2	affix	\N	ACT.OF
+84	1	base	904	grow
+84	2	affix	\N	ACT.OF
+85	1	base	1853	lose
+85	2	affix	\N	ACT.OF
+86	1	base	2156	religion
+86	2	affix	\N	RELATING.TO
+87	1	base	1786	elect
+87	2	affix	\N	ACT.OF
+88	1	base	1479	failure
+88	2	affix	\N	NOUN.TO.VERB
+89	1	base	180	analyze
+89	2	affix	\N	ACT.OF
+90	1	base	1003	arrive
+90	2	affix	\N	ACT.OF
+91	1	base	1329	skilled
+91	2	affix	\N	QUALITY.OF.BEING
+92	1	base	416	clear
+92	2	affix	\N	ADVERB
+93	1	base	1041	discuss
+93	2	affix	\N	ACT.OF
+94	1	base	1342	heat
+94	2	affix	\N	HAVING.QUALITY.OF
+95	1	base	614	prove
+95	2	affix	\N	ACT.OF
+96	1	base	1449	law
+96	2	affix	\N	RELATING.TO
+97	1	base	2519	finish
+97	2	affix	\N	RESULT.OF.DOING
+98	1	base	373	farm
+98	2	affix	\N	DOER
+99	1	base	844	science
+99	2	affix	\N	DOER
+100	1	base	1091	visit:v
+100	2	affix	\N	DOER
+101	1	base	829	spell
+101	2	affix	\N	PRODUCT.OF
+102	1	base	2876	pain
+102	2	affix	\N	HAVING.QUALITY.OF
+103	1	base	622	wide
+103	2	affix	\N	QUALITY.OF.BEING
+104	1	base	502	high
+104	2	affix	\N	QUALITY.OF.BEING
+105	1	base	1916	fly
+105	2	affix	\N	ACT.OF
+106	1	base	46	politics
+106	2	affix	\N	DOER
+107	1	base	46	politics
+107	2	affix	\N	RELATING.TO
+108	1	base	2536	weight
+108	2	affix	\N	NOUN.TO.VERB
+109	1	base	2536	weight
+109	2	affix	\N	HAVING.QUALITY.OF
+110	1	base	1215	sudden
+110	2	affix	\N	ADVERB
+111	1	base	437	discover
+111	2	affix	\N	ACT.OF
+112	1	base	1034	distant
+112	2	affix	\N	QUALITY.OF.BEING
+113	1	base	2400	gold
+113	2	affix	\N	HAVING.QUALITY.OF
+114	1	base	886	divide
+114	2	affix	\N	ACT.OF
+115	1	base	2901	poem
+115	2	affix	\N	DOER
+116	1	base	2723	dirt
+116	2	affix	\N	HAVING.QUALITY.OF
+117	1	base	2601	break:v
+117	2	affix	\N	RESULT.OF.DOING
+118	1	base	1072	company
+118	2	affix	\N	NOUN.TO.VERB
+119	1	base	2654	dark
+119	2	affix	\N	QUALITY.OF.BEING
+120	1	base	2363	nature
+120	2	affix	\N	RELATING.TO
+121	1	base	2471	destroy
+121	2	affix	\N	ACT.OF
+122	1	base	1985	angry
+122	2	affix	\N	QUALITY.OF.BEING
+123	1	base	2786	sex:n
+123	2	affix	\N	HAVING.QUALITY.OF
+124	1	base	852	sexual
+124	2	base	1207	same
+125	1	base	1615	run
+125	2	affix	\N	DOER
+126	1	base	135	flower
+126	2	affix	\N	DOER
+127	1	base	1810	greed
+127	2	affix	\N	HAVING.QUALITY.OF
+128	1	base	1238	settle
+128	2	affix	\N	ACT.OF
+129	1	base	1602	sail:v
+129	2	affix	\N	DOER
+130	1	base	530	feel_(perceive;_sense)
+130	2	affix	\N	ACT.OF
+131	1	base	1187	dance:v
+131	2	affix	\N	DOER
+132	1	base	2487	song
+132	2	affix	\N	NOUN.TO.VERB
+133	1	base	2487	song
+133	2	affix	\N	DOER
+134	1	base	200	fertile
+134	2	affix	\N	QUALITY.OF.BEING
+135	1	base	2643	subtle
+135	2	affix	\N	QUALITY.OF.BEING
+136	1	base	577	ironic
+136	2	affix	\N	QUALITY.OF.BEING
+137	1	base	117	mouth
+137	2	affix	\N	RELATING.TO
+138	1	base	337	anxiety
+138	2	affix	\N	HAVING.QUALITY.OF
+139	1	base	844	science
+139	2	base	442	mind
+140	1	base	847	psychology
+140	2	affix	\N	DOER
+141	1	base	2574	excitement
+141	2	affix	\N	NOUN.TO.VERB
+142	1	base	1336	risk
+142	2	affix	\N	HAVING.QUALITY.OF
+143	1	base	1336	danger
+143	2	affix	\N	HAVING.QUALITY.OF
+144	1	base	2314	paint
+144	2	affix	\N	DOER
+145	1	base	71	garden
+145	2	affix	\N	DOER
+146	1	base	1193	shop
+146	2	base	2509	coffee
+147	1	base	1105	weapon
+147	2	affix	\N	PLACE.OF
+148	1	base	2829	lock:n
+148	2	affix	\N	DOER
+149	1	base	192	drug
+149	2	affix	\N	PLACE.OF
+150	1	base	936	vegetable
+150	2	affix	\N	PLACE.OF
+151	1	base	1752	technology
+151	2	affix	\N	RELATING.TO
+152	1	base	2409	evidence
+152	2	affix	\N	HAVING.QUALITY.OF
+153	1	base	897	produce_(manufacture)
+153	2	affix	\N	PRODUCT.OF
+154	1	base	2884	offend
+154	2	affix	\N	TENDING.TO
+155	1	base	578	grave
+155	2	affix	\N	PLACE.OF
+156	1	base	1459	hear
+156	2	affix	\N	ACT.OF
+157	1	base	2415	wine
+157	2	affix	\N	PLACE.OF
+158	1	base	2117	dog
+158	2	affix	\N	DIM
+159	1	base	1952	cat
+159	2	affix	\N	DIM
+160	1	base	1065	house
+160	2	affix	\N	AUG
+161	1	base	1470	prison
+161	2	affix	\N	DOER
+162	1	base	218	silence
+162	2	affix	\N	HAVING.QUALITY.OF
+163	1	base	235	freeze
+163	2	affix	\N	PRODUCT.OF
+164	1	base	504	perfect
+164	2	affix	\N	QUALITY.OF.BEING
+165	1	base	1320	care
+165	2	affix	\N	TENDING.TO
+166	1	base	369	please:v
+166	2	affix	\N	ACT.OF
+167	1	base	553	mess
+167	2	affix	\N	HAVING.QUALITY.OF
+168	1	base	840	blood
+168	2	affix	\N	HAVING.QUALITY.OF
+169	1	base	1151	reflect
+169	2	affix	\N	ACT.OF
+170	1	base	2662	confidence
+170	2	affix	\N	HAVING.QUALITY.OF
+171	1	base	2511	crime
+171	2	affix	\N	DOER
+172	1	base	192	medicine
+172	2	affix	\N	RELATING.TO
+173	1	base	2939	pride
+173	2	affix	\N	HAVING.QUALITY.OF
+174	1	base	720	assassinate
+174	2	affix	\N	DOER
+175	1	base	1155	certain
+175	2	affix	\N	ADVERB
+176	1	base	315	exact
+176	2	affix	\N	ADVERB
+177	1	base	1075	circulate
+177	2	affix	\N	ACT.OF
+178	1	base	792	exist
+178	2	affix	\N	ACT.OF
+179	1	base	109	conquest
+179	2	affix	\N	NOUN.TO.VERB
+180	1	base	1213	trade:v
+180	2	affix	\N	DOER
+181	1	base	2538	advertise
+181	2	affix	\N	ACT.OF
+182	1	base	2375	book:n
+182	2	affix	\N	PLACE.OF
+183	1	base	761	make:v
+183	2	affix	\N	PLACE.OF
+184	1	base	2335	manage
+184	2	affix	\N	DOER
+185	1	base	2521	final
+185	2	affix	\N	ADVERB
+186	1	base	549	intervene
+186	2	affix	\N	ACT.OF
+187	1	base	1604	repeat
+187	2	affix	\N	ACT.OF
+188	1	base	1407	play
+188	2	affix	\N	DOER
+189	1	base	435	deal
+189	2	affix	\N	DOER
+190	1	base	2607	reservation
+190	2	affix	\N	NOUN.TO.VERB
+191	1	base	970	reversal
+191	2	affix	\N	NOUN.TO.VERB
+192	1	base	97	academy
+192	2	affix	\N	RELATING.TO
+193	1	base	1375	infect
+193	2	affix	\N	PRODUCT.OF
+194	1	base	574	fury
+194	2	affix	\N	HAVING.QUALITY.OF
+195	1	base	388	appear
+195	2	affix	\N	ACT.OF
+196	1	base	565	bore
+196	2	affix	\N	TENDING.TO
+197	1	base	2344	authority
+197	2	affix	\N	NOUN.TO.VERB
+198	1	base	2159	reason
+198	2	affix	\N	HAVING.QUALITY.OF
+199	1	base	2159	logic
+199	2	affix	\N	RELATING.TO
+200	1	base	1880	stick:v
+200	2	affix	\N	TENDING.TO
+201	1	base	2307	employ
+201	2	affix	\N	DOER
+202	1	base	1234	previous
+202	2	affix	\N	ADVERB
+203	1	base	2776	rule:v
+203	2	affix	\N	DOER
+204	1	base	228	special
+204	2	affix	\N	ADVERB
+205	1	base	1483	enter
+205	2	affix	\N	ACT.OF
+206	1	base	1762	organize
+206	2	affix	\N	PRODUCT.OF
+207	1	base	309	shine
+207	2	affix	\N	TENDING.TO
+208	1	base	1649	tense:adj
+208	2	affix	\N	QUALITY.OF.BEING
+209	1	base	1680	suspect
+209	2	affix	\N	RESULT.OF.DOING
+210	1	base	1343	win
+210	2	affix	\N	ACT.OF
+211	1	base	1452	probable
+211	2	affix	\N	ADVERB
+212	1	base	924	absent
+212	2	affix	\N	QUALITY.OF.BEING
+213	1	base	981	travel:v
+213	2	affix	\N	DOER
+214	1	base	2817	moist
+214	2	affix	\N	QUALITY.OF.BEING
+215	1	base	761	build
+215	2	affix	\N	PRODUCT.OF
+216	1	base	1510	emphasize
+216	2	affix	\N	ACT.OF
+217	1	base	459	blame
+217	2	affix	\N	RESULT.OF.DOING
+218	1	base	2199	allow
+218	2	affix	\N	ACT.OF
+219	1	base	341	critique
+219	2	affix	\N	NOUN.TO.VERB
+220	1	base	342	criticize
+220	2	affix	\N	TENDING.TO
+221	1	base	966	secure
+221	2	affix	\N	PRODUCT.OF
+222	1	base	127	judge
+222	2	affix	\N	DOER
+223	1	base	214	complicate
+223	2	affix	\N	RESULT.OF.DOING
+224	1	base	733	act
+224	2	affix	\N	ACT.OF
+225	1	base	1393	certify
+225	2	affix	\N	PRODUCT.OF
+226	1	base	2781	push:v
+226	2	affix	\N	ACT.OF
+227	1	base	1780	head
+228	1	base	180	examine
+228	2	affix	\N	ACT.OF
+229	1	base	399	drain:v
+229	2	affix	\N	PRODUCT.OF
+230	1	base	128	interior
+230	2	affix	\N	RELATING.TO
+231	1	base	1041	explain
+231	2	affix	\N	ACT.OF
+232	1	base	1128	doctor
+232	2	base	2378	tooth
+233	1	base	1065	house
+233	2	base	221	trial
+234	1	base	1896	finger
+234	2	base	731	foot
+235	1	base	2088	time
+235	2	base	1392	next
+236	1	base	555	fur
+236	2	base	1399	sheep
+237	1	base	1466	lid
+237	2	base	1569	eye
+238	1	base	1283	hair
+238	2	base	1569	eye
+239	1	base	571	ball
+239	2	base	1569	eye
+240	1	base	1464	season
+240	2	base	1648	cold
+241	1	base	1956	town
+241	2	base	2891	small
+242	1	base	764	arm
+242	2	base	2495	tree
+243	1	base	1932	bread
+243	2	base	2248	sweet
+244	1	base	2691	meal
+244	2	affix	\N	PLACE.OF
+245	1	base	1065	house
+245	2	base	515	whore
+246	1	base	2171	list
+246	2	base	41	food
+247	1	base	581	class
+247	2	base	1712	middle
+248	1	base	581	class
+248	2	base	1626	low
+249	1	base	158	lake
+249	2	base	25	mother
+250	1	base	2440	shore
+250	2	base	1126	sea
+251	1	base	800	love
+251	2	base	1571	big
+252	1	base	2795	night
+252	2	base	1712	middle
+253	1	base	2589	quality
+253	2	base	412	real
+254	1	base	844	science
+254	2	base	1170	star
+255	1	base	2375	book:n
+255	2	base	284	note
+256	1	base	1261	member
+256	2	base	2294	country_(nation)
+257	1	base	844	science
+257	2	base	786	earth
+258	1	base	1337	population
+258	2	affix	\N	NOUN.TO.VERB
+259	1	base	731	leg
+259	2	base	906	pig
+260	1	base	2193	type:n
+260	2	base	1355	father
+261	1	base	269	bag
+261	2	base	1294	back
+262	1	base	2806	chain
+262	2	base	2544	neck
+263	1	base	780	paper
+263	2	base	51	metal
+264	1	base	160	nut
+264	2	base	157	milk
+265	1	base	2411	curl
+265	2	base	1130	ear
+266	1	base	2188	down
+266	2	base	2164	sun
+267	1	base	2452	print:v
+267	2	base	1896	finger
+268	1	base	1923	war
+268	2	base	2223	holy
+269	1	base	117	lip
+269	2	base	1813	red
+270	1	base	2379	arc
+270	2	base	1707	sky
+271	1	base	784	blade
+271	2	base	2912	shave
+272	1	base	2117	dog
+272	2	base	281	yellow
+273	1	base	1663	emotion
+273	2	base	547	flame
+274	1	base	1000	river
+274	2	base	486	ice
+275	1	base	1961	island
+275	2	base	1885	half
+276	1	base	1957	village
+276	2	base	2892	holiday
+277	1	base	2327	noon
+277	2	base	2467	before
+278	1	base	2265	fun:adj
+278	2	affix	\N	QUALITY.OF.BEING
+279	1	base	788	hate:v
+280	1	base	1808	value:v
+280	2	affix	\N	ACT.OF
+281	1	base	2154	join:v
+282	1	base	1633	record_(written_account)
+282	2	affix	\N	NOUN.TO.VERB
+283	1	base	1799	live:v
+283	2	affix	\N	PRODUCT.OF
+284	1	base	1543	fat:adj
+284	2	affix	\N	QUALITY.OF.BEING
+285	1	base	2006	story
+285	2	base	223	long
+286	1	base	453	hunger
+286	2	affix	\N	HAVING.QUALITY.OF
+287	1	base	642	name:n
+288	1	base	861	offer:n
+288	2	affix	\N	NOUN.TO.VERB
+289	1	base	2861	cut:v
+289	2	affix	\N	PRODUCT.OF
+290	1	base	2316	experience:v
+291	1	base	205	control:v
+291	2	affix	\N	ACT.OF
+292	1	base	2863	rate:v
+293	1	base	625	hope:v
+294	1	base	824	draw
+294	2	affix	\N	PRODUCT.OF
+295	1	base	531	cause:v
+296	1	base	555	fur
+296	2	base	2786	sex:n
+297	1	base	2779	hint:v
+298	1	base	185	year
+298	2	base	603	ten
+299	1	base	761	make
+299	2	base	2786	sex:n
+300	1	base	887	laugh:v
+301	1	base	1948	guess:v
+302	1	base	300	drink:v
+303	1	base	2519	finish
+304	1	base	1503	flirt
+304	2	affix	\N	TENDING.TO
+305	1	base	1036	contain
+305	2	affix	\N	DOER
+306	1	base	1515	light:v
+306	2	affix	\N	HAVING.QUALITY.OF
+307	1	base	2005	return:v
+307	2	affix	\N	ACT.OF
+308	1	base	1980	help:v
+309	1	base	1339	start:v
+309	2	affix	\N	ACT.OF
+310	1	base	26	test:v
+310	2	affix	\N	ACT.OF
+311	1	base	2847	place:n
+312	1	base	1654	fight:v
+313	1	base	1643	lie:v
+314	1	base	1643	lie:v
+314	2	affix	\N	DOER
+315	1	base	2184	sleep:v
+316	1	base	1950	dream:n
+317	1	base	286	press
+317	2	base	731	foot
+318	1	base	2867	nose
+318	2	base	1195	bird
+319	1	base	588	pipe
+319	2	base	2559	air
+320	1	base	1410	comfort
+320	2	affix	\N	HAVING.QUALITY.OF
+321	1	base	82	crack:n
+322	1	base	1607	damage:v
+322	2	affix	\N	PRODUCT.OF
+323	1	base	2033	own
+323	2	affix	\N	DOER
+324	1	base	810	relate
+324	2	affix	\N	PRODUCT.OF
+325	1	base	2325	respect:v
+326	1	base	544	snow:n
+327	1	base	1889	pot
+327	2	affix	\N	AUG
+328	1	base	879	top
+328	2	base	1065	house
+329	1	base	148	shoe
+329	2	affix	\N	DIM
+330	1	base	1820	box
+330	2	affix	\N	AUG
+331	1	base	992	market
+331	2	affix	\N	DIM
+332	1	base	2918	old
+332	2	affix	\N	AUG
+333	1	base	1780	head
+333	2	base	398	hard
+334	1	base	1988	attract
+334	2	affix	\N	TENDING.TO
+335	1	base	704	between
+335	2	base	2601	break:v
+336	1	base	1052	up:adv
+337	1	base	171	detain
+337	2	affix	\N	PRODUCT.OF
+338	1	base	2914	elevate
+338	2	affix	\N	PRODUCT.OF
+339	1	base	2764	glass
+339	2	base	1569	eye
+340	1	base	2416	excuse:v
+341	1	base	840	blood
+341	2	affix	\N	NOUN.TO.VERB
+342	1	base	1182	abuse:n
+342	2	affix	\N	NOUN.TO.VERB
+343	1	base	2246	research:n
+344	1	base	477	sport
+344	2	affix	\N	DOER
+345	1	base	1974	order:n
+345	2	affix	\N	NOUN.TO.VERB
+346	1	base	1800	life_(living_organism)
+346	2	base	1519	animal
+347	1	base	2661	kiss:v
+347	2	affix	\N	ACT.OF
 \.
 
 
@@ -410,6 +1417,74 @@ COPY public.fact_translation (translation_id, date_key, lang_id, model_id, promp
 --
 
 COPY public.grammar_rule (rule_id, lang_id, rule_key, kind, concept_tags, doc, source_hash) FROM stdin;
+1	1	NOUN.PLURAL	affix	{noun,plural}	{"pos": "noun", "features": {"category": "plural"}, "allomorphs": [{"if": "#V", "ipa": "otn", "position": "prefix"}, {"ipa": "otna", "else": true, "position": "prefix"}], "source_section": "Nouns"}	2a287a07ef72561ca665545665a1860ebafb654e
+2	1	PRON.SET	pronoun_set	{pronoun}	{"1PL": {"acc": "ji", "nom": "ni"}, "1SG": {"acc": "ⁿdik", "nom": "kid"}, "2PL": {"acc": "eᵑg", "nom": "ʦi"}, "2SG": {"acc": "waᵐb", "nom": "lus"}, "3PL": {"acc": "i", "nom": "ho"}, "3SG.F": {"acc": "higʧ", "nom": "kanx"}, "3SG.M": {"acc": "ka", "nom": "wu"}}	b8d2dcb2cf43609cf35ced785fd25c54db19f3d5
+3	1	POSS.DET.SET	possessive_set	{possessive,determiner}	{"1PL": "lo", "1SG": "kigʧ", "2PL": "xug", "2SG": "o", "3PL": "no", "3SG.F": "ka", "3SG.M": "ⁿdi"}	b7f6d48d3a1e7b94efd61ebbd2cae4198e26a272
+4	1	NOUN.POSSESSIVE	affix	{noun,possessive}	{"pos": "noun", "features": {"category": "possessive"}, "allomorphs": [{"ipa": "we", "position": "prefix"}], "source_section": "Possession"}	8eed6fd458f65142fa038c9a0724f2a978126dbb
+5	1	ADJ.COMPARATIVE	affix	{adj,comparative}	{"pos": "adj", "features": {"category": "comparative"}, "allomorphs": [{"if": "#V", "ipa": "h", "position": "prefix"}, {"ipa": "hi", "else": true, "position": "prefix"}], "source_section": "Adjectives"}	22824548186039af6d0a6bc44df154f33a406666
+6	1	ADJ.SUPERLATIVE	affix	{adj,superlative}	{"pos": "adj", "features": {"category": "superlative"}, "allomorphs": [{"if": "#V", "ipa": "n", "position": "prefix"}, {"ipa": "ni", "else": true, "position": "prefix"}], "source_section": "Adjectives"}	b0118b4719af39d3f85cbb6e7863d15c8ede5223
+7	1	VERB.PRESENT.1SG	affix	{verb,present,1sg,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "1SG"}, "allomorphs": [{"ipa": "ʧa", "position": "prefix"}], "source_section": "Verbs"}	9e79d7718de578485e16ff27a6aee9d26094a450
+8	1	VERB.PAST.1SG	affix	{verb,past,1sg,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "1SG"}, "allomorphs": [{"if": "#V", "ipa": "ⁿd", "position": "prefix"}, {"ipa": "ⁿdi", "else": true, "position": "prefix"}], "source_section": "Verbs"}	1ca16d17b1d069e65fddc9fb605647b8ef5bb11e
+9	1	VERB.PRESENT.2SG	affix	{verb,present,2sg,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "2SG"}, "allomorphs": [{"if": "#V", "ipa": "ʦ", "position": "prefix"}, {"ipa": "ʦe", "else": true, "position": "prefix"}], "source_section": "Verbs"}	4fe6f334396a6cd92e41eaf0a4b2797dd4fcc53a
+10	1	VERB.PAST.2SG	affix	{verb,past,2sg,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "2SG"}, "allomorphs": [{"ipa": "ʦu", "position": "prefix"}], "source_section": "Verbs"}	654cd68814bdeea26d8dbb4da3c95bd1bfa73b93
+11	1	VERB.PRESENT.3SG	affix	{verb,present,3sg,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "3SG"}, "allomorphs": [{"ipa": "ge", "position": "prefix"}], "source_section": "Verbs"}	019341d8fc1e3a43ab4592dde7ef3ea77484c95a
+12	1	VERB.PAST.3SG	affix	{verb,past,3sg,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "3SG"}, "allomorphs": [{"if": "#V", "ipa": "h", "position": "prefix"}, {"ipa": "he", "else": true, "position": "prefix"}], "source_section": "Verbs"}	8a69e6faffbba6ed9b5646fa1ed816a22867c4f9
+13	1	VERB.PRESENT.1PL	affix	{verb,present,1pl,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "1PL"}, "allomorphs": [{"ipa": "i", "position": "prefix"}], "source_section": "Verbs"}	929e00df0f382c1547221437a1d5b1ee4fd1dc8e
+14	1	VERB.PAST.1PL	affix	{verb,past,1pl,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "1PL"}, "allomorphs": [{"ipa": "ᵑge", "position": "prefix"}], "source_section": "Verbs"}	d890969065518b586488e9cb5517b7690db75f94
+15	1	VERB.PRESENT.2PL	affix	{verb,present,2pl,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "2PL"}, "allomorphs": [{"if": "#V", "ipa": "ʧ", "position": "prefix"}, {"ipa": "ʧe", "else": true, "position": "prefix"}], "source_section": "Verbs"}	f385d300c7a7adba075eebe0c21068407313e0a3
+16	1	VERB.PAST.2PL	affix	{verb,past,2pl,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "2PL"}, "allomorphs": [{"if": "#V", "ipa": "itk", "position": "prefix"}, {"ipa": "itki", "else": true, "position": "prefix"}], "source_section": "Verbs"}	8b2232125a82b4a6d9e6dec3db24c7af25d3adc0
+17	1	VERB.PRESENT.3PL	affix	{verb,present,3pl,agreement}	{"pos": "verb", "features": {"tense": "present", "person_number": "3PL"}, "allomorphs": [{"if": "#V", "ipa": "n", "position": "prefix"}, {"ipa": "na", "else": true, "position": "prefix"}], "source_section": "Verbs"}	0270886deaf871b3f1b14ad05128a99bb6127827
+18	1	VERB.PAST.3PL	affix	{verb,past,3pl,agreement}	{"pos": "verb", "features": {"tense": "past", "person_number": "3PL"}, "allomorphs": [{"if": "#V", "ipa": "w", "position": "prefix"}, {"ipa": "wu", "else": true, "position": "prefix"}], "source_section": "Verbs"}	666087e402e84e945f39c5b0f3258befa938e0b5
+19	1	VERB.FUTURE	particle	{verb,future}	{"pos": "verb", "features": {"category": "future"}, "allomorphs": [{"ipa": "ᵐba", "position": "before_verb"}], "source_section": "Verbs"}	8f7f762aa58ece834adda200b1239684c31b4cc0
+20	1	VERB.PROGRESSIVE	particle	{verb,progressive}	{"pos": "verb", "features": {"category": "progressive"}, "allomorphs": [{"ipa": "ᵐbils", "position": "before_verb"}], "source_section": "Verbs"}	0aad2b5da0528655643c22acd9acd9c51992a69a
+21	1	VERB.PERFECT	affix	{verb,perfect}	{"pos": "verb", "features": {"category": "perfect"}, "allomorphs": [{"ipa": "ju", "position": "prefix"}], "source_section": "Verbs"}	ed0cd623d2ad71fe4b853a1feb3fb4638060b6f8
+44	1	COLLISION.hi	collision	{collision}	{"ipa": "hi", "lexemes": ["hi 'feel (perceive; sense)'", "hi 'feel (sense by touch)'"], "affix_rules": ["ADJ.COMPARATIVE"]}	a7c9f0c5b411e6ab6b63e058facf59fbb847d992
+22	1	VERB.PASSIVE	affix	{verb,passive}	{"pos": "verb", "features": {"category": "passive"}, "allomorphs": [{"if": "#V", "ipa": "j", "position": "prefix"}, {"ipa": "ji", "else": true, "position": "prefix"}], "source_section": "Verbs"}	0bfb8dfaa88eaffde089ea858b13181b348ca6a4
+23	1	VERB.IMPERATIVE	affix	{verb,imperative}	{"pos": "verb", "features": {"category": "imperative"}, "allomorphs": [{"ipa": "e", "position": "prefix"}], "source_section": "Verbs"}	781146d8de7454dfe17d59fd094caf39fdc9ec54
+24	1	VERB.QUESTION	affix	{verb,question}	{"pos": "verb", "features": {"category": "question"}, "allomorphs": [{"ipa": "ⁿda", "position": "prefix"}], "source_section": "Verbs"}	aa130bfeb36b5604df8aacdc679f92f25a7fa06c
+25	1	DER.ADVERB	affix	{derivation,adverb}	{"features": {"derivation": "ADVERB"}, "allomorphs": [{"if": "V#", "ipa": "sk", "position": "suffix"}, {"ipa": "isk", "else": true, "position": "suffix"}]}	75139524fc78ea3af4782fe4d18ac97ac4874c7e
+26	1	DER.QUALITY.OF.BEING	affix	{derivation,quality.of.being}	{"features": {"derivation": "QUALITY.OF.BEING"}, "allomorphs": [{"ipa": "hu", "position": "prefix"}]}	ec4305a6897b400de579afcb9ed6344a74f5c8ac
+27	1	DER.TO.MAKE	affix	{derivation,to.make}	{"features": {"derivation": "TO.MAKE"}, "allomorphs": [{"ipa": "esk", "position": "suffix"}]}	ea70db750413fd18a8f64f5b07baf32ed3067e7a
+28	1	DER.HAVING.QUALITY.OF	affix	{derivation,having.quality.of}	{"features": {"derivation": "HAVING.QUALITY.OF"}, "allomorphs": [{"ipa": "i", "position": "prefix"}]}	ed3f8cafc55c3471300e602942a20fcb1238f64a
+29	1	DER.RELATING.TO	affix	{derivation,relating.to}	{"features": {"derivation": "RELATING.TO"}, "allomorphs": [{"ipa": "ujt", "position": "suffix"}]}	af44c113b58b6aadb69b5f372754800a20cfe6c8
+30	1	DER.NOUN.TO.VERB	affix	{derivation,noun.to.verb}	{"features": {"derivation": "NOUN.TO.VERB"}, "allomorphs": [{"ipa": "oʦ", "position": "suffix"}]}	6b631005bf210013977f14c504332a90d0b7ff8b
+31	1	DER.RESULT.OF.DOING	affix	{derivation,result.of.doing}	{"features": {"derivation": "RESULT.OF.DOING"}, "allomorphs": [{"ipa": "ilp", "position": "suffix"}]}	789a7b89155efb93795182917197789bd636f9d7
+32	1	DER.TENDING.TO	affix	{derivation,tending.to}	{"features": {"derivation": "TENDING.TO"}, "allomorphs": [{"ipa": "i", "position": "suffix"}]}	9609113df242ec28edde032aafc602018a6e2078
+33	1	DER.ACT.OF	affix	{derivation,act.of}	{"features": {"derivation": "ACT.OF"}, "allomorphs": [{"if": "#V", "ipa": "j", "position": "prefix"}, {"ipa": "ju", "else": true, "position": "prefix"}]}	77d66035df5ac7acfbbd176c5afef10e7166c6a7
+34	1	DER.PRODUCT.OF	affix	{derivation,product.of}	{"features": {"derivation": "PRODUCT.OF"}, "allomorphs": [{"if": "V#", "ipa": "k", "position": "suffix"}, {"ipa": "ik", "else": true, "position": "suffix"}]}	ec749a981845eb6f3c2178af597d586da0f170a0
+35	1	DER.DOER	affix	{derivation,doer}	{"features": {"derivation": "DOER"}, "allomorphs": [{"if": "V#", "ipa": "lʧ", "position": "suffix"}, {"ipa": "ulʧ", "else": true, "position": "suffix"}]}	68c187e5f353a4f1a549776cedbf9cc5e26d4b36
+36	1	DER.PLACE.OF	affix	{derivation,place.of}	{"features": {"derivation": "PLACE.OF"}, "allomorphs": [{"if": "V#", "ipa": "k", "position": "suffix"}, {"ipa": "uk", "else": true, "position": "suffix"}]}	d35532158fcf5f9810cbc90b6b35125bb969be07
+37	1	DER.DIM	affix	{derivation,dim}	{"features": {"derivation": "DIM"}, "allomorphs": [{"ipa": "no", "position": "prefix"}]}	369913c040bc2871f058bdd6456cb248fecd5ac9
+38	1	DER.AUG	affix	{derivation,aug}	{"features": {"derivation": "AUG"}, "allomorphs": [{"if": "V#", "ipa": "dja", "position": "suffix"}, {"ipa": "edja", "else": true, "position": "suffix"}]}	0224854e0aeb8823e26bb6e5051c71a26ce6e24c
+39	1	ORTHOGRAPHY	orthography	{orthography}	{"conditions": {"#V": "stem begins with a vowel", "V#": "stem ends with a vowel"}, "ipa_to_spelling": [["j", "y"], ["ⁿd", "nd"], ["ᵑg", "ng"], ["ᵐb", "mb"], ["ʧ", "ch"], ["ʦ", "ts"], ["x", "kh"]]}	cfd7afd235b26c10d167105b06120fd51fd4fd8e
+40	1	TYPOLOGY	typology	{typology}	{"notes": {"Verbs": ["Yopowi uses a standalone particle word for future tense:", "Progressive aspect", "The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.", "Yopowi uses a standalone particle word for progressive:", "Perfect aspect", "The perfect aspect in English is exemplified in ‘I have learned the lesson’,", "which expresses an event that took place before the time spoken", "but which has an effect on or is in some way still relevant to the present.", "Yopowi uses an affix for the perfect aspect:", "Passive voice", "The passive voice refers allows speakers to omit who is doing the verb.", "For example, the sentence ‘The lesson was learned’ does not say who learned the lesson,", "which contrasts with active voice: ‘He learned the lesson’.", "Yopowi uses an affix for the passive voice:", "Imperative mood", "The imperative mood is used for commands or requests.", "English has no affix for commands and requests, we simply say the verb, e.g. \\"learn!\\"", "Yopowi uses an affix for the imperative mood:", "Questions", "Yopowi uses an affix on the verb to form questions:"], "Articles": ["Yopowi has no definite article ‘the’, or indefinite article ‘a’."], "Possession": ["Yopowi marks the the possessor of the noun with an affix.", "E.g. dogʼs bone."]}, "articles": "none", "adjective": "after_noun", "adposition": "postposition", "word_order": "S-V-IO-O", "number_base": 10}	93d743c2a5ebac261e8f75ecabcc547b8fa52472
+41	1	COLLISION.e	collision	{collision}	{"ipa": "e", "lexemes": ["e 'something'"], "affix_rules": ["VERB.IMPERATIVE"]}	fe0bb5358d3266f1335f20adbf3a2f779e7af935
+42	1	COLLISION.esk	collision	{collision}	{"ipa": "esk", "lexemes": ["esk 'brown'", "esk 'orange'", "esk 'yellow'"], "affix_rules": ["DER.TO.MAKE"]}	ac408c48ac14d6e92e58106e9778e220ab71c06b
+43	1	COLLISION.ge	collision	{collision}	{"ipa": "ge", "lexemes": ["ge 'either'", "ge 'or'"], "affix_rules": ["VERB.PRESENT.3SG"]}	377bd55787e00b6b8a47098143950361e27bcf9e
+45	1	COLLISION.hu	collision	{collision}	{"ipa": "hu", "lexemes": ["hu 'test'", "hu 'try (test out)'"], "affix_rules": ["DER.QUALITY.OF.BEING"]}	8a5ee5dbd83cd951735f148b6b74492dec321908
+46	1	COLLISION.i	collision	{collision}	{"ipa": "i", "lexemes": ["i 'them'", "i 'which'"], "affix_rules": ["DER.HAVING.QUALITY.OF", "DER.TENDING.TO", "VERB.PRESENT.1PL"]}	32530f78f362c669e3f93fef8aeff5a8e181b7ac
+47	1	COLLISION.ik	collision	{collision}	{"ipa": "ik", "lexemes": ["ik 'brace'", "ik 'build'", "ik 'construct'", "ik 'establish'", "ik 'evoke'", "ik 'induce'", "ik 'make'", "ik 'prepare'", "ik 'rehearse'", "ik 'train'"], "affix_rules": ["DER.PRODUCT.OF"]}	583ccd5648e2de485c6aff1bb70b94571304b3fd
+48	1	COLLISION.ilp	collision	{collision}	{"ipa": "ilp", "lexemes": ["ilp 'exist'"], "affix_rules": ["DER.RESULT.OF.DOING"]}	cd99f5790b1c142b3b0a5fcca884005d9cb75a37
+49	1	COLLISION.isk	collision	{collision}	{"ipa": "isk", "lexemes": ["isk 'below'", "isk 'under'"], "affix_rules": ["DER.ADVERB"]}	997a4843beef9853e740658a7153e68a9018b820
+50	1	COLLISION.ji	collision	{collision}	{"ipa": "ji", "lexemes": ["yi 'us'", "yi 'who'", "yi 'whom'"], "affix_rules": ["VERB.PASSIVE"]}	23b96da8d0206168197f32d1c94d7dac5263941b
+51	1	COLLISION.ju	collision	{collision}	{"ipa": "ju", "lexemes": ["yu 'ask (invite)'"], "affix_rules": ["DER.ACT.OF", "VERB.PERFECT"]}	e2c23df4d5c768df38626890dbb76da25adf0cb0
+52	1	COLLISION.na	collision	{collision}	{"ipa": "na", "lexemes": ["na 'many'"], "affix_rules": ["VERB.PRESENT.3PL"]}	522ab364bbb5858c7dc25f2633b03725259d4942
+53	1	COLLISION.ni	collision	{collision}	{"ipa": "ni", "lexemes": ["ni 'put (place)'", "ni 'put on'", "ni 'we'"], "affix_rules": ["ADJ.SUPERLATIVE"]}	cd67225fe45d919c8af1c591d0f9c914c8619afb
+54	1	COLLISION.no	collision	{collision}	{"ipa": "no", "lexemes": ["no 'social'", "no 'their'"], "affix_rules": ["DER.DIM"]}	84625ebaec111e59b3b6ff9eb2dfe3d93691095f
+55	1	COLLISION.otn	collision	{collision}	{"ipa": "otn", "lexemes": ["otn 'screw'"], "affix_rules": ["NOUN.PLURAL"]}	a9e87f6ec84dbeba42e972017ba2e0e5f92f0f56
+56	1	COLLISION.oʦ	collision	{collision}	{"ipa": "oʦ", "lexemes": ["ots 'persist'", "ots 'remain'", "ots 'stay'"], "affix_rules": ["DER.NOUN.TO.VERB"]}	f2295cf684b9c9e2a02fc929b2e4f7b1916d0fe7
+57	1	COLLISION.uk	collision	{collision}	{"ipa": "uk", "lexemes": ["uk 'inside'"], "affix_rules": ["DER.PLACE.OF"]}	25facf92a0eafd1d6a906974b29de4d8a01415e1
+58	1	COLLISION.ulʧ	collision	{collision}	{"ipa": "ulʧ", "lexemes": ["ulch 'crime'", "ulch 'felony'"], "affix_rules": ["DER.DOER"]}	77e12aea5a84920b20f2edbebb3fa169a3ff3e8e
+59	1	COLLISION.we	collision	{collision}	{"ipa": "we", "lexemes": ["we 'most'"], "affix_rules": ["NOUN.POSSESSIVE"]}	0d35b60e3f5a8e94ed221d72fb2ed673cf3821d6
+60	1	COLLISION.wu	collision	{collision}	{"ipa": "wu", "lexemes": ["wu 'he'", "wu 'hundred'", "wu 'it (m.)'"], "affix_rules": ["VERB.PAST.3PL"]}	12ac82f2176663646b4afcd29b8fc0080d523dbd
+61	1	COLLISION.ʦe	collision	{collision}	{"ipa": "ʦe", "lexemes": ["tse 'against'"], "affix_rules": ["VERB.PRESENT.2SG"]}	72e81ccf3e9065c499f732bab977005d4d513a93
+62	1	COLLISION.ʦu	collision	{collision}	{"ipa": "ʦu", "lexemes": ["tsu 'demonstrate'", "tsu 'show'"], "affix_rules": ["VERB.PAST.2SG"]}	43cd281803d293d22a906f12c4ae5a82991a0164
+63	1	COLLISION.ʧa	collision	{collision}	{"ipa": "ʧa", "lexemes": ["cha 'nine'"], "affix_rules": ["VERB.PRESENT.1SG"]}	f9cbec09dfa636791688bd486054616039c4af75
+64	1	COLLISION.ʧe	collision	{collision}	{"ipa": "ʧe", "lexemes": ["che 'academy'", "che 'school'"], "affix_rules": ["VERB.PRESENT.2PL"]}	db113dd6b0b1bad43c28512494ef5033cacc32dd
+65	1	COLLISION.ᵐba	collision	{collision}	{"ipa": "ᵐba", "lexemes": ["mba 'shall'", "mba 'should'"], "affix_rules": ["VERB.FUTURE"]}	08655b84087c235d30d8d4dd550ab62f57a7da40
+66	1	COLLISION.ᵑge	collision	{collision}	{"ipa": "ᵑge", "lexemes": ["nge 'ill'", "nge 'sick'", "nge 'unwell'"], "affix_rules": ["VERB.PAST.1PL"]}	be9077f59f80321253a00aed4811e95d792fde78
+67	1	COLLISION.ⁿda	collision	{collision}	{"ipa": "ⁿda", "lexemes": ["nda 'call (request the attendance of)'"], "affix_rules": ["VERB.QUESTION"]}	7a8c7305c485ab2409111e15e29b4cb3409b64ed
+68	1	COLLISION.ⁿdi	collision	{collision}	{"ipa": "ⁿdi", "lexemes": ["ndi 'his'", "ndi 'item'", "ndi 'matter (substance; material)'", "ndi 'object'", "ndi 'stuff'", "ndi 'thing'"], "affix_rules": ["VERB.PAST.1SG"]}	9975bc73e36c46bf45684515e725047a6b390a8e
 \.
 
 
@@ -418,7 +1493,7 @@ COPY public.grammar_rule (rule_id, lang_id, rule_key, kind, concept_tags, doc, s
 --
 
 COPY public.lang (lang_id, code, name, source_meta, created_at) FROM stdin;
-1	yopowi	Yopowi	{}	2026-10-21 19:15:40.909976+00
+1	yopowi	Yopowi	{"files": ["data/conlang/YopowiDictionary.csv", "data/conlang/Yopowi.vulgar", "data/conlang/YopowiSupplement.csv"], "file_sha1": {"data/conlang/Yopowi.vulgar": "0847f3632a1ffab9cfb84ebc8f7265651c3735a1", "data/conlang/YopowiDictionary.csv": "79fad57ecf66b1a313a22fec7fd765f4cdf048c4", "data/conlang/YopowiSupplement.csv": "f9a87dc792061217af3619e170a471035f9515f1"}, "ingested_at": "2026-10-28T20:15:44.053749+00:00", "vulgar_version": "14.4.3"}	2026-10-28 20:15:44.053749+00
 \.
 
 
@@ -427,6 +1502,10 @@ COPY public.lang (lang_id, code, name, source_meta, created_at) FROM stdin;
 --
 
 COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, sense_count, is_derived, source, source_row_hash) FROM stdin;
+1550	1	lus	lus	pron	you	1	f	vulgar	d5ee4578dc46a6b9aa991f547c7c5c9d1c0ef399
+2153	1	nuk	nuk	n	fur	1	f	vulgar	0450ecd46d13ae3630bd56763da942bfa4fabf7f
+2485	1	ubn	ubn	n	stand	1	f	vulgar	ef8a7cf536a304da7dcad6db7b0d3372a303ed26
+2949	1	yuchta	ˈjuʧta	v	skate	1	f	vulgar	4ee5b91c54e2c7e99b572b07ae616aaa7df1c471
 1	1	ab	ab	v	affect; influence; persuade	3	f	vulgar	85112cdcb0288de94a77fa8ed133202b561ea863
 2	1	abbig	ˈabbig	n	button (pushbutton); knob	2	f	vulgar	4be0ead4fc18ff17ad6ea6368a0c5bed79951760
 3	1	abn	abn	det	much	1	f	vulgar	060591923ad8346cd80d9211939369f915da8ea5
@@ -473,9 +1552,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 44	1	apa	ˈapa	n	clothes; clothing	2	f	vulgar	ab3c1f5660ae08a5979b79502a06ef0282260eef
 45	1	atchotsle	atˈʧoʦle	n	angle	1	f	vulgar	064302f6cdd5cc99774ae8170f3c8b73639d9fd6
 46	1	ati	ˈati	n	politics	1	f	vulgar	ddc91bb696b9072c4427baec48c31b8e4b40961e
-47	1	atilch	ˈatilʧ	n	politician	1	f	vulgar	eca7b7999c4d08d2426014c9fea78515922b9c98
+47	1	atilch	ˈatilʧ	n	politician	1	t	vulgar	eca7b7999c4d08d2426014c9fea78515922b9c98
 48	1	atimb	ˈatiᵐb	n	linguistics	1	f	vulgar	06783ab6d701f9ffdfc676b4964e2b2c31e56ae4
-49	1	atiuyt	aˈtiujt	adj	political	1	f	vulgar	3cf212f45c04aff324efb8ee26d01e06e442a290
+49	1	atiuyt	aˈtiujt	adj	political	1	t	vulgar	3cf212f45c04aff324efb8ee26d01e06e442a290
 50	1	atn	atn	adj	distinct; apparent; unique	3	f	vulgar	3d8f56fdb73986f8705b422083ddb97f964edcf1
 51	1	atna	ˈatna	n	rock; stone; jewel; gem; metal	5	f	vulgar	caf8e8dc45557deda5920e1b9aaff6d465c7a2c3
 52	1	ats	aʦ	v	detect	1	f	vulgar	24f5ed8a356bbf2f5faf5f18fb415d8b5029b95c
@@ -509,9 +1588,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 80	1	chalp	ʧalp	n	habit; ritual	2	f	vulgar	0bba27a4e160d05612e93f0cea5d43bccc75de5d
 81	1	chaltsi	ˈʧalʦi	n	axis; axle	2	f	vulgar	36c79daf65cc901a4536e57810474661268342f4
 82	1	chando	ˈʧaⁿdo	n	crack	1	f	vulgar	7bbfb8fee54d644446aa712703bd8db28ca138b8
-83	1	chando	ˈʧaⁿdo	v	crack	1	f	vulgar	92d469657fda51ed8ab026acf9b189087ca64a3a
+83	1	chando	ˈʧaⁿdo	v	crack	1	t	vulgar	92d469657fda51ed8ab026acf9b189087ca64a3a
 84	1	chang	ʧaᵑg	n	economy	1	f	vulgar	23b50b0f41c0ef4707d084953449cbe672fc5370
-85	1	changuyt	ˈʧaᵑgujt	adj	economic	1	f	vulgar	a40601faadff847b9d3aa08defc5939e2376d700
+85	1	changuyt	ˈʧaᵑgujt	adj	economic	1	t	vulgar	a40601faadff847b9d3aa08defc5939e2376d700
 86	1	chans	ʧans	v	identify; point out; establish; diagnose	4	f	vulgar	6f2c8766d39bbd9fc0daadfa85f1ed856d7c81f5
 87	1	chanw	ʧanw	n	salt	1	f	vulgar	9de60ff10964b8750bd12c5b36fed6381cd9c4e8
 88	1	chast	ʧast	n	rake	1	f	vulgar	7afdfe1af817a72cae8e821ac2e4620540c94487
@@ -536,33 +1615,33 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 107	1	chei	ˈʧei	n	horn; penis (slang)	2	f	vulgar	93dd20a581ceadf7973835de2621244523c891a7
 108	1	chekh	ʧex	v	yank; jerk; tug	3	f	vulgar	8d7ec3e49713ef404fcfe4b575f185bce0ac7f36
 109	1	chekha	ˈʧexa	n	conquest	1	f	vulgar	7391eacb55ae651b73dcd7cfe2504dcd02c4db1d
-110	1	chekhaots	ʧeˈxaoʦ	v	conquer	1	f	vulgar	9c9fc5f1ab6a9d111d9ff8ecbe68c31d7bfee244
+110	1	chekhaots	ʧeˈxaoʦ	v	conquer	1	t	vulgar	9c9fc5f1ab6a9d111d9ff8ecbe68c31d7bfee244
 111	1	chel	ʧel	n	darling	1	f	vulgar	a3c47e7395479e448682ab500c157a0d791b3f34
 112	1	chelch	ʧelʧ	v	prefer	1	f	vulgar	fd841101715da1a21d045e424072da41fb2134a2
-113	1	chelch	ʧelʧ	n	teacher	1	f	vulgar	f6f82fa6af5852b981c4f9da51415c0b769b25c3
+113	1	chelch	ʧelʧ	n	teacher	1	t	vulgar	f6f82fa6af5852b981c4f9da51415c0b769b25c3
 114	1	chelchayl	ˈʧelʧajl	n	thunder	1	f	vulgar	0478d1b02175be6cb969426e070e8988ced0090f
 115	1	chelkh	ʧelx	v	kidnap	1	f	vulgar	b0ef7bae0e955d5fba4f4aa708f9553ba0701f80
 116	1	chell	ʧell	v	exert	1	f	vulgar	143af3f4287984730585bec26b0aa00edd63a363
 117	1	cheng	ʧeᵑg	n	mouth; lip	2	f	vulgar	8874fdd753ab33abe220ea597a5dccdecc21099c
-118	1	cheng ndikhu	ʧeᵑg ˈⁿdixu	n	lipstick	1	f	vulgar	55bda356c7ca9477114b0e7cd8cd241d9ba75b63
+118	1	cheng ndikhu	ʧeᵑg ˈⁿdixu	n	lipstick	1	t	vulgar	55bda356c7ca9477114b0e7cd8cd241d9ba75b63
 119	1	chengid	ˈʧeᵑgid	v	chat	1	f	vulgar	33ddd456a138f7e7785b39860dd4b01cbbd22b3c
-120	1	chenguyt	ˈʧeᵑgujt	adj	oral	1	f	vulgar	086c88924f67e436df807c48aa83542d9f5c621d
+120	1	chenguyt	ˈʧeᵑgujt	adj	oral	1	t	vulgar	086c88924f67e436df807c48aa83542d9f5c621d
 121	1	cheni	ˈʧeni	v	satisfy; indulge	2	f	vulgar	152c8d698db6a1c4290793fe4123b250047e5c92
 122	1	chepni	ˈʧepni	v	encounter	1	f	vulgar	6fe5fe887f8d76c3589cec893b99d267bf948620
 123	1	chesk	ʧesk	n	staff	1	f	vulgar	f7358ab8e1cc7eca47a34018ad7102ff74c9297e
 124	1	chest	ʧest	n	almond	1	f	vulgar	36c651ec6d4319211447d2b6f0f32f83bb76939d
 125	1	chetn	ʧetn	v	shudder; shiver	2	f	vulgar	eb854f717205fc12bb3534a7362c8ffa378c5dba
-126	1	cheuyt	ˈʧeujt	adj	academic	1	f	vulgar	881f52b7752024d8e04012c8435286854d9d07e6
+126	1	cheuyt	ˈʧeujt	adj	academic	1	t	vulgar	881f52b7752024d8e04012c8435286854d9d07e6
 127	1	chewsi	ˈʧewsi	v	decide; judge	2	f	vulgar	8519827176f925095a742bdcb5d196f9a497a94e
 128	1	cheyk	ʧejk	n	interior	1	f	vulgar	c831b3dcfb8288fb24c308bd81aca7170697fba5
-129	1	cheykuyt	ˈʧejkujt	adj	internal	1	f	vulgar	64946e5813e80b9f7a0835770b126b721fc24d0f
+129	1	cheykuyt	ˈʧejkujt	adj	internal	1	t	vulgar	64946e5813e80b9f7a0835770b126b721fc24d0f
 130	1	cheylu	ˈʧejlu	n	wagon; carriage	2	f	vulgar	dbe47a1edf19cf9ef0aac7db0cb9155016aaccde
 131	1	cheyt	ʧejt	n	skirt	1	f	vulgar	446ca5458b47634bbe32bc695229a1a7bdc5bf37
 132	1	cheytatkhu	ʧejˈtatxu	n	title	1	f	vulgar	67f7302aa97b50ee85875749ff89b7fbf61d174c
 133	1	chi	ʧi	conj	if; when	2	f	vulgar	70fe3abf316db28d74ae8568c0058f9a0489662b
 134	1	chib	ʧib	conj	because	1	f	vulgar	d5c6d380e6a6a3e76a32f4f106427a7be172c701
 135	1	chiba	ˈʧiba	n	flower	1	f	vulgar	3259ff9b5fa6331d30a9e4fd068573eaf930f7a4
-136	1	chibalch	ˈʧibalʧ	n	florist	1	f	vulgar	17e4efa66a249904c3b59b5e2c9ec405df6e6cae
+136	1	chibalch	ˈʧibalʧ	n	florist	1	t	vulgar	17e4efa66a249904c3b59b5e2c9ec405df6e6cae
 137	1	chich	ʧiʧ	n	petal	1	f	vulgar	e724a5d3af97cd5bd795b54568c2205125050838
 138	1	chiche	ˈʧiʧe	n	screen	1	f	vulgar	46f7ee780d2611f3902248c6d3f9009152f9d6de
 139	1	chid	ʧid	n	news	1	f	vulgar	1720f9ca0d4c845c13e01bdb120956248d3681bb
@@ -585,9 +1664,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 156	1	chilkh	ʧilx	n	question	1	f	vulgar	e9b8c792edd908d991dc80847a1192059c2f44e4
 157	1	chill	ʧill	n	cream; milk	2	f	vulgar	f0bf4305880080b118963e9fbed01f6e3537fac8
 158	1	chillakh	ˈʧillax	n	lake; pond; pool	3	f	vulgar	d834816649813ff07f32f3f2b5fbb9b6f3910382
-159	1	chillakh al	ˈʧillax al	n	ocean	1	f	vulgar	958c7ad5dd60af9ffa57846644b2ff0a7785226c
+159	1	chillakh al	ˈʧillax al	n	ocean	1	t	vulgar	958c7ad5dd60af9ffa57846644b2ff0a7785226c
 160	1	chilp	ʧilp	n	nut	1	f	vulgar	f6dc417845b30726b5d232d16b74f54b0e002fc1
-161	1	chilp ndisk	ʧilp ⁿdisk	n	coconut	1	f	vulgar	9d06b9a90ac7a387d980c1916151009ac83bfa8a
+161	1	chilp ndisk	ʧilp ⁿdisk	n	coconut	1	t	vulgar	9d06b9a90ac7a387d980c1916151009ac83bfa8a
 162	1	chils	ʧils	n	pin	1	f	vulgar	4d5d13081efc56e864e3adc8fc5e0e82a51c830a
 163	1	chilt	ʧilt	prep	except; besides	2	f	vulgar	e8baa2ba4dd420e8f1fcd1aeded3f62f4148c695
 164	1	chind	ʧiⁿd	num	three	1	f	vulgar	244a527139e5c6a3d1a24d57c61e9bd175fb1191
@@ -598,7 +1677,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 169	1	chinpipkhol	ʧinˈpipxol	n	factor; variable	2	f	vulgar	a617121e78f5ac343eaf0a1f05d253b952831ed8
 170	1	chins	ʧins	adj	serial	1	f	vulgar	ba2a38a69b84b4c9c884b089c65d132afcdf098f
 171	1	chipech	ˈʧipeʧ	v	detain	1	f	vulgar	979c1c5147914fe3653236de62e58e99084e018e
-172	1	chipechik	ʧiˈpeʧik	n	detention	1	f	vulgar	06c040b12c98360625fb8eaa22157333a11b7a7c
+172	1	chipechik	ʧiˈpeʧik	n	detention	1	t	vulgar	06c040b12c98360625fb8eaa22157333a11b7a7c
 173	1	chipyu	ˈʧipju	n	road; street; trail; artery	4	f	vulgar	7a2b4b68870df353104ffecd452ef55bf5783367
 174	1	chisk	ʧisk	n	guy	1	f	vulgar	7a64bdb2f981f73361431c52a10ebc7b693828a6
 175	1	chist	ʧist	n	bass	1	f	vulgar	145b9a49f6a35b0d9dd08d6e92d6a6bd42aaa07d
@@ -612,7 +1691,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 183	1	choblo	ˈʧoblo	n	nail	1	f	vulgar	604081888d53373472d3f8ce9910e2bc49b2b6a3
 184	1	chobn	ʧobn	adj	intimate	1	f	vulgar	db06932eceb0592e55fbc41c6085b5682cc5ffa6
 185	1	choch	ʧoʧ	n	year	1	f	vulgar	e26b30b400fadba21425683aaab2b7ca589a3a45
-186	1	choch hol	ʧoʧ hol	n	decade	1	f	vulgar	e9b368562e8b39ba99a617aba29da05210e43a62
+186	1	choch hol	ʧoʧ hol	n	decade	1	t	vulgar	e9b368562e8b39ba99a617aba29da05210e43a62
 187	1	chochne	ˈʧoʧne	v	hiss	1	f	vulgar	bc5545abe1f5f27cad66e5624658c813dd9e225d
 188	1	chochto	ˈʧoʧto	n	shark	1	f	vulgar	440a7323c3606bd8309bf2a35e7ae70926bb7dbb
 189	1	chodn	ʧodn	n	oxygen	1	f	vulgar	c6716a2824d5173af7e9f4036292a428c9c04e68
@@ -622,7 +1701,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 193	1	chokhgi	ˈʧoxgi	adj	rough; raw	2	f	vulgar	ec4bd4249b9fd20058c694d97d45927cae8e43f1
 194	1	chokho	ˈʧoxo	det	few	1	f	vulgar	597b4c0aed2a86ade87a105749ce4fcb58e104f3
 195	1	choknilkis	ʧokˈnilkis	n	theory	1	f	vulgar	1f52b6c7623135eceee2765617777fdf05c23685
-196	1	chokuk	ˈʧokuk	n	drugstore	1	f	vulgar	51e3d49527e02a3766fb87a195f84ed819fd66a2
+196	1	chokuk	ˈʧokuk	n	drugstore	1	t	vulgar	51e3d49527e02a3766fb87a195f84ed819fd66a2
 197	1	chol	ʧol	adj	necessary	1	f	vulgar	04d3896e350a0389a11cd76b682ce59d15cedb37
 198	1	cholkh	ʧolx	n	vagina	1	f	vulgar	92212ca6770ca49bc43e0b41beebc28d726731f8
 199	1	cholp	ʧolp	n	wolf	1	f	vulgar	066c72885c706cc90a20d552201c897015e5c07d
@@ -642,7 +1721,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 213	1	chu	ʧu	prep	at	1	f	vulgar	da254a54f1be10d60cf85185899744c45a9d3ea0
 214	1	chub	ʧub	v	confuse; distract; complicate	3	f	vulgar	af228a539f31b4ca461ac7753811d044d93d5e53
 215	1	chubal	ˈʧubal	n	gallery (art)	1	f	vulgar	79b7778b002b75e5a3cceb51610f3a26a013e41e
-216	1	chubilp	ˈʧubilp	adj	complex	1	f	vulgar	ce271c2d5f78f9107c3ac2b55c712d56a1afc02a
+216	1	chubilp	ˈʧubilp	adj	complex	1	t	vulgar	ce271c2d5f78f9107c3ac2b55c712d56a1afc02a
 217	1	chugch	ʧugʧ	v	mean (signify)	1	f	vulgar	245662ece007d294bd0667ba70f72a9da6b7de90
 218	1	chuhing	ˈʧuhiᵑg	n	silence	1	f	vulgar	cf0f9dc6e2710a9a18ff6920daf690ffee2a3fbe
 219	1	chuing	ˈʧuiᵑg	n	mistake; error	2	f	vulgar	80bf9f43f4fb9f94632f2723a301e4511bd034ec
@@ -655,14 +1734,14 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 226	1	chumb	ʧuᵐb	n	size; capacity	2	f	vulgar	5cc8cf41c66ff9f3e55920b2ca813eb7e19f13ab
 227	1	chumbu	ˈʧuᵐbu	n	outline	1	f	vulgar	b1c2e24111486f2e7b250babd1a94b7a4ec4b1d3
 228	1	chunchi	ˈʧunʧi	adj	special	1	f	vulgar	c7741afac01b8cc55c81e8f3042a32bc422c2c66
-229	1	chunchisk	ˈʧunʧisk	adv	especially	1	f	vulgar	c4eb236fea53956f7594af5e915cb85fa74fa2ed
-230	1	chund	ʧuⁿd	adj	hot (attractive)	1	f	vulgar	b579f2d2d1f74288d3acfc5da262aee89182ead0
+229	1	chunchisk	ˈʧunʧisk	adv	especially	1	t	vulgar	c4eb236fea53956f7594af5e915cb85fa74fa2ed
+230	1	chund	ʧuⁿd	adj	hot (attractive)	1	t	vulgar	b579f2d2d1f74288d3acfc5da262aee89182ead0
 231	1	chunda	ˈʧunda	v	impress	1	f	vulgar	5738e3eaf05017674a3540f0b6cc93ae76333dce
 232	1	chupkhu	ˈʧupxu	v	call (refer to by name)	1	f	vulgar	bbd7b6299a10d34f37197357af689f1d988cded0
 233	1	chus	ʧus	n	destination	1	f	vulgar	e25bf90c40571be680e689528680afa777422633
 234	1	chust	ʧust	n	urge	1	f	vulgar	539aede5a1880b68ace7e898441bc08fbc30756d
 235	1	chuswe	ˈʧuswe	v	freeze	1	f	vulgar	8d65d1b9fe9cd091dea5402ea5a549f6f6b606b0
-236	1	chuswek	ˈʧuswek	n	frost	1	f	vulgar	dd7da6075db919bdd09f3e110179c8e260e5e6f1
+236	1	chuswek	ˈʧuswek	n	frost	1	t	vulgar	dd7da6075db919bdd09f3e110179c8e260e5e6f1
 237	1	chutba	ˈʧutba	v	harass; intimidate	2	f	vulgar	453d7fc729f27c835c7cdea5ea0daf87100b474f
 238	1	chutchutn	ˈʧutʧutn	n	perfume	1	f	vulgar	9ec271abbc0f846a14fad89c612779c1b7badf90
 239	1	chuttuld	ˈʧuttuld	n	artillery	1	f	vulgar	db9763daea31c1e0dd1ef9facaa0a7df8e16fbc1
@@ -697,13 +1776,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 268	1	eneto	eˈneto	v	escape; flee; dodge	3	f	vulgar	2705ad13ed805cf9285434fd1a25a1ceeed66db0
 269	1	eng	eᵑg	n	bag; luggage; baggage; equipment	4	f	vulgar	09f9adf23b187b89ceb458cb00eeb3f0cdf1a8c7
 270	1	eng	eᵑg	pron	you all	1	f	vulgar	0c316392f323bd06a43b3e4c0b6ee4863423c90b
-271	1	eng yalb	eᵑg jalb	n	backpack	1	f	vulgar	9400fbb4b89f6d146ae201d34c347226acccc2ee
+271	1	eng yalb	eᵑg jalb	n	backpack	1	t	vulgar	9400fbb4b89f6d146ae201d34c347226acccc2ee
 272	1	engu	ˈeᵑgu	n	letter (of an alphabet)	1	f	vulgar	da10de39a4e4923e9438906a0a09c597b4ac9c05
 273	1	engulkh	ˈeᵑgulx	n	accountant	1	f	vulgar	b3de64124fe7c6a7fb979d05218056074e727f25
 274	1	enkh	enx	n	chapter	1	f	vulgar	84a31ef5629b5240ca59da0e1dcae0b11f76a206
 275	1	enwopkholp	eˈnwopxolp	n	upper class	1	f	vulgar	df08bfd09aad78a419bcbe15947bfba2efeb490f
 276	1	epkeyl	ˈepkejl	v	use; utilize; manipulate; exert	4	f	vulgar	6980f7b837d1aff5d761742ecd731d9c09b5a6c4
-277	1	epkeyl	ˈepkejl	n	use	1	f	vulgar	73dcb6faa5055765be4c2b8be7fe969da6000f2e
+277	1	epkeyl	ˈepkejl	n	use	1	t	vulgar	73dcb6faa5055765be4c2b8be7fe969da6000f2e
 278	1	epkudn	ˈepkudn	v	warn; alert	2	f	vulgar	610aa45aac4d2861b204f42dfbffb5ace5c33deb
 279	1	epye	ˈepje	v	get; obtain; take; acquire	4	f	vulgar	7e32caf74e924cdc9e9d33a09dc065bc989eaeeb
 280	1	es	es	n	beverage	1	f	vulgar	414999c0a7b9f615d55ca3c2bb55ae20ecb3e884
@@ -727,7 +1806,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 298	1	gak	gak	n	guide	1	f	vulgar	32962fc640e125c530421089a94bade8ff7cd6de
 299	1	gakatna	gaˈkatna	n	chemical	1	f	vulgar	7f31d9eba98233bc93ba37caadb01c1c3d5b7d82
 300	1	gakhku	ˈgaxku	v	drink	1	f	vulgar	184159ffacdca9aa36f3c1c03283c6affdf1bbd1
-301	1	gakhku	ˈgaxku	n	drink	1	f	vulgar	4ed7a070154f23f2844321170f110ce6e1fa91d9
+301	1	gakhku	ˈgaxku	n	drink	1	t	vulgar	4ed7a070154f23f2844321170f110ce6e1fa91d9
 302	1	gal	gal	n	ambition	1	f	vulgar	82bf321726827e192d30574a1fccd3b496b7ad71
 303	1	galbi	ˈgalbi	n	stump; root; source	3	f	vulgar	d73b13a5957f881aa005e486e1caae83b1a695d6
 304	1	gald	gald	prep	beyond	1	f	vulgar	b3b55a8ed42bd3c65c4ed5552e29b61359d037cd
@@ -736,13 +1815,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 307	1	galt	galt	v	grow up; sprout	2	f	vulgar	a2de526c0e7588a3544bcd357eb5bf5f7089f277
 308	1	galtso	ˈgalʦo	n	coil	1	f	vulgar	9fa04f6c483a0616b8a484232e3ef2998f8813f4
 309	1	gamb	gaᵐb	v	shine; glare	2	f	vulgar	34f8946e08aa2c231b8088bd5092a1c390968338
-310	1	gambi	ˈgaᵐbi	adj	shiny	1	f	vulgar	b93a4cc53d34845d402ce704f12023b84b1cd1f3
+310	1	gambi	ˈgaᵐbi	adj	shiny	1	t	vulgar	b93a4cc53d34845d402ce704f12023b84b1cd1f3
 311	1	gancho	ˈganʧo	n	shooting star	1	f	vulgar	1f8bcfbda7a47bc853bb7c480716cd1684f25935
 312	1	gane	ˈgane	n	beetle	1	f	vulgar	0d46c70b1b14d7c4f3145610837c6c04901fdcf8
 313	1	gankh	ganx	n	princess	1	f	vulgar	04258dd82492e78be6e0fc2e30b55cf9b9e5babd
 314	1	gans	gans	adj	infinite	1	f	vulgar	c03adc2c7f5e298db1291b915e182ecb559718c8
 315	1	gapkhondu	gapˈxondu	adj	exact; precise; definite	3	f	vulgar	4b567ed0a0c74dce9260d0806a2709efb7597b5c
-316	1	gapkhondusk	gapˈxondusk	adv	exactly	1	f	vulgar	3c8d8a90b7254072952609bc92359455b5582bc4
+316	1	gapkhondusk	gapˈxondusk	adv	exactly	1	t	vulgar	3c8d8a90b7254072952609bc92359455b5582bc4
 317	1	gask	gask	n	chalk	1	f	vulgar	e00c499cfc8dcde3b01278a286023e176d439b10
 318	1	gassimb	ˈgassiᵐb	adj	right (direction)	1	f	vulgar	a370f1cc82a21244dff9c1fefd93352ab4e13ec9
 319	1	gatn	gatn	n	shield	1	f	vulgar	be01f13ce674a5bb54ecc6e06e7a9119850710ee
@@ -757,7 +1836,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 328	1	gek	gek	n	remains; remnant	2	f	vulgar	619b5393a3924cceaa7b982f1b7b71d63583d6c9
 329	1	gekni	ˈgekni	v	export	1	f	vulgar	1868dfee5eb59ee5d864f47b5b75e34f99bad331
 330	1	gelkh	gelx	v	change; vary	2	f	vulgar	3d69cc8209f843c6191967bff61bcd83463dc30a
-331	1	gelkh	gelx	n	change	1	f	vulgar	b52f9eef5a100a08a7e3eaf174c533810c6d71fb
+331	1	gelkh	gelx	n	change	1	t	vulgar	b52f9eef5a100a08a7e3eaf174c533810c6d71fb
 332	1	gelko	ˈgelko	n	chart; graph; diagram	3	f	vulgar	cb0e67d0333ce387f5a801edcaae30a517ca3161
 333	1	gellel	ˈgellel	n	plateau	1	f	vulgar	deac2770ff585b7fecfd01dee67f7f7c4b998b10
 334	1	genbe	ˈgenbe	n	intestine	1	f	vulgar	3c8f8f5a99258b47689af28898906e2c860f766c
@@ -768,8 +1847,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 339	1	gewch	gewʧ	n	stool (seat)	1	f	vulgar	d99dcf964d46d53b2d55e19f5d0f7543d315dca0
 340	1	gewsi	ˈgewsi	v	raise; erect	2	f	vulgar	f3c6bea64c78db4acd14b1506f2c0a024b5523f3
 341	1	gewts	gewʦ	n	critique	1	f	vulgar	546ea8d3a44a126308f9dd7ae9991cf9b5e9e13f
-342	1	gewtsots	ˈgewʦoʦ	v	criticize	1	f	vulgar	0e685bcb89629082e92d10661adf5ae431176e08
-343	1	gewtsotsi	gewˈʦoʦi	adj	critical	1	f	vulgar	ac3e60a279214f15655ffd9ff1637a3b206c8813
+342	1	gewtsots	ˈgewʦoʦ	v	criticize	1	t	vulgar	0e685bcb89629082e92d10661adf5ae431176e08
+343	1	gewtsotsi	gewˈʦoʦi	adj	critical	1	t	vulgar	ac3e60a279214f15655ffd9ff1637a3b206c8813
 344	1	geyk	gejk	adj	triple	1	f	vulgar	31477fcf486f70ecc7d18a96b69e4b89e623d0d3
 345	1	geyoltsa	geˈjolʦa	v	charge	1	f	vulgar	ac5596a837e11fd3d2a837021a32ea914bc27168
 346	1	geyto	ˈgejto	n	wife	1	f	vulgar	3c7637986211cfc8b1e0d6d50833a5ed22b71f13
@@ -800,7 +1879,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 371	1	gitest	ˈgitest	v	ignite	1	f	vulgar	aba9c827ab9f121a9277a1f880c54a7856f6cf73
 372	1	gitkha	ˈgitxa	n	priest	1	f	vulgar	27a6e1bc29c286e9168ba7d5fd6fa68cbdaa3e07
 373	1	gitkhach	ˈgitxaʧ	n	farm	1	f	vulgar	2c0dcf42bc3ab5565c486f04386eb9d03888bf80
-374	1	gitkhachulch	gitˈxaʧulʧ	n	farmer	1	f	vulgar	9a4664ab7d79eb4fd27f51e5ed07add7022eb769
+374	1	gitkhachulch	gitˈxaʧulʧ	n	farmer	1	t	vulgar	9a4664ab7d79eb4fd27f51e5ed07add7022eb769
 375	1	giwch	giwʧ	n	foam	1	f	vulgar	0db8c2de29dbfeb1110baa15802123ccf10ca208
 376	1	giws	giws	n	justice	1	f	vulgar	5b7bea53c32d534a66e51dada8186e7a9a87a3f9
 377	1	giwts	giwʦ	n	spectrum	1	f	vulgar	bf70de827d62faa81e74e642bdae953e256c341b
@@ -826,7 +1905,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 397	1	gols	gols	n	bunch; array	2	f	vulgar	b7fd1fd89a985a32520051836eef562ceafe9f36
 398	1	golt	golt	adj	hard; difficult; firm	3	f	vulgar	4ca8964a50ffe0f891a2618c8905b05e78b3d6f5
 399	1	gomb	goᵐb	v	drain	1	f	vulgar	37848d8f9386b0f8a1f492797eae50fe44f6ec3d
-400	1	gombik	ˈgoᵐbik	n	sewer	1	f	vulgar	1faabe19065f2fec5b613bd340b284fba6aeae32
+400	1	gombik	ˈgoᵐbik	n	sewer	1	t	vulgar	1faabe19065f2fec5b613bd340b284fba6aeae32
 401	1	gong	goᵑg	n	alphabet	1	f	vulgar	49bc1683bf030d7bf17a688851c1a99c4bd86415
 402	1	gonkh	gonx	adj	noble	1	f	vulgar	f41118427cdf65795958920dfb2df8639c1f1471
 403	1	gonno	ˈgonno	v	reveal	1	f	vulgar	6a10045b31f7df6395c1501f925329c21df7ae8f
@@ -843,7 +1922,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 414	1	guchi	ˈguʧi	n	spasm; seizure	2	f	vulgar	5801d34b8d6cff26db1e8edcea24c487ad06661f
 415	1	guchu	ˈguʧu	n	patent	1	f	vulgar	8af5e8211e15929dcc6d554dde155295ff8c7f03
 416	1	gudn	gudn	adj	clean; clear	2	f	vulgar	5f2ce177ff585689d1bbacf88ab9ee678d85db6a
-417	1	gudn	gudn	v	clean	1	f	vulgar	29ea3728c131fa8e41315c8f53520db2efe02afd
+417	1	gudn	gudn	v	clean	1	t	vulgar	29ea3728c131fa8e41315c8f53520db2efe02afd
 418	1	gug	gug	n	parent	1	f	vulgar	bf2a4aad7ab9c1a7d0f1529d61bf0f6a6c9ad4db
 419	1	gugo	ˈgugo	n	dot	1	f	vulgar	76d7c8f8ed527d6e72875d0a8f4afc743b9a34b8
 420	1	guk	guk	v	spill	1	f	vulgar	de5c270424d083e80a42720a5cd1a67cb6f95dde
@@ -862,7 +1941,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 433	1	ha	ha	det	all	1	f	vulgar	d4a0f55f27eba221986530371499830b499ccc4b
 434	1	hab	hab	interj	hello	1	f	vulgar	c433d8369ccb57fa86741ac67246e7a6a8ac6ea1
 435	1	habe	ˈhabe	v	deal	1	f	vulgar	b8847f9db4ed003a499c7855799bc5d8ac5f6547
-436	1	habelch	ˈhabelʧ	n	dealer	1	f	vulgar	721271decb5d5ef49206d96f6964ac29883a8dd0
+436	1	habelch	ˈhabelʧ	n	dealer	1	t	vulgar	721271decb5d5ef49206d96f6964ac29883a8dd0
 437	1	hach	haʧ	v	find; discover; detect; encounter; uncover	5	f	vulgar	698c6cf912054d5de1c370e47e29facd04bc6614
 438	1	had	had	n	lawn	1	f	vulgar	03368e2be5f37368fa313580f0c5005649ae4ddb
 439	1	hadyotn	ˈhadjotn	adj	rigorous	1	f	vulgar	6730aa00462e8fdcaeeb9e8b338871737c0613e0
@@ -877,7 +1956,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 448	1	haksad	ˈhaksad	v	sip	1	f	vulgar	861c9e8a1cab529d40ef0daf13cee9867522302c
 449	1	hakso	ˈhakso	n	fluke; accident	2	f	vulgar	3842a9f47910ae2b93b8fb14b72c6b42c17b1561
 450	1	hal	hal	n	plan; strategy (plan)	2	f	vulgar	da47cf19de3445ea38487f1f15b5c22948afdd3e
-451	1	hal	hal	v	plan	1	f	vulgar	bd0410987c7b0ab5d4657a05c15462a74457f7d8
+451	1	hal	hal	v	plan	1	t	vulgar	bd0410987c7b0ab5d4657a05c15462a74457f7d8
 452	1	halch	halʧ	adj	elegant	1	f	vulgar	12e32ef91b6b04cf700a09b65c3515df10259925
 453	1	halkh	halx	n	hunger	1	f	vulgar	cf140f7d1c12ebe6bdf9d0c8570025539d579508
 454	1	hall	hall	n	coal; charcoal; fuel	3	f	vulgar	4c518bb7db795c68dff564da713e0a40947a7612
@@ -886,7 +1965,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 457	1	halp	halp	n	bruise	1	f	vulgar	47d3ecdc7be61019e6b8e17df2df6afd5f9ab5e9
 458	1	hals	hals	n	way; style; route; direction (way)	4	f	vulgar	845552e311d77cbbf2f853a331d6d014b10c9049
 459	1	hanba	ˈhanba	v	blame; accuse	2	f	vulgar	315a3daf931ce362e62b74b32eff6c4e5749099b
-460	1	hanbailp	hanˈbailp	adj	guilty	1	f	vulgar	8a388d2f4bca1d49b458f11e3d93b34368b6379b
+460	1	hanbailp	hanˈbailp	adj	guilty	1	t	vulgar	8a388d2f4bca1d49b458f11e3d93b34368b6379b
 461	1	hand	haⁿd	n	god; idol	2	f	vulgar	7518c6f958eb7dfc3f50dfc2ac3478d99685f9ef
 462	1	hane	ˈhane	n	sanctuary; haven	2	f	vulgar	aeb3271e34365f3d08ab8302749c66036a666f50
 463	1	hang	haᵑg	n	limb	1	f	vulgar	a0863095ce7a31d90f47a4fcc611128be6c7e734
@@ -904,7 +1983,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 475	1	hats	haʦ	n	cart	1	f	vulgar	89ecb4402094fd2521d6d115efab6d3d5173e129
 476	1	hatu	ˈhatu	v	crawl	1	f	vulgar	abee91ee8140c5c18138e9236ba6cd7216706946
 477	1	hatyupki	haˈtjupki	n	game; sport	2	f	vulgar	92b6a73b8220278b562662f6c308705f43149ec0
-478	1	hatyupkilch	haˈtjupkilʧ	n	athlete	1	f	vulgar	1c70dd2d8fd34e4dbd9786b481c093927d611cdb
+478	1	hatyupkilch	haˈtjupkilʧ	n	athlete	1	t	vulgar	1c70dd2d8fd34e4dbd9786b481c093927d611cdb
 479	1	haws	haws	n	stitch	1	f	vulgar	bd393ec876be7cb0db603c18957bda139acc96e4
 480	1	hayi	ˈhaji	adj	serious	1	f	vulgar	1f27bdb551cc5b5cb3347786cf4814289642705a
 481	1	hayk	hajk	n	wall	1	f	vulgar	4969af1f891822ab675428cf456afd7c6f6a9a17
@@ -915,7 +1994,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 486	1	hebeksi	heˈbeksi	n	ice	1	f	vulgar	2caabe9e95726855424def8e322b52d2e2f4349e
 487	1	heblald	ˈheblald	adj	private	1	f	vulgar	bf85aea441a2df5a93456dac5431022b304c88ac
 488	1	hebsa	ˈhebsa	v	stir	1	f	vulgar	2bf3f7d2d27eaf1565f3e4cd134bb5dae6478427
-489	1	hebulch	ˈhebulʧ	n	chef; cook	2	f	vulgar	bd96bd81855bc265aeea1a5ccea87334fcfeb780
+489	1	hebulch	ˈhebulʧ	n	chef; cook	2	t	vulgar	bd96bd81855bc265aeea1a5ccea87334fcfeb780
 490	1	hech	heʧ	n	tense	1	f	vulgar	6115638e4474db9a2a133449608618c75fe205fa
 491	1	hed	hed	v	brag	1	f	vulgar	f184d76cebfb3df8a52fa7b6bb840241a5b6d7fa
 492	1	hedn	hedn	v	look out; watch out	2	f	vulgar	2fd5296e290d5f150e90e7352d70432d43bc5d2f
@@ -958,7 +2037,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 529	1	heyla	ˈhejla	n	hood	1	f	vulgar	19156be7ee97008256d4139b0e7763008ab9fb53
 530	1	hi	hi	v	feel (perceive; sense); feel (sense by touch)	2	f	vulgar	dcf0d3fcc9e70035e20edec89a8a13e3541d5718
 531	1	hib	hib	v	cause; induce	2	f	vulgar	5abafcda81ba78929b4e044388c94648cdac2988
-532	1	hib	hib	n	cause	1	f	vulgar	58ba37ca413906bf3c8042a524cbdf0e5955eb9c
+532	1	hib	hib	n	cause	1	t	vulgar	58ba37ca413906bf3c8042a524cbdf0e5955eb9c
 533	1	hibn	hibn	adj	last (final); last (previous)	2	f	vulgar	56645ad087112471b6f671f1f6bc5d1025021536
 534	1	hich	hiʧ	n	orc	1	f	vulgar	97dae236b692d0311b2d4b182a90b8b36515ae7b
 535	1	hichsu	ˈhiʧsu	v	rally	1	f	vulgar	aca1b4fec491894c7714524ea91befc88d669d0e
@@ -971,7 +2050,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 542	1	hihwuns	ˈhihwuns	n	mafia; mob	2	f	vulgar	a7decd888d536d0bf18db6ad7ad21401e12baf98
 543	1	hik	hik	n	effort	1	f	vulgar	55cccbc23c41e38dec2dba4174bdf8f4e4d4e754
 544	1	hikh	hix	n	snow	1	f	vulgar	f785eb6372ce9aa237b727ed6ab8d36c39280923
-545	1	hikh	hix	v	snow	1	f	vulgar	9d3c39ab5c1bb7ea0307b858ca113a258d9abbac
+545	1	hikh	hix	v	snow	1	t	vulgar	9d3c39ab5c1bb7ea0307b858ca113a258d9abbac
 546	1	hiksa	ˈhiksa	v	faint	1	f	vulgar	69c856e5284525f335ae39c39efeeb0a1922d32e
 547	1	hil	hil	n	flame	1	f	vulgar	7d2178cf1e3a942e0fd58cbe8c9ac15dc54e7bc4
 548	1	hilch	hilʧ	n	baby	1	f	vulgar	fdc4490ea38780e0c86c52f351c9dae977ce5e80
@@ -982,8 +2061,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 553	1	hilts	hilʦ	n	mess; rubble; debris; junk	4	f	vulgar	dbdb66a361c99c522590c686c6fd7453e4261340
 554	1	hiltsi	ˈhilʦi	n	kink (sharp twist)	1	f	vulgar	30f51bfef68301b4f72ac5130d9836407c910109
 555	1	himb	hiᵐb	n	fur	1	f	vulgar	cebd1b28b6be6a68b9dbad0f3b56be191a8b3dad
-556	1	himb lag	hiᵐb lag	n	wool	1	f	vulgar	5f56eadf4fc0516265d2e4fc73352840148ee18b
-557	1	himb yatinyo	hiᵐb jaˈtinjo	n	pubic hair	1	f	vulgar	5548926c2296a738223f7fdb95de5146dcc2b1a5
+556	1	himb lag	hiᵐb lag	n	wool	1	t	vulgar	5f56eadf4fc0516265d2e4fc73352840148ee18b
+557	1	himb yatinyo	hiᵐb jaˈtinjo	n	pubic hair	1	t	vulgar	5548926c2296a738223f7fdb95de5146dcc2b1a5
 558	1	hinchug	ˈhinʧug	n	bachelor	1	f	vulgar	66503469ed76ccc4086bbfa20e32a059b4f1c685
 559	1	hind	hiⁿd	adv	just; hardly	2	f	vulgar	377e2cab8e13e9642f70229bfdb135701a164c56
 560	1	hinde	ˈhinde	n	cannon	1	f	vulgar	8712524e746aba1150f295b89b0a83c34f838639
@@ -992,30 +2071,30 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 563	1	hinilp	ˈhinilp	n	lecture	1	f	vulgar	410c9faa574ab3292002df66500391e361ad6f89
 564	1	hinnob	ˈhinnob	n	virgin	1	f	vulgar	3fd2dabfbf083c80c9f3e08175949cc780150802
 565	1	hins	hins	v	bore	1	f	vulgar	93989d43b360bc1f487f1a465158c24bdf2ab245
-566	1	hinsi	ˈhinsi	adj	boring	1	f	vulgar	30e894f10568e9da5467505eac27ab1c8e5124ce
+566	1	hinsi	ˈhinsi	adj	boring	1	t	vulgar	30e894f10568e9da5467505eac27ab1c8e5124ce
 567	1	hinu	ˈhinu	v	sew	1	f	vulgar	1201ca1a0f1ca5fcc23a56e6c80a1ffb5ec2d5cc
 568	1	hinw	hinw	v	stain	1	f	vulgar	cad7d15394cd0fe9a5c968444b1f8c6a381c7a8a
 569	1	hipkhi	ˈhipxi	n	dump	1	f	vulgar	38b78c0162db7fc5a5d11027980e708e9848827b
 570	1	hipwi	ˈhipwi	n	surface	1	f	vulgar	e8ec7653a3bf741e0e7677cb0e80c03718778a4c
 571	1	his	his	n	ball; bullet; circle; wheel; ring; sphere; disk	7	f	vulgar	bdf56f305f1f2721dfd77ff2029c84ebe60eabb4
-572	1	his mbamb	his ᵐbaᵐb	n	eyeball	1	f	vulgar	e434bcc7f32e485717754ca847498d530c082e29
+572	1	his mbamb	his ᵐbaᵐb	n	eyeball	1	t	vulgar	e434bcc7f32e485717754ca847498d530c082e29
 573	1	hisk	hisk	v	last	1	f	vulgar	bbfb52e5dce5f5097d15533df69d5a0f8fd7af4f
 574	1	hissa	ˈhissa	n	fury	1	f	vulgar	360e01490d28435ddddc145a7577dbd9fa7c5c1c
 575	1	hist	hist	adj	former	1	f	vulgar	9d57a3ecaf59be374a0a54e2dd812f198d301110
 576	1	hiswi	ˈhiswi	v	retrieve; bring back; fetch	3	f	vulgar	3ae3540bc45f136626068f4ced63fed96f724892
 577	1	hitchek	ˈhitʧek	adj	ironic	1	f	vulgar	db23b9caaeab4934b99bf8a9be7d7463c3a707db
 578	1	hitn	hitn	n	grave	1	f	vulgar	905ecab0a12d43a21989ff8e4c2bba1e92b4e8fe
-579	1	hitnuk	ˈhitnuk	n	graveyard	1	f	vulgar	fedb2f39bbb0039dd2263b2336c925be96f0f89a
+579	1	hitnuk	ˈhitnuk	n	graveyard	1	t	vulgar	fedb2f39bbb0039dd2263b2336c925be96f0f89a
 580	1	hits	hiʦ	n	shame; stigma	2	f	vulgar	8a35ae8f971ae622942d3c99a708fcfa19f16c9f
 581	1	hitsi	ˈhiʦi	n	class	1	f	vulgar	9d532412bc5bfaf727a891721764d7c79d394f5a
-582	1	hitsi mbing	ˈhiʦi ᵐbiᵑg	n	lower class	1	f	vulgar	acb8ac6461b8be499408a435f45975c869758838
-583	1	hitsi nal	ˈhiʦi nal	n	middle class	1	f	vulgar	622a051398954d848b99936678b1d88338525568
+582	1	hitsi mbing	ˈhiʦi ᵐbiᵑg	n	lower class	1	t	vulgar	acb8ac6461b8be499408a435f45975c869758838
+583	1	hitsi nal	ˈhiʦi nal	n	middle class	1	t	vulgar	622a051398954d848b99936678b1d88338525568
 584	1	hitsli	ˈhiʦli	adj	volatile	1	f	vulgar	ab531ecb748aad23907b68c93557e4010b72a506
 585	1	hiu	ˈhiu	v	sweep	1	f	vulgar	0b6c5f4f481b986d648db357594ad7af496fe91f
 586	1	hiws	hiws	n	fork	1	f	vulgar	7c9e8105fea305df5e63d15e148daba2f6d19cf7
 587	1	hiwses	ˈhiwses	v	practice	1	f	vulgar	e9fe4860b57f2d3134cf7c96244d86ef4c34c5b9
 588	1	hiwts	hiwʦ	n	pipe; vent	2	f	vulgar	720675b1d93c0dd54e139819dbb910cbb620ffc7
-589	1	hiwts wal	hiwʦ wal	n	throat	1	f	vulgar	7f8b7ae9e4d6406eb044d41461adcd997c012a14
+589	1	hiwts wal	hiwʦ wal	n	throat	1	t	vulgar	7f8b7ae9e4d6406eb044d41461adcd997c012a14
 590	1	ho	ho	pron	they	1	f	vulgar	64d50f8cc636415ebcb81e855f5e6932bacf3d31
 591	1	hoba	ˈhoba	n	bit	1	f	vulgar	4ce0bbbeb33dc343a54768bcb60db747e59c12a4
 592	1	hod	hod	n	force; leverage	2	f	vulgar	7ef6f25529a628cbcd6163accdf08e259b8ea55c
@@ -1052,7 +2131,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 623	1	hos	hos	n	energy (strength; stamina)	1	f	vulgar	f43cd25b1ec9e7fcd144e45d1cace76020b4495f
 624	1	hosk	hosk	n	guilt	1	f	vulgar	326088237d9596977038f45db2840484fa4503eb
 625	1	hosopta	hoˈsopta	v	hope	1	f	vulgar	764ed83f10ea3cdf4d650ed8e19c2f0a7ca76032
-626	1	hosopta	hoˈsopta	n	hope	1	f	vulgar	b60dc90579edaeedd5169be92c91b41843f26217
+626	1	hosopta	hoˈsopta	n	hope	1	t	vulgar	b60dc90579edaeedd5169be92c91b41843f26217
 627	1	hoti	ˈhoti	n	candle	1	f	vulgar	a05acd4f4eb9e9ca7447bad631209154eb26ed4e
 628	1	hotn	hotn	v	mimic; mock	2	f	vulgar	bf439ed6e01f4119558c6e77bb638a48cf4e77a7
 629	1	hots	hoʦ	adj	sorry	1	f	vulgar	9875b2145a950de3859c24aedf637e259d9dd5c1
@@ -1069,39 +2148,39 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 640	1	hu	hu	v	try (test out); test	2	f	vulgar	8e23f1c2d4f256f52b40a35e822cbad32da18918
 641	1	hub	hub	n	coin	1	f	vulgar	be493e6e2beef322fb3cb66bdc2b1426c175bf00
 642	1	hubins	ˈhubins	n	word; name; phrase	3	f	vulgar	1b05d47a493ed250dd5c16588ac0e7d8097a301f
-643	1	hubins	ˈhubins	v	name	1	f	vulgar	da12846ec728e40f41f6a6d4591061af1a16728b
+643	1	hubins	ˈhubins	v	name	1	t	vulgar	da12846ec728e40f41f6a6d4591061af1a16728b
 644	1	hublolch	ˈhublolʧ	adv	often	1	f	vulgar	69ed28c69e775b98643cd3027a5a7452f966eba2
 645	1	hubn	hubn	n	palace	1	f	vulgar	4bd760ac8959f4e67b20935bcfa036e9cb0c9a74
 646	1	huch	huʧ	n	colony	1	f	vulgar	09cab7e603b76da22cc6b73105addc0b759670b2
-647	1	huchols	ˈhuʧols	n	fertility	1	f	vulgar	88fba71ed663f2e4b3028a303eb068927416cc8a
+647	1	huchols	ˈhuʧols	n	fertility	1	t	vulgar	88fba71ed663f2e4b3028a303eb068927416cc8a
 648	1	huchto	ˈhuʧto	n	plague	1	f	vulgar	b70024aa9104e7f0abe756ed8b1a75b8fcdd976c
-649	1	huchul	ˈhuʧul	n	length	1	f	vulgar	16301fbfbd51376c5084478b0a6c0f2a22ae536b
+649	1	huchul	ˈhuʧul	n	length	1	t	vulgar	16301fbfbd51376c5084478b0a6c0f2a22ae536b
 650	1	hud	hud	n	tribunal	1	f	vulgar	e2c585fdc52e8db12a4e005b604e74e7fc1d0b23
-651	1	huelt	ˈhuelt	n	happiness	1	f	vulgar	86a750d8769b24bc01b7ed6843a30dde9dfb1e78
+651	1	huelt	ˈhuelt	n	happiness	1	t	vulgar	86a750d8769b24bc01b7ed6843a30dde9dfb1e78
 652	1	hug	hug	n	vocabulary	1	f	vulgar	202b382a663d0922e46c254da1b273461264db79
 653	1	huginne	huˈginne	v	cover; protect	2	f	vulgar	27969b057ca86f25e4275010809bdc14d1ba451b
 654	1	huha	ˈhuha	n	desert	1	f	vulgar	dd3168068ef69438deaa1381463db4343d8f710b
-655	1	huhel	ˈhuhel	n	height	1	f	vulgar	27027256ed9510dcae50d4d9702a036e4d34896b
-656	1	huheli	huˈheli	n	perfection	1	f	vulgar	feb3e395a55fbde3413e324b4751e13a036ecd4e
-657	1	huheyk	ˈhuhejk	n	violence	1	f	vulgar	8376176a9d2dc690ad59c997d5b73585209f7508
-658	1	huhitchek	huˈhitʧek	n	irony	1	f	vulgar	f07940146e2dfd3850fb4ce374f22b77f454a15d
+655	1	huhel	ˈhuhel	n	height	1	t	vulgar	27027256ed9510dcae50d4d9702a036e4d34896b
+656	1	huheli	huˈheli	n	perfection	1	t	vulgar	feb3e395a55fbde3413e324b4751e13a036ecd4e
+657	1	huheyk	ˈhuhejk	n	violence	1	t	vulgar	8376176a9d2dc690ad59c997d5b73585209f7508
+658	1	huhitchek	huˈhitʧek	n	irony	1	t	vulgar	f07940146e2dfd3850fb4ce374f22b77f454a15d
 659	1	huhiwpu	huˈhiwpu	n	hazard	1	f	vulgar	06b4ef34b6e5ce797e26a0c3d0759cdc5444d1c7
 660	1	huho	ˈhuho	v	ridicule; humiliate; mock	3	f	vulgar	a0c6cf0d2b0efe58a4b5fa11d9b9fcd4cecaab13
-661	1	huhonw	ˈhuhonw	n	width	1	f	vulgar	f8a5606a27d8eb6894f9b1e2d1044af8609e417b
+661	1	huhonw	ˈhuhonw	n	width	1	t	vulgar	f8a5606a27d8eb6894f9b1e2d1044af8609e417b
 662	1	huhuls	ˈhuhuls	n	hallway; corridor	2	f	vulgar	0360d4f46f1af2da00d8cdb002fca2a1f96282f8
 663	1	huhutn	ˈhuhutn	n	hierarchy	1	f	vulgar	5dbf641af0433a9ff3682590879835504ae9e176
 664	1	huk	huk	n	passenger	1	f	vulgar	f3812a34ce2b867b32e463c4ac92a737117dc5a0
-665	1	hukawu	huˈkawu	n	absence	1	f	vulgar	82a58b867ff03e41062625a094ad993fd7d5a2e1
-666	1	hukebn	ˈhukebn	n	success	1	f	vulgar	0eb2895ac8d32cc4e7a494e84d86f8a5fbb3a06d
-667	1	hukelb	ˈhukelb	n	strength	1	f	vulgar	ecc65a88aaa96a044278287fa9ee0cdca0ccb647
+665	1	hukawu	huˈkawu	n	absence	1	t	vulgar	82a58b867ff03e41062625a094ad993fd7d5a2e1
+666	1	hukebn	ˈhukebn	n	success	1	t	vulgar	0eb2895ac8d32cc4e7a494e84d86f8a5fbb3a06d
+667	1	hukelb	ˈhukelb	n	strength	1	t	vulgar	ecc65a88aaa96a044278287fa9ee0cdca0ccb647
 668	1	hukh	hux	v	bribe	1	f	vulgar	99ad622cb687091583aed75645030191ecbfcaa1
-669	1	hukhenwans	huˈxenwans	n	distance	1	f	vulgar	691b4417b46c70428dbdd0f8a0cc3ea312ef793f
+669	1	hukhenwans	huˈxenwans	n	distance	1	t	vulgar	691b4417b46c70428dbdd0f8a0cc3ea312ef793f
 670	1	hukhno	ˈhuxno	n	universe	1	f	vulgar	71fb1ddb018311abacd713f6770ab049881ebfe9
 671	1	hukhsu	ˈhuxsu	n	grade	1	f	vulgar	2273d2794ef9718834a578589ab9a2ac94e92b73
-672	1	hukhu	ˈhuxu	n	foreigner	1	f	vulgar	e9fd5d680d3273bb89b29a8972195f7f58e36678
+672	1	hukhu	ˈhuxu	n	foreigner	1	t	vulgar	e9fd5d680d3273bb89b29a8972195f7f58e36678
 673	1	huki	ˈhuki	v	liberate	1	f	vulgar	0e3e64ea0299dfdb0249fa43f1fef432bf602b44
-674	1	hukoyto	huˈkojto	n	skill	1	f	vulgar	50fae1a578339252dceb0bddb03b45aa2f74f74b
-675	1	hukuts	ˈhukuʦ	n	possibility	1	f	vulgar	ee67302680195892f6c028387c1f465f9fbc7151
+674	1	hukoyto	huˈkojto	n	skill	1	t	vulgar	50fae1a578339252dceb0bddb03b45aa2f74f74b
+675	1	hukuts	ˈhukuʦ	n	possibility	1	t	vulgar	ee67302680195892f6c028387c1f465f9fbc7151
 676	1	hulb	hulb	v	gamble	1	f	vulgar	b4622adb6aa592b44b857e0d5e5152a880923a76
 677	1	hulbi	ˈhulbi	v	embark	1	f	vulgar	5b9c29634e99eab3d6d5442d1e2b3c228380cef3
 678	1	hulke	ˈhulke	n	skeptic	1	f	vulgar	93c048b540d05cbafa44bc6f986bf6cac1cc8d8c
@@ -1111,46 +2190,46 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 682	1	hulp	hulp	adj	sharp; acute	2	f	vulgar	e5c1db20e4176c3bc584433f45e9148bf46e5525
 683	1	hult	hult	n	society	1	f	vulgar	6be7d72bf18553dfbf63a35f3e01d06f4d34ee95
 684	1	hulu	ˈhulu	n	knee	1	f	vulgar	805114b84a59bb5b534ea486c2a9520b02fde916
-685	1	hululb	ˈhululb	n	fat (bodily substance)	1	f	vulgar	9a24de37fb42b95e3f8b76259d3f0d8b5c76be54
-686	1	humbokhki	huˈᵐboxki	n	tension	1	f	vulgar	a537cc35c68a1baea55b8fb0352c8c7d08a2dff2
-687	1	hunatn	ˈhunatn	n	beauty	1	f	vulgar	aac239c583a4b33e34c2e2af1ff0161e9ac3859d
+685	1	hululb	ˈhululb	n	fat (bodily substance)	1	t	vulgar	9a24de37fb42b95e3f8b76259d3f0d8b5c76be54
+686	1	humbokhki	huˈᵐboxki	n	tension	1	t	vulgar	a537cc35c68a1baea55b8fb0352c8c7d08a2dff2
+687	1	hunatn	ˈhunatn	n	beauty	1	t	vulgar	aac239c583a4b33e34c2e2af1ff0161e9ac3859d
 688	1	hunda	ˈhuⁿda	n	nickname	1	f	vulgar	ad749868f9a5a7249653bf6a62cb706f9e39be3d
 689	1	huneb	ˈhuneb	n	corner	1	f	vulgar	5e000ee7ac40826924e62cb15d95912f55d6bb9e
-690	1	hunge	ˈhuᵑge	n	sickness	1	f	vulgar	c66c2feedd27e08c7ce9bede0503023fb7a7cf20
-691	1	hungene	huˈᵑgene	n	difference	1	f	vulgar	0b8a44d56ca1f4fac286dd9450c02882ae6b3ea6
-692	1	hungidn	ˈhuᵑgidn	n	anger	1	f	vulgar	4c08bc49dc1d7cb9059e8f910ea98a59774e7e62
+690	1	hunge	ˈhuᵑge	n	sickness	1	t	vulgar	c66c2feedd27e08c7ce9bede0503023fb7a7cf20
+691	1	hungene	huˈᵑgene	n	difference	1	t	vulgar	0b8a44d56ca1f4fac286dd9450c02882ae6b3ea6
+692	1	hungidn	ˈhuᵑgidn	n	anger	1	t	vulgar	4c08bc49dc1d7cb9059e8f910ea98a59774e7e62
 693	1	hunhand	ˈhunhaⁿd	adv	aboard	1	f	vulgar	1b97f89385ee290a22a6f7eb03637987fb64058c
 694	1	hunhi	ˈhunhi	v	nod	1	f	vulgar	3740e25be7ae8e204734833732972a86774bed53
 695	1	hunho	ˈhunho	adj	polite	1	f	vulgar	107e115c39813968b95ae888e6c7394a439587d7
 696	1	huno	ˈhuno	v	stand	1	f	vulgar	66022814c9680136792c2bd5e45085fdcb87aa5b
 697	1	huns	huns	prep	upon	1	f	vulgar	e1955785edd25c117b46bf206dd6836c72030332
-698	1	hunuls	ˈhunuls	n	sadness	1	f	vulgar	a375a4f442a36bf567f02f7eba9be5777b856c10
+698	1	hunuls	ˈhunuls	n	sadness	1	t	vulgar	a375a4f442a36bf567f02f7eba9be5777b856c10
 699	1	hus	hus	n	cell (room in a prison); compartment	2	f	vulgar	dd3858e9f2d9b6ea5194552b0f3e623873449bd8
 700	1	huse	ˈhuse	v	kick	1	f	vulgar	31e26f144dbb709c714fe2f8c4bc6c981069536a
 701	1	husi	ˈhusi	n	floor; ground; bottom (lowest part)	3	f	vulgar	219be1a80f1d5b98a28576851817fd8af34aad52
 702	1	husk	husk	n	trunk (of tree)	1	f	vulgar	b6926ffec7fc1486bb773752384e5207278bbdd0
 703	1	huso	ˈhuso	v	fall; collapse; tumble; topple	4	f	vulgar	0215acd8d9036025b208ce94e8210e9bfba9d895
 704	1	hust	hust	prep	between; among	2	f	vulgar	ff166dd3511142da0eae1bc7ffba89cabb44426f
-705	1	hustwend	ˈhustweⁿd	v	interrupt	1	f	vulgar	1ffd017bb429ec91a8bd9007c1b01cb16a39fc60
+705	1	hustwend	ˈhustweⁿd	v	interrupt	1	t	vulgar	1ffd017bb429ec91a8bd9007c1b01cb16a39fc60
 706	1	huswi	ˈhuswi	n	buttocks; ass	2	f	vulgar	cbec1499ca321d518102dd22632977dd2c98c261
 707	1	hutku	ˈhutku	n	drill	1	f	vulgar	866aac7bc39294f3f1a00715ac3fa8d64606d36a
 708	1	hutn	hutn	adj	major	1	f	vulgar	337f49a5b07052b52af56083600a455fbebe501d
 709	1	huts	huʦ	n	voice	1	f	vulgar	231ef813599a99ae00d84debf4e69c2d2797607a
-710	1	hutsall	ˈhuʦall	n	fun	1	f	vulgar	841eeec3aaa8de25c2116fde03c6c343459c34d0
-711	1	hutsild	ˈhuʦild	n	ability	1	f	vulgar	0290ea7b5bada984e5e61cc849d837357642e27e
-712	1	hutsilp	ˈhuʦilp	n	civilization	1	f	vulgar	cdea11e4e511f51918761973dce6ff6b3f064399
-713	1	hutsung	ˈhuʦuᵑg	n	power	1	f	vulgar	abc6e0b13027b07bfe620668e6c7c5e12a38674a
+710	1	hutsall	ˈhuʦall	n	fun	1	t	vulgar	841eeec3aaa8de25c2116fde03c6c343459c34d0
+711	1	hutsild	ˈhuʦild	n	ability	1	t	vulgar	0290ea7b5bada984e5e61cc849d837357642e27e
+712	1	hutsilp	ˈhuʦilp	n	civilization	1	t	vulgar	cdea11e4e511f51918761973dce6ff6b3f064399
+713	1	hutsung	ˈhuʦuᵑg	n	power	1	t	vulgar	abc6e0b13027b07bfe620668e6c7c5e12a38674a
 714	1	hutto	ˈhutto	n	harbor	1	f	vulgar	d7234797f6235d4d413c1f24f8abff61e9f9f592
-715	1	huwek	ˈhuwek	n	truth	1	f	vulgar	274f1ec704fa3b61f2937cbff344c8b54264e824
-716	1	huwinbe	huˈwinbe	n	subtlety	1	f	vulgar	b3fc9f5f9a11247d4b0b3087a9915713b5ba8edf
-717	1	huwis	ˈhuwis	n	darkness	1	f	vulgar	3b46c16e3e6facfbee5b5011ef3746c0ed12900c
-718	1	huyenkh	ˈhujenx	n	moisture	1	f	vulgar	89767e4656103b3024249cb1fa96c68cd3dfd76e
+715	1	huwek	ˈhuwek	n	truth	1	t	vulgar	274f1ec704fa3b61f2937cbff344c8b54264e824
+716	1	huwinbe	huˈwinbe	n	subtlety	1	t	vulgar	b3fc9f5f9a11247d4b0b3087a9915713b5ba8edf
+717	1	huwis	ˈhuwis	n	darkness	1	t	vulgar	3b46c16e3e6facfbee5b5011ef3746c0ed12900c
+718	1	huyenkh	ˈhujenx	n	moisture	1	t	vulgar	89767e4656103b3024249cb1fa96c68cd3dfd76e
 719	1	huyl	hujl	n	potato	1	f	vulgar	b700dce048762f28d4571dc74d2ce95c5f35fbd3
 720	1	huytu	ˈhujtu	v	assassinate	1	f	vulgar	26cb8bccb7430aa18f71f6780e077ff7a1b64723
-721	1	huytulch	ˈhujtulʧ	n	assassin	1	f	vulgar	ce0d9fee19f18937847f91f35d705a63b91a1090
+721	1	huytulch	ˈhujtulʧ	n	assassin	1	t	vulgar	ce0d9fee19f18937847f91f35d705a63b91a1090
 722	1	i	i	det	which	1	f	vulgar	dbd2e7e91e47c1892e718b772ca4d2c8655e413e
 723	1	i	i	pron	them	1	f	vulgar	448d4ca9873013530085dd8c6bd82af3434fe930
-724	1	i	i	pron	which	1	f	vulgar	13e6c0d9972074bb6d4995ff64932b2ffc1c37ba
+724	1	i	i	pron	which	1	t	vulgar	13e6c0d9972074bb6d4995ff64932b2ffc1c37ba
 725	1	ia	ˈia	n	center; heart; hub (center of activity)	3	f	vulgar	cb5d2205b5afcbed65fa00e576261113d6ef2756
 726	1	ialt	ˈialt	n	rail	1	f	vulgar	1c8fe9d910ebbf42cd316ae540f5f0119ed4b564
 727	1	ib	ib	v	work	1	f	vulgar	57f6ff53d7881651f457e2b6cdba72c12ebe1199
@@ -1158,10 +2237,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 729	1	ibbo	ˈibbo	n	tuna	1	f	vulgar	5bda5c6a50fc3da938170f722efd4bcc7b8b097e
 730	1	ibe	ˈibe	v	edit; revise	2	f	vulgar	d7f3de0369a53dc4dd7a56d3355202ec64bae1e7
 731	1	ibli	ˈibli	n	leg; foot; thigh	3	f	vulgar	7487929746e9440bcf3815a4dc8494e4def3869b
-732	1	ibli kanw	ˈibli kanw	n	ham	1	f	vulgar	d2d4c2c3419710bc74d83d4c1bfbf9fc4ae4658d
+732	1	ibli kanw	ˈibli kanw	n	ham	1	t	vulgar	d2d4c2c3419710bc74d83d4c1bfbf9fc4ae4658d
 733	1	ibsi	ˈibsi	v	act; behave	2	f	vulgar	c836c9f0d7dbdfea01ed459b405cf835a43a9b50
 734	1	ich	iʧ	n	pub; bar (pub)	2	f	vulgar	a3ff311309e0753ca6d11e912be553051844e7eb
-735	1	ichuhing	iˈʧuhiᵑg	adj	silent	1	f	vulgar	8e170fc9abf0dc9fb2477688548283388dacaac5
+735	1	ichuhing	iˈʧuhiᵑg	adj	silent	1	t	vulgar	8e170fc9abf0dc9fb2477688548283388dacaac5
 736	1	id	id	n	jersey; sweater	2	f	vulgar	8f3d577f7c85a333c55f6964e9937d8fe5ff96f2
 737	1	ide	ˈide	v	bang	1	f	vulgar	55e1c86958aa4a3dbfc51c1924af17641ddacab7
 738	1	idn	idn	n	bank; fund	2	f	vulgar	9a6965f65cc797e5a91a583a706f81ad68b19bd2
@@ -1171,27 +2250,27 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 742	1	ig	ig	v	breathe	1	f	vulgar	f16fc3e9b8fcebb61de126a6018cca5d3703580e
 743	1	igakhku	iˈgaxku	adj	drunk (inebriated)	1	f	vulgar	580c29b9271751bcba6f0a5664b45975daa8699a
 744	1	igch	igʧ	v	keep (save; retain); save	2	f	vulgar	022519599bd6c27eb088da6bcaa22a95b27da6a8
-745	1	igeng	ˈigeᵑg	adj	anxious	1	f	vulgar	020ad8a4a3952e03cde578eafa3a90dc5830a715
+745	1	igeng	ˈigeᵑg	adj	anxious	1	t	vulgar	020ad8a4a3952e03cde578eafa3a90dc5830a715
 746	1	ighagch	ˈighagʧ	adj	fresh; raw	2	f	vulgar	2539fb58b252f0d47be47297b7354b5254b33cea
 747	1	igi	ˈigi	prep	across	1	f	vulgar	f54b031df15ca1542412a9faf0a70daf198df757
 748	1	igolli	iˈgolli	n	shrine	1	f	vulgar	00f6f96aa6af93560e4d3a70468e7ea5e388189d
 749	1	igonkh	ˈigonx	adj	neat	1	f	vulgar	984b69210297def908a0e9ca9377eca9ee11c350
 750	1	igya	ˈigja	v	flick	1	f	vulgar	c9db25423d1db6d932a420db51334f24100ba051
-751	1	ihalkh	ˈihalx	adj	hungry	1	f	vulgar	5e049c152cffaad188e3205f42d9dd118fdf7cf7
+751	1	ihalkh	ˈihalx	adj	hungry	1	t	vulgar	5e049c152cffaad188e3205f42d9dd118fdf7cf7
 752	1	ihast	ˈihast	n	temper	1	f	vulgar	e380873cb8eabdd13e80ec51405ab7c07665a79d
 753	1	ihba	ˈihba	n	treasure	1	f	vulgar	7509608b8a0bdb0359bc0c88805c93690e163275
 754	1	ihi	ˈihi	v	meditate	1	f	vulgar	b945afc2822efc75c936246ae3335f3fc7ad6bee
-755	1	ihilts	ˈihilʦ	adj	messy	1	f	vulgar	7b4cb630b336a201a051d3ebe2e0f88d03828258
-756	1	ihissa	iˈhissa	adj	furious	1	f	vulgar	6cdd48a435b7d3f7c1c4d2f32a721e5db496af74
+755	1	ihilts	ˈihilʦ	adj	messy	1	t	vulgar	7b4cb630b336a201a051d3ebe2e0f88d03828258
+756	1	ihissa	iˈhissa	adj	furious	1	t	vulgar	6cdd48a435b7d3f7c1c4d2f32a721e5db496af74
 757	1	iho	ˈiho	v	hang	1	f	vulgar	b27d9c3c6bf9d9f752dbc81827006ba0e55d60b9
 758	1	ihwens	ˈihwens	n	glory	1	f	vulgar	9668583e5882a64fa2e2c60abf17edb256a4be50
-759	1	iia	iˈia	adj	central	1	f	vulgar	e79a67e76e179df5db8669d845ddbe6665bd500b
-760	1	iiwch	ˈiiwʧ	adj	bloody	1	f	vulgar	fcfc4fa21613fba1f41ec0387a7e43bd99793fe0
+759	1	iia	iˈia	adj	central	1	t	vulgar	e79a67e76e179df5db8669d845ddbe6665bd500b
+760	1	iiwch	ˈiiwʧ	adj	bloody	1	t	vulgar	fcfc4fa21613fba1f41ec0387a7e43bd99793fe0
 761	1	ik	ik	v	make; build; construct; prepare; establish; induce; train; rehearse; brace; evoke	10	f	vulgar	4bc39a8e004692ca314f5c6f32ec7afdc6ebe5be
-762	1	ik yatinyo	ik jaˈtinjo	v	have sex	1	f	vulgar	fa63c552a6f4d65cda1231e962448bfb0af410b0
+762	1	ik yatinyo	ik jaˈtinjo	v	have sex	1	t	vulgar	fa63c552a6f4d65cda1231e962448bfb0af410b0
 763	1	ike	ˈike	v	boil	1	f	vulgar	88e9f5c1a753bdfb2864323a8ebb0585075e99c9
 764	1	ikh	ix	n	arm; wing	2	f	vulgar	740199966d539d4d6d1724c4b22870c37d34c36e
-765	1	ikh ughotte	ix ugˈhotte	n	branch (tree part)	1	f	vulgar	c48d94d8e1e4a12cdd63e4c09e0d2f81eedc4d26
+765	1	ikh ughotte	ix ugˈhotte	n	branch (tree part)	1	t	vulgar	c48d94d8e1e4a12cdd63e4c09e0d2f81eedc4d26
 766	1	ikhe	ˈixe	adj	straight	1	f	vulgar	2f79b8ed14b9c64d37ec17fd9118c4bf7387a3f7
 767	1	ikhil	ˈixil	v	sigh	1	f	vulgar	7b54a1c7392da128b92a07f881e604e1d5fc329b
 768	1	ikhkull	ˈixkull	n	kit	1	f	vulgar	f6a2a8912c29028ac2da114ce01a43a9d2c5f9c5
@@ -1199,91 +2278,91 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 770	1	ikhnall	ˈixnall	v	rise	1	f	vulgar	c8cf57f5b2a60630c2b780e1acfbebc98c8ceb9f
 771	1	ikhsiguk	ixˈsiguk	n	expert; specialist	2	f	vulgar	f165c53f4578634aa08035ac44959f8f2908dffd
 772	1	ikik	ˈikik	n	bra	1	f	vulgar	a815b2b9ad2965de0e91194dc71b3fff185a580d
-773	1	ikonw	ˈikonw	adj	lucky	1	f	vulgar	261161ed45858bf314d40f97a39dbf3d5dda6351
+773	1	ikonw	ˈikonw	adj	lucky	1	t	vulgar	261161ed45858bf314d40f97a39dbf3d5dda6351
 774	1	iksi	ˈiksi	adj	blank; plain	2	f	vulgar	e7dc7da4cb819912b22b214676341e40d8535097
 775	1	iktso	ˈikʦo	n	lever; pedal; knob	3	f	vulgar	136af6063944169c78d4d32dd6c91f745ead0f35
-776	1	ikudyi	iˈkudji	adj	risky	1	f	vulgar	21dbf7672028759eed8be3335546b640a75a830b
-777	1	ikudyi	iˈkudji	adj	dangerous	1	f	vulgar	e3f9413c55e1d274676055f255c438823cb4bf44
+776	1	ikudyi	iˈkudji	adj	risky	1	t	vulgar	21dbf7672028759eed8be3335546b640a75a830b
+777	1	ikudyi	iˈkudji	adj	dangerous	1	t	vulgar	e3f9413c55e1d274676055f255c438823cb4bf44
 778	1	ikugch	ˈikugʧ	adj	hot	1	f	vulgar	35fce6c6849fd6b9895cc3e26b92b98b1318b5a0
-779	1	ikuk	ˈikuk	n	factory	1	f	vulgar	760ec422a92b2ecfa1b1c257c601a5f18443f274
+779	1	ikuk	ˈikuk	n	factory	1	t	vulgar	760ec422a92b2ecfa1b1c257c601a5f18443f274
 780	1	il	il	n	paper; magazine; contract	3	f	vulgar	8d44464eecabe5207d33e2993962930facc97c83
-781	1	il lanpidi	il lanˈpidi	n	foil	1	f	vulgar	0d615c0c3e4b088b01cbeebd7927845897084517
-782	1	ilaltseb	iˈlalʦeb	adj	comfortable	1	f	vulgar	82fd3a010b57ccf49c6bd7ef1288b70c06bd9510
+781	1	il lanpidi	il lanˈpidi	n	foil	1	t	vulgar	0d615c0c3e4b088b01cbeebd7927845897084517
+782	1	ilaltseb	iˈlalʦeb	adj	comfortable	1	t	vulgar	82fd3a010b57ccf49c6bd7ef1288b70c06bd9510
 783	1	ilb	ilb	n	traffic	1	f	vulgar	011491ec83b3074747c37e11ff1c1a35448bd51d
 784	1	ilbilt	ˈilbilt	n	sword; blade	2	f	vulgar	4a837544518320bea2db30a63ac4d9c20cca966f
 785	1	ilchold	ˈilʧold	n	statistic	1	f	vulgar	e5c2dc1a59abbf4f54d71948c3b6619b527c81d1
 786	1	ild	ild	n	day; date; light; world; earth	5	f	vulgar	eed318baef919a724715a40969aa406983cf0225
 787	1	ilkh	ilx	v	bark; roar	2	f	vulgar	6bfbf5fdcf2449dcf21dfc83435055c9468d9df6
 788	1	ilkibbi	ilˈkibbi	v	hate; resent	2	f	vulgar	192fcc1a3e36972707dc11d69f2c7af53e2961be
-789	1	ilkibbi	ilˈkibbi	n	hate	1	f	vulgar	1b9aba0e41611561fa5682740875b044ff20a1cb
+789	1	ilkibbi	ilˈkibbi	n	hate	1	t	vulgar	1b9aba0e41611561fa5682740875b044ff20a1cb
 790	1	ill	ill	n	mud; swamp	2	f	vulgar	6c8e5afd164a47a0ed906a42a54cee3488f00cf0
-791	1	ilopyo	iˈlopjo	adj	bright	1	f	vulgar	26ddc5ba2d66f3fc6d0224df3cd9f7819682b79e
+791	1	ilopyo	iˈlopjo	adj	bright	1	t	vulgar	26ddc5ba2d66f3fc6d0224df3cd9f7819682b79e
 792	1	ilp	ilp	v	exist	1	f	vulgar	0c0dc2d294143408fadf031216ad3eedaa188e06
 793	1	ils	ils	adv	less	1	f	vulgar	85d0c533cda33bc357c1565ee3a4a4c7de528574
 794	1	ilts	ilʦ	adj	awful; terrible	2	f	vulgar	9a7c65e720a64eca78626884ff8691ac7f5f53ce
 795	1	ilu	ˈilu	n	scale (skin of reptiles)	1	f	vulgar	4d062f44b14847d86f19ce2e4e838ec65b1d729b
 796	1	imbaha	iˈᵐbaha	v	devote	1	f	vulgar	f03ab86db339d006f0fba1d5e0d920d8ec9ffaed
-797	1	imbis	ˈiᵐbis	adj	healthy	1	f	vulgar	9c07ac66506e105aeb2d3acf326f9a6d1d407748
+797	1	imbis	ˈiᵐbis	adj	healthy	1	t	vulgar	9c07ac66506e105aeb2d3acf326f9a6d1d407748
 798	1	imbolp	ˈiᵐbolp	v	hug; embrace; cuddle; huddle	4	f	vulgar	2c3bd851c80ac0c727970accb6bbb18552251db0
-799	1	imbowts	ˈiᵐbowʦ	adj	fashionable	1	f	vulgar	95c322013d5666c7811278d5d8d559ff6ce87adb
+799	1	imbowts	ˈiᵐbowʦ	adj	fashionable	1	t	vulgar	95c322013d5666c7811278d5d8d559ff6ce87adb
 800	1	inbudn	ˈinbudn	v	like; love	2	f	vulgar	3c1d594d103e53ca0b6047fbf0b3983558e1313d
 801	1	inchibn	ˈinʧibn	n	pandemic	1	f	vulgar	580e0ce8dc8e59dff94e504409adc547546a1ff3
 802	1	ind	iⁿd	n	recipe	1	f	vulgar	ffd2e8c54fd5f32e3b2ac10086dfacd5a585aef9
 803	1	inde	ˈinde	n	closure	1	f	vulgar	5191c10408df30b24ef96142042767c71a4602fc
-804	1	indihwe	iˈⁿdihwe	adj	greedy	1	f	vulgar	7e0715ca3ca22bbbdd09eafcf11e7599bbe568e4
+804	1	indihwe	iˈⁿdihwe	adj	greedy	1	t	vulgar	7e0715ca3ca22bbbdd09eafcf11e7599bbe568e4
 805	1	indo	ˈindo	n	teenager; adolescent	2	f	vulgar	a03995ca9ac9fe2de13c79d20d6db9e03faed49f
 806	1	indu	ˈindu	v	pave	1	f	vulgar	69e0b6672d4b7562a434f50feabc66af167a77a9
-807	1	inelp	ˈinelp	adj	friendly	1	f	vulgar	c21517d057e7ab9c771d7188c149091370d51c37
+807	1	inelp	ˈinelp	adj	friendly	1	t	vulgar	c21517d057e7ab9c771d7188c149091370d51c37
 808	1	ing	iᵑg	n	second (time)	1	f	vulgar	27f6d04bfb6163c88e6aa97c16c6947517012669
 809	1	ingad	ˈiᵑgad	n	filter	1	f	vulgar	6992ebe7b4c528d98009678216ced0f72d38294f
 810	1	ingaltsa	inˈgalʦa	v	relate; correlate; refer	3	f	vulgar	08c8e06bbdf45dfe7a2b5fe19eea46c02b7bd25e
-811	1	ingaltsak	inˈgalʦak	n	relationship	1	f	vulgar	2caf4426c2451b3f10d0d395f4199819654b49b4
-812	1	ingol	ˈiᵑgol	adj	urban	1	f	vulgar	ce6650da8d3cf696adee4c0d54c714fc744bf4da
+811	1	ingaltsak	inˈgalʦak	n	relationship	1	t	vulgar	2caf4426c2451b3f10d0d395f4199819654b49b4
+812	1	ingol	ˈiᵑgol	adj	urban	1	t	vulgar	ce6650da8d3cf696adee4c0d54c714fc744bf4da
 813	1	ingudyutn	iˈᵑgudjutn	v	smile	1	f	vulgar	64a69e9fe364c05163462e660570616b9d70f9fa
 814	1	inhals	ˈinhals	n	prophet	1	f	vulgar	547e01017b0a3da9745df001aba5d8db0570a63b
 815	1	inhungo	inˈhuᵑgo	n	divorce	1	f	vulgar	5f1d769de22bbcfb08803157cec1fc4a8e43ca53
 816	1	innel	ˈinnel	n	message; letter (written document)	2	f	vulgar	a15d8007758c1fe733dbdd30f2611129c7396eb0
 817	1	ins	ins	n	detail	1	f	vulgar	9d68057c7f50f937600f9de8c828eb24cf13844e
-818	1	inulkoti	ˌinulˈkoti	adj	reasonable	1	f	vulgar	db9a6bd61fee661f580cba24930d78f9557ad307
+818	1	inulkoti	ˌinulˈkoti	adj	reasonable	1	t	vulgar	db9a6bd61fee661f580cba24930d78f9557ad307
 819	1	inw	inw	n	combat	1	f	vulgar	91f7e25104da230f74e80cba46387b944faac3d0
 820	1	inya	ˈinja	n	awe	1	f	vulgar	fa013b1d57298454b3bd8043e5baa37cb8856d98
 821	1	ipne	ˈipne	num	seven	1	f	vulgar	4e7be259ec5481b0128dbce9c69f2b61e94c43fd
 822	1	is	is	v	hold; grip; clutch	3	f	vulgar	7ba131ac189766b89b59997de69d07b0f2f0392a
 823	1	isk	isk	prep	under; below	2	f	vulgar	12f1ec14ceb8f28dc8a82f0d85aba13bf53dfc4f
 824	1	isolle	iˈsolle	v	write; draw	2	f	vulgar	e5913482e8a8bb1c299192f6c38e52c210241083
-825	1	isollek	iˈsollek	n	drawing	1	f	vulgar	5d61f2c3c80cc3a990665d5d294295db118169bc
-826	1	isollelch	iˈsollelʧ	n	author; writer	2	f	vulgar	439bb6a830cd7a8408ea9b5791633f9cc2aaaf1f
+825	1	isollek	iˈsollek	n	drawing	1	t	vulgar	5d61f2c3c80cc3a990665d5d294295db118169bc
+826	1	isollelch	iˈsollelʧ	n	author; writer	2	t	vulgar	439bb6a830cd7a8408ea9b5791633f9cc2aaaf1f
 827	1	ist	ist	interj	welcome	1	f	vulgar	31565efa921f801eafd1db56ba49c301226417c1
 828	1	iswitkho	iˈswitxo	n	servant; waiter	2	f	vulgar	a22fcc597ed517c320f03a7b9671309c05460447
 829	1	iti	ˈiti	v	spell	1	f	vulgar	45477567d554390c93a4189a0a73ac69b0c055d9
-830	1	itik	ˈitik	n	spelling	1	f	vulgar	188eca3d989ea59e882401e07c69500d1fdc28b9
+830	1	itik	ˈitik	n	spelling	1	t	vulgar	188eca3d989ea59e882401e07c69500d1fdc28b9
 831	1	itols	ˈitols	n	bicycle	1	f	vulgar	fc209eb2fc782e8b79a4d411c0b77d771a262e71
 832	1	its	iʦ	adv	however	1	f	vulgar	42731963fa67a74c0e0ecb1550406bd569f7a962
-833	1	itsodyi	iˈʦodji	adj	golden	1	f	vulgar	64ed8048bbd2cc97741de76fdbc288c262d12f23
-834	1	itsoksu	iˈʦoksu	adj	evident	1	f	vulgar	089fdb469bc99bac952e7e261b970541048fc15f
+833	1	itsodyi	iˈʦodji	adj	golden	1	t	vulgar	64ed8048bbd2cc97741de76fdbc288c262d12f23
+834	1	itsoksu	iˈʦoksu	adj	evident	1	t	vulgar	089fdb469bc99bac952e7e261b970541048fc15f
 835	1	itsond	ˈiʦoⁿd	adj	local	1	f	vulgar	8eb6ba1ae91b6e94fd027a1b1c7cd49bc4ab7481
 836	1	itsonhal	iˈʦonhal	n	adult	1	f	vulgar	60cdeb22fb98b8b93fe56e3cb6d73f8affacc24e
 837	1	itu	ˈitu	n	harmony	1	f	vulgar	6aa823574fb04313af164b3d12e7b7d060e9cf97
 838	1	ityo	ˈitjo	adv	yet	1	f	vulgar	b4c2af1db19e8e34b26fbcb4f612bf73ce11b241
-839	1	iutbe	iˈutbe	adj	heavy	1	f	vulgar	c36966d326310a3b016ab38ec6f6c767a2754652
+839	1	iutbe	iˈutbe	adj	heavy	1	t	vulgar	c36966d326310a3b016ab38ec6f6c767a2754652
 840	1	iwch	iwʧ	n	blood; race; ethnicity	3	f	vulgar	27c56865a17bc586c9d4e957070da923fcceb10e
-841	1	iwchots	ˈiwʧoʦ	v	bleed	1	f	vulgar	1e61ae018b05ac0fe658dd79235866615b5cc1dc
-842	1	iwitsung	iˈwiʦuᵑg	adj	confident	1	f	vulgar	f9f3e4cddeb201cd34834b9656a7a5d2cb014a25
+841	1	iwchots	ˈiwʧoʦ	v	bleed	1	t	vulgar	1e61ae018b05ac0fe658dd79235866615b5cc1dc
+842	1	iwitsung	iˈwiʦuᵑg	adj	confident	1	t	vulgar	f9f3e4cddeb201cd34834b9656a7a5d2cb014a25
 843	1	iwpull	ˈiwpull	n	east	1	f	vulgar	e42c01f9560767daa74dbaae75301dea339bb24f
 844	1	iws	iws	n	science	1	f	vulgar	c295ef6954c8bed0bd5283a9718804dfa4b66bd0
-845	1	iws ild	iws ild	n	geography	1	f	vulgar	d440ef4fced8fd5848f5bcf3aa6102b34bcb2c11
-846	1	iws kich	iws kiʧ	n	astronomy	1	f	vulgar	593c3b7d188e8f0dad5c96e3d67a708ca0f13e16
-847	1	iws kitchis	iws ˈkitʧis	n	psychology	1	f	vulgar	9b2f87879dba92771e51222f68151f3c17b70e1c
-848	1	iws kitchisulch	iws kitˈʧisulʧ	n	psychologist	1	f	vulgar	37c3fc08227a77e60ac6a28e87943aa7b1bf17f8
-849	1	iwsulch	ˈiwsulʧ	n	scientist	1	f	vulgar	47a736ee28ba9e9b236979e9fa1f25cb4563b3a8
+845	1	iws ild	iws ild	n	geography	1	t	vulgar	d440ef4fced8fd5848f5bcf3aa6102b34bcb2c11
+846	1	iws kich	iws kiʧ	n	astronomy	1	t	vulgar	593c3b7d188e8f0dad5c96e3d67a708ca0f13e16
+847	1	iws kitchis	iws ˈkitʧis	n	psychology	1	t	vulgar	9b2f87879dba92771e51222f68151f3c17b70e1c
+848	1	iws kitchisulch	iws kitˈʧisulʧ	n	psychologist	1	t	vulgar	37c3fc08227a77e60ac6a28e87943aa7b1bf17f8
+849	1	iwsulch	ˈiwsulʧ	n	scientist	1	t	vulgar	47a736ee28ba9e9b236979e9fa1f25cb4563b3a8
 850	1	iwts	iwʦ	n	ass	1	f	vulgar	ea891ec2c21e8276c707b7b3879f6f53084543d7
-851	1	iwull	ˈiwull	adj	dirty	1	f	vulgar	4e9c14d71676c9a74572dcfd5361c964095179e1
-852	1	iyatinyo	ˌijaˈtinjo	adj	sexual	1	f	vulgar	1703df4c5e7056670677f1d30f5af8c404bd6ad0
-853	1	iyatinyo kilp	ˌijaˈtinjo kilp	n	homosexual	1	f	vulgar	6433a6ebb26a7c02b11c6e4aa3d6f970852a17ed
-854	1	iyatse	iˈjaʦe	adj	young	1	f	vulgar	0942098b2201ee8c9b88b700024350499086f1bc
-855	1	iyist	ˈijist	adj	painful	1	f	vulgar	b7d57a8df6130603463ae12263c4610e1c36211e
-856	1	iyuch	ˈijuʧ	adj	proud	1	f	vulgar	d9f5929d190d71e18619107dcbad4f4a716bc11f
-857	1	iyukinchak	ˌijuˈkinʧak	adj	expensive	1	f	vulgar	b92e96ac35d79d704f22bb4bf92f69507c7a295e
+851	1	iwull	ˈiwull	adj	dirty	1	t	vulgar	4e9c14d71676c9a74572dcfd5361c964095179e1
+852	1	iyatinyo	ˌijaˈtinjo	adj	sexual	1	t	vulgar	1703df4c5e7056670677f1d30f5af8c404bd6ad0
+853	1	iyatinyo kilp	ˌijaˈtinjo kilp	n	homosexual	1	t	vulgar	6433a6ebb26a7c02b11c6e4aa3d6f970852a17ed
+854	1	iyatse	iˈjaʦe	adj	young	1	t	vulgar	0942098b2201ee8c9b88b700024350499086f1bc
+855	1	iyist	ˈijist	adj	painful	1	t	vulgar	b7d57a8df6130603463ae12263c4610e1c36211e
+856	1	iyuch	ˈijuʧ	adj	proud	1	t	vulgar	d9f5929d190d71e18619107dcbad4f4a716bc11f
+857	1	iyukinchak	ˌijuˈkinʧak	adj	expensive	1	t	vulgar	b92e96ac35d79d704f22bb4bf92f69507c7a295e
 858	1	ka	ka	prep	by (agent performing an action); by (author or creator)	2	f	vulgar	014363f1977af6a9911b02e32207d629b9d01e51
 859	1	ka	ka	pron	him; it (m.)	2	f	vulgar	37245e637dfd4a9eee7a9b680274f082ad1c6133
 860	1	ka	ka	det	her	1	f	vulgar	5a0cd2d871346a08c2836f4f44180839919659e5
@@ -1292,7 +2371,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 863	1	kabipe	kaˈbipe	v	affiliate	1	f	vulgar	1e4723edd0bef53f4816d97e623aa3ea0422bd8d
 864	1	kabli	ˈkabli	v	bounce	1	f	vulgar	1a0e5f72065fa27e07fbfbcecf660a42a9892133
 865	1	kablo	ˈkablo	n	archipelago	1	f	vulgar	55614c7a809ce8f26b38046fc9d7329f556525f8
-866	1	kabots	ˈkaboʦ	v	offer	1	f	vulgar	ca69b6f48f782cd0e54b666bf22d796b48feb911
+866	1	kabots	ˈkaboʦ	v	offer	1	t	vulgar	ca69b6f48f782cd0e54b666bf22d796b48feb911
 867	1	kachsi	ˈkaʧsi	n	shoulder	1	f	vulgar	85dd9b10ea77bc85b68b69c03fda56bf9190d66d
 868	1	kachsiwsi	kaʧˈsiwsi	v	reap; plow	2	f	vulgar	e84f10bf4b4838a79ee39e71683858d15e289eaf
 869	1	kachtolo	kaʧˈtolo	v	nominate	1	f	vulgar	eb7eb469913fdf19632822e5bc1a1371175e7096
@@ -1314,7 +2393,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 885	1	kakhilt	ˈkaxilt	n	fruit; seed; grain; cereal	4	f	vulgar	aa162c1bd059f774a22a1785038012b2577e7082
 886	1	kakhke	ˈkaxke	v	separate; divide; isolate; segregate	4	f	vulgar	07ab5d63a5d4efef08dc9b018d978475fcc6ec06
 887	1	kakhkopkhals	kaxˈkopxals	v	laugh; chuckle; giggle	3	f	vulgar	fd16ffbdebbd3695d447835296da665fc8658fe5
-888	1	kakhkopkhals	kaxˈkopxals	n	laugh	1	f	vulgar	460eb7227f22710d5fca177683a025fc1cd9c2bf
+888	1	kakhkopkhals	kaxˈkopxals	n	laugh	1	t	vulgar	460eb7227f22710d5fca177683a025fc1cd9c2bf
 889	1	kakhsua	kaxˈsua	n	bead	1	f	vulgar	4c10449d11c4ce22eef0eeeef7eb0a65ce32d802
 890	1	kald	kald	n	sister	1	f	vulgar	530ca286e344b6f936e60a7d13e966662ea57d6e
 891	1	kalkh	kalx	v	turn on	1	f	vulgar	ea03c84bba6953ee291241fc61c4ee4af4aac5fa
@@ -1322,10 +2401,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 893	1	kalp	kalp	n	trivia	1	f	vulgar	038b25086136261e85890cd1740197f5924e1847
 894	1	kalt	kalt	v	discover	1	f	vulgar	426bdc1978e727586e4d186882bb41b9252cd90a
 895	1	kamb	kaᵐb	v	work (be employed); work (toil)	2	f	vulgar	1cc9084b39c0e736483fc580d55fac9315fe532c
-896	1	kamb	kaᵐb	n	work	1	f	vulgar	2ba3e3d676ecfefa7db115974e5996da2c0d2c24
+896	1	kamb	kaᵐb	n	work	1	t	vulgar	2ba3e3d676ecfefa7db115974e5996da2c0d2c24
 897	1	kanall	ˈkanall	v	build; construct; erect; produce (manufacture)	4	f	vulgar	c1bbe551ec71fae97c2c8d89811454a6b592c756
-898	1	kanallik	kaˈnallik	n	product (item made)	1	f	vulgar	f8a328a24e1af3c7bd9032589b65918347ac2080
-899	1	kanallik	kaˈnallik	n	building	1	f	vulgar	22f1f7e8aa906ac73da057b29f1385b454900402
+898	1	kanallik	kaˈnallik	n	product (item made)	1	t	vulgar	f8a328a24e1af3c7bd9032589b65918347ac2080
+899	1	kanallik	kaˈnallik	n	building	1	t	vulgar	22f1f7e8aa906ac73da057b29f1385b454900402
 900	1	kand	kaⁿd	v	burn; cook (heat food); simmer	3	f	vulgar	72a0790baed8cc11d85c8a8d2d13d7442eb9ed43
 901	1	kandi	ˈkandi	v	hover	1	f	vulgar	3248c0a708bc828448e028f6deed3dc6a43fb1c9
 902	1	kang	kaᵑg	det	most	1	f	vulgar	f9d38113cde1e78993e96add8f613d97d0833cbc
@@ -1364,7 +2443,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 935	1	kebn	kebn	adj	successful	1	f	vulgar	4a0eae4fb85e137f79f4170d97548de7417ce1f5
 936	1	kech	keʧ	n	vegetable	1	f	vulgar	d70f98411f7f3bceecac4a184f8caa00069546ca
 937	1	kechsa	ˈkeʧsa	v	revise; amend	2	f	vulgar	3525b78a82a0ec77c9a920c8e906d326c6959084
-938	1	kechuk	ˈkeʧuk	n	grocer	1	f	vulgar	9fb42c33ce369ac3c45ebe0a9bc0c6f3b5a4900d
+938	1	kechuk	ˈkeʧuk	n	grocer	1	t	vulgar	9fb42c33ce369ac3c45ebe0a9bc0c6f3b5a4900d
 939	1	ked	ked	n	reward; award; prize; medal; trophy; souvenir	6	f	vulgar	4baeebcbcd6592ffe260630d6a884cb0d20097f3
 940	1	kedn	kedn	v	attack	1	f	vulgar	605196fa5aed7bece0aca146b4d0b44633795de3
 941	1	kedye	ˈkedje	v	thrust	1	f	vulgar	f7edc4ed1618a7a811eeb34fa1412dc6fa769412
@@ -1372,7 +2451,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 943	1	kegch	kegʧ	n	sign	1	f	vulgar	afdc2035a1a1e14bedf71127dee65de0d91d3672
 944	1	kegdowpu	kegˈdowpu	n	skeleton; hull; carcass	3	f	vulgar	7c1fd326c4ba618925c6d6e063417c52aac14799
 945	1	kehiwch	ˈkehiwʧ	n	person	1	f	vulgar	58427d80606d26d9926259970be1f233431843c8
-946	1	kehiwchuyt	keˈhiwʧujt	adj	personal	1	f	vulgar	9466844ac60ec71edd1f1b4f15a813f91abc1526
+946	1	kehiwchuyt	keˈhiwʧujt	adj	personal	1	t	vulgar	9466844ac60ec71edd1f1b4f15a813f91abc1526
 947	1	kehwo	ˈkehwo	n	wire	1	f	vulgar	0d45787a0f1fbe75a473522436499c8c5c32a328
 948	1	kek	kek	adj	last (only remaining)	1	f	vulgar	f0d3c416926fd0613fc04226c361659125c38295
 949	1	kekh	kex	v	deteriorate	1	f	vulgar	5bc4543f10a5ea86685d9d90451c7bfcfb92687c
@@ -1393,11 +2472,11 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 964	1	kenchok	ˈkenʧok	v	defecate	1	f	vulgar	306e646b602e62802b5099a99df199c12f33e1e0
 965	1	kend	keⁿd	adj	significant	1	f	vulgar	56722dba6e22083861755262a09a16c96f794616
 966	1	keng	keᵑg	v	secure	1	f	vulgar	bbe4ade178904d9b5a1e7bf1ff836ff62d15f457
-967	1	kengik	ˈkeᵑgik	n	insurance	1	f	vulgar	bb391cd5f5f8abb2a7ac184d22153e4836e6f307
+967	1	kengik	ˈkeᵑgik	n	insurance	1	t	vulgar	bb391cd5f5f8abb2a7ac184d22153e4836e6f307
 968	1	kenkh	kenx	n	battle	1	f	vulgar	36c5b514e075ec7dbaaf240f74377cbeaeef93b9
 969	1	kennest	ˈkennest	n	ghost; spirit	2	f	vulgar	b34bbb9eddaa7765bc28c0ffb1e870f46e175ed9
 970	1	kenw	kenw	n	reversal	1	f	vulgar	09e1f372bf98ecd41ae5ed0cf5d03ea0bd0de6c2
-971	1	kenwots	ˈkenwoʦ	v	reverse	1	f	vulgar	7ed45a581710b7e0ed57cbb3c9c9897e452d3d24
+971	1	kenwots	ˈkenwoʦ	v	reverse	1	t	vulgar	7ed45a581710b7e0ed57cbb3c9c9897e452d3d24
 972	1	kenya	ˈkenja	v	hit; beat (strike); punch; slap	4	f	vulgar	62cc288fa5a9f395b0d257f88a8ac7d66bad5d74
 973	1	keo	ˈkeo	n	fuel	1	f	vulgar	6f4e9be1fd457b57741c31638e91eb321fefaf37
 974	1	kepkats	ˈkepkaʦ	v	crunch	1	f	vulgar	a4829517bb307a9d00c40c2c77fb6d3c951a89f1
@@ -1408,7 +2487,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 979	1	kets	keʦ	v	lead	1	f	vulgar	80a47669b42a86fec2e5431c95ffaa9549f3c532
 980	1	ketya	ˈketja	n	fire	1	f	vulgar	ae82d1140dfdc0ea22036973afaa5cfc7c6776da
 981	1	kewa	ˈkewa	v	travel	1	f	vulgar	32ad12b28f5ec73f0d20c6da4428b83169410cb4
-982	1	kewalch	ˈkewalʧ	n	tourist	1	f	vulgar	7e99983e6b39e01f0634c6c0e96813283e927f96
+982	1	kewalch	ˈkewalʧ	n	tourist	1	t	vulgar	7e99983e6b39e01f0634c6c0e96813283e927f96
 983	1	kewch	kewʧ	n	handcuff	1	f	vulgar	0e9602621092cf7029c7088c513a2689c483861a
 984	1	kewpa	ˈkewpa	n	citadel	1	f	vulgar	d872612294e52bbe9ed4c908f20bdadc0aded9a0
 985	1	kews	kews	v	save (put aside); rescue	2	f	vulgar	7d78b2dbf1a2f0134022e6718ae86e1257615b2d
@@ -1427,7 +2506,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 998	1	khala	ˈxala	n	apron	1	f	vulgar	e586c81268ca7228149c71d8108480d63453b261
 999	1	khalb	xalb	n	therapy; remedy	2	f	vulgar	0bf8a93d8a9aef981bb624ae4888a971a290f4ba
 1000	1	khalcho	ˈxalʧo	n	river; stream; creek	3	f	vulgar	d717fdc69b858514d9e5b6c93b465a52044a707c
-1001	1	khalcho hebeksi	ˈxalʧo heˈbeksi	n	glacier	1	f	vulgar	def79f12067d77c35860559a57d87d17876253e0
+1001	1	khalcho hebeksi	ˈxalʧo heˈbeksi	n	glacier	1	t	vulgar	def79f12067d77c35860559a57d87d17876253e0
 1002	1	khalkh	xalx	v	avert	1	f	vulgar	51f382173e07f05508b3132900c6025647e98299
 1003	1	khall	xall	v	arrive	1	f	vulgar	8e43bbb5964feff20d01d8bcd457c5eee864d990
 1004	1	khanbo	ˈxanbo	n	strawberry	1	f	vulgar	1d07ccf68777e2394c0b4a91d9c1ebbc874b8eb2
@@ -1463,14 +2542,14 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1034	1	khenwans	ˈxenwans	adj	distant	1	f	vulgar	e8ead4b5b51c459f832bd639608f04b772ba092c
 1035	1	khepins	ˈxepins	n	bench	1	f	vulgar	30842d2a7b48e827dd7fb86eccd65f93fe3be20e
 1036	1	khepwu	ˈxepwu	v	contain; include; involve; entail; incorporate	5	f	vulgar	a9ae97c60c8a0a7e54c8b2326725513e0d9fedbd
-1037	1	khepwulch	ˈxepwulʧ	n	container	1	f	vulgar	61fc48fc17119afe36c88caf17cd5455bf32b498
+1037	1	khepwulch	ˈxepwulʧ	n	container	1	t	vulgar	61fc48fc17119afe36c88caf17cd5455bf32b498
 1038	1	khepyils	ˈxepjils	adj	live	1	f	vulgar	f5b58a854cf54231cf04dfc2fcdf25dfe78f5634
 1039	1	khes	xes	v	express	1	f	vulgar	a6d3bca8328ece9d322048dd382e2da13d524eb1
 1040	1	khesk	xesk	adj	formal	1	f	vulgar	328c54b20ac2d4952197f55e08f41d1ee03e2f38
 1041	1	khest	xest	v	explain; discuss	2	f	vulgar	d7de3efb18711fd2479f29a64fe0ffdd8de6f067
 1042	1	khete	ˈxete	v	sell	1	f	vulgar	3e2b0d3f5e25bbfedd7ec2e542ad22da373d2ca9
-1043	1	khete	ˈxete	n	sale	1	f	vulgar	859aebb8bfe22cf35fd36b2b2e3ad22ca7b45376
-1044	1	khetelch	ˈxetelʧ	n	vendor	1	f	vulgar	ef82ae8cbd97c859d9d0e381ee9df70a9afff9fb
+1043	1	khete	ˈxete	n	sale	1	t	vulgar	859aebb8bfe22cf35fd36b2b2e3ad22ca7b45376
+1044	1	khetelch	ˈxetelʧ	n	vendor	1	t	vulgar	ef82ae8cbd97c859d9d0e381ee9df70a9afff9fb
 1045	1	khets	xeʦ	adv	so; very; really; quite; rather	5	f	vulgar	ef55d79d4214bd7b35842142a20e73eb2fa50bd9
 1046	1	khewch	xewʧ	adv	somewhat; fairly; pretty; quite	4	f	vulgar	7186af23ab70d1131fe6b8d52344f3cdabcce055
 1047	1	khewenyul	xeˈwenjul	v	refine	1	f	vulgar	e895ad3c4516bd9128e992b22d0b76e349928641
@@ -1479,7 +2558,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1050	1	kheyl	xejl	v	accept	1	f	vulgar	2f2122cdbbc41bd74e32f2e1756e65f3ea0c13ba
 1051	1	kheytu	ˈxejtu	n	squirrel	1	f	vulgar	dbc38739004dfacb6a87e761911168a30fad5920
 1052	1	khi	xi	adv	up	1	f	vulgar	c5b6fe2ed209558d18ecfff88dc26a99d6341c78
-1053	1	khi	xi	prep	up	1	f	vulgar	a9eefcd7feaedbd171830134a34e10840bc62c8b
+1053	1	khi	xi	prep	up	1	t	vulgar	a9eefcd7feaedbd171830134a34e10840bc62c8b
 1054	1	khibn	xibn	n	number	1	f	vulgar	f283229af7565c5cef28eb241359952f6109c171
 1055	1	khich	xiʧ	n	prince	1	f	vulgar	39cb70eb1e5fa46208420aa88cb7a6334c4721bd
 1056	1	khicho	ˈxiʧo	n	dew	1	f	vulgar	127822b8d422d117aa5f8b3a4a2090cd01906bea
@@ -1492,14 +2571,14 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1063	1	khik	xik	v	leave (let remain); let	2	f	vulgar	f80c075e69a3adcdfafd2b38f3fb197b5e633117
 1064	1	khikh	xix	n	alcohol	1	f	vulgar	bfe7c4925a8d326013b58c51c39191846ed425a7
 1065	1	khiknawch	ˈxiknawʧ	n	house; tribe	2	f	vulgar	347de098533090545a7d3e810a21bdc265878554
-1066	1	khiknawch chukh	ˈxiknawʧ ʧux	n	court (of law)	1	f	vulgar	77b183fc3401fc7ef3745347178dc88467ae2809
-1067	1	khiknawch hepi	ˈxiknawʧ ˈhepi	n	brothel	1	f	vulgar	7c9b0702af28bfc69864b046bcf426a9e8dfc72a
-1068	1	khiknawchedya	ˌxiknawˈʧedja	n	mansion	1	f	vulgar	3fbb25ff1d3af847758a542a5f39a874fe8e3933
+1066	1	khiknawch chukh	ˈxiknawʧ ʧux	n	court (of law)	1	t	vulgar	77b183fc3401fc7ef3745347178dc88467ae2809
+1067	1	khiknawch hepi	ˈxiknawʧ ˈhepi	n	brothel	1	t	vulgar	7c9b0702af28bfc69864b046bcf426a9e8dfc72a
+1068	1	khiknawchedya	ˌxiknawˈʧedja	n	mansion	1	t	vulgar	3fbb25ff1d3af847758a542a5f39a874fe8e3933
 1069	1	khilch	xilʧ	n	fossil	1	f	vulgar	36786984e84b4015d6b7ddae5b483e87eb33584a
 1070	1	khild	xild	v	bring; fetch; deliver; carry; deposit; transfer	6	f	vulgar	588c3fc2ba5dd1401ac0a85ced902fac9230d558
 1071	1	khilko	ˈxilko	n	well; reservoir	2	f	vulgar	7c0235d25841f2e3626ba0627a2b1a07b4fbac24
 1072	1	khill	xill	n	company	1	f	vulgar	c76afe9ac5d40e0006dc7d9e7bcf2ec2a072d271
-1073	1	khillots	ˈxilloʦ	v	accompany	1	f	vulgar	f521717754430ad4b8dd60547c60eebcfb6c7091
+1073	1	khillots	ˈxilloʦ	v	accompany	1	t	vulgar	f521717754430ad4b8dd60547c60eebcfb6c7091
 1074	1	khilp	xilp	v	rape	1	f	vulgar	ed81b88f694b974968ab6e2fb28f7521e11fec80
 1075	1	khilt	xilt	v	circulate	1	f	vulgar	ea09b1c3ff1811917460db0b7a25ab9c3eb17f57
 1076	1	khilts	xilʦ	n	fear	1	f	vulgar	87fbb6c501cb7e4408eae12073feacc277076b69
@@ -1518,7 +2597,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1089	1	khisas	ˈxisas	adj	false; fake	2	f	vulgar	d59398f8579166252479bd85b971a29b046b39b3
 1090	1	khisk	xisk	v	blink	1	f	vulgar	a19ec79ad3892e98c3d8c60dbaa18cc4bd4beb35
 1091	1	khist	xist	v	visit	1	f	vulgar	ae16e9cd1e48bf65b55386ba75599e7457166c9c
-1092	1	khistulch	ˈxistulʧ	n	visitor	1	f	vulgar	da3fcd88bd821019578b29fdb6340a17447858bb
+1092	1	khistulch	ˈxistulʧ	n	visitor	1	t	vulgar	da3fcd88bd821019578b29fdb6340a17447858bb
 1093	1	khiswi	ˈxiswi	n	cheek	1	f	vulgar	c7b3dc4b100438ced2932a7a2d1b596400c7420c
 1094	1	khitdowch	ˈxitdowʧ	n	summary	1	f	vulgar	7dbca066261735d9f4dbe87725f7f0eebf7272a0
 1095	1	khitn	xitn	v	penetrate	1	f	vulgar	c4285758b1d18ba2f1f5e01bf00189ed87e6819b
@@ -1555,7 +2634,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1126	1	khotn	xotn	n	sea	1	f	vulgar	1de69beff9105241f950f6c7ddf4c8df87483a8a
 1127	1	khots	xoʦ	adj	white; blank	2	f	vulgar	c2841e0fbb8a7b523699069127a0e949bfdf006e
 1128	1	khows	xows	n	doctor	1	f	vulgar	13d5e28ed4b71b2a32026e392e97700bc9173e18
-1129	1	khows tsist	xows ʦist	n	dentist	1	f	vulgar	9a729e8e9f4be2c133b37ce6202e23df9dc1c531
+1129	1	khows tsist	xows ʦist	n	dentist	1	t	vulgar	9a729e8e9f4be2c133b37ce6202e23df9dc1c531
 1130	1	khoyk	xojk	n	ear	1	f	vulgar	4ddb5dcea5d912995a58ca54480e7a429a4c3a87
 1131	1	khoyl	xojl	n	province	1	f	vulgar	626b983ae10d140d4d1f70f927cc135970d9fef6
 1132	1	khoyt	xojt	v	dangle	1	f	vulgar	c1b7e822d3d5954a65d8e4206305fec8e9b0cbdb
@@ -1582,7 +2661,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1153	1	khunge	ˈxunge	n	dash	1	f	vulgar	b7cf8282183a0a4472aec20909472b924e3836d7
 1154	1	khungets	ˈxuᵑgeʦ	adj	green; sick	2	f	vulgar	a84bc4427b87d473f06c153125f2e979e0c4512d
 1155	1	khuns	xuns	adj	certain; sure	2	f	vulgar	6d068c87bd54d904d19ebd25801f8c60900eb1b8
-1156	1	khunsisk	ˈxunsisk	adv	certainly	1	f	vulgar	ca4b62325837b56407f7551380b22e55cd4f2068
+1156	1	khunsisk	ˈxunsisk	adv	certainly	1	t	vulgar	ca4b62325837b56407f7551380b22e55cd4f2068
 1157	1	khunya	ˈxunja	v	suppress; squash	2	f	vulgar	2ebe0798fe4c4f064601090b6fcaccbde6227b8a
 1158	1	khupi	ˈxupi	adj	cool (slightly cold)	1	f	vulgar	ed2a93dea7936c761fef0e8c9506eb6a2bd19ba1
 1159	1	khupto	ˈxupto	adj	opposite	1	f	vulgar	e0a9a529fbdfae8dc593a4f96b233af623999f0f
@@ -1609,12 +2688,12 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1180	1	kigdawts	ˈkigdawʦ	n	line	1	f	vulgar	dda5d18eff69a834484422002aa3b6efce19b418
 1181	1	kiha	ˈkiha	n	passion	1	f	vulgar	7895797c803f481e8a59046411228430bff71ec9
 1182	1	kihe	ˈkihe	n	abuse	1	f	vulgar	e80c9067ba593de1db31a07d3df2c13a16225f82
-1183	1	kiheots	kiˈheoʦ	v	abuse	1	f	vulgar	4050fad7934278bf41448880f5f76ba322b65b99
+1183	1	kiheots	kiˈheoʦ	v	abuse	1	t	vulgar	4050fad7934278bf41448880f5f76ba322b65b99
 1184	1	kihi	ˈkihi	v	lack	1	f	vulgar	0f7aaa0900bc00bc4c3dc6be61d99d1beb8b5f79
 1185	1	kihib	ˈkihib	n	ceremony	1	f	vulgar	0c0a319e7a0f2edf9f47a2ce6264ee09a3eebfb5
 1186	1	kihke	ˈkihke	v	launch; cast; embark	3	f	vulgar	78badb516ee25071a404a8fda3cbf5ab8a6e726f
 1187	1	kihlu	ˈkihlu	v	dance	1	f	vulgar	eb7eb3e766bdaeb6e5b0bf2c05fb06b20661131c
-1188	1	kihlulch	ˈkihlulʧ	n	dancer	1	f	vulgar	ae7b41f62e2f356487cef54f4222fa4cd90547e6
+1188	1	kihlulch	ˈkihlulʧ	n	dancer	1	t	vulgar	ae7b41f62e2f356487cef54f4222fa4cd90547e6
 1189	1	kiho	ˈkiho	v	spank	1	f	vulgar	d36021634c1a2dbf1dad292f5f7359f47a59b997
 1190	1	kihosk	ˈkihosk	v	drown; drench; saturate	3	f	vulgar	4ede40e2b0d0d469dd59e7f6401aeae9e7d7f43a
 1191	1	kihwu	ˈkihwu	n	elbow	1	f	vulgar	8608150cc3004d12258b54ed111077e9135af097
@@ -1638,11 +2717,11 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1209	1	kilt	kilt	v	study; examine	2	f	vulgar	f7fbb129152b82ad7a0eb3b96f9e8f2e2f57c539
 1210	1	kiltsil	ˈkilʦil	n	toast	1	f	vulgar	e8cf5f8d027b8ad034ef542d21ad499541a70f5d
 1211	1	kimb	kiᵐb	v	know (a fact); know (be acquainted with)	2	f	vulgar	752a5f1bb3241487f9fa90eb3e7ec8db54f9d841
-1212	1	kimbik	ˈkiᵐbik	n	knowledge	1	f	vulgar	04fc65fed66b8996473c579cc75ef7a427538e8c
+1212	1	kimbik	ˈkiᵐbik	n	knowledge	1	t	vulgar	04fc65fed66b8996473c579cc75ef7a427538e8c
 1213	1	kinbul	ˈkinbul	v	trade	1	f	vulgar	aa8bb08d305b8a5cd3382f2eef74f763e9df2159
-1214	1	kinbululch	kinˈbululʧ	n	trader	1	f	vulgar	f82ac29e029e23b7343e81bfb30d70625f7367bb
+1214	1	kinbululch	kinˈbululʧ	n	trader	1	t	vulgar	f82ac29e029e23b7343e81bfb30d70625f7367bb
 1215	1	kinchag	ˈkinʧag	adj	sudden; abrupt	2	f	vulgar	31c0041cf914a3ab234a427dcb554ca63d64a9a7
-1216	1	kinchagisk	kinˈʧagisk	adv	suddenly	1	f	vulgar	547cfeb2a69ccbb356d4d76a28c64331f4328cde
+1216	1	kinchagisk	kinˈʧagisk	adv	suddenly	1	t	vulgar	547cfeb2a69ccbb356d4d76a28c64331f4328cde
 1217	1	kinchak	ˈkinʧak	v	cost	1	f	vulgar	e5e35f40c3025b93bc53901e33bd1b2e27013142
 1218	1	kinchu	ˈkinʧu	n	ramp	1	f	vulgar	65de30fe587b6ba274d1ef1ddb973dfe9b70fe87
 1219	1	kind	kiⁿd	num	million	1	f	vulgar	8ee88ac64c392c5abed609580fe806702c63e048
@@ -1659,9 +2738,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1230	1	kipkhe	ˈkipxe	adj	cool (fashionable)	1	f	vulgar	e7f3777ea670c8a023f7be3ba52a6e1b7b62bd89
 1231	1	kipkhek	ˈkipxek	n	cloth; fabric; textile; rag; napkin	5	f	vulgar	6d7df054da391ade5c7667857668e57e42c59c2d
 1232	1	kipte	ˈkipte	v	respond; answer; reply	3	f	vulgar	bc77490ed63a5907566206979283b0555765c672
-1233	1	kipte	ˈkipte	n	answer	1	f	vulgar	cbc874fc8333ed4c853cd0b5913a41ab6fedce43
+1233	1	kipte	ˈkipte	n	answer	1	t	vulgar	cbc874fc8333ed4c853cd0b5913a41ab6fedce43
 1234	1	kipwich	ˈkipwiʧ	adj	previous	1	f	vulgar	9d0cf4db80dd6803d8fc79e17d2f8cb4b5f59d9d
-1235	1	kipwichisk	kiˈpwiʧisk	adv	previously	1	f	vulgar	0340be26775f771e91d9ab124e862c81e951f857
+1235	1	kipwichisk	kiˈpwiʧisk	adv	previously	1	t	vulgar	0340be26775f771e91d9ab124e862c81e951f857
 1236	1	kipyol	ˈkipjol	v	bid	1	f	vulgar	527f59473f1ae8408e8fd116c4289df0500ac340
 1237	1	kis	kis	prep	from	1	f	vulgar	f1f137f6d7c0f96260ac530ec28dc5504aa837fb
 1238	1	kisk	kisk	v	settle	1	f	vulgar	b7698057732a50b659ac34b46e3c1e038e1d50b0
@@ -1677,7 +2756,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1248	1	kitnas	ˈkitnas	n	biology	1	f	vulgar	6cb4674a4021ae41b40d8f25170ff275ebf47d21
 1249	1	kitnuk	ˈkitnuk	v	sentence; punish	2	f	vulgar	7270993d78ae07edac88501603f88e6661c4ff1f
 1250	1	kits	kiʦ	dem	this	1	f	vulgar	3e50241c9165eb020e0363085599fbacdf465486
-1251	1	kits	kiʦ	pron	this	1	f	vulgar	58c28018665f108e293acec4228ce2ca00cbe940
+1251	1	kits	kiʦ	pron	this	1	t	vulgar	58c28018665f108e293acec4228ce2ca00cbe940
 1252	1	kittas	ˈkittas	n	bastard	1	f	vulgar	d86b66c354503cc9092d06ed3ebb21d86024a428
 1253	1	kiwch	kiwʧ	n	architecture	1	f	vulgar	f1f7025fd75f17b24f74641c408bd4ac588173b8
 1254	1	kiwka	ˈkiwka	n	pyramid	1	f	vulgar	92f3e84a1e443235545c8ac52f84514b617071d0
@@ -1688,7 +2767,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1259	1	kobilch	ˈkobilʧ	v	contribute	1	f	vulgar	44170aa7e19f3028e8aa8aacd50c913405f55f9a
 1260	1	koblel	ˈkoblel	v	muffle	1	f	vulgar	1983b6cfcabc606393fb9b81f425b25a7c758d3b
 1261	1	kobn	kobn	n	piece; member; item; segment	4	f	vulgar	8e5b6aff124af022ade79bcbdc2fada9a49457b3
-1262	1	kobn tsed	kobn ʦed	n	citizen	1	f	vulgar	62e5289d21e78975282479407b728506305a1d24
+1262	1	kobn tsed	kobn ʦed	n	citizen	1	t	vulgar	62e5289d21e78975282479407b728506305a1d24
 1263	1	kobo	ˈkobo	n	scar	1	f	vulgar	9d0d235fa400548ec4ccf2a6c81f1a7f1d1e1a64
 1264	1	kobso	ˈkobso	v	earn	1	f	vulgar	705f93fa45ef69b1d3b59b1753e8617d44613e67
 1265	1	koch	koʧ	v	stroke	1	f	vulgar	e5f671d083baf0099fbf07a3dbe2602155fe119a
@@ -1747,8 +2826,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1318	1	kotsi	ˈkoʦi	v	vomit	1	f	vulgar	8c98a5f4fdf71e2c8d34d0aa6e442ad793d5d89d
 1319	1	kotsnutseyt	koʦˈnuʦejt	v	attend; date; go out; show up	4	f	vulgar	9cd470bfccd4fafa3acf2a27a398bd8d22d53bc3
 1320	1	kotta	ˈkotta	v	care	1	f	vulgar	4d4f45ef623deafff343caa587420f3463e8e791
-1321	1	kotta	ˈkotta	n	care	1	f	vulgar	89d558e1752cb791e2b2cbf4fb36ba5f392fb730
-1322	1	kottai	kotˈtai	adj	careful	1	f	vulgar	b60192fb81585a880c1c8ae4cb2b9f6695ddf5d6
+1321	1	kotta	ˈkotta	n	care	1	t	vulgar	89d558e1752cb791e2b2cbf4fb36ba5f392fb730
+1322	1	kottai	kotˈtai	adj	careful	1	t	vulgar	b60192fb81585a880c1c8ae4cb2b9f6695ddf5d6
 1323	1	kou	ˈkou	n	bear	1	f	vulgar	bd9bb785a55d5216bf71babb2ba9f17169a15350
 1324	1	kowch	kowʧ	n	tribute	1	f	vulgar	d7829abb9846acae1a8b99f880d392405c212799
 1325	1	kowidn	ˈkowidn	v	sustain; survive	2	f	vulgar	459e51e345f8b5956d36ab2d6247159cc699f394
@@ -1764,7 +2843,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1335	1	kud	kud	prep	for (in favor of)	1	f	vulgar	31746571c8a6c67f52fd9c45f28e3c73436a752d
 1336	1	kudyi	ˈkudji	n	danger; risk; threat	3	f	vulgar	d4a857fe02fff87c61a3fca3f33a5bbec46d8db9
 1337	1	kudyitno	kuˈdjitno	n	population	1	f	vulgar	7bb1075e4e03d4faff569c3747cbca4f8e0712c8
-1338	1	kudyitnoots	ˌkudjitˈnooʦ	v	populate	1	f	vulgar	9478798997a768d5df49b381e2d5745c99e61c88
+1338	1	kudyitnoots	ˌkudjitˈnooʦ	v	populate	1	t	vulgar	9478798997a768d5df49b381e2d5745c99e61c88
 1339	1	kuehkits	kuˈehkiʦ	v	start; begin	2	f	vulgar	9958fabd3bf23820a6d124ba0c67f7398591cfdd
 1340	1	kuenw	ˈkuenw	n	niece	1	f	vulgar	eb713774911a83e6d39aa19f6765395366bc3ef5
 1341	1	kug	kug	n	hour	1	f	vulgar	3a8e065e2dc276f89e6be0f1d4be3fb9056e99ab
@@ -1778,7 +2857,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1349	1	kuku	ˈkuku	v	abolish	1	f	vulgar	2fba8c9ec6805131359cc8eb20fd5e55d89272a5
 1350	1	kukulp	ˈkukulp	adj	alone	1	f	vulgar	2f51218fe6f742086fec61bd6d163ea70281c1b5
 1351	1	kul	kul	v	need (require); need (lack)	2	f	vulgar	05079b037ec05ce12601d131ec59dfbfde7a9171
-1352	1	kul	kul	n	need	1	f	vulgar	7a6895df46c618108b7b7a65dff31e0929084e6a
+1352	1	kul	kul	n	need	1	t	vulgar	7a6895df46c618108b7b7a65dff31e0929084e6a
 1353	1	kulbokhki	kulˈboxki	n	bone	1	f	vulgar	34e969daf4caecad9460cd0e33c282881145785e
 1354	1	kuld	kuld	n	apology	1	f	vulgar	3d4c6516abe012328e01b54abc3394ef9573bb77
 1355	1	kulka	ˈkulka	n	father	1	f	vulgar	cc1ddf63a2f641aa98a13d5311aeaf6cff13ec03
@@ -1802,7 +2881,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1373	1	kunya	ˈkunja	v	wreck; ruin; spoil	3	f	vulgar	82d231f961ab0a6a347bfafd700b90569470cf99
 1374	1	kupta	ˈkupta	v	duck	1	f	vulgar	f2b2f1e4514542e7c081400266b1280a3fdf08aa
 1375	1	kupti	ˈkupti	v	pollute; infect; contaminate	3	f	vulgar	872c1b28910818f34ea7a0c6b403cafb208bd7d0
-1376	1	kuptik	ˈkuptik	n	infection	1	f	vulgar	619679ce608238e8839d31867503b4ea3ad6435a
+1376	1	kuptik	ˈkuptik	n	infection	1	t	vulgar	619679ce608238e8839d31867503b4ea3ad6435a
 1377	1	kus	kus	n	diet	1	f	vulgar	3071f17eec4537737fafdc672709b9bfd24c8663
 1378	1	kusk	kusk	v	add; inject; implant; embed	4	f	vulgar	4f1737c99f5ae68534e074c8c5ccc52066f1eb0d
 1379	1	kuswi	ˈkuswi	v	claim; allege	2	f	vulgar	0f750b466e71146e4a6bdd693377a614f3169b05
@@ -1817,10 +2896,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1388	1	kuyt	kujt	n	harvest	1	f	vulgar	ac2c9b9d0fdf682cd5430ff2362c80b1139e47b9
 1389	1	kuyted	ˈkujted	n	benefit; profit	2	f	vulgar	802150e11e04e28a8192351a866a212d26223266
 1390	1	kuyti	ˈkujti	adj	fast; smart; intelligent; quick	4	f	vulgar	f64c14b1ae2d8bafe836f8d0adb9312a53f18aff
-1391	1	kuytisk	ˈkujtisk	adv	quickly	1	f	vulgar	30fee494652fa78da0fe8f0d2f8ba3f22c9f3371
+1391	1	kuytisk	ˈkujtisk	adv	quickly	1	t	vulgar	30fee494652fa78da0fe8f0d2f8ba3f22c9f3371
 1392	1	la	la	adj	next	1	f	vulgar	1d59bffa6e4c870457706b28649c32e19fe3c980
 1393	1	labn	labn	v	certify	1	f	vulgar	a5dab86a92ba99d44cc674023030eb13c5518cc7
-1394	1	labnik	ˈlabnik	n	certificate	1	f	vulgar	513811eb74c7dfe9d654bf8fc60618de543e2f64
+1394	1	labnik	ˈlabnik	n	certificate	1	t	vulgar	513811eb74c7dfe9d654bf8fc60618de543e2f64
 1395	1	lach	laʧ	n	planet	1	f	vulgar	652b0a3a76f26333e99919d0127b01b791ca490f
 1396	1	lad	lad	n	ledge	1	f	vulgar	dfb9a9fde507d9d9840e84333b96fb8b652f1ee2
 1397	1	ladye	ˈladje	n	riot	1	f	vulgar	f526a5b1dc08da3e2eeea5cc6b373036ba796ab5
@@ -1853,7 +2932,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1424	1	laylukhelt	laˈjlukhelt	v	exclaim; proclaim	2	f	vulgar	7d6c718af596edcdc30ede8866b521b84f2a56f9
 1425	1	le	le	conj	and	1	f	vulgar	4c358038584d780badcde632a66a9d9555609bbd
 1426	1	led	led	v	die	1	f	vulgar	40a83471ba71e15079e21b47b915d00e08104152
-1427	1	ledilp	ˈledilp	adj	dead	1	f	vulgar	9beaf76874412d914e585dbbd378471e4f79d2c6
+1427	1	ledilp	ˈledilp	adj	dead	1	t	vulgar	9beaf76874412d914e585dbbd378471e4f79d2c6
 1428	1	ledn	ledn	v	sniff; smell (sense with nose)	2	f	vulgar	e7a531f65848a1fbe70ab52d5ae0af10e23ae092
 1429	1	legi	ˈlegi	v	adapt	1	f	vulgar	e0282ee6a27ddc1b9efdf69ef08047a2a8aa12b3
 1430	1	legolp	ˈlegolp	det	any	1	f	vulgar	fe961822fa0ba498413540913de1cf1b31310b2f
@@ -1879,10 +2958,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1450	1	likha	ˈlixa	v	twist; wiggle	2	f	vulgar	d4f84c1d2c250cd3845485eaad1b3fa7ab4ce1a4
 1451	1	likhi	ˈlikhi	n	fuse	1	f	vulgar	c8952ce48bd8cab4ce4ed8eef2fbd6800a29306d
 1452	1	likhneblo	lixˈneblo	adj	probable	1	f	vulgar	82947aa4391f7fb25255131ec34e439bef35b64e
-1453	1	likhneblosk	lixˈneblosk	adv	probably	1	f	vulgar	aaced02cb3c423bd626bffe3d02b729f0a29ac8a
+1453	1	likhneblosk	lixˈneblosk	adv	probably	1	t	vulgar	aaced02cb3c423bd626bffe3d02b729f0a29ac8a
 1454	1	likna	ˈlikna	n	hole; ditch; gap; crater; cavity; armpit	6	f	vulgar	57560d3f53a60f111718baf75413aee019f5d3da
-1455	1	likulch	ˈlikulʧ	n	lawyer	1	f	vulgar	dd24fb125259605c8775277f6e5a3da8549e610c
-1456	1	likuyt	ˈlikujt	adj	legal	1	f	vulgar	b5989f55e2f30282e3c1b12d7f679539ddc897f1
+1455	1	likulch	ˈlikulʧ	n	lawyer	1	t	vulgar	dd24fb125259605c8775277f6e5a3da8549e610c
+1456	1	likuyt	ˈlikujt	adj	legal	1	t	vulgar	b5989f55e2f30282e3c1b12d7f679539ddc897f1
 1457	1	lil	lil	n	drum	1	f	vulgar	e27e3d66b317507a8e834bfa2b2d9fc264142129
 1458	1	lilb	lilb	v	fill	1	f	vulgar	72ca2ead84987efb8d3083974109545dc9d2883c
 1459	1	lild	lild	v	hear	1	f	vulgar	d893b97093dd2bbca58352e4f3733d92e2552675
@@ -1891,13 +2970,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1462	1	lillo	ˈlillo	v	avoid; escape	2	f	vulgar	df024a00bea42bc2992c279c1547049903f78050
 1463	1	lilp	lilp	prep	along	1	f	vulgar	b6a23c835fd4c8196b01bb11a4b8b484fa4fc35a
 1464	1	lils	lils	n	season (quarter of the year)	1	f	vulgar	87adca1ee790dfb4e6d1155763cfb19c02cb5eff
-1465	1	lils mbok	lils ᵐbok	n	winter	1	f	vulgar	7175eaa60fa2afe36bff181a8a9060a50d5b0845
+1465	1	lils mbok	lils ᵐbok	n	winter	1	t	vulgar	7175eaa60fa2afe36bff181a8a9060a50d5b0845
 1466	1	lilts	lilʦ	n	lid	1	f	vulgar	14fa86530cfac65950c1682d3103e890dc24c7dd
-1467	1	lilts mbamb	lilʦ ᵐbaᵐb	n	eyelid	1	f	vulgar	c2e40f67b4df8b7ae321883b42ecf62c2948c7fa
+1467	1	lilts mbamb	lilʦ ᵐbaᵐb	n	eyelid	1	t	vulgar	c2e40f67b4df8b7ae321883b42ecf62c2948c7fa
 1468	1	limb	liᵐb	n	autumn	1	f	vulgar	3fe615c7f836b976c0fe14ae4371066da5567826
 1469	1	lind	liⁿd	v	erase	1	f	vulgar	fa1e50daa8f5b35ddf62df33c687c25a7477d1c0
 1470	1	linkh	linx	n	prison; jail	2	f	vulgar	075ef32a8431db7340d0d4315ceba237e9bfaaae
-1471	1	linkhulch	ˈlinxulʧ	n	prisoner	1	f	vulgar	7a8cf81879f067330c10073128b29d6737530c4f
+1471	1	linkhulch	ˈlinxulʧ	n	prisoner	1	t	vulgar	7a8cf81879f067330c10073128b29d6737530c4f
 1472	1	linpo	ˈlinpo	n	clan; kin	2	f	vulgar	654a4e4fa24f6edae3afbef729d5e39a6b2c2b4b
 1473	1	lins	lins	n	syrup	1	f	vulgar	a3366ddc21a0f334f5cf17cf30b1e4ac684afe3b
 1474	1	lis	lis	n	son	1	f	vulgar	a11d1971347feeaf10a77ec2f8eaf28fe5253e5d
@@ -1906,7 +2985,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1477	1	lisk	lisk	v	increase; expand; extend; stretch; exacerbate	5	f	vulgar	f3b6ab42842e113d273617119e65a41581274d9e
 1478	1	list	list	conj	although; though	2	f	vulgar	7dc29b968cd27f53fb92fd90850dc8ac3deafb4e
 1479	1	litn	litn	n	failure	1	f	vulgar	1536fa0af4b7fd89af62188ec51d029ec1990211
-1480	1	litnots	ˈlitnoʦ	v	fail	1	f	vulgar	0d7b0108fc611da58fc80c53bf3b75dff363d3be
+1480	1	litnots	ˈlitnoʦ	v	fail	1	t	vulgar	0d7b0108fc611da58fc80c53bf3b75dff363d3be
 1481	1	lits	liʦ	conj	unless	1	f	vulgar	32e75d65766532b4ba2db086910cadf4b263e7b0
 1482	1	litsa	ˈliʦa	v	must; have to	2	f	vulgar	8f976904a0158c0f088732915fb90c6078fb4925
 1483	1	litsu	ˈliʦu	v	enter	1	f	vulgar	ba2ed27294f534778ce37017f5f35e052877e179
@@ -1930,7 +3009,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1501	1	lokne	ˈlokne	v	whistle	1	f	vulgar	47886e93a56f7f4cacb28d8fe05789b3905a2a6a
 1502	1	lola	ˈlola	n	lounge; couch; sofa	3	f	vulgar	e60316098a45f44d7bbf62788bda88f2b32abd30
 1503	1	lold	lold	v	flirt	1	f	vulgar	0f9ad652aa3dfdf95cdc2ba8a8f6dea6edbca360
-1504	1	loldi	ˈloldi	adj	flirtatious	1	f	vulgar	4ba5fbf9cc281df9eccdff346856a8516776f791
+1504	1	loldi	ˈloldi	adj	flirtatious	1	t	vulgar	4ba5fbf9cc281df9eccdff346856a8516776f791
 1505	1	lolo	ˈlolo	n	copper; bronze	2	f	vulgar	462f0376aaa346448f594d4f8e5935cffbf3dd7f
 1506	1	lols	lols	n	reptile	1	f	vulgar	c77e640154398ea4806bc58e48b9ac73b383adcd
 1507	1	lolt	lolt	adj	massive; enormous	2	f	vulgar	eae5899ca0981f1c8811819570b2c220ba3e88af
@@ -1948,14 +3027,14 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1519	1	lots	loʦ	n	animal; creature	2	f	vulgar	8c83c03950094075ee842e9fbfeebb028418ca9b
 1520	1	lotsa	ˈloʦa	n	dam	1	f	vulgar	42bdb6e01d44c2df24d2a8802ba2ae8dab216a49
 1521	1	lowal	ˈlowal	n	opening	1	f	vulgar	9204839996a0e410752e0643e1f2a1c801ac9934
-1522	1	lowalots	loˈwaloʦ	v	open	1	f	vulgar	5739d8b1b6f4d8ab1d8b63f4aa9ad657e9cd51d3
+1522	1	lowalots	loˈwaloʦ	v	open	1	t	vulgar	5739d8b1b6f4d8ab1d8b63f4aa9ad657e9cd51d3
 1523	1	lowch	lowʧ	n	pumpkin	1	f	vulgar	afcae1628e679b5db098f508bedac2a6472f300e
 1524	1	lows	lows	v	drive; steer	2	f	vulgar	2872e312bfca8f35d6e87630ca3a6f7cc8cb9663
-1525	1	lowsulch	ˈlowsulʧ	n	driver	1	f	vulgar	d5980f3c21162728a25dd41aa5e22a6183c32efd
+1525	1	lowsulch	ˈlowsulʧ	n	driver	1	t	vulgar	d5980f3c21162728a25dd41aa5e22a6183c32efd
 1526	1	loyl	lojl	n	knife	1	f	vulgar	6d10dfcb9f90a5261ae00a7e41581ce21ecdcd3a
 1527	1	lu	lu	prep	with (using)	1	f	vulgar	4c4e6461fef1662853e9fa4fd32988e971c017f1
 1528	1	lub	lub	v	buy; purchase; shop	3	f	vulgar	788cbcf82798ac8fd04c7ceb7f8c10ceae25e6f6
-1529	1	lub uknok	lub ˈuknok	n	cafe	1	f	vulgar	79aee81a4ef8d4475a2232b89abdf735d3de7033
+1529	1	lub uknok	lub ˈuknok	n	cafe	1	t	vulgar	79aee81a4ef8d4475a2232b89abdf735d3de7033
 1530	1	lubsos	ˈlubsos	n	poison	1	f	vulgar	f0c5e9978af094c9f2cfed62c20685749554dae4
 1531	1	luch	luʧ	n	bat (club)	1	f	vulgar	bb571cc834fa9a1fdfa28c2e9443365f74abfb93
 1532	1	lucha	ˈluʧa	n	bargain	1	f	vulgar	789bf12e4a4ec0b3b5ad3290fe04460440cb9145
@@ -1976,7 +3055,6 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1547	1	lunnins	ˈlunnins	n	scandal	1	f	vulgar	3b13e975c55a67a9119854329eb77623a8d39c71
 1548	1	lupkepni	lupˈkepni	n	challenge	1	f	vulgar	d7dab21f573d596240ee857704c84bfab7fcf4fd
 1549	1	lus	lus	v	give; donate; present; introduce; supply; permit	6	f	vulgar	881dbf54a759cebf86adf69187fcba4b495380da
-1550	1	lus	lus	pron	you	1	f	vulgar	d5ee4578dc46a6b9aa991f547c7c5c9d1c0ef399
 1551	1	lutdimb	ˈlutdiᵐb	n	team	1	f	vulgar	3425b58dbd24709a30a84a32ce30e8c7a3e71cb9
 1552	1	lutn	lutn	v	slash	1	f	vulgar	71a5d98ab4691b5e3a094dff2a9d671e9cd96d7c
 1553	1	luts	luʦ	n	cabinet; drawer	2	f	vulgar	94857b2c0ff80e9f3cc2671c3b3a4d44475d65b8
@@ -1986,7 +3064,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1557	1	mbachnambilch	ᵐbaʧˈnaᵐbilʧ	v	inspire; influence; arouse; encourage	4	f	vulgar	a78107c5555ac6346645e784bacae28527e48b00
 1558	1	mbad	ᵐbad	adj	clear; transparent	2	f	vulgar	ae8ddf23258bbd7a5c05365d4812c2c0ea86a175
 1559	1	mbada	ˈᵐbada	n	leaf; sheet; foliage	3	f	vulgar	af509d5635bfdc74212479e9035624472276b596
-1560	1	mbadisk	ˈᵐbadisk	adv	clearly	1	f	vulgar	06ccfbaa15be44e9f7bbf42ee72d2c667dc2f93d
+1560	1	mbadisk	ˈᵐbadisk	adv	clearly	1	t	vulgar	06ccfbaa15be44e9f7bbf42ee72d2c667dc2f93d
 1561	1	mbadn	ᵐbadn	v	gag	1	f	vulgar	c07ed805343cec8faa0d2073e448ae164b24718f
 1562	1	mbag	ᵐbag	n	jelly	1	f	vulgar	ce77779df2fa300532ce80c98d50d0a89bb15018
 1563	1	mbahko	ˈᵐbahko	v	bloom; blossom; flourish; sprout	4	f	vulgar	2adee3a5595cad0c9d1423b7e9d33a230ea9f28b
@@ -2021,28 +3099,28 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1592	1	mbendi	ˈᵐbeⁿdi	n	lace	1	f	vulgar	0c6542e165f00d3d4aa17116bc83ea48e5d3a16c
 1593	1	mbenho	ˈᵐbenho	n	wedding	1	f	vulgar	e7401dc216ca1f3b245323dc0ff5e8f7f46a59bd
 1594	1	mbepa	ˈᵐbepa	n	medicine	1	f	vulgar	6ccdba32542413d9332f62251a6cd7cd6d669b54
-1595	1	mbepauyt	ᵐbeˈpaujt	adj	medical	1	f	vulgar	fea5e99cf22aec3f4664f2d56d3c1113ac01807a
+1595	1	mbepauyt	ᵐbeˈpaujt	adj	medical	1	t	vulgar	fea5e99cf22aec3f4664f2d56d3c1113ac01807a
 1596	1	mbepwikh	ˈᵐbepwix	n	hair (of head); hair (of body)	2	f	vulgar	825ee3217ea84c74de7992c2ac136b5b516ed83b
-1597	1	mbepwikh mbamb	ˈᵐbepwix ᵐbaᵐb	n	eyelash	1	f	vulgar	c6132f8bc7c98acec766eac96f28e57ef1e64557
+1597	1	mbepwikh mbamb	ˈᵐbepwix ᵐbaᵐb	n	eyelash	1	t	vulgar	c6132f8bc7c98acec766eac96f28e57ef1e64557
 1598	1	mbes	ᵐbes	prep	per; for each	2	f	vulgar	5a87881ee1c882dc7d804206b5b49215c910389b
 1599	1	mbesk	ᵐbesk	n	gate; exit; port	3	f	vulgar	534e8d724079c6e8ffcc1fc6bcf47e5f9622a8ff
 1600	1	mbets	ᵐbeʦ	adj	imminent; pending	2	f	vulgar	64f61cd774e2154f60f43a460d1227ab90be25d5
 1601	1	mbetslu	ˈᵐbeʦlu	adj	confidential	1	f	vulgar	dbde0d858ff449c7e06bf9b691578d659704aa6f
 1602	1	mbews	ᵐbews	v	drift; sail; navigate	3	f	vulgar	df1e6c701e4fbe1645396a60c9c4f1d0a54892a8
-1603	1	mbewsulch	ˈᵐbewsulʧ	n	sailor	1	f	vulgar	098eef6ad0d0912196e29c96d9eac38ca9bab927
+1603	1	mbewsulch	ˈᵐbewsulʧ	n	sailor	1	t	vulgar	098eef6ad0d0912196e29c96d9eac38ca9bab927
 1604	1	mbewtidn	ˈᵐbewtidn	v	repeat; replicate	2	f	vulgar	b1d99c36381d1504b3a7ab7bbfd3706cb033332d
 1605	1	mbeyk	ᵐbejk	v	clip; snip; trim	3	f	vulgar	8442dd130450566fa36dd33f377b7396b4729750
 1606	1	mbi	ᵐbi	num	five	1	f	vulgar	e7a9017df6deefb36fd9aae45a369982bca62e88
 1607	1	mbibn	ᵐbibn	v	damage; impair	2	f	vulgar	984d5fa5f9721fee9951a62ca00e02cb9e25d8b8
-1608	1	mbibnik	ˈᵐbibnik	n	damage	1	f	vulgar	899e9c94f694790f9eca7695b29964b798c011ba
+1608	1	mbibnik	ˈᵐbibnik	n	damage	1	t	vulgar	899e9c94f694790f9eca7695b29964b798c011ba
 1609	1	mbich	ᵐbiʧ	n	customer; patron	2	f	vulgar	f45d6042e2a27e9d15323924f55dfe4e28e295a0
 1610	1	mbid	ᵐbid	n	weapon	1	f	vulgar	d6fc0ed654064369b696d79a45e0a8a298ccd57b
 1611	1	mbidn	ᵐbidn	n	frog	1	f	vulgar	067eb07a072d8226484df7593a55994e8aa19dad
-1612	1	mbiduk	ˈᵐbiduk	n	armory	1	f	vulgar	f6021d23ed2eef99b85f2d0b2a2e12eb133d5930
+1612	1	mbiduk	ˈᵐbiduk	n	armory	1	t	vulgar	f6021d23ed2eef99b85f2d0b2a2e12eb133d5930
 1613	1	mbihwi	ˈᵐbihwi	v	ache	1	f	vulgar	49b551a3d6c1521514fb44929e817dbadc973855
 1614	1	mbik	ᵐbik	n	crisis; catastrophe	2	f	vulgar	65f33e6726e1a19de1de600ef47b0ee79251990e
 1615	1	mbikhsa	ˈᵐbixsa	v	run	1	f	vulgar	4ce1089a2a0aec0b659826b882658dfbd286f47e
-1616	1	mbikhsalch	ˈᵐbixsalʧ	n	runner	1	f	vulgar	f7741b398391e2622cb741bb68cf7fc31a5e547f
+1616	1	mbikhsalch	ˈᵐbixsalʧ	n	runner	1	t	vulgar	f7741b398391e2622cb741bb68cf7fc31a5e547f
 1617	1	mbikhse	ˈᵐbixse	adj	arrogant	1	f	vulgar	86c6a2662660eff1d7dfa22719701a5ecc173185
 1618	1	mbiki	ˈᵐbiki	n	couple	1	f	vulgar	810b35c111ec94b56c7ace70d21441d86dc53cd4
 1619	1	mbil	ᵐbil	prep	to; towards	2	f	vulgar	ad4d320ff2c13fc413ae437923527618d1fc611d
@@ -2060,7 +3138,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1631	1	mbinyust	ˈᵐbinjust	n	dictator	1	f	vulgar	e9cda0298bb9991170d328903da204972809efca
 1632	1	mbis	ᵐbis	n	health	1	f	vulgar	ce1866971d8d1411d82048edc9b25021c762b232
 1633	1	mbitki	ˈᵐbitki	n	record (written account); contract	2	f	vulgar	066c7a00d0bf39f7b4720f99e049c5a8b85205c7
-1634	1	mbitkiots	ᵐbitˈkioʦ	v	record	1	f	vulgar	0ebd7b907633d962699716476741d03c21aed6d2
+1634	1	mbitkiots	ᵐbitˈkioʦ	v	record	1	t	vulgar	0ebd7b907633d962699716476741d03c21aed6d2
 1635	1	mbitn	ᵐbitn	n	bottle	1	f	vulgar	836aa4b95d9046648db7880b30f5741ba9258370
 1636	1	mbits	ᵐbiʦ	n	crown	1	f	vulgar	48a87f7b4afdbe983506d44f93288d39ebf3680f
 1637	1	mbiunimb	ᵐbiˈuniᵐb	n	anchor	1	f	vulgar	1811966e0fb738f2a06ff6dbb0dd2268c0a9c886
@@ -2070,8 +3148,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1641	1	mbiwta	ˈᵐbiwta	n	capsule	1	f	vulgar	f68886bf65c52e520219883a212cbcea751cee7a
 1642	1	mbo	ᵐbo	v	want; require; oblige; desire; crave; wish	6	f	vulgar	99ce4009e9cd0ecc9e46d5cc6fef15c58d9b03bb
 1643	1	mbob	ᵐbob	v	lie	1	f	vulgar	4683cf34d5e1cd55f5d0eee4bc23b5e21b72e0fd
-1644	1	mbob	ᵐbob	n	lie	1	f	vulgar	0959c6a38729885f9ca1935c1c751be5fd15ba2c
-1645	1	mbobulch	ˈᵐbobulʧ	n	liar	1	f	vulgar	1e9dca1ff28cef58581889bb0b044014748f0e5a
+1644	1	mbob	ᵐbob	n	lie	1	t	vulgar	0959c6a38729885f9ca1935c1c751be5fd15ba2c
+1645	1	mbobulch	ˈᵐbobulʧ	n	liar	1	t	vulgar	1e9dca1ff28cef58581889bb0b044014748f0e5a
 1646	1	mbog	ᵐbog	n	slogan	1	f	vulgar	6fe53d5a52dfccde6657ecd6508a75a2851432cb
 1647	1	mbogch	ᵐbogʧ	n	dish; plate; bowl; cup; platter	5	f	vulgar	37be1611f0302a7eef2dba55b54723efa0dc6b69
 1648	1	mbok	ᵐbok	adj	cold	1	f	vulgar	8610f1b070e5d62ece72d7ef4d6ea0be49783b46
@@ -2081,7 +3159,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1652	1	mbola	ˈᵐbola	n	chore	1	f	vulgar	a8f136b46a2c7e7f70c6d9f222426513688616b8
 1653	1	mbolbapakh	ᵐbolˈbapax	n	laundry	1	f	vulgar	734d8a6f787d54a217dbaa3651e05fa901be2e5b
 1654	1	mboll	ᵐboll	v	fight; attack	2	f	vulgar	ba5680eaa3707695494cf876f496daa9fe3f1791
-1655	1	mboll	ᵐboll	n	fight	1	f	vulgar	dde0e1801014d68db7ec3dabfa36c8ec10eb10c5
+1655	1	mboll	ᵐboll	n	fight	1	t	vulgar	dde0e1801014d68db7ec3dabfa36c8ec10eb10c5
 1656	1	mbolob	ˈᵐbolob	n	step (one level of stairs)	1	f	vulgar	ee8f6b40577899d293923073a33e2502a069f0eb
 1657	1	mbolp	ᵐbolp	adj	silly; absurd	2	f	vulgar	2a711ea45859bd337c7b64008518609037c43899
 1658	1	mbols	ᵐbols	n	den	1	f	vulgar	e61a6be110d942fd24f875eed703133419b50bac
@@ -2090,7 +3168,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1661	1	mbond	ᵐboⁿd	n	helmet	1	f	vulgar	974ac7a3d5f0f97ee9b2cf9159b6df5f153a503b
 1662	1	mbonhe	ˈᵐbonhe	n	homeland; motherland	2	f	vulgar	0b8ae71fbdc47bfcd8724a012e041886c1b19e19
 1663	1	mbonkh	ᵐbonx	n	emotion; affection; passion	3	f	vulgar	8b24dc32693249da7ad353a34d38c523d7117904
-1664	1	mbonkh hil	ᵐbonx hil	n	agony	1	f	vulgar	bd618952e052872348f41d5cf4b13f5dc3a3b6d4
+1664	1	mbonkh hil	ᵐbonx hil	n	agony	1	t	vulgar	bd618952e052872348f41d5cf4b13f5dc3a3b6d4
 1665	1	mbonw	ᵐbonw	n	lyrics	1	f	vulgar	924372805630ff5a85977c111dacd1ae996ea88b
 1666	1	mbopkho	ˈᵐbopxo	n	camera	1	f	vulgar	700601daa082e6e80b2a7461ac8f0f19b53d3385
 1667	1	mbopkhu	ˈᵐbopxu	n	arsenal	1	f	vulgar	6cf714d9d79ae053a444296d40a53c9d3f3aa05c
@@ -2107,7 +3185,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1678	1	mbu	ᵐbu	v	come; go; arrive; become (change into); get; occur	6	f	vulgar	1934bdba4132c735b44cb317bdef9da58efa730b
 1679	1	mbub	ᵐbub	n	leather	1	f	vulgar	02d7958837f880a9aeaabb75d7e37a5074a98bd6
 1680	1	mbuch	ᵐbuʧ	v	suspect; estimate	2	f	vulgar	f580f8a711c2e0bbf595f08bcd22e0470c3aeb30
-1681	1	mbuchilp	ˈᵐbuʧilp	adj	suspicious	1	f	vulgar	77d5d48f7030888a69d1536cd64b65427b08ebf8
+1681	1	mbuchilp	ˈᵐbuʧilp	adj	suspicious	1	t	vulgar	77d5d48f7030888a69d1536cd64b65427b08ebf8
 1682	1	mbudn	ᵐbudn	v	clap; pat	2	f	vulgar	f3ed491bc70227b3e17e903479466ecd6d20fdf5
 1683	1	mbug	ᵐbug	v	reign	1	f	vulgar	36bda7f7b85f31b465ab261c3c8cee23048701f0
 1684	1	mbugch	ᵐbugʧ	v	recover	1	f	vulgar	045160fee48325f16eaa051938091bd0a17bb385
@@ -2128,7 +3206,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1699	1	na	na	det	many	1	f	vulgar	61901149eb0d6903959dbb7d7dcbcb500d7c1dab
 1700	1	nab	nab	v	play (have fun); compete	2	f	vulgar	8888a8968b6cc083f9f6d725c9480ec28d108796
 1701	1	nable	ˈnable	n	venue	1	f	vulgar	53439d11a8396a91a0e7c72272121d2efa5fc601
-1702	1	nabulch	ˈnabulʧ	n	player	1	f	vulgar	2a163139bebd2f3bcdeda6070f5cf6123ac248f3
+1702	1	nabulch	ˈnabulʧ	n	player	1	t	vulgar	2a163139bebd2f3bcdeda6070f5cf6123ac248f3
 1703	1	nad	nad	num	eight	1	f	vulgar	a8a56fc2129840466dc8fb71a69cb6460f227967
 1704	1	nadn	nadn	n	analogy	1	f	vulgar	0de38c70857f3198ccf9ae8cc991f29f9b8d6b25
 1705	1	nag	nag	v	tangle	1	f	vulgar	005fd4fd716cbb9edee59205c9fc14595a0846d3
@@ -2165,7 +3243,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1736	1	ndacho	ˈⁿdaʧo	n	coffin	1	f	vulgar	0556d89a00297db5ab56fba0c5fa070189d3a395
 1737	1	ndachu	ˈⁿdaʧu	v	scare; frighten	2	f	vulgar	a60ffc88c456b90e77f58ba5802e5d58c1831bd2
 1738	1	ndad	ⁿdad	adj	simple; poor	2	f	vulgar	68679d596989bdf6d04b090abd0685d2288c7fa9
-1739	1	ndadisk	ˈⁿdadisk	adv	simply	1	f	vulgar	5f7143323cf928d6f7980920aa9fff9ce019641d
+1739	1	ndadisk	ˈⁿdadisk	adv	simply	1	t	vulgar	5f7143323cf928d6f7980920aa9fff9ce019641d
 1740	1	ndadn	ⁿdadn	adv	together	1	f	vulgar	6e5daceeb4c143b939ebbf9352f5d58ec21d4579
 1741	1	ndadyas	ˈⁿdadjas	v	chase	1	f	vulgar	4ed1891fb5a6e17d139a3cde2d1df5c1797c0765
 1742	1	ndag	ⁿdag	n	nursery	1	f	vulgar	aa17960c18b191b9dfb21e200ec74ef7ddc517d3
@@ -2179,7 +3257,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1750	1	ndalch	ⁿdalʧ	v	invade	1	f	vulgar	c9ea6121f5d78f4ab9dfaf9675374b72b8e876e7
 1751	1	ndall	ⁿdall	v	wink	1	f	vulgar	0a4c4663bdfb7881968862f67010814dc543294f
 1752	1	ndalp	ⁿdalp	n	technology	1	f	vulgar	ba168a6b6c6550e8ddd1f7f586a1d33930c8a4f9
-1753	1	ndalpuyt	ˈⁿdalpujt	adj	technological	1	f	vulgar	0e32bba8b721cfa411decdd005cb0b3ed928471b
+1753	1	ndalpuyt	ˈⁿdalpujt	adj	technological	1	t	vulgar	0e32bba8b721cfa411decdd005cb0b3ed928471b
 1754	1	ndaltses	ˈⁿdalʦes	n	fiber	1	f	vulgar	d8e40b0cf9fc10744f531533d112ba2c108ead7e
 1755	1	ndamb	ⁿdaᵐb	n	grandfather	1	f	vulgar	401734739e8336a4c1331b849b893466fa013baf
 1756	1	ndambo	ˈⁿdaᵐbo	adj	sensible	1	f	vulgar	2a32ee72a8c65ae48910304f80688d7defa15ffe
@@ -2189,7 +3267,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1760	1	ndanno	ˈⁿdanno	adv	therefore; thus	2	f	vulgar	8a50bcf2027ac36573d18b46c642c1dd9e124298
 1761	1	ndans	ⁿdans	n	block; cube	2	f	vulgar	0027598f333a834abff443db348ac435180d8a36
 1762	1	ndanw	ⁿdanw	v	arrange; organize	2	f	vulgar	0f629744c439009b57f7b8769e71e6827dc1cf33
-1763	1	ndanwik	ˈⁿdanwik	n	organization	1	f	vulgar	90d74ef392c7ec44c52f361cfabcb5310567ef64
+1763	1	ndanwik	ˈⁿdanwik	n	organization	1	t	vulgar	90d74ef392c7ec44c52f361cfabcb5310567ef64
 1764	1	ndas	ⁿdas	n	area; region	2	f	vulgar	24d2c29dd0c3666ae54a4dc799feb45ce38a3bd3
 1765	1	ndask	ⁿdask	n	sense	1	f	vulgar	8c64d4f3a5871c2a2d48c543859c1b51f7da9c04
 1766	1	ndatn	ⁿdatn	adj	keen	1	f	vulgar	e09c2a8f7ee63305c0f36073b035effb56dfc158
@@ -2207,8 +3285,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1778	1	ndek	ⁿdek	v	promise; assure	2	f	vulgar	f5163c542c4b78f6811fc50a7f37e9ceef11df6a
 1779	1	ndeka	ˈⁿdeka	n	orbit	1	f	vulgar	47f57c54d7609c9a4b97a74cac310aebeeec68d3
 1780	1	ndekis	ˈⁿdekis	n	head	1	f	vulgar	b266ab8de3e698e44084a526b5ec2cd123b9f5e1
-1781	1	ndekis	ˈⁿdekis	n	leader	1	f	vulgar	8b57c0fd2439765a29974f0c3d1131b6bf3c9f0b
-1782	1	ndekis golt	ˈⁿdekis golt	n	skull	1	f	vulgar	e1f7dfa3ea1f3d45846a0f54361273d8653aa5b6
+1781	1	ndekis	ˈⁿdekis	n	leader	1	t	vulgar	8b57c0fd2439765a29974f0c3d1131b6bf3c9f0b
+1782	1	ndekis golt	ˈⁿdekis golt	n	skull	1	t	vulgar	e1f7dfa3ea1f3d45846a0f54361273d8653aa5b6
 1783	1	ndekod	ˈⁿdekod	n	trip	1	f	vulgar	0b8dbbccc5c3ffd0abef3ac16f2e63291d4681aa
 1784	1	ndel	ⁿdel	v	discourage; inhibit; deter	3	f	vulgar	531a677097354faed95f4181137ead57f6d6991a
 1785	1	ndelha	ˈⁿdelha	v	seduce; lure; tempt	3	f	vulgar	5e930b20710ca703b94c06fe3915801f5e2d86f9
@@ -2226,8 +3304,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1797	1	ndi	ⁿdi	n	thing; stuff; matter (substance; material); object; item	5	f	vulgar	901f8804a8c92740a235d14e17a6fa0600409881
 1798	1	ndi	ⁿdi	det	his	1	f	vulgar	5a48bd3d3db3899db7dd93aab99f64e85f203fa6
 1799	1	ndib	ⁿdib	v	live; survive; withstand	3	f	vulgar	073cdbeacba512b46f248015994f6a3fd848a2b9
-1800	1	ndibik	ˈⁿdibik	n	life (living organism)	1	f	vulgar	aacf822d55a2a18e4b75033fe88d280bd31f960d
-1801	1	ndibik lots	ˈⁿdibik loʦ	n	wildlife	1	f	vulgar	e2585dcedc3fdb85e61aa9761109e5e5c7753435
+1800	1	ndibik	ˈⁿdibik	n	life (living organism)	1	t	vulgar	aacf822d55a2a18e4b75033fe88d280bd31f960d
+1801	1	ndibik lots	ˈⁿdibik loʦ	n	wildlife	1	t	vulgar	e2585dcedc3fdb85e61aa9761109e5e5c7753435
 1802	1	ndiblu	ˈⁿdiblu	n	chance; odds; luck	3	f	vulgar	a3c5b3816f7af451f7d0811e60462db78081305a
 1803	1	ndich	ⁿdiʧ	v	roam; prowl	2	f	vulgar	b5fc926757d33160aa3faff07ca7263f1224ba16
 1804	1	ndichsa	ˈⁿdiʧsa	v	delay; postpone; stall	3	f	vulgar	5f7b76471f2e5c03acd8e338596d4efcffab68ee
@@ -2247,7 +3325,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1818	1	ndilp	ⁿdilp	adj	permanent	1	f	vulgar	bf1af4b8096eb2568c00f829d67bd46bdfa84faa
 1819	1	ndils	ⁿdils	adj	dry; crisp	2	f	vulgar	026cf9d6b09e8d5e5400253e5dce15a4cc50546d
 1820	1	ndilts	ⁿdilʦ	n	box; crate	2	f	vulgar	3caea1c828467d9a13f1a53d0152995992c6b57c
-1821	1	ndiltsedya	ⁿdilˈʦedja	n	trunk (large box)	1	f	vulgar	3862f063b5aac1639a7db4a5429c5b389878e79a
+1821	1	ndiltsedya	ⁿdilˈʦedja	n	trunk (large box)	1	t	vulgar	3862f063b5aac1639a7db4a5429c5b389878e79a
 1822	1	ndimb	ⁿdiᵐb	n	steel; iron	2	f	vulgar	81b5dd7b9d976cf49184ebf2bd969f8fdb6ad98d
 1823	1	ndinde	ˈⁿdinde	v	contaminate	1	f	vulgar	f5fbf0bf395c6b82ff0ee51e82b9f977aa9ff305
 1824	1	nding	ⁿdiᵑg	v	donate	1	f	vulgar	fa8fe0b54f3965e1db9ac21211a93710f0219b58
@@ -2257,10 +3335,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1828	1	ndisedyaws	ⁿdiˈsedjaws	n	weather; climate	2	f	vulgar	f4996ac3a8a523c3d5fa4cf5da7cef81379418ca
 1829	1	ndisi	ˈⁿdisi	v	pray	1	f	vulgar	226f7c0091b702246692dea1b1236d2816aa75b8
 1830	1	ndisk	ⁿdisk	n	milk	1	f	vulgar	54a0a4e4a1ff9d80a730e1b1f39479a93aae5ddb
-1831	1	ndisulch	ˈⁿdisulʧ	n	artist	1	f	vulgar	8b57f6e6d9e85ab66d9b8948446f60c0cd17cb64
+1831	1	ndisulch	ˈⁿdisulʧ	n	artist	1	t	vulgar	8b57f6e6d9e85ab66d9b8948446f60c0cd17cb64
 1832	1	ndita	ˈⁿdita	v	beg	1	f	vulgar	99e0cf65136e6e369a9ce2cd9d798c62e95f4ef3
 1833	1	nditcha	ˈⁿditʧa	n	blade	1	f	vulgar	fba38470cb4bdc17761c8be73723eedcb3bf102c
-1834	1	nditcha yokhsipto	ˈⁿditʧa joxˈsipto	n	razor	1	f	vulgar	2135191e635d4fb9856d754c6a64b4e5903615ec
+1834	1	nditcha yokhsipto	ˈⁿditʧa joxˈsipto	n	razor	1	t	vulgar	2135191e635d4fb9856d754c6a64b4e5903615ec
 1835	1	nditn	ⁿditn	adj	favorite; popular; famous	3	f	vulgar	d283322355e18e715c80e01223bd4a190053b28a
 1836	1	nditokh	ˈⁿditox	v	obsess	1	f	vulgar	97309314b65fe08b23795658a3aeaeb1b10d2ecd
 1837	1	ndiwch	ⁿdiwʧ	v	check; confirm	2	f	vulgar	4eb1f3fb635fb90d84258cacbd49828502cf75e5
@@ -2316,14 +3394,14 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1887	1	nduswolkh	ˈⁿduswolx	adj	busy	1	f	vulgar	957411135fe7f6ba0989de67d9c1d1ce09666813
 1888	1	ndutbo	ˈⁿdutbo	v	compose	1	f	vulgar	df3de9e824e106d453a88bae4dc60a8b5c635512
 1889	1	ndutgu	ˈⁿdutgu	n	pot	1	f	vulgar	7cb4e10ffe28ee014f6cc3df5ea5c5ed33f9ee06
-1890	1	ndutgudya	ⁿdutˈgudja	n	cauldron	1	f	vulgar	663dadc065e7589e4f645adde383f84b7515a5a3
+1890	1	ndutgudya	ⁿdutˈgudja	n	cauldron	1	t	vulgar	663dadc065e7589e4f645adde383f84b7515a5a3
 1891	1	ndutn	ⁿdutn	pron	anything	1	f	vulgar	30f155cd1fd37f59e327be8abc8eae2bd1bbf04c
 1892	1	ndutnilts	ˈⁿdutnilʦ	det	whose	1	f	vulgar	d7cbd2aa93d62b60ea0f050edaab16e79ac7ef86
 1893	1	ne	ne	n	child (young human being); child (son or daughter of any age)	2	f	vulgar	3f2bea0752f68dd8a7c83453b2dae2caaea7c0c9
 1894	1	neats	ˈneaʦ	n	desk	1	f	vulgar	877258fbdf03841fcc7a8af382b5f0ef10b595b3
 1895	1	nech	neʧ	n	verse	1	f	vulgar	f8fb36c3a572d686953b93a1dec0f133ae545d2b
 1896	1	ned	ned	n	finger; claw; hook	3	f	vulgar	4c43ca6eb51870dd5558508a17fee6785f6d92ec
-1897	1	ned ibli	ned ˈibli	n	toe	1	f	vulgar	ae444cdb74d6bd4f1185e7bcf205ebbe3d1d70f4
+1897	1	ned ibli	ned ˈibli	n	toe	1	t	vulgar	ae444cdb74d6bd4f1185e7bcf205ebbe3d1d70f4
 1898	1	nedyo	ˈnedjo	n	clinic	1	f	vulgar	2dfacab712af28d23bae39f46a723e15258f717c
 1899	1	negch	negʧ	v	suck; extract; pluck	3	f	vulgar	d0e0c23608a7d00d52fd4a2b6e42a6f1438be3e5
 1900	1	nei	ˈnei	n	ginger	1	f	vulgar	2254205a19705f91636435659a02a79b1c54dbe5
@@ -2350,16 +3428,16 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1921	1	nga	ᵑga	adv	still	1	f	vulgar	1b205a9efd6cf0b1d490a406db0c6e6f3acd5918
 1922	1	ngach	ᵑgaʧ	n	medal; badge; symbol	3	f	vulgar	a81bb8cfc1bfce4ba6796721649f4516a378986a
 1923	1	ngad	ᵑgad	n	war	1	f	vulgar	bec206cd36c1dfeeb49750a0ff7c90dd894d84bf
-1924	1	ngad onkh	ᵑgad onx	n	crusade	1	f	vulgar	b489a4119371daddc7c5f39bd85553ead45c8798
+1924	1	ngad onkh	ᵑgad onx	n	crusade	1	t	vulgar	b489a4119371daddc7c5f39bd85553ead45c8798
 1925	1	ngadn	ᵑgadn	v	worry	1	f	vulgar	4bef7ca123732882fc2af572f59acaba3855bc18
-1926	1	ngadulch	ˈᵑgadulʧ	n	warrior	1	f	vulgar	69398e8b2d7862f8a259eda2bce39c76a6807f96
+1926	1	ngadulch	ˈᵑgadulʧ	n	warrior	1	t	vulgar	69398e8b2d7862f8a259eda2bce39c76a6807f96
 1927	1	ngadyo	ˈᵑgadjo	adj	delicious	1	f	vulgar	af5064099af847169bfa33651c9824c1a2bfaece
 1928	1	ngag	ᵑgag	v	arrest	1	f	vulgar	50313b630fa2dda8d6dd2ecf80d4bb5df6b80436
 1929	1	ngagch	ᵑgagʧ	adj	bald	1	f	vulgar	719fb39e220402bef22c223a6715fb05a796a713
 1930	1	ngagech	ˈᵑgageʧ	adj	usual	1	f	vulgar	94d325ae12a9b85ac91e41154b035b836601e972
-1931	1	ngagechisk	ᵑgaˈgeʧisk	adv	usually	1	f	vulgar	19493f22317ced7bf989c111288f88551e78f1aa
+1931	1	ngagechisk	ᵑgaˈgeʧisk	adv	usually	1	t	vulgar	19493f22317ced7bf989c111288f88551e78f1aa
 1932	1	ngahki	ˈᵑgahki	n	bread	1	f	vulgar	700f269952cd46b41e6d6837b00fb028339bebbc
-1933	1	ngahki tsach	ˈᵑgahki ʦaʧ	n	cake	1	f	vulgar	ab493f6f9a7a68d939c051c11020bf28511ba0a0
+1933	1	ngahki tsach	ˈᵑgahki ʦaʧ	n	cake	1	t	vulgar	ab493f6f9a7a68d939c051c11020bf28511ba0a0
 1934	1	ngaho	ˈᵑgaho	adj	vicious; cruel; wild	3	f	vulgar	66263067295191289c80c4a9e04a31270ad3295f
 1935	1	ngahomb	ˈᵑgahoᵐb	n	bed; mattress	2	f	vulgar	235882e136a57c493d15c8e3fad9679de8f9852f
 1936	1	ngak	ᵑgak	v	belong	1	f	vulgar	de97e28ebae934d96af99fee7fb8ae79727cde3f
@@ -2375,20 +3453,20 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1946	1	ngalts	ᵑgalʦ	n	university; academy	2	f	vulgar	9129579b47ed5952b7a722a22bbf20c424af3b13
 1947	1	ngask	ᵑgask	v	wear; put on	2	f	vulgar	b57be182042b13aa5917ce8f259f576257eef36e
 1948	1	ngati	ˈᵑgati	v	guess; estimate	2	f	vulgar	3260b8714a2aa39d75d24a1bb27f7f0b14d8c764
-1949	1	ngati	ˈᵑgati	n	guess	1	f	vulgar	4258ee4881e7faeb5a2d3aaab5e162da58925425
+1949	1	ngati	ˈᵑgati	n	guess	1	t	vulgar	4258ee4881e7faeb5a2d3aaab5e162da58925425
 1950	1	ngatn	ᵑgatn	n	dream	1	f	vulgar	b7d097260416247968a1508f20d09f3d0792da2e
-1951	1	ngatn	ᵑgatn	v	dream	1	f	vulgar	8fa9ba9936d7891e6bc0c2f4ec4b90b020f96d7b
+1951	1	ngatn	ᵑgatn	v	dream	1	t	vulgar	8fa9ba9936d7891e6bc0c2f4ec4b90b020f96d7b
 1952	1	ngats	ᵑgaʦ	n	cat	1	f	vulgar	81d18113b82a4a53f3f39f78131157b9f833b4fc
 1953	1	ngayk	ᵑgajk	n	tablet; slab; loaf	3	f	vulgar	9d8e4f8ba4f9a2f627df3782440d706d6e93563a
 1954	1	nge	ᵑge	adj	sick; ill; unwell	3	f	vulgar	65024662918607b1aa5d42de53b0fbf384005c95
 1955	1	ngeb	ᵑgeb	n	fence; barrier	2	f	vulgar	abba13b271b725c33fbb05b553b516fad7f2ef49
 1956	1	ngebn	ᵑgebn	n	town; city	2	f	vulgar	f54bea2c1fd789215571c9dd182f5048dff765b2
-1957	1	ngebn yo	ᵑgebn jo	n	village	1	f	vulgar	0ceb44b5dc28019c44c1803b5be3cd9ea4ebc7da
-1958	1	ngebn yo yoba	ᵑgebn jo ˈjoba	n	resort	1	f	vulgar	d5d4ee091505f245e94e47ecc6e21161396160ee
+1957	1	ngebn yo	ᵑgebn jo	n	village	1	t	vulgar	0ceb44b5dc28019c44c1803b5be3cd9ea4ebc7da
+1958	1	ngebn yo yoba	ᵑgebn jo ˈjoba	n	resort	1	t	vulgar	d5d4ee091505f245e94e47ecc6e21161396160ee
 1959	1	nged	ᵑged	v	defeat; beat	2	f	vulgar	b9becd9504453477509bb5ceaaf020d5475074e8
 1960	1	ngede	ˈᵑgede	n	pair	1	f	vulgar	d9a46098003f44b9c21a0fce0e12944921390184
 1961	1	ngedn	ᵑgedn	n	island	1	f	vulgar	6fa82649c1db801e267df1e7b7fa749da1c96931
-1962	1	ngedn nduo	ᵑgedn ˈⁿduo	n	peninsula	1	f	vulgar	9286b96955112982874754f3e75b964ad968b7cd
+1962	1	ngedn nduo	ᵑgedn ˈⁿduo	n	peninsula	1	t	vulgar	9286b96955112982874754f3e75b964ad968b7cd
 1963	1	ngekh	ᵑgex	n	port	1	f	vulgar	0ffae67d8879c26bfb347a010d5dc130a83fcc93
 1964	1	ngelch	ᵑgelʧ	n	fabric; textile	2	f	vulgar	2182d1caa89480158b50d6a5fa8d2f76b28627ef
 1965	1	ngell	ᵑgell	v	wind	1	f	vulgar	1fdaf59d60010efafaa0516ffcf994fe97f9616b
@@ -2399,15 +3477,15 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1970	1	ngenkh	ᵑgenx	n	cousin	1	f	vulgar	4eeb7190f66e4c7f4c583758b99f61be55f47ca0
 1971	1	ngepid	ˈᵑgepid	n	giant	1	f	vulgar	e4150023da6119bd25b1a5bbe3713679ed342419
 1972	1	ngepkha	ˈᵑgepxa	n	garden	1	f	vulgar	35ee419c5ab7802eb29f7def1f9786a3d04b9d57
-1973	1	ngepkhalch	ˈᵑgepxalʧ	n	gardener	1	f	vulgar	6faf3a952e68f8cd0091088a52dd5738ee1ef0dd
+1973	1	ngepkhalch	ˈᵑgepxalʧ	n	gardener	1	t	vulgar	6faf3a952e68f8cd0091088a52dd5738ee1ef0dd
 1974	1	nges	ᵑges	n	sequence; order	2	f	vulgar	4959a3d50a23ce56767a58f430ce41757b1e7d7b
-1975	1	ngesots	ˈᵑgesoʦ	v	order	1	f	vulgar	a85503129a1751330bdbc28ad57082d426169a03
+1975	1	ngesots	ˈᵑgesoʦ	v	order	1	t	vulgar	a85503129a1751330bdbc28ad57082d426169a03
 1976	1	ngeti	ˈᵑgeti	n	demon	1	f	vulgar	4d4429e3fce40b48e1c58ff7e7b606d49771b2a1
 1977	1	ngetkha	ˈᵑgetxa	v	choke	1	f	vulgar	81b09f257da3e52468929c7c8c6a4b3acf446233
 1978	1	ngewch	ᵑgewʧ	v	touch; feel (sense by touch)	2	f	vulgar	abe8a15d2ba9219fadaa4864eaee4617d91d6617
 1979	1	ngewe	ˈᵑgewe	v	found; establish	2	f	vulgar	0ae346077fbbe7a18a0624e2cf41666e9363179a
 1980	1	ngi	ᵑgi	v	help; assist; amend; improve; relieve	5	f	vulgar	55a8a51a4f3612eacc9e44c0ad10296a70c99887
-1981	1	ngi	ᵑgi	n	help	1	f	vulgar	1008dcdd0ecdaddec67b06110bc6837430311ef2
+1981	1	ngi	ᵑgi	n	help	1	t	vulgar	1008dcdd0ecdaddec67b06110bc6837430311ef2
 1982	1	ngibn	ᵑgibn	n	trail	1	f	vulgar	a88817c0262fd35a4b8dd50f26b2291e3f046ddf
 1983	1	ngich	ᵑgiʧ	n	lust	1	f	vulgar	72bb515be2153ecc5b0bda2f9e11dc90dcef2475
 1984	1	ngid	ᵑgid	n	rebel; guerrilla	2	f	vulgar	d1e1a2bc40388186aee37babfba9be377e76090a
@@ -2415,7 +3493,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1986	1	ngidyo	ˈᵑgidjo	n	magic	1	f	vulgar	55b15bb2ac167de5a81914ec9179e5a228a6ae90
 1987	1	ngik	ᵑgik	n	goal (objective); target	2	f	vulgar	bf5934c13f4daae55b6b9a84b125497365bbe648
 1988	1	ngikhko	ˈᵑgixko	v	attract; lure	2	f	vulgar	74c244c0ca1460ec62688d9ef9d3b0b725b1504c
-1989	1	ngikhkoi	ᵑgixˈkoi	adj	attractive	1	f	vulgar	45ff7ff11ee8940b8e2c50b13dce088f12c850d2
+1989	1	ngikhkoi	ᵑgixˈkoi	adj	attractive	1	t	vulgar	45ff7ff11ee8940b8e2c50b13dce088f12c850d2
 1990	1	ngiksi	ˈᵑgiksi	n	click	1	f	vulgar	6ead07457f11a4a17d7c3389cf0cf079dc3e74a9
 1991	1	ngiku	ˈᵑgiku	n	erection	1	f	vulgar	b80a3051df14b794ad6807f937502899922fa018
 1992	1	ngil	ᵑgil	n	dungeon	1	f	vulgar	92d36fdc6b4bae4d027f87cbbb0bbe8af8c7eeef
@@ -2425,7 +3503,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 1996	1	ngils	ᵑgils	n	life (lifetime); life (soul)	2	f	vulgar	6d99ed179b07ebd3b7e6a6ad7bc7142c8bb96082
 1997	1	ngilt	ᵑgilt	n	culture; tradition; ritual	3	f	vulgar	406928dbf01c1fb33481190c7e9278923ef943a9
 1998	1	ngilts	ᵑgilʦ	n	premiere	1	f	vulgar	4ed145c0cf0c7d1832e51aab17cca6eb51537b18
-1999	1	ngiltuyt	ˈᵑgiltujt	adj	cultural	1	f	vulgar	eede3cd9e44422f417acbd952167e03f19b41f85
+1999	1	ngiltuyt	ˈᵑgiltujt	adj	cultural	1	t	vulgar	eede3cd9e44422f417acbd952167e03f19b41f85
 2000	1	ngilu	ˈᵑgilu	n	picture	1	f	vulgar	e181fedc100d549accb42126f844437a9399252f
 2001	1	ngimb	ᵑgiᵐb	v	reproduce	1	f	vulgar	a05c0d1ab85edf2012979285c0869512ff31fef2
 2002	1	ngimbi	ˈᵑgiᵐbi	v	cram; jam; squeeze	3	f	vulgar	b76a0222810ab6b41d95dd621ddc21d463573571
@@ -2433,7 +3511,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2004	1	nginw	ᵑginw	n	tribe	1	f	vulgar	54c259e7fb5e24d2281b7e8b621469fea9a5c086
 2005	1	ngis	ᵑgis	v	return; go back	2	f	vulgar	9b72f577b05d93312268b48e3596fd337eef42ca
 2006	1	ngisk	ᵑgisk	n	story; fable; plot; fiction; narrative; novel	6	f	vulgar	73fe36e9321f0ec03ad09bae8e8ca8a79ef2f2e4
-2007	1	ngisk chul	ᵑgisk ʧul	n	history	1	f	vulgar	71fefdce0ca1e450472cca2f0b25632239b7c6cc
+2007	1	ngisk chul	ᵑgisk ʧul	n	history	1	t	vulgar	71fefdce0ca1e450472cca2f0b25632239b7c6cc
 2008	1	ngist	ᵑgist	adj	rugged	1	f	vulgar	8896f9526fa8a83da9c380bc310133344c98115b
 2009	1	ngitn	ᵑgitn	v	surround	1	f	vulgar	333d07cb3de14f0701f32123956879a5c2b8b159
 2010	1	ngits	ᵑgiʦ	v	drench; flush	2	f	vulgar	4a504a6a0ff5e68dbd3f9a022c5ce0d9862b19c8
@@ -2448,7 +3526,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2019	1	ngod	ᵑgod	n	purpose	1	f	vulgar	7e3b08d3cb87070b7533d605c807bee3bc049e72
 2020	1	ngodn	ᵑgodn	n	carrot	1	f	vulgar	017921d80e26588440395c3eb76e15c54cb56767
 2021	1	ngog	ᵑgog	v	stick; cling	2	f	vulgar	2f54fff729ea8a47ab1ce3918d4c5d0becaa4a0b
-2022	1	ngogi	ˈᵑgogi	adj	sticky	1	f	vulgar	fe1c9767572b04a21417e46511c3ab7490dde2eb
+2022	1	ngogi	ˈᵑgogi	adj	sticky	1	t	vulgar	fe1c9767572b04a21417e46511c3ab7490dde2eb
 2023	1	ngohi	ˈᵑgohi	v	enjoy; appreciate	2	f	vulgar	f7673f57acf34016e9884690d2ff32e4607ab8a7
 2024	1	ngok	ᵑgok	adj	ugly; awful; terrible	3	f	vulgar	27468420e3ea822d036d87fba66a0ef6f315dfad
 2025	1	ngokok	ˈᵑgokok	adj	gay; homosexual	2	f	vulgar	dd720874af07f36b233f9809c6eb4acfc00cf4ea
@@ -2460,7 +3538,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2031	1	ngonchi	ˈᵑgonʧi	adj	awesome	1	f	vulgar	13e9b65fa2c8a6c2bdd76cd036b65510a697502a
 2032	1	ngonda	ˈᵑgonda	n	brass	1	f	vulgar	caee9a103b810c155ba4fb4cc6478ad3ab9462d0
 2033	1	ngong	ᵑgoᵑg	v	own; possess	2	f	vulgar	6210c3a2e65ef8c8da8ddf51c5ea44f7e9bcbc85
-2034	1	ngongulch	ˈᵑgoᵑgulʧ	n	owner	1	f	vulgar	31f1d14c56228e615e2a50998ee0fe6e29c17d5f
+2034	1	ngongulch	ˈᵑgoᵑgulʧ	n	owner	1	t	vulgar	31f1d14c56228e615e2a50998ee0fe6e29c17d5f
 2035	1	ngono	ˈᵑgono	n	world; sphere	2	f	vulgar	62ad38e7b2e7d05bd23798add04bd02c9cf4fb30
 2036	1	ngons	ᵑgons	adj	steep	1	f	vulgar	97b2296ca067d134ee93574e3629eb319641f49a
 2037	1	ngonw	ᵑgonw	v	wrap; drape	2	f	vulgar	a6f03ed8412159424272ed394b04af23560e13ac
@@ -2515,7 +3593,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2086	1	nimb	niᵐb	n	unit	1	f	vulgar	dc9ebd7ebc93e29bad5d3311ff1d7f5e3101add0
 2087	1	ninbis	ˈninbis	n	embassy	1	f	vulgar	33c5b5c66300fbbb247a51bfb2e43527ad2fe41d
 2088	1	nind	niⁿd	n	time; past	2	f	vulgar	bb567c7db33c4bf4a94264d30da59871cc88c110
-2089	1	nind la	niⁿd la	n	future	1	f	vulgar	6d98bba57a0264cf2021891d8d7585ca23452365
+2089	1	nind la	niⁿd la	n	future	1	t	vulgar	6d98bba57a0264cf2021891d8d7585ca23452365
 2090	1	ning	niᵑg	v	thank; praise; bless; admire	4	f	vulgar	242743b7ba5964318ff29ea2e8bf17b2859305b6
 2091	1	ningi	ˈningi	v	install	1	f	vulgar	d5d3a51bc3bf2b7346ccca537b89f77a5728eb20
 2092	1	ninhu	ˈninhu	n	catalog	1	f	vulgar	9f924a4abb15a30260cbdc3eb3fc5528805cef07
@@ -2529,25 +3607,25 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2100	1	nitn	nitn	v	share	1	f	vulgar	914fdbcc49415fc976445e60fb4134835f940b8a
 2101	1	nits	niʦ	n	week	1	f	vulgar	7397f190f4569892dfbae5172702b7528ae06cc8
 2102	1	nitsugya	niˈʦugja	v	say	1	f	vulgar	b7d697fe497aa28cca8f26aeb21b8b3368fdf942
-2103	1	nitulch	ˈnitulʧ	n	judge	1	f	vulgar	47b540e772f674af4881112bb90bead150169f49
+2103	1	nitulch	ˈnitulʧ	n	judge	1	t	vulgar	47b540e772f674af4881112bb90bead150169f49
 2104	1	niws	niws	v	borrow	1	f	vulgar	8690446c6df09a8f1718ccf08fad47e0b157b25c
 2105	1	niwts	niwʦ	v	dare	1	f	vulgar	47205efee8eabaf4d410e5047c1bc065a4b95452
 2106	1	no	no	adj	social	1	f	vulgar	18f6044f29abba40fbacc057cac1fb3d6fb22c08
 2107	1	no	no	det	their	1	f	vulgar	23ba04416babfa98da11e8d2eb9c8f47f1442c01
 2108	1	nob	nob	v	perch	1	f	vulgar	ebef1f9cb76f2f7339bca0f8c82ed8986146bc06
 2109	1	noch	noʧ	adj	practical; pragmatic	2	f	vulgar	16c8a451f318f1173bf0c0cd840ce4215142b128
-2110	1	nochikha	noˈʧikha	n	sock	1	f	vulgar	1a996ca746553c3f1821c36d89b147306dc7003f
+2110	1	nochikha	noˈʧikha	n	sock	1	t	vulgar	1a996ca746553c3f1821c36d89b147306dc7003f
 2111	1	nodn	nodn	v	shock; startle	2	f	vulgar	10e433ea99d7e3c8fbb37283dea52a8379f0c87b
 2112	1	nog	nog	adj	swift	1	f	vulgar	e686645ac54ed6303cef7c1c34b73830958b4a3e
 2113	1	nogye	ˈnogje	n	campaign	1	f	vulgar	e13cefa28b3e5beed9ece8d4d8467a169b55ded2
 2114	1	nogyi	ˈnogji	v	love; admire	2	f	vulgar	a6f1371b1376644f7697c0c667b57de7665f0548
-2115	1	nogyi mbani	ˈnogji ˈᵐbani	n	romance	1	f	vulgar	331ebee27a395382fdddd4f5394d007ac333da28
-2116	1	nogyilch	ˈnogjilʧ	n	lover	1	f	vulgar	e961efbce103dc6e30bd64d3fc5ec568c67b1e9b
+2115	1	nogyi mbani	ˈnogji ˈᵐbani	n	romance	1	t	vulgar	331ebee27a395382fdddd4f5394d007ac333da28
+2116	1	nogyilch	ˈnogjilʧ	n	lover	1	t	vulgar	e961efbce103dc6e30bd64d3fc5ec568c67b1e9b
 2117	1	nohisu	noˈhisu	n	dog	1	f	vulgar	bdab6a595fadab5d560da12120f90650fd71162d
-2118	1	nohisu esk	noˈhisu esk	n	fox	1	f	vulgar	8e4ca420808a847f63a08c5b1c3d9530be1cc7fd
+2118	1	nohisu esk	noˈhisu esk	n	fox	1	t	vulgar	8e4ca420808a847f63a08c5b1c3d9530be1cc7fd
 2119	1	nok	nok	n	sponge	1	f	vulgar	550c53433a103932954b1383e92f92e0ff937c6a
 2120	1	nokh	nox	v	groan; moan	2	f	vulgar	f2a93957fa64d39a63393e4cdaaf275995371901
-2121	1	nokhablodi	ˌnoxaˈblodi	adj	cheap	1	f	vulgar	cad247610664b4cdae1ecff3a4ebf07e2873fc26
+2121	1	nokhablodi	ˌnoxaˈblodi	adj	cheap	1	t	vulgar	cad247610664b4cdae1ecff3a4ebf07e2873fc26
 2122	1	nol	nol	n	hag (old woman)	1	f	vulgar	0846718c25382e5d2b4c451d5eabad83d1d174ed
 2123	1	nolb	nolb	n	daughter	1	f	vulgar	d9af50f39d47681095aae941f10b3dc38c9d69f5
 2124	1	nold	nold	n	present; gift; souvenir	3	f	vulgar	78e842e11070f054c194dd7fc6c4d9de150b5166
@@ -2558,9 +3636,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2129	1	nomb	noᵐb	v	ring	1	f	vulgar	d46a4662c57dd1d5666556e53cbc6097e14d2397
 2130	1	nond	noⁿd	num	billion	1	f	vulgar	36775552e0ba44572204a269eda908ae8b713b63
 2131	1	nong	noᵑg	n	apple	1	f	vulgar	2b15e251c6fc9aa7cedebc2aff02ae62532b5c86
-2132	1	nongats	ˈnoᵑgaʦ	n	kitten	1	f	vulgar	6ee726dd9c66408beafdebd2fc7e0ed49b73a391
+2132	1	nongats	ˈnoᵑgaʦ	n	kitten	1	t	vulgar	6ee726dd9c66408beafdebd2fc7e0ed49b73a391
 2133	1	nonkh	nonx	v	assign	1	f	vulgar	45053b636f65cac4a4ec4f16b96d8902b7e6775d
-2134	1	nonohisu	ˌnonoˈhisu	n	puppy	1	f	vulgar	2919914f07082ef5f5ece7a78ea5c445d537e73c
+2134	1	nonohisu	ˌnonoˈhisu	n	puppy	1	t	vulgar	2919914f07082ef5f5ece7a78ea5c445d537e73c
 2135	1	nopkhig	ˈnopxig	n	tribunal	1	f	vulgar	e84ee6e022b4f8b10eaeac944bffcccb179b4bfc
 2136	1	nos	nos	v	confirm; validate; verify	3	f	vulgar	ae8a70c462792e5624c574d6f0a5176333943bcb
 2137	1	nosk	nosk	n	torch; lamp	2	f	vulgar	6cf6fb56678adc4da818210fc16b917eb81f928c
@@ -2579,14 +3657,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2150	1	nud	nud	adj	casual	1	f	vulgar	9a51bf1cde9582750eb2715e9b490e4825b18668
 2151	1	nugch	nugʧ	v	inflict; impose	2	f	vulgar	8d7fd9214b62409ef212cb898f8b62611f61cf7b
 2152	1	nuhi	ˈnuhi	n	ministry; embassy	2	f	vulgar	c0904059d9182fde93179898e90b019faa0bbdb5
-2153	1	nuk	nuk	n	fur	1	f	vulgar	0450ecd46d13ae3630bd56763da942bfa4fabf7f
 2154	1	nukhnos	ˈnuxnos	v	join; marry; connect; combine; bond	5	f	vulgar	1238bd28994c19b1c823e27a9a31a3138223f456
-2155	1	nukhnos	ˈnuxnos	n	joint	1	f	vulgar	625c7af155b4e5737a8f2f122ed30e4fa4efe5f9
+2155	1	nukhnos	ˈnuxnos	n	joint	1	t	vulgar	625c7af155b4e5737a8f2f122ed30e4fa4efe5f9
 2156	1	nulch	nulʧ	n	church; chapel; religion	3	f	vulgar	5b4b449e44d8219cb466f7cc9331c3dee3851706
 2157	1	nulcho	ˈnulʧo	v	may	1	f	vulgar	a6c0c31a58598cdd05497fa0cc7d11b86df0c740
-2158	1	nulchuyt	ˈnulʧujt	adj	religious	1	f	vulgar	ae465cf525868e2214e253087fb9a36911583c88
+2158	1	nulchuyt	ˈnulʧujt	adj	religious	1	t	vulgar	ae465cf525868e2214e253087fb9a36911583c88
 2159	1	nulkoti	nulˈkoti	n	reason; logic; rationale	3	f	vulgar	00b2c2b64361e15760c907838b7f36b4313bc9bb
-2160	1	nulkotiuyt	ˌnulkoˈtiujt	adj	logical	1	f	vulgar	4eac5edc9c1e9eb9511fa58679ae97f1fe7398b3
+2160	1	nulkotiuyt	ˌnulkoˈtiujt	adj	logical	1	t	vulgar	4eac5edc9c1e9eb9511fa58679ae97f1fe7398b3
 2161	1	nuls	nuls	adj	sad	1	f	vulgar	6b6ef5b793693e6727492de034b619d4c1d2735d
 2162	1	nult	nult	n	lens	1	f	vulgar	a13aa24680fb93172d98247cc1e9b94fdf278e95
 2163	1	nults	nulʦ	adj	immune; exempt	2	f	vulgar	720c2f2c49ab858a8190a91104f4d8e6969cdff5
@@ -2598,7 +3675,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2169	1	nunw	nunw	n	bureaucracy	1	f	vulgar	00af3d895aec1da0eed79dc809c2c9a73179050f
 2170	1	nus	nus	adv	either	1	f	vulgar	d202054484167fbc46c80008c4f882fe54dbcf3e
 2171	1	nusk	nusk	n	list	1	f	vulgar	90c94885355967241e73e5e9e20aad057e590b89
-2172	1	nusk anw	nusk anw	n	menu	1	f	vulgar	f095f5b14be52846c190860b5317ebdf20f1e969
+2172	1	nusk anw	nusk anw	n	menu	1	t	vulgar	f095f5b14be52846c190860b5317ebdf20f1e969
 2173	1	nuts	nuʦ	n	orchestra; choir	2	f	vulgar	e65f51155d1d98b0f9c2033f9efcca5b75a8e0d2
 2174	1	nuyi	ˈnuji	v	invest	1	f	vulgar	f0ce2079e2aef153e8351299f32994296c86f3fc
 2175	1	nuyl	nujl	n	card; ticket; voucher; sheet	4	f	vulgar	3a6c4b898bb0a9f11bac19155b7488533d5c6e99
@@ -2611,7 +3688,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2182	1	obo	ˈobo	v	consult	1	f	vulgar	83ed66b3918689c7d54a0566dacb25988051c26e
 2183	1	obsal	ˈobsal	v	serve; treat	2	f	vulgar	237e4365e5778863134c79f4df16f29881ff3f88
 2184	1	oche	ˈoʧe	v	sleep; nap	2	f	vulgar	c6a4e5fbf34a915efdd0f126cb1378004db3db9a
-2185	1	oche	ˈoʧe	n	sleep	1	f	vulgar	057ee419e72e4cf1cde67e40f93090b6cc59d61f
+2185	1	oche	ˈoʧe	n	sleep	1	t	vulgar	057ee419e72e4cf1cde67e40f93090b6cc59d61f
 2186	1	ochelb	ˈoʧelb	n	caterpillar	1	f	vulgar	a629cb72e1258b6d5412b9f71eebcfc9fa7cae0b
 2187	1	ochsing	ˈoʧsiᵑg	adj	nasty	1	f	vulgar	a34d46c87b859de205072e6f4de0f25628ab482c
 2188	1	odn	odn	prep	down	1	f	vulgar	cbfb3723c331e08e9641da6eb5c9dabc4e81c4d6
@@ -2620,7 +3697,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2191	1	ogdub	ˈogdub	n	trousers; pants	2	f	vulgar	fabec9e22886310dd40d4288831bf1e1c0b6410f
 2192	1	ogi	ˈogi	n	disaster; catastrophe	2	f	vulgar	86543ab168acbbf264f39494593393561772bc52
 2193	1	oguyl	ˈogujl	n	kind; type; breed	3	f	vulgar	df54bf8406472e450b94bd6d6d1b9892369fac49
-2194	1	oguyl kulka	ˈogujl ˈkulka	n	prototype	1	f	vulgar	109954dfb35f2b28015e9ed10a0e3b18d570520f
+2194	1	oguyl kulka	ˈogujl ˈkulka	n	prototype	1	t	vulgar	109954dfb35f2b28015e9ed10a0e3b18d570520f
 2195	1	ohba	ˈohba	n	matter (substance; material); content	2	f	vulgar	bbead2d005a501d5c05c4bdd85542905862050bb
 2196	1	ohkuk	ˈohkuk	adj	obscure	1	f	vulgar	f5af9ff7dd09b6c61c41b5ecc56e591651df19bd
 2197	1	ohlu	ˈohlu	v	enforce	1	f	vulgar	69d4f3deb45f1d6f42ed99f9898ccf8f13fd52cb
@@ -2673,7 +3750,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2244	1	tsab	ʦab	v	shift	1	f	vulgar	57f7519b000e11f5c4fe0b41007de177770aaaf0
 2245	1	tsabe	ˈʦabe	n	cupboard	1	f	vulgar	9eb737bc104886284144afb15f44eca7abd0db10
 2246	1	tsabn	ʦabn	n	research	1	f	vulgar	cad6b1cfd16fd4eb22d66800ae711f602f45be50
-2247	1	tsabn	ʦabn	v	research	1	f	vulgar	905231206e26030066f8a56cebdcdaadc209c6d8
+2247	1	tsabn	ʦabn	v	research	1	t	vulgar	905231206e26030066f8a56cebdcdaadc209c6d8
 2248	1	tsach	ʦaʧ	adj	sweet; delicious	2	f	vulgar	7fc536826ba83387df03dfef191a05b1f0adc899
 2249	1	tsachsats	ˈʦaʧsaʦ	v	command; dominate	2	f	vulgar	c44e26cafece14fd9d8f49bf9b338263a3a374f4
 2250	1	tsad	ʦad	v	go down; descend	2	f	vulgar	95c5e206e9999d68ce4fef747198073c63e51b9c
@@ -2722,8 +3799,8 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2293	1	tsebn	ʦebn	n	hedge; shrub	2	f	vulgar	d1e2ad6a0471c822c201bcfa8d85f187fcb8dd64
 2294	1	tsed	ʦed	n	country (nation); nation	2	f	vulgar	75c26a42a193880ff05c85084523082916ef9439
 2295	1	tsedn	ʦedn	dem	that	1	f	vulgar	1bd0bc97166a73e54bffd8f0a21700cdae22e435
-2296	1	tsedn	ʦedn	pron	that	1	f	vulgar	dc4c420da58db3182b97a41ad105eacf88d47865
-2297	1	tseduyt	ˈʦedujt	adj	national	1	f	vulgar	c6d80a857d7825f1b63d837d750fa6c561a09b4a
+2296	1	tsedn	ʦedn	pron	that	1	t	vulgar	dc4c420da58db3182b97a41ad105eacf88d47865
+2297	1	tseduyt	ˈʦedujt	adj	national	1	t	vulgar	c6d80a857d7825f1b63d837d750fa6c561a09b4a
 2298	1	tsedyes	ˈʦedjes	n	bay	1	f	vulgar	566b71b03faaa8637a9f239268431b2ce5f356a4
 2299	1	tseg	ʦeg	adj	available	1	f	vulgar	df24a54c9ea54ccb24eecdf5a19811b393ee3dd0
 2300	1	tsegch	ʦegʧ	v	march	1	f	vulgar	f33887d68b80abc61d69f8402ce94d9d71a38630
@@ -2731,10 +3808,10 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2302	1	tsehbu	ˈʦehbu	n	composite; hybrid	2	f	vulgar	22a89c9c8172de62d27ec71cb10b6559dce65e9d
 2303	1	tsekh	ʦex	v	fuck (slang)	1	f	vulgar	ebe4a730a58bf0872cc846a89c3507364c952c2f
 2304	1	tsekhkust	ˈʦexkust	adj	slow; late	2	f	vulgar	5dac0ac45f4dda3ed9678acdc8159c67004fedad
-2305	1	tsekhkustisk	ʦexˈkustisk	adv	recently	1	f	vulgar	196207a9fe3b9563cdd076502cf19e0d6b66faa2
+2305	1	tsekhkustisk	ʦexˈkustisk	adv	recently	1	t	vulgar	196207a9fe3b9563cdd076502cf19e0d6b66faa2
 2306	1	tsel	ʦel	v	inquire	1	f	vulgar	81bd0f7eae938fa8091a7a6dd5b30b4bf56f29a3
 2307	1	tselhatto	ʦelˈhatto	v	employ	1	f	vulgar	8efbfbe74e55b059942ea48bb00fa0142bb8adec
-2308	1	tselhattolch	ʦelˈhattolʧ	n	employer	1	f	vulgar	5f5418453720c7e622c59fbc4d506dbcbc212828
+2308	1	tselhattolch	ʦelˈhattolʧ	n	employer	1	t	vulgar	5f5418453720c7e622c59fbc4d506dbcbc212828
 2309	1	tselhets	ˈʦelheʦ	v	intend; mean (intend)	2	f	vulgar	d050be7af53ab35cc82b4dad622aaaef3d8bd85a
 2310	1	tselkh	ʦelx	v	scramble	1	f	vulgar	371c68833fc0e46cd03de5ea7f40aad63f40d095
 2311	1	tsell	ʦell	n	race (ethnicity); ethnicity	2	f	vulgar	a252c0692150aff4107b890eb7d5ebc6b49818e5
@@ -2743,7 +3820,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2314	1	tsend	ʦeⁿd	n	color; hue; paint	3	f	vulgar	48b0f185ca015db187fb0ff68625f0fd71a38469
 2315	1	tsenes	ˈʦenes	n	interview	1	f	vulgar	5200ebbab8571c0bdd31974c343394a5ff86ca36
 2316	1	tseng	ʦeᵑg	v	experience	1	f	vulgar	1ac7d8dea282711a44d24cf8926baf873ee1c091
-2317	1	tseng	ʦeᵑg	n	experience	1	f	vulgar	c5d344bb1e2a33df7b86929eebc2eb911d2ecded
+2317	1	tseng	ʦeᵑg	n	experience	1	t	vulgar	c5d344bb1e2a33df7b86929eebc2eb911d2ecded
 2318	1	tsengi	ˈʦeᵑgi	n	cotton	1	f	vulgar	e0c0c670dcdf9f1a05bf9bd7768fe7abbe7adfbb
 2319	1	tsenkh	ʦenx	v	catch; capture; seize; intercept	4	f	vulgar	737b9bbaa281d9b0e90775fe79101d7bc60927f5
 2320	1	tsenw	ʦenw	adv	etcetera	1	f	vulgar	707dc15d2d35b94713a42f2750d4ca43d2561bb7
@@ -2752,9 +3829,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2323	1	tsepnu	ˈʦepnu	v	bust	1	f	vulgar	b337631cb15f8d100a84fb796083fe1566c4dacc
 2324	1	tses	ʦes	v	mock; imitate	2	f	vulgar	7191f5755a62cf1e6a431f0fd048be57f8a40264
 2325	1	tseso	ˈʦeso	v	respect; admire; worship	3	f	vulgar	c8d4d253e9b7c5955cb51b399d8184ca91306038
-2326	1	tseso	ˈʦeso	n	respect	1	f	vulgar	ed51ecfc4eab02553a20376cce4d1a636652688a
+2326	1	tseso	ˈʦeso	n	respect	1	t	vulgar	ed51ecfc4eab02553a20376cce4d1a636652688a
 2327	1	tsewch	ʦewʧ	n	noon; midday	2	f	vulgar	a4f8ad4efc0f73bf3136db5b9240179b2952af10
-2328	1	tsewch tsunw	ʦewʧ ʦunw	n	morning	1	f	vulgar	5f08c05c5f3e73c8ac6c31d66424c55510a9becd
+2328	1	tsewch tsunw	ʦewʧ ʦunw	n	morning	1	t	vulgar	5f08c05c5f3e73c8ac6c31d66424c55510a9becd
 2329	1	tsews	ʦews	v	growl; grunt	2	f	vulgar	aaf5671c3d8bc404d9acdcd1b6185b81c2cea07d
 2330	1	tseylis	ˈʦejlis	n	pest	1	f	vulgar	403e544ef9f43011d658dc690cf1d166118b2fa0
 2331	1	tseyt	ʦejt	v	alert	1	f	vulgar	d18a51963e2e4d2a07ec3ee838cc874546631273
@@ -2762,7 +3839,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2333	1	tsi	ʦi	pron	you all	1	f	vulgar	3a98e9764d831614cb7489b3ef4ba78b9742720b
 2334	1	tsib	ʦib	n	clock	1	f	vulgar	da044f8778c740dcc5c78c7508221a3e7b7b7c0c
 2335	1	tsich	ʦiʧ	v	manage	1	f	vulgar	7d77be73c44da33d99c645ebcc8eb8646221dbfa
-2336	1	tsichulch	ˈʦiʧulʧ	n	manager	1	f	vulgar	2f644e2c6d1232993d4bf6f315db614ef87a5b5d
+2336	1	tsichulch	ˈʦiʧulʧ	n	manager	1	t	vulgar	2f644e2c6d1232993d4bf6f315db614ef87a5b5d
 2337	1	tsidn	ʦidn	v	flee; retreat	2	f	vulgar	1a59fc92b00663cc73238b7ee4b79ad171436076
 2338	1	tsig	ʦig	det	every; each	2	f	vulgar	55492f7aa28513975f6d0bc36c12f07734068a73
 2339	1	tsigdetche	ʦigˈdetʧe	n	spider	1	f	vulgar	18d259d0823377e37cdfa2ca8923ed2a75edaab3
@@ -2771,7 +3848,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2342	1	tsihi	ˈʦihi	adv	yesterday	1	f	vulgar	dafd6c9a6acef414ff527f1e9c9dc1e3ab3c4284
 2343	1	tsihwatgu	ʦiˈhwatgu	n	ant	1	f	vulgar	9184554db432475d38e25c29509f1a888e961425
 2344	1	tsihwu	ˈʦihwu	n	authority	1	f	vulgar	32e9a6325da1dfc597d34508d700b584eeb4190b
-2345	1	tsihwuots	ʦiˈhwuoʦ	v	authorize	1	f	vulgar	9520edfa81ebb9736a651ae7c044ead81a84e5f2
+2345	1	tsihwuots	ʦiˈhwuoʦ	v	authorize	1	t	vulgar	9520edfa81ebb9736a651ae7c044ead81a84e5f2
 2346	1	tsik	ʦik	v	search; look up; explore; scan; hunt; seek	6	f	vulgar	0ed35dc21a5580908950273287c4f38bc56c6ec9
 2347	1	tsikh	ʦix	n	triangle	1	f	vulgar	4971957d698a0d3b8d2b41663262e94f6f24fbeb
 2348	1	tsikheb	ˈʦixeb	n	lime	1	f	vulgar	ce2754a9b25056da0bc87bf856fd471dfa4314e2
@@ -2779,7 +3856,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2350	1	tsikhuyk	ˈʦixujk	v	pat	1	f	vulgar	a1fc5e72644028d9a947bcdc8cf4348a440942ab
 2351	1	tsiksa	ˈʦiksa	n	flood	1	f	vulgar	735133436dc5e9d27f95ce8c5840596fb0736961
 2352	1	tsiktsag	ˈʦikʦag	n	rumor; gossip	2	f	vulgar	9f79dd150fe13f7857101834b6c9b935239fa8c9
-2353	1	tsikulch	ˈʦikulʧ	n	hunter	1	f	vulgar	9facc58d0821d8c1da5f06570eeb094e1506d087
+2353	1	tsikulch	ˈʦikulʧ	n	hunter	1	t	vulgar	9facc58d0821d8c1da5f06570eeb094e1506d087
 2354	1	tsil	ʦil	n	situation (circumstances; context)	1	f	vulgar	1976d23bc70b80ca9582cd2ea9b0271b8e24eb42
 2355	1	tsilb	ʦilb	v	tolerate	1	f	vulgar	18942e8b430189da51e62d78631bbf7245874ecd
 2356	1	tsilch	ʦilʧ	v	rest; relax; nap	3	f	vulgar	9509205d24cd791ad5e1b53a83c9bd7a5ebe4e79
@@ -2791,7 +3868,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2362	1	tsils	ʦils	n	appetite	1	f	vulgar	8c14de17af895eee8a320650bbef61a70f4a7959
 2363	1	tsilt	ʦilt	n	nature; environment (natural world)	2	f	vulgar	10a18d468bac34886a4a864f8321b27773b683b4
 2364	1	tsilts	ʦilʦ	v	hang out	1	f	vulgar	7745bc6e28a09aa9a52e4521ecb565311d9250b0
-2365	1	tsiltuyt	ˈʦiltujt	adj	natural	1	f	vulgar	6b6ccc4936094d7582e3b07a6034c333e74446ab
+2365	1	tsiltuyt	ˈʦiltujt	adj	natural	1	t	vulgar	6b6ccc4936094d7582e3b07a6034c333e74446ab
 2366	1	tsimb	ʦiᵐb	adv	tonight	1	f	vulgar	d63fdb01f60dbfb7ce7191266b8922939e87e35b
 2367	1	tsina	ˈʦina	n	continent	1	f	vulgar	dc8377d3600c5c2cf43d2982f7b6a852bdee782e
 2368	1	tsinbi	ˈʦinbi	n	militia	1	f	vulgar	5b88b57a3bc17e8c7be12493c9998bc17578068e
@@ -2802,15 +3879,15 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2373	1	tsis	ʦis	n	present (time)	1	f	vulgar	3327e9d404ccad6e61b4ce78b8489429f9f1962f
 2374	1	tsiseld	ˈʦiseld	n	territory	1	f	vulgar	fd3e658f4ed4bb2ba9f5adbb95f7498330084af9
 2375	1	tsisk	ʦisk	n	book; novel; fiction	3	f	vulgar	56af5da703c54d0d8d9e2e57df0ff3511d7b5896
-2376	1	tsisk ewch	ʦisk ewʧ	n	notebook	1	f	vulgar	09b0913aff1c9bef6b46914f37188e396d2db069
-2377	1	tsiskuk	ˈʦiskuk	n	library	1	f	vulgar	c5a5041250078e35c9359fce726ac562d1acfff1
+2376	1	tsisk ewch	ʦisk ewʧ	n	notebook	1	t	vulgar	09b0913aff1c9bef6b46914f37188e396d2db069
+2377	1	tsiskuk	ˈʦiskuk	n	library	1	t	vulgar	c5a5041250078e35c9359fce726ac562d1acfff1
 2378	1	tsist	ʦist	n	tooth; tusk	2	f	vulgar	362b5dd651bf2b3e0968131fcbb52cabc955910b
 2379	1	tsiswi	ˈʦiswi	n	arch; arc	2	f	vulgar	f7b6d3a45a901e40da6958ec3b0a1fd580760e2b
-2380	1	tsiswi nak	ˈʦiswi nak	n	rainbow	1	f	vulgar	201aa7fa447a4561aa32b20e40f4a44b8183a938
+2380	1	tsiswi nak	ˈʦiswi nak	n	rainbow	1	t	vulgar	201aa7fa447a4561aa32b20e40f4a44b8183a938
 2381	1	tsitbu	ˈʦitbu	n	molecule	1	f	vulgar	5ea2902ccda187ef87fdf44211adc277d6ca70b3
 2382	1	tsiti	ˈʦiti	n	navy	1	f	vulgar	47a59b4c8549027994f4fa18d768053ce182311e
 2383	1	tsitko	ˈʦitko	n	government	1	f	vulgar	ca83aceffc22108c14c5ed719297ac30089b34aa
-2384	1	tsitkoots	ʦitˈkooʦ	v	govern	1	f	vulgar	a8bbde3c69e572fcbbe99a2f564c27e2190c1cd2
+2384	1	tsitkoots	ʦitˈkooʦ	v	govern	1	t	vulgar	a8bbde3c69e572fcbbe99a2f564c27e2190c1cd2
 2385	1	tsitn	ʦitn	n	month	1	f	vulgar	98600f7ec6ca64b27827e2959c6eaba90fb349ee
 2386	1	tsitsodn	ˈʦiʦodn	n	maximum	1	f	vulgar	8ca4107952a8ebbd4b24ff2cb29da0113af23bb8
 2387	1	tsitsuktsa	ʦiˈʦukʦa	n	scissors	1	f	vulgar	63ea4025ddb64f8b52690fb90da82390b1bedfde
@@ -2838,13 +3915,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2409	1	tsoksu	ˈʦoksu	n	evidence	1	f	vulgar	004bb30cb538604f675ebd49fb371933119290a7
 2410	1	tsol	ʦol	n	audience	1	f	vulgar	9c9cd3a56461dae86398a53cc951caf40b37a6ca
 2411	1	tsold	ʦold	n	curl	1	f	vulgar	55e77d76017f54629a64f568916f4b94ea2cefbf
-2412	1	tsold khoyk	ʦold xojk	n	earring	1	f	vulgar	1faabc0b991849a88e507bd43c51cbd779e5b1be
+2412	1	tsold khoyk	ʦold xojk	n	earring	1	t	vulgar	1faabc0b991849a88e507bd43c51cbd779e5b1be
 2413	1	tsoli	ˈʦoli	n	referendum	1	f	vulgar	bad5fff2c78a7a79863864b1d5c347258f4082d6
 2414	1	tsoll	ʦoll	n	tray; platter	2	f	vulgar	6406b5118d8e8d698e82e67b1c27f91c26e7247a
 2415	1	tsolts	ʦolʦ	n	wine	1	f	vulgar	5e1781675b206c07de77e82ed7eb5671e73840d7
 2416	1	tsoltsos	ˈʦolʦos	v	forgive; excuse; vindicate; pardon	4	f	vulgar	0f0bbf8ccc8ed8394683adfa52de7d85862eb885
-2417	1	tsoltsos	ˈʦolʦos	n	excuse	1	f	vulgar	7c6b6002eb7ad22304a1863cf5ff6a432892c8e4
-2418	1	tsoltsuk	ˈʦolʦuk	n	winery	1	f	vulgar	4104a85a965b35cb6adb69fe7420e98d151acc74
+2417	1	tsoltsos	ˈʦolʦos	n	excuse	1	t	vulgar	7c6b6002eb7ad22304a1863cf5ff6a432892c8e4
+2418	1	tsoltsuk	ˈʦolʦuk	n	winery	1	t	vulgar	4104a85a965b35cb6adb69fe7420e98d151acc74
 2419	1	tsond	ʦoⁿd	adj	deliberate	1	f	vulgar	d6d1ed993088aa4a4775a6dd4aae1b41ab348492
 2420	1	tsondug	ˈʦondug	n	belt; strap	2	f	vulgar	6d5571ab33244a5c8bc59af83780727554b80a36
 2421	1	tsong	ʦoᵑg	interj	okay	1	f	vulgar	6dad37bc197f14114f57e31496843c145024d280
@@ -2855,7 +3932,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2426	1	tsons	ʦons	n	candy	1	f	vulgar	87d1f8e9b9a078626c7637307c00409cadd9bbd7
 2427	1	tsopkha	ˈʦopxa	adj	wholesome	1	f	vulgar	2e4cb014c0c4300bbeec41e9f1af956b00135e89
 2428	1	tsos	ʦos	n	top; mountain; peak	3	f	vulgar	cbdf75cc5783574e3358ab2881859778c0511cc9
-2429	1	tsos khiknawch	ʦos ˈxiknawʧ	n	roof	1	f	vulgar	1c92713fa1b8e9571ce220aac447f99654867bea
+2429	1	tsos khiknawch	ʦos ˈxiknawʧ	n	roof	1	t	vulgar	1c92713fa1b8e9571ce220aac447f99654867bea
 2430	1	tsosk	ʦosk	n	staple	1	f	vulgar	63a1ca1e1d5cbe7dc1226cb939fd3a59228c348c
 2431	1	tsost	ʦost	n	towel	1	f	vulgar	dc59ad5c80feda252f1b475399b56a5d01989e13
 2432	1	tsosu	ˈʦosu	adj	whole; entire	2	f	vulgar	b34eeb2177d99b4abfe8e47c8e88c573be628171
@@ -2867,7 +3944,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2438	1	tsowkuls	ˈʦowkuls	v	keep (store); store	2	f	vulgar	940a08c0967f648cd9b302748463f01cf1920954
 2439	1	tsows	ʦows	n	brother	1	f	vulgar	d9635f5b470f49eb83d243ee3973e4cae8bc0233
 2440	1	tsowso	ˈʦowso	n	shore; coast	2	f	vulgar	89010d31f66ebe61294d0f30336d04064521ae58
-2441	1	tsowso khotn	ˈʦowso xotn	n	beach	1	f	vulgar	08ce37d5b93c29ee665f15b9e35f5018d5066645
+2441	1	tsowso khotn	ˈʦowso xotn	n	beach	1	t	vulgar	08ce37d5b93c29ee665f15b9e35f5018d5066645
 2442	1	tsoyl	ʦojl	v	import	1	f	vulgar	9c9e835662b1a5da7aae93d3580da18f22e1686b
 2443	1	tsu	ʦu	v	show; demonstrate	2	f	vulgar	1eebd2b4c8d1a9a694bded3c3abc4a4329868c90
 2444	1	tsub	ʦub	n	hand; palm (of hand)	2	f	vulgar	e1cab1cc8593d50cc0401352f4c1fc3dcd1aa5bc
@@ -2879,7 +3956,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2450	1	tsugch	ʦugʧ	n	lion	1	f	vulgar	ffc54863cdcc24032700b81993dda652c811fd65
 2451	1	tsuhbi	ˈʦuhbi	n	spy	1	f	vulgar	3dec120896d8427734dd75d78a824f0c38f5e9a1
 2452	1	tsuhwo	ˈʦuhwo	v	print	1	f	vulgar	993114e52a648d2478367986854857eac296be20
-2453	1	tsuhwo ned	ˈʦuhwo ned	n	fingerprint	1	f	vulgar	21cc19b82132aa4e4e72e3e63ebb47eca684f6a6
+2453	1	tsuhwo ned	ˈʦuhwo ned	n	fingerprint	1	t	vulgar	21cc19b82132aa4e4e72e3e63ebb47eca684f6a6
 2454	1	tsuk	ʦuk	n	rule (law; regulation); condition (requirement; stipulation)	2	f	vulgar	4540d0b07a18ab7939fa1ffd054c25048b54d281
 2455	1	tsukh	ʦux	v	smuggle	1	f	vulgar	a4194b8c77d905e23c346c59bed30fe02ff9c528
 2456	1	tsukha	ˈʦuxa	n	counsel	1	f	vulgar	69bdde5899a0873630d32899b1d45915a7806e20
@@ -2898,24 +3975,23 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2469	1	tsupyi	ˈʦupji	n	ornament	1	f	vulgar	c6a57eff37e9bfba938b798734d64e8669171aff
 2470	1	tsus	ʦus	n	west	1	f	vulgar	54a80a8f0dafeec07f76943e91789c19d4565bce
 2471	1	tsusi	ˈʦusi	v	kill; murder; execute; destroy	4	f	vulgar	735b5e36a4fca2aed978e8a367220b78542c1276
-2472	1	tsusilch	ˈʦusilʧ	n	killer	1	f	vulgar	e2abfe3570fcaf22af9d1068dcb6905a72736654
+2472	1	tsusilch	ˈʦusilʧ	n	killer	1	t	vulgar	e2abfe3570fcaf22af9d1068dcb6905a72736654
 2473	1	tsust	ʦust	v	commute	1	f	vulgar	cea9d6a818fc8ae33228dd4416bb30525812dbbc
 2474	1	tsuswad	ˈʦuswad	n	funeral	1	f	vulgar	28cc433534224f052ad48df791410d24e279eb1c
 2475	1	tsutdunw	ˈʦutdunw	v	measure; calculate	2	f	vulgar	0b49a3e7e21be86bf6647341534806c45daa4b18
 2476	1	tsutgo	ˈʦutgo	v	cover up	1	f	vulgar	05af862735680412c6756aa8447e3ce97c3b6105
 2477	1	tsuygui	ʦujˈgui	n	owl	1	f	vulgar	d10b63a867a2565f87effe579ac61887f947df1a
 2478	1	tsuyo	ˈʦujo	n	paint	1	f	vulgar	b3f24a0e79ce9652e872099ee8cc9861202bdfa9
-2479	1	tsuyolch	ˈʦujolʧ	n	painter	1	f	vulgar	d9f77efc89e71a09670a6c708f0a50118e934b85
+2479	1	tsuyolch	ˈʦujolʧ	n	painter	1	t	vulgar	d9f77efc89e71a09670a6c708f0a50118e934b85
 2480	1	tsuyt	ʦujt	n	herb; flower	2	f	vulgar	7109160e212c4b146207ced209f46b6ed11eee75
 2481	1	tsuytu	ˈʦujtu	n	toy	1	f	vulgar	a675283c98afbf12fd7ea55167332b52711b72ab
 2482	1	u	u	v	be (permanent state); be (temporary state)	2	f	vulgar	e7fae8ee505baaf9d173a47ea7f42763862c2577
 2483	1	ubaynekh	uˈbajnex	n	scene	1	f	vulgar	d05535f82893a25cb6c69ef57d4d2e476812d232
 2484	1	uble	ˈuble	n	mosquito	1	f	vulgar	37429c3db9eae3f1f593b1d44c27b1edf8136731
-2485	1	ubn	ubn	n	stand	1	f	vulgar	ef8a7cf536a304da7dcad6db7b0d3372a303ed26
 2486	1	uchnoimb	uʧˈnoiᵐb	n	neighbor	1	f	vulgar	4d3aca4fbe2d285582d80994d5b81750befc5a0b
 2487	1	uchte	ˈuʧte	n	song	1	f	vulgar	fc83a958207359577cb3d3d5b5773fa68ad33e6d
-2488	1	uchtelch	ˈuʧtelʧ	n	singer	1	f	vulgar	a9513c31f0f512778aa3886e0da018b1d5761a76
-2489	1	uchteots	uʧˈteoʦ	v	sing	1	f	vulgar	c40f856969f927eb39cc9f45c491368efa2fbd0a
+2488	1	uchtelch	ˈuʧtelʧ	n	singer	1	t	vulgar	a9513c31f0f512778aa3886e0da018b1d5761a76
+2489	1	uchteots	uʧˈteoʦ	v	sing	1	t	vulgar	c40f856969f927eb39cc9f45c491368efa2fbd0a
 2490	1	udn	udn	v	lend; loan; invest	3	f	vulgar	2ad1b99325e013a92b7b692850796a076cbad712
 2491	1	udyi	ˈudji	n	chorus	1	f	vulgar	ee9980918078a872e7d5c64615cfb97f6ef8b813
 2492	1	ug	ug	det	enough	1	f	vulgar	5c1c832f8a6412d51656c213a6c6091d7363051e
@@ -2926,7 +4002,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2497	1	uhets	ˈuheʦ	v	heal	1	f	vulgar	eb571aff2ab507bdce6cdc9fa5459cc6db077974
 2498	1	uhil	ˈuhil	n	lesson; lecture	2	f	vulgar	8e5a638d729c5f17a0b41c75882ddd1d3a20a27d
 2499	1	uhkogch	ˈuhkogʧ	n	meeting	1	f	vulgar	5e806f29422c6674b5f1c163fcc79943973734c7
-2500	1	uhkogchots	uhˈkogʧoʦ	v	meet	1	f	vulgar	c4dca0a118fb314c3318d0a7bd1637b745a195bc
+2500	1	uhkogchots	uhˈkogʧoʦ	v	meet	1	t	vulgar	c4dca0a118fb314c3318d0a7bd1637b745a195bc
 2501	1	uhla	ˈuhla	v	exclude	1	f	vulgar	5c5c7ef7d787551c5d303f1d1da5efd952443c53
 2502	1	uhlolb	ˈuhlolb	n	friction	1	f	vulgar	74c6eef0b8c95925d2ee2bd422442019eb253129
 2503	1	uhwo	ˈuhwo	v	qualify	1	f	vulgar	f64fc1de58a014c5721aebe0b9e19fa1d983d1cf
@@ -2938,7 +4014,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2509	1	uknok	ˈuknok	n	coffee	1	f	vulgar	ead9d442860f959af8cc65e237df2a988c8af3ba
 2510	1	ul	ul	n	mission	1	f	vulgar	edfa2b06ba62aaeb9d789b51f7efdd47b0e7508c
 2511	1	ulch	ulʧ	n	crime; felony	2	f	vulgar	6c8e64befdc38e493bc70c3ff1a14d6b2ed18cf3
-2512	1	ulchulch	ˈulʧulʧ	n	criminal	1	f	vulgar	df2e0727a0a249810f56a788c008321d097d6236
+2512	1	ulchulch	ˈulʧulʧ	n	criminal	1	t	vulgar	df2e0727a0a249810f56a788c008321d097d6236
 2513	1	uld	uld	n	jam	1	f	vulgar	74556d0d412f3f33c02b360d9643632ab92fd0bb
 2514	1	ull	ull	conj	whether	1	f	vulgar	a65de778380c8b5de19a9334acdb7e5ca3b13073
 2515	1	ulp	ulp	n	whisker	1	f	vulgar	8da02bfe4de3d92d75728b000355b38d69c92b74
@@ -2946,9 +4022,9 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2517	1	ult	ult	n	canoe	1	f	vulgar	c42b421d987138f93fc789965307cd4d8da527c2
 2518	1	ults	ulʦ	v	spray	1	f	vulgar	3666c4173d6cd4313e95b6298643e93a8c8037c0
 2519	1	umb	uᵐb	v	finish; complete	2	f	vulgar	c116665964faa97fb827fa1521bdfc10f2a87565
-2520	1	umb	uᵐb	n	end	1	f	vulgar	8125ab8d4b69f25fd36d068b61c9732b7ae9bf25
-2521	1	umbilp	ˈuᵐbilp	adj	final	1	f	vulgar	e600cece268427e1222b7d097d34564f22a8a58d
-2522	1	umbilpisk	uˈᵐbilpisk	adv	finally	1	f	vulgar	1a2ae50805513c282f99fd44a91a0114e6e429db
+2520	1	umb	uᵐb	n	end	1	t	vulgar	8125ab8d4b69f25fd36d068b61c9732b7ae9bf25
+2521	1	umbilp	ˈuᵐbilp	adj	final	1	t	vulgar	e600cece268427e1222b7d097d34564f22a8a58d
+2522	1	umbilpisk	uˈᵐbilpisk	adv	finally	1	t	vulgar	1a2ae50805513c282f99fd44a91a0114e6e429db
 2523	1	umbo	ˈuᵐbo	adj	awake; aware; conscious	3	f	vulgar	f4d89444a0d26f3e1bce8595df9e3549677fe0e8
 2524	1	unbe	ˈunbe	adj	classic	1	f	vulgar	f466d0c85cc9894ec367580ae69f42a0f01151bd
 2525	1	unbu	ˈunbu	n	case; event (occurrence); incident	3	f	vulgar	16a9f636cb430df8c0c3ee262cf5fb35e37e8dc7
@@ -2963,7 +4039,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2534	1	usahid	uˈsahid	v	monitor	1	f	vulgar	bf97b52a54dd061f29c8c6ae5f42cd5c013593c6
 2535	1	ust	ust	v	recommend; advise; endorse	3	f	vulgar	c098283d954dca0d234ee2621eb85cdb39a60d97
 2536	1	utbe	ˈutbe	n	weight; leverage	2	f	vulgar	74f1eb5187b11b533285879738d77dc4edb9fda4
-2537	1	utbeots	utˈbeoʦ	v	weigh	1	f	vulgar	06c024afc5373b792bc9bf8a06799987d134f6a0
+2537	1	utbeots	utˈbeoʦ	v	weigh	1	t	vulgar	06c024afc5373b792bc9bf8a06799987d134f6a0
 2538	1	utgo	ˈutgo	v	display; advertise; reveal	3	f	vulgar	62ee72028de12dc8e99c1319479c5284a8d21636
 2539	1	utgulb	ˈutgulb	n	family (children and parents); family (related by blood)	2	f	vulgar	1e2d4e24d45937be0f01e5dcf40c188c873ff984
 2540	1	utiwens	uˈtiwens	n	inn; lodge	2	f	vulgar	8add4e0e5f1603bef27af4128cd8e7ba54900557
@@ -3001,7 +4077,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2572	1	wapyolch	ˈwapjolʧ	adj	curious	1	f	vulgar	94ce9805d66037d186d847eb800652b88f7f6573
 2573	1	was	was	n	nerve	1	f	vulgar	4d980b10d6c128f05ac447e27411492090844e74
 2574	1	wask	wask	n	excitement	1	f	vulgar	9f255f3dd47a4bd08a15db3ac9f11f1798a1d7de
-2575	1	waskots	ˈwaskoʦ	v	excite	1	f	vulgar	59bd78502dedc382aae63b6b277fa37b37e14107
+2575	1	waskots	ˈwaskoʦ	v	excite	1	t	vulgar	59bd78502dedc382aae63b6b277fa37b37e14107
 2576	1	wasold	ˈwasold	v	fire (from job); discharge	2	f	vulgar	b9e32e36d896629e8f0936efa26ead7f60c43f68
 2577	1	watki	ˈwatki	prep	throughout	1	f	vulgar	61608af30c37ae8c62a366d80b15781de5d3e718
 2578	1	watkuka	watˈkuka	n	torso	1	f	vulgar	11e9e4ad0c258b1e129cce8574ab7f55e337cb65
@@ -3016,7 +4092,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2587	1	wech	weʧ	n	average	1	f	vulgar	2fdf61414ac9d8ecb2b14716bebb5410cc85aefb
 2588	1	wed	wed	n	recession	1	f	vulgar	452f48091ece04dfa5199b25186f5a359ff30565
 2589	1	wedn	wedn	n	quality	1	f	vulgar	d5cf93ba14ede660e381488e25c3e9fd342a30f0
-2590	1	wedn gu	wedn gu	n	essence	1	f	vulgar	f5804eca6455df9585f2f9e2ef87aca87d8397d8
+2590	1	wedn gu	wedn gu	n	essence	1	t	vulgar	f5804eca6455df9585f2f9e2ef87aca87d8397d8
 2591	1	wegu	ˈwegu	n	mathematics	1	f	vulgar	a1c4bc235b5af85ecf72f7e7193d2c6701c86237
 2592	1	wehilts	ˈwehilʦ	v	snatch	1	f	vulgar	36ce1ff0d5a94a572c132c06dcf2d54c9fc7f112
 2593	1	wek	wek	adj	right; correct; true; appropriate; honest; pure; sincere; clean; earnest	9	f	vulgar	88c241e66a875207ca1e8547ed1e84d81a3157fd
@@ -3029,18 +4105,18 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2600	1	wemb	weᵐb	n	silver; money; coin	3	f	vulgar	81666d5fb9ab06c57d3632a9b4b7a02ba1946564
 2601	1	wend	weⁿd	v	break; shatter; smash; split; destroy; divide	6	f	vulgar	a51b0d50d0d363c68d4a8c28498d373bba5e270d
 2602	1	wendeg	ˈwendeg	v	invite	1	f	vulgar	fca146d2cc4e7a85c12770963947301f079600b4
-2603	1	wendilp	ˈweⁿdilp	adj	broken	1	f	vulgar	5234d9e82beadc331ed7b37d86c53d848393e5b4
+2603	1	wendilp	ˈweⁿdilp	adj	broken	1	t	vulgar	5234d9e82beadc331ed7b37d86c53d848393e5b4
 2604	1	weno	ˈweno	n	pea	1	f	vulgar	5764f76cad332a2ed8055b07f82f3222f4da7570
 2605	1	wepkehinw	wepˈkehinw	v	post	1	f	vulgar	5bd7f2ebb5ceb651527b38cdbe3f9426e2694952
 2606	1	wepto	ˈwepto	n	cone	1	f	vulgar	ac6d75885c3e3734b1bfcdcee246f686c4ab3271
 2607	1	wepyo	ˈwepjo	n	reservation	1	f	vulgar	893ef59464abc65779247e03c95e37766553536b
-2608	1	wepyoots	weˈpjooʦ	v	reserve	1	f	vulgar	0bfba9ed1eeba3dd7592dc924b7b9a72454885dd
+2608	1	wepyoots	weˈpjooʦ	v	reserve	1	t	vulgar	0bfba9ed1eeba3dd7592dc924b7b9a72454885dd
 2609	1	weso	ˈweso	n	criteria	1	f	vulgar	b9070ba41e5dab351159aca2e9a2dc4cea1f25de
 2610	1	wets	weʦ	n	bill; check	2	f	vulgar	ef4d5bcaad9ad9001876554a738fa54a1c03eed3
 2611	1	wews	wews	n	victim	1	f	vulgar	6dda646fa8a0c55194dc40550ba30577b56a0345
 2612	1	weyo	ˈwejo	pron	everybody	1	f	vulgar	88b4d713b32c99c1c85ca8eb1a3117abea579ef2
 2613	1	wi	wi	adv	down	1	f	vulgar	aeb21078289bda7e940bd887231ff7c9a9b4db2e
-2614	1	wi numb	wi nuᵐb	n	dusk	1	f	vulgar	967482452d3919866d4a0fd1a72be5cfd33be332
+2614	1	wi numb	wi nuᵐb	n	dusk	1	t	vulgar	967482452d3919866d4a0fd1a72be5cfd33be332
 2615	1	wibond	ˈwiboⁿd	v	sway; convince	2	f	vulgar	2834cca93e10d671524014cee73c0f7eae57d789
 2616	1	wide	ˈwide	n	peach	1	f	vulgar	e62dfee7a2ba710b667d22af203a92e7b6ce97c0
 2617	1	widn	widn	n	door	1	f	vulgar	5c3e7223c4a48f26c0a9b55073bcb34deaa14b3f
@@ -3057,7 +4133,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2628	1	wikh	wix	v	applaud; cheer; hail	3	f	vulgar	5ea37738b76ad9eb17afb6b377a03d2e0f8c3f4a
 2629	1	wikha	ˈwixa	n	luxury	1	f	vulgar	edf4bdc0509877af6f1984354066e72cc842b8c4
 2630	1	wikhits	ˈwixiʦ	n	pocket	1	f	vulgar	0752c924ad57b06fa5e3101193fbbd2dc18138a4
-2631	1	wikots	ˈwikoʦ	v	believe	1	f	vulgar	836e8c1b527c5a308af458c600779834342993ed
+2631	1	wikots	ˈwikoʦ	v	believe	1	t	vulgar	836e8c1b527c5a308af458c600779834342993ed
 2632	1	wilb	wilb	det	no	1	f	vulgar	86aeb2aa46da14600d5c9291d77ce3d342eef68d
 2633	1	wilch	wilʧ	v	discharge; excuse	2	f	vulgar	2d526111f96fb5d5e7693ad2d9ca683aadc84c03
 2634	1	wilhe	ˈwilhe	n	master; boss	2	f	vulgar	8c30afe276f8bb4515a66c8caff630d8f0aab0ec
@@ -3112,13 +4188,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2683	1	wolp	wolp	adj	only	1	f	vulgar	cf686304f544a479c614291e353318dec210ecd5
 2684	1	wolt	wolt	n	evening	1	f	vulgar	f18c951f58502e904c732b2a37d715d184278560
 2685	1	wolts	wolʦ	v	support; brace; justify; advocate; reinforce	5	f	vulgar	89d49dbae61c3b0ff2b088f1899c69d49f806235
-2686	1	wolts	wolʦ	n	support	1	f	vulgar	a21b403aa0c973e79fab8ec3b31dbd77c3638a64
+2686	1	wolts	wolʦ	n	support	1	t	vulgar	a21b403aa0c973e79fab8ec3b31dbd77c3638a64
 2687	1	wong	woᵑg	n	rice; grain	2	f	vulgar	5fdac3107c9efbc9d2861ba0a6c96bccddaf5a4d
 2688	1	wongins	ˈwongins	v	stoke	1	f	vulgar	f9a46e88bd25beb81614a6fdc5b8f738dd54ac56
 2689	1	wongo	ˈwoᵑgo	n	lottery	1	f	vulgar	88af97ad1c7dbfff07d0790d31acd87e7eea551f
 2690	1	wonw	wonw	n	liver	1	f	vulgar	15b63e864560ac84b8a6f30755aee9e1f451fd6c
 2691	1	wopu	ˈwopu	n	meal; feast; festival; picnic	4	f	vulgar	a2321e119a91c6e77fdc28c7192c261572e560cb
-2692	1	wopuk	ˈwopuk	n	restaurant	1	f	vulgar	db08db61c5669e8f0a26d368c669183ef468b99a
+2692	1	wopuk	ˈwopuk	n	restaurant	1	t	vulgar	db08db61c5669e8f0a26d368c669183ef468b99a
 2693	1	wopyi	ˈwopji	n	storm; hurricane; turmoil	3	f	vulgar	187b21573eb94c76735529e46e3ea37a3e9a936b
 2694	1	wos	wos	n	information; data	2	f	vulgar	050c1e0c4ed66f1880b032ecc322afc77de6c9e8
 2695	1	wosk	wosk	n	soul	1	f	vulgar	c0a6797b8de46597f17fa082d003c7fd35edee72
@@ -3167,7 +4243,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2738	1	wuyk	wujk	adv	off	1	f	vulgar	cade4922c77781766083c3d128e3ae9d6b489d31
 2739	1	wuyt	wujt	v	ban; prohibit; restrict; veto	4	f	vulgar	5e7bcfe1441cf28f83c4de22204af6c780eee174
 2740	1	ya	ja	det	what	1	f	vulgar	d266fbe88f03ed18dbdff1db7d7d401349b9222a
-2741	1	ya	ja	pron	what	1	f	vulgar	7e24d8f357a866bce96891a42bd6fff4bb856837
+2741	1	ya	ja	pron	what	1	t	vulgar	7e24d8f357a866bce96891a42bd6fff4bb856837
 2742	1	yab	jab	v	melt; dissolve	2	f	vulgar	ac45256da4e425c328f42f5607e101fe38ce71a4
 2743	1	yabn	jabn	n	south	1	f	vulgar	db5172f266fdfcb364f51d52195639615c554ffe
 2744	1	yabu	ˈjabu	n	current; wave (ocean)	2	f	vulgar	c7f5e272c0140f71dc16930a563a72050973fbe2
@@ -3185,13 +4261,13 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2756	1	yaksuhe	jakˈsuhe	n	counter (flat; elevated surface)	1	f	vulgar	94fddc7062f5dd69ac7cc59e6c6ded6dea4acdfc
 2757	1	yal	jal	n	credit (recognition)	1	f	vulgar	4fe35ce052be1470df76a190df7380f016b0e3fa
 2758	1	yalb	jalb	adv	behind; back	2	f	vulgar	ededa3c281591235b909e7ee9b18ccfa7b2f23e9
-2759	1	yalb	jalb	n	test	1	f	vulgar	a6804757ba6fc6b6b997b94a82b992d622b466a7
+2759	1	yalb	jalb	n	test	1	t	vulgar	a6804757ba6fc6b6b997b94a82b992d622b466a7
 2760	1	yalbak	ˈjalbak	n	kitchen; cuisine	2	f	vulgar	d4dccf987bc5c04852d0720270fd41229196f6bf
 2761	1	yalch	jalʧ	v	distort	1	f	vulgar	5cfd0f209912cc0ba327f4e8c318c7c44f363c52
 2762	1	yald	jald	n	water; rain; shower	3	f	vulgar	c2af493a379575872add511c868a7cb76fe157c1
 2763	1	yalp	jalp	n	theater	1	f	vulgar	ad7afcdefadfd50d1e60e63708649d72dd2014da
 2764	1	yals	jals	n	glass	1	f	vulgar	45b5ff3c7adda38964d3a5f4af261df9f825ca0d
-2765	1	yals mbamb	jals ᵐbaᵐb	n	glasses	1	f	vulgar	7a645912d0ee945eeb2368c88d0b52c89d41592f
+2765	1	yals mbamb	jals ᵐbaᵐb	n	glasses	1	t	vulgar	7a645912d0ee945eeb2368c88d0b52c89d41592f
 2766	1	yambak	ˈjaᵐbak	n	device; appliance; gadget; fixture	4	f	vulgar	022eddef8808e30035db2a8c49000c794a3d1aad
 2767	1	yanba	ˈjanba	n	sand; shore	2	f	vulgar	d2df5091204a987f631f29d821cdbdf633a6280f
 2768	1	yand	jaⁿd	n	age	1	f	vulgar	abc9c480f534db63a0c6f61aac039fe1b81316d1
@@ -3203,12 +4279,12 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2774	1	yanpi	ˈjanpi	v	dub	1	f	vulgar	1b62984ae3289ce65a0d9dce1e8fc9e3af9ad57a
 2775	1	yanpo	ˈjanpo	n	pump	1	f	vulgar	d20b9208cf2623fd1f1ab33c38f9220d7fec349b
 2776	1	yans	jans	v	rule; reign; dominate	3	f	vulgar	b10b45f4456c05deeddd524da33f1876e878ae67
-2777	1	yansulch	ˈjansulʧ	n	ruler	1	f	vulgar	30f12ef99e47858d22a54359d3357f7c43c9feb6
+2777	1	yansulch	ˈjansulʧ	n	ruler	1	t	vulgar	30f12ef99e47858d22a54359d3357f7c43c9feb6
 2778	1	yaponwi	jaˈponwi	v	stress	1	f	vulgar	6fcc64bfd234906b9d60a2a6d46382be442d97bb
 2779	1	yapul	ˈjapul	v	suggest; hint; imply; remind	4	f	vulgar	fe072e820749e9d2298436a064c1c1a422dc216e
-2780	1	yapul	ˈjapul	n	hint	1	f	vulgar	735701659c555f5bbf9d60b8499c64e5476062fa
+2780	1	yapul	ˈjapul	n	hint	1	t	vulgar	735701659c555f5bbf9d60b8499c64e5476062fa
 2781	1	yask	jask	v	push; shove; grow; press; propel; hurl	6	f	vulgar	0eb7ee96c7439582e96803b5b477550c85f8fa00
-2782	1	yask ibli	jask ˈibli	n	footprint	1	f	vulgar	d48809e196d9ff20b523e268df69f995551ee8cb
+2782	1	yask ibli	jask ˈibli	n	footprint	1	t	vulgar	d48809e196d9ff20b523e268df69f995551ee8cb
 2783	1	yast	jast	v	illustrate; manifest	2	f	vulgar	355d03580d7807eb53818cf6195ce2ef9631781d
 2784	1	yatbolts	ˈjatbolʦ	v	shrug	1	f	vulgar	2f10bd0212a1c25a735bd90dd4e42fdb89c691b5
 2785	1	yatdeyt	ˈjatdejt	n	advice	1	f	vulgar	cffbc1028545914559584717aa7b71642d5af759
@@ -3222,7 +4298,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2793	1	yayta	ˈjajta	n	disgust	1	f	vulgar	04aea0366b11cd8086d2dbbae18f7f429bed777f
 2794	1	yayto	ˈjajto	n	currency	1	f	vulgar	a8253cfac6be214b5fb8e1e1b09fa520eb4f0543
 2795	1	ye	je	n	night	1	f	vulgar	d2961f44e9beaec01bf7a956eb7845ebb7c1f434
-2796	1	ye nal	je nal	n	midnight	1	f	vulgar	5523177651d69ddee386c6863bac78c3e40718a2
+2796	1	ye nal	je nal	n	midnight	1	t	vulgar	5523177651d69ddee386c6863bac78c3e40718a2
 2797	1	yebn	jebn	n	virus	1	f	vulgar	7e5c7801a3e39d5cf3f4894d5f9b042d4d917eb1
 2798	1	yedodn	ˈjedodn	v	dine	1	f	vulgar	0c0a590b52b6752d324e815afc95ac57d862eaac
 2799	1	yehi	ˈjehi	n	topic; theme	2	f	vulgar	a334c057e84e98d8e2a33af1bf531f32d9031a03
@@ -3233,7 +4309,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2804	1	yeke	ˈjeke	n	cigarette; cigar	2	f	vulgar	592fc495f3b0f3b887fd664c9c08419ad2c74324
 2805	1	yekhi	ˈjekhi	adj	close; accurate	2	f	vulgar	77eb592d67671755f6f3492bed2612d34c206422
 2806	1	yekhna	ˈjexna	n	chain; link	2	f	vulgar	45c2458ac7cfb5508671a8b59a6f16f22f326258
-2807	1	yekhna utte	ˈjexna ˈutte	n	necklace	1	f	vulgar	a9aaa25fac5b931480a3461a27974bdf6b9b4e01
+2807	1	yekhna utte	ˈjexna ˈutte	n	necklace	1	t	vulgar	a9aaa25fac5b931480a3461a27974bdf6b9b4e01
 2808	1	yekso	ˈjekso	adj	due	1	f	vulgar	cb9dca5e731dc7213ffb20a79547fd01a7745b5b
 2809	1	yeld	jeld	prep	near	1	f	vulgar	b38f6a45e3b27d7b1bc0b638e04501710f18ad66
 2810	1	yelp	jelp	n	wrist	1	f	vulgar	efa0bb2d5dc14c20a1f8fc4bee20e74f318bc4db
@@ -3257,15 +4333,15 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2828	1	yews	jews	v	fade; evaporate	2	f	vulgar	5082193ba766933e6d7c7d9e0f11fa7f44fbd79b
 2829	1	yewts	jewʦ	n	lock	1	f	vulgar	35dcf110e42f5608a2c081021f30b5461e303ebf
 2830	1	yewtsig	ˈjewʦig	n	key	1	f	vulgar	28ffcbba0d48854c05737aa0180b1e9025661aef
-2831	1	yewtsulch	ˈjewʦulʧ	n	locksmith	1	f	vulgar	7c5b6f42e67552f887200bd92dd2cbe015596357
+2831	1	yewtsulch	ˈjewʦulʧ	n	locksmith	1	t	vulgar	7c5b6f42e67552f887200bd92dd2cbe015596357
 2832	1	yeyle	ˈjejle	n	effect	1	f	vulgar	e0aafeb2a42386db3177951046027e629bec43e5
 2833	1	yeyt	jejt	n	snake	1	f	vulgar	9b8d94123ae03481bca0b8a1e26910899a980f71
 2834	1	yeytato	jejˈtato	v	sink	1	f	vulgar	bac30158d729cd9b11b83e593d40cb09c9f3f639
 2835	1	yi	ji	pron	who	1	f	vulgar	ee9f73f75e22761f6228c407e9d98ec9d2195d28
 2836	1	yi	ji	pron	us	1	f	vulgar	1430513a5fe8a892cb15e463a94f3684e4400b9a
 2837	1	yibn	jibn	n	fairy	1	f	vulgar	7b31cda6ba2254c75cb932d5eb6cd873c90d7a8d
-2838	1	yibsi	ˈjibsi	n	behavior	1	f	vulgar	2e871000172d2de0b9edab9898a794d477986b11
-2839	1	yibsi	ˈjibsi	n	action (movement)	1	f	vulgar	dd854336c1a2bdacc5e285991b5e34d622c5f638
+2838	1	yibsi	ˈjibsi	n	behavior	1	t	vulgar	2e871000172d2de0b9edab9898a794d477986b11
+2839	1	yibsi	ˈjibsi	n	action (movement)	1	t	vulgar	dd854336c1a2bdacc5e285991b5e34d622c5f638
 2840	1	yich	jiʧ	n	trade	1	f	vulgar	77d097cb34f623946b6967ffba74825277e95e4f
 2841	1	yicho	ˈjiʧo	n	cane	1	f	vulgar	41ca007023d0d521c3e1fd2e661be587a3700831
 2842	1	yid	jid	v	forget; ignore; overlook	3	f	vulgar	93501af3049b0ed17b8f25fb0fdd8cb4990d2ff7
@@ -3274,7 +4350,7 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2845	1	yigch	jigʧ	adj	gorgeous; handsome	2	f	vulgar	5d78eace28df9649654ffbedf2c37983e61dcd08
 2846	1	yihwo	ˈjihwo	adv	how	1	f	vulgar	dedbd93dbd68aef1a76bd9294c0272aac9f29c2b
 2847	1	yik	jik	n	place; location; point; position (location)	4	f	vulgar	fe117455b54055ad5eb89dcdeb9537c843041a36
-2848	1	yik	jik	v	place	1	f	vulgar	8070065bc14e7a6b864869600bed1a522081e659
+2848	1	yik	jik	v	place	1	t	vulgar	8070065bc14e7a6b864869600bed1a522081e659
 2849	1	yikapwag	jiˈkapwag	n	aunt	1	f	vulgar	8440b9c9a1586f87b72c504fee38b9cd4a277a3b
 2850	1	yikels	ˈjikels	n	germ; bacteria	2	f	vulgar	7f1a320b4f3549f49cefd538a1f526ce41c41ffb
 2851	1	yikh	jix	prep	above	1	f	vulgar	c979d7755579d9c96675a0f0cbc79e3f32bc05a3
@@ -3284,17 +4360,17 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2855	1	yilkib	ˈjilkib	n	mistress	1	f	vulgar	3b87adc3e26ec95f4733b1a5bf0d172b2cd79a99
 2856	1	yilla	ˈjilla	n	music	1	f	vulgar	ff7c81fea6ddd942d05b616ea9a111df2c9865fa
 2857	1	yilo	ˈjilo	n	slave; servant	2	f	vulgar	8c6c8c2cc66809fc6dc6cd6800f319881c4f9ab5
-2858	1	yilp	jilp	n	existence	1	f	vulgar	881a8e61315d6f5863ba9e4206a028371e0ad118
+2858	1	yilp	jilp	n	existence	1	t	vulgar	881a8e61315d6f5863ba9e4206a028371e0ad118
 2859	1	yils	jils	adj	rare; funny	2	f	vulgar	2d0ef998713c8fadffd6d0d284278146ce460452
 2860	1	yilt	jilt	n	gas	1	f	vulgar	544b2a75c61b32debccf7772c76875a6a01ebf11
 2861	1	yilts	jilʦ	v	cut; snip; tear; rip	4	f	vulgar	3e2b7bcd89d21e833506f9d0e4e198fad61d9748
-2862	1	yiltsik	ˈjilʦik	n	cut	1	f	vulgar	2db3ed5f1920b8aeed92ac584d404d53f3da7b8f
+2862	1	yiltsik	ˈjilʦik	n	cut	1	t	vulgar	2db3ed5f1920b8aeed92ac584d404d53f3da7b8f
 2863	1	yimb	jiᵐb	v	rate	1	f	vulgar	31217c214435e1b89e58d067ab9a987a54892dbe
-2864	1	yimb	jiᵐb	n	rate	1	f	vulgar	6a945c117f7a45c90ad2121f502b2cff33ffa0a1
+2864	1	yimb	jiᵐb	n	rate	1	t	vulgar	6a945c117f7a45c90ad2121f502b2cff33ffa0a1
 2865	1	yinbu	ˈjinbu	n	example	1	f	vulgar	b951b85de4ea08293fb5f9800834f5ab2a5a2eaf
 2866	1	yind	jiⁿd	n	orphan	1	f	vulgar	689bf62724ab7662a100db718e8e775449187eb0
 2867	1	ying	jiᵑg	n	nose	1	f	vulgar	f64bb4e111e63a7632e5b4f1daf2f1c0991c8dc7
-2868	1	ying kikh	jiᵑg kix	n	beak	1	f	vulgar	427c514b5407b6e67e6aff8249d87dd41037ec38
+2868	1	ying kikh	jiᵑg kix	n	beak	1	t	vulgar	427c514b5407b6e67e6aff8249d87dd41037ec38
 2869	1	yinkh	jinx	adj	scared; afraid	2	f	vulgar	02bd49125640ad9a74bf264f951789f946da1ec4
 2870	1	yins	jins	n	supervisor	1	f	vulgar	0e92641096ded7e3084f93702bbb49b805d7687f
 2871	1	yipech	ˈjipeʧ	n	terror	1	f	vulgar	bdf425f0389dc1fa90efaf85564f16ce917da4d1
@@ -3307,12 +4383,12 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2878	1	yitn	jitn	n	opinion	1	f	vulgar	99fc7f9684b186bf60e8deaa090a0bffeb9fe519
 2879	1	yits	jiʦ	n	budget	1	f	vulgar	4caf39028697f915e3455055d88911f45e399a31
 2880	1	yitslost	ˈjiʦlost	v	terminate	1	f	vulgar	e1ee2e0c5a64c0c7bdfa42e345160871e1b9cf6f
-2948	1	yuchopa	juˈʧopa	n	control	1	f	vulgar	97d706b23094cca8677e354753af79006dc4ac69
+2948	1	yuchopa	juˈʧopa	n	control	1	t	vulgar	97d706b23094cca8677e354753af79006dc4ac69
 2881	1	yittag	ˈjittag	prep	alongside; as well as	2	f	vulgar	39b3dc45b16ca1efbf933f1eefede135218762a0
 2882	1	yitya	ˈjitja	v	polish; shine	2	f	vulgar	95a1146898c9161e9135ea01de81c2919dafa003
 2883	1	yiwch	jiwʧ	n	hat	1	f	vulgar	461c8625cf6bc679c78cd7c820f681a0919ffb6b
 2884	1	yiwid	ˈjiwid	v	insult; offend	2	f	vulgar	c6c59e089e5c6846de225fcfc93d9ddb18dee9dd
-2885	1	yiwidi	jiˈwidi	adj	offensive	1	f	vulgar	fe02b9d03e56665603776b85152315fb0ddba25c
+2885	1	yiwidi	jiˈwidi	adj	offensive	1	t	vulgar	fe02b9d03e56665603776b85152315fb0ddba25c
 2886	1	yiwpo	ˈjiwpo	n	king; emperor	2	f	vulgar	f13443e80dc6c4f591a6246035ccc8daf9e3c77a
 2887	1	yiwponw	ˈjiwponw	n	fountain	1	f	vulgar	c9943ff320e6a21b9ab2449b64559ac9ff164d1c
 2888	1	yiws	jiws	n	spring (coil)	1	f	vulgar	34d8c2ada7564a1f773df7ea81e16f404d41a3fb
@@ -3321,32 +4397,32 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2891	1	yo	jo	adj	small; little; miniature; narrow	4	f	vulgar	665289b8540d437728910715309bb18be5ca6984
 2892	1	yoba	ˈjoba	n	holiday; vacation	2	f	vulgar	47ad2e67cc7a1535d9c753ba732c0e943e62709a
 2893	1	yobbulkh	ˈjobbulx	n	attic	1	f	vulgar	f449e252ab6816c50e232a6c12951c3da85d2445
-2894	1	yobsal	ˈjobsal	n	service	1	f	vulgar	c097d3e21e271e5378d27d34578e96a7c0779806
-2895	1	yobsal	ˈjobsal	n	treatment	1	f	vulgar	f2a68fd4e1084fa6244fcbe35819de493ba02d9a
+2894	1	yobsal	ˈjobsal	n	service	1	t	vulgar	c097d3e21e271e5378d27d34578e96a7c0779806
+2895	1	yobsal	ˈjobsal	n	treatment	1	t	vulgar	f2a68fd4e1084fa6244fcbe35819de493ba02d9a
 2896	1	yocha	ˈjoʧa	n	fury	1	f	vulgar	9018205b4f9e9a1a3fd55f521ff11cb9ee370bd8
 2897	1	yod	jod	v	bend; fold	2	f	vulgar	14cf5afac19b5e32c7406f5a1a2844cda1f61fb9
 2898	1	yodeyk	ˈjodejk	v	innovate	1	f	vulgar	a2cc1a80f62451a38a8b2c012c445ca52316291e
 2899	1	yodn	jodn	v	resemble	1	f	vulgar	068f6870a1ebd7cf3ec75ad1c9aa720979829b2b
 2900	1	yogdu	ˈjogdu	n	arena; stadium	2	f	vulgar	6a3515120eb896a6736edbfa5237c8f3706afd5f
 2901	1	yoghusk	ˈjoghusk	n	poem	1	f	vulgar	e2eb392e5b7126d951290ec395801162a1c9b44f
-2902	1	yoghuskulch	jogˈhuskulʧ	n	poet	1	f	vulgar	ea90d5845b8d86be68c2684d4a544becf438853a
+2902	1	yoghuskulch	jogˈhuskulʧ	n	poet	1	t	vulgar	ea90d5845b8d86be68c2684d4a544becf438853a
 2903	1	yohbe	ˈjohbe	n	sewage	1	f	vulgar	2abd4c81e9acecde143117a62be46247f94dda4e
 2904	1	yohi	ˈjohi	n	propaganda	1	f	vulgar	d368e2aef0d93afafe47160f8e1c3694b4029c4b
 2905	1	yohinbe	joˈhinbe	n	noise	1	f	vulgar	b34d93f51fee60f8feeba8bedbd4629bbe64b53f
 2906	1	yohwa	ˈjohwa	n	address	1	f	vulgar	8c181a577c8e81f656e92399a61ab87a6bf93505
 2907	1	yok	jok	n	side	1	f	vulgar	f031fd6280654ff72ad92e7a912b0aedd90f3d14
-2908	1	yok	jok	n	permission	1	f	vulgar	49c20e83b12c1f338bd7a673056180c8b44a1b8c
+2908	1	yok	jok	n	permission	1	t	vulgar	49c20e83b12c1f338bd7a673056180c8b44a1b8c
 2909	1	yokh	jox	v	pass; happen; occur; expire; excel	5	f	vulgar	a4650e03c241c010a417c2f7d4bdb1c06ea012e3
 2910	1	yokha	ˈjoxa	n	priority	1	f	vulgar	0fbe4a04f419b7832077e8c26caac76543653b0b
 2911	1	yokhko	ˈjoxko	n	chief	1	f	vulgar	88b609f0efe0509850f853738da11ba183877ac6
 2912	1	yokhsipto	joxˈsipto	v	shave; trim; skim	3	f	vulgar	ac138658ecd52e34fe79da6ded28b49ef0d71af4
 2913	1	yolch	jolʧ	adj	important	1	f	vulgar	42ff42c558d0ea45f848680cc036f002056f8d31
 2914	1	yolchi	ˈjolʧi	v	elevate	1	f	vulgar	3c10a31283f677ab12c8bc526f611b0226ab4c53
-2915	1	yolchik	ˈjolʧik	n	elevation	1	f	vulgar	773db1059cf8d3568126405ae25811b6e57fab07
+2915	1	yolchik	ˈjolʧik	n	elevation	1	t	vulgar	773db1059cf8d3568126405ae25811b6e57fab07
 2916	1	yold	jold	n	eyeball	1	f	vulgar	6f837eb068438a703cfdcf8c5f02cdfc9c6114f8
 2917	1	yole	ˈjole	n	warrant	1	f	vulgar	b12e28eecfb551a42ce0e796570b6be2ae9ba721
 2918	1	yolkh	jolx	adj	old; mature; ripe	3	f	vulgar	7f8d289d235e813683b95ffe7ae1e8ea0c6d1fa4
-2919	1	yolkhedya	jolˈxedja	adj	ancient	1	f	vulgar	ca927247a538c931b0b61a5ec186e8599f86df86
+2919	1	yolkhedya	jolˈxedja	adj	ancient	1	t	vulgar	ca927247a538c931b0b61a5ec186e8599f86df86
 2920	1	yoll	joll	n	toilet	1	f	vulgar	812b7dc18ce0336aa53d7cd3c7f91ff8f7cd4839
 2921	1	yolt	jolt	n	professor	1	f	vulgar	e46944663866a347364792f61f235c8a77f75589
 2922	1	yomb	joᵐb	n	dust; powder	2	f	vulgar	039358fdad9b3a5ac75d95735c71265d2fd14dde
@@ -3367,81 +4443,102 @@ COPY public.lexeme (lexeme_id, lang_id, spelling, ipa, pos_code, raw_english, se
 2937	1	yoytes	ˈjojtes	n	gravity	1	f	vulgar	0f970553ae66a1263d481932fcfd04557a90364f
 2938	1	yu	ju	v	ask (invite)	1	f	vulgar	afe980c5fc2739fdca4840ef6f0431618b323ef4
 2939	1	yuch	juʧ	n	honor; pride	2	f	vulgar	c51beac61a55958e5abe48f60b7ec3cb41d0e6c9
-2940	1	yuchewsi	juˈʧewsi	n	decision	1	f	vulgar	e3291313644ab01330968766e3613da4c27e4115
-2941	1	yuchilb	ˈjuʧilb	n	agreement	1	f	vulgar	727054c287f3ef45bc5f87a4a7b62971b20a46a0
-2942	1	yuchine	juˈʧine	n	preparation	1	f	vulgar	c9af798efdf8b2fcd5914f71d366c24876962fdb
+2940	1	yuchewsi	juˈʧewsi	n	decision	1	t	vulgar	e3291313644ab01330968766e3613da4c27e4115
+2941	1	yuchilb	ˈjuʧilb	n	agreement	1	t	vulgar	727054c287f3ef45bc5f87a4a7b62971b20a46a0
+2942	1	yuchine	juˈʧine	n	preparation	1	t	vulgar	c9af798efdf8b2fcd5914f71d366c24876962fdb
 2943	1	yuchipkho	juˈʧipxo	v	graze (touch); skim	2	f	vulgar	529d3c8e2815ab35d75466ced9e0891fe56e12b1
 2944	1	yuchnekhe	juʧˈnexe	adj	elite	1	f	vulgar	f64a5e90bbacd4ccada44fe026e783ed135317b1
-2945	1	yucho	ˈjuʧo	n	thought	1	f	vulgar	c5c6f1303511313eb3bc618886f26b7a868c6155
-2946	1	yucho	ˈjuʧo	n	analysis	1	f	vulgar	711fe0489301427bdaecad653477d045499ea681
-2947	1	yucho	ˈjuʧo	n	exam	1	f	vulgar	c11ba8ee0f4157e6098ed50e6310dca74bc3dd3e
-2949	1	yuchta	ˈjuʧta	v	skate	1	f	vulgar	4ee5b91c54e2c7e99b572b07ae616aaa7df1c471
+2945	1	yucho	ˈjuʧo	n	thought	1	t	vulgar	c5c6f1303511313eb3bc618886f26b7a868c6155
+2946	1	yucho	ˈjuʧo	n	analysis	1	t	vulgar	711fe0489301427bdaecad653477d045499ea681
+2947	1	yucho	ˈjuʧo	n	exam	1	t	vulgar	c11ba8ee0f4157e6098ed50e6310dca74bc3dd3e
 2950	1	yudyo	ˈjudjo	adj	eager	1	f	vulgar	d5ebb97fa188690c9a6b657c7e6d951236c4402f
 2951	1	yug	jug	v	involve; entail	2	f	vulgar	77d1dabb6a8b96106380c129d3a0d928251ac041
 2952	1	yugch	jugʧ	v	waste	1	f	vulgar	7db42c7ab238c5a8a62e3f8062635d53780f2858
-2953	1	yugisse	juˈgisse	n	pleasure	1	f	vulgar	74c1999f223791c7a9a73a3882c9c0bc0d187c1c
-2954	1	yugok	ˈjugok	n	appearance (act of appearing)	1	f	vulgar	31f57693b649dd2f6eb559b3704943112e4266ff
-2955	1	yuhi	ˈjuhi	n	feeling	1	f	vulgar	de7e4cd154aecab7db72705b94350b5ba12805ec
-2956	1	yuhigch	ˈjuhigʧ	n	description	1	f	vulgar	ec90259f5c3a0efca956a1dc13eb750155250364
-2957	1	yuhild	ˈjuhild	n	intervention	1	f	vulgar	b25fee39851b0e6842eea1982ca530daed9ce338
+2953	1	yugisse	juˈgisse	n	pleasure	1	t	vulgar	74c1999f223791c7a9a73a3882c9c0bc0d187c1c
+2954	1	yugok	ˈjugok	n	appearance (act of appearing)	1	t	vulgar	31f57693b649dd2f6eb559b3704943112e4266ff
+2955	1	yuhi	ˈjuhi	n	feeling	1	t	vulgar	de7e4cd154aecab7db72705b94350b5ba12805ec
+2956	1	yuhigch	ˈjuhigʧ	n	description	1	t	vulgar	ec90259f5c3a0efca956a1dc13eb750155250364
+2957	1	yuhild	ˈjuhild	n	intervention	1	t	vulgar	b25fee39851b0e6842eea1982ca530daed9ce338
 2958	1	yuhkewts	ˈjuhkewʦ	v	keep (not return)	1	f	vulgar	8ed9010cac4104907b76a78f1f3177ab6bb80465
-2959	1	yuhonans	juˈhonans	n	proof	1	f	vulgar	83d5af10a548dc664d1dbccdd088c4f307c6471a
-2960	1	yuhongo	juˈhoᵑgo	n	choice	1	f	vulgar	1d732d622575a92028abda742d5279af54d8566d
-2961	1	yuhuginne	ˌjuhuˈginne	n	protection	1	f	vulgar	a3daffe3a570cfa67cc8fc6e0155284896eadc4e
+2959	1	yuhonans	juˈhonans	n	proof	1	t	vulgar	83d5af10a548dc664d1dbccdd088c4f307c6471a
+2960	1	yuhongo	juˈhoᵑgo	n	choice	1	t	vulgar	1d732d622575a92028abda742d5279af54d8566d
+2961	1	yuhuginne	ˌjuhuˈginne	n	protection	1	t	vulgar	a3daffe3a570cfa67cc8fc6e0155284896eadc4e
 2962	1	yuk	juk	v	request	1	f	vulgar	2f4a478e2296f08430b9dde23686c33f8fb04640
-2963	1	yukalt	ˈjukalt	n	discovery	1	f	vulgar	5c34fc030d74215f0e6615fc4f549dc90bcdf0ef
-2964	1	yukanpohas	ˌjukanˈpohas	n	growth	1	f	vulgar	b035daaf6df0cdaee5400a566ef5d253b9762ca0
-2965	1	yukhall	ˈjuxall	n	arrival	1	f	vulgar	89c74359d3a30c0d0d745925d3d5b8501fbe8624
-2966	1	yukhans	ˈjuxans	n	memory	1	f	vulgar	e3f6d7ba053d3230c46018cf06ae1badcc374c0b
-2967	1	yukhans	ˈjuxans	n	recognition	1	f	vulgar	67e7fa90338e4c3af7b01068d4fcc3f593294ef1
-2968	1	yukhest	ˈjuxest	n	explanation	1	f	vulgar	030e1f62f8ef86a3eab9d16b174c6e88def0e570
+2963	1	yukalt	ˈjukalt	n	discovery	1	t	vulgar	5c34fc030d74215f0e6615fc4f549dc90bcdf0ef
+2964	1	yukanpohas	ˌjukanˈpohas	n	growth	1	t	vulgar	b035daaf6df0cdaee5400a566ef5d253b9762ca0
+2965	1	yukhall	ˈjuxall	n	arrival	1	t	vulgar	89c74359d3a30c0d0d745925d3d5b8501fbe8624
+2966	1	yukhans	ˈjuxans	n	memory	1	t	vulgar	e3f6d7ba053d3230c46018cf06ae1badcc374c0b
+2967	1	yukhans	ˈjuxans	n	recognition	1	t	vulgar	67e7fa90338e4c3af7b01068d4fcc3f593294ef1
+2968	1	yukhest	ˈjuxest	n	explanation	1	t	vulgar	030e1f62f8ef86a3eab9d16b174c6e88def0e570
 2969	1	yukhi	ˈjukhi	v	appreciate	1	f	vulgar	9f9af61ff9f53c643da0bee2869e08ab29ebf994
-2970	1	yukhilt	ˈjuxilt	n	circulation	1	f	vulgar	2e735a6bfcdb629c262eace169b6ea3d4e6b42ba
+2970	1	yukhilt	ˈjuxilt	n	circulation	1	t	vulgar	2e735a6bfcdb629c262eace169b6ea3d4e6b42ba
 2971	1	yukhob	ˈjuxob	adv	then	1	f	vulgar	516c22f3cb450ba4d60c7811d417d4986fd8d37d
-2972	1	yukhund	ˈjuxuⁿd	n	reflection	1	f	vulgar	3bb6f7dfdc7a95df3917746d60c9fd191a722215
-2973	1	yukilt	ˈjukilt	n	study	1	f	vulgar	8e439750545f870080c58c25643ae5370f953361
-2974	1	yukinchak	juˈkinʧak	n	cost	1	f	vulgar	f179bf53f7f2ac29ceb1434a5dcd36d852412bb7
-2975	1	yukipte	juˈkipte	n	response	1	f	vulgar	c96622b6afb953b7ca78574941b3c81bcc11bca4
-2976	1	yukisk	ˈjukisk	n	settlement (village)	1	f	vulgar	e7a3bab2c4798d01904407eed8429cae4ef8ba29
-2977	1	yukuehkits	ˌjukuˈehkiʦ	n	start; beginning	2	f	vulgar	6b83734287e6a6217c6ef4fa708e9921edefee93
-2978	1	yukuhloch	juˈkuhloʧ	n	victory	1	f	vulgar	07c83799c1bc44c487e30fbe821ffe576f2e690d
+2972	1	yukhund	ˈjuxuⁿd	n	reflection	1	t	vulgar	3bb6f7dfdc7a95df3917746d60c9fd191a722215
+2973	1	yukilt	ˈjukilt	n	study	1	t	vulgar	8e439750545f870080c58c25643ae5370f953361
+2974	1	yukinchak	juˈkinʧak	n	cost	1	t	vulgar	f179bf53f7f2ac29ceb1434a5dcd36d852412bb7
+2975	1	yukipte	juˈkipte	n	response	1	t	vulgar	c96622b6afb953b7ca78574941b3c81bcc11bca4
+2976	1	yukisk	ˈjukisk	n	settlement (village)	1	t	vulgar	e7a3bab2c4798d01904407eed8429cae4ef8ba29
+2977	1	yukuehkits	ˌjukuˈehkiʦ	n	start; beginning	2	t	vulgar	6b83734287e6a6217c6ef4fa708e9921edefee93
+2978	1	yukuhloch	juˈkuhloʧ	n	victory	1	t	vulgar	07c83799c1bc44c487e30fbe821ffe576f2e690d
 2979	1	yul	jul	n	atom	1	f	vulgar	87ce0123c11a121cae85e7dd3cfa1a5f6e0956c6
-2980	1	yulako	juˈlako	n	argument	1	f	vulgar	be721af6285ac332a0a46d107a5cc97b9c67f8bb
+2980	1	yulako	juˈlako	n	argument	1	t	vulgar	be721af6285ac332a0a46d107a5cc97b9c67f8bb
 2981	1	yuld	juld	n	clash	1	f	vulgar	02302d09baea39baafb559d2e2f02c9350e69c0e
-2982	1	yuled	ˈjuled	n	death	1	f	vulgar	13a56e4bd2f4feb5fd3219b2d6e01602c2baa7a7
-2983	1	yulild	ˈjulild	n	hearing	1	f	vulgar	7dfe6316a19137943e8e91d34e07ee1044e980e5
-2984	1	yulitsu	juˈliʦu	n	entrance	1	f	vulgar	01d9962bbff6b6c4533600b0362fdd561e9dfd1c
-2985	1	yulonchu	juˈlonʧu	n	emphasis	1	f	vulgar	a88da7228db5ab3e02932a498a0d60e08d2bfcf5
+2982	1	yuled	ˈjuled	n	death	1	t	vulgar	13a56e4bd2f4feb5fd3219b2d6e01602c2baa7a7
+2983	1	yulild	ˈjulild	n	hearing	1	t	vulgar	7dfe6316a19137943e8e91d34e07ee1044e980e5
+2984	1	yulitsu	juˈliʦu	n	entrance	1	t	vulgar	01d9962bbff6b6c4533600b0362fdd561e9dfd1c
+2985	1	yulonchu	juˈlonʧu	n	emphasis	1	t	vulgar	a88da7228db5ab3e02932a498a0d60e08d2bfcf5
 2986	1	yulp	julp	n	atmosphere; mood	2	f	vulgar	b6a9b326d5bd67c4c3c9ce5c4209ccefe737dbe8
 2987	1	yults	julʦ	v	report	1	f	vulgar	fbfa52e7e06aa2fafb797a177581492833045331
-2988	1	yults	julʦ	n	report	1	f	vulgar	2a9f9ec4c54512a52de7dbcbdc8ac7601816d2fc
+2988	1	yults	julʦ	n	report	1	t	vulgar	2a9f9ec4c54512a52de7dbcbdc8ac7601816d2fc
 2989	1	yumb	juᵐb	n	affection	1	f	vulgar	a647d43760504f50b3ae089026d528fd0c1a98d2
-2990	1	yumbewtidn	juˈᵐbewtidn	n	repetition	1	f	vulgar	33486718f217bf9a31219f7614355b67537f88d9
-2991	1	yumbilt	ˈjuᵐbilt	n	movement; motion	2	f	vulgar	41c7a9b9da0b42ff60fa8ea04327d2833edf5c67
+2990	1	yumbewtidn	juˈᵐbewtidn	n	repetition	1	t	vulgar	33486718f217bf9a31219f7614355b67537f88d9
+2991	1	yumbilt	ˈjuᵐbilt	n	movement; motion	2	t	vulgar	41c7a9b9da0b42ff60fa8ea04327d2833edf5c67
 2992	1	yund	juⁿd	adj	similar	1	f	vulgar	52feae162c501ced3b068a044044e0329a97f422
 2993	1	yunda	ˈjuⁿda	n	suit; costume	2	f	vulgar	82992200be67adb6cb0e3c29686fc25b715f8b41
-2994	1	yundelkh	ˈjuⁿdelx	n	election	1	f	vulgar	3d02004813e6f78101a8b38121ac8d6ea39f67ea
-2995	1	yundigdo	juˈⁿdigdo	n	value	1	f	vulgar	97a1f844678ef8a1cd63f8e964b37c242f03eec3
-2996	1	yundonda	juˈⁿdoⁿda	n	loss	1	f	vulgar	e6f4e39a21ac2442b799325c13a14e25b8cbda43
+2994	1	yundelkh	ˈjuⁿdelx	n	election	1	t	vulgar	3d02004813e6f78101a8b38121ac8d6ea39f67ea
+2995	1	yundigdo	juˈⁿdigdo	n	value	1	t	vulgar	97a1f844678ef8a1cd63f8e964b37c242f03eec3
+2996	1	yundonda	juˈⁿdoⁿda	n	loss	1	t	vulgar	e6f4e39a21ac2442b799325c13a14e25b8cbda43
 2997	1	yung	juᵑg	n	slope; slant; bank (river)	3	f	vulgar	66c3db095325cc2d33ed5f900be6b475e4e33461
-2998	1	yungis	ˈjuᵑgis	n	return	1	f	vulgar	624c2cb7a1b79f2cbfc5daf19c68858384e22d04
-2999	1	yungosk	ˈjuᵑgosk	n	defense	1	f	vulgar	709eedc7fbc7ded3e99b9293d2fde4d051a3cc97
+2998	1	yungis	ˈjuᵑgis	n	return	1	t	vulgar	624c2cb7a1b79f2cbfc5daf19c68858384e22d04
+2999	1	yungosk	ˈjuᵑgosk	n	defense	1	t	vulgar	709eedc7fbc7ded3e99b9293d2fde4d051a3cc97
 3000	1	yuno	ˈjuno	v	blend	1	f	vulgar	44bbcdbe89ee2b8e8cacd8d5fca7015899ab00b9
 3001	1	yupne	ˈjupne	adj	lazy	1	f	vulgar	795edf2944a03c5503fb74facd467242d7fd2729
 3002	1	yupnupwe	jupˈnupwe	n	accessory; fixture	2	f	vulgar	262a7a85757da0fdd7138784627ad8d84dbbd36b
 3003	1	yus	jus	adj	frequent	1	f	vulgar	52af8b947de9654c53103841aaec6fbd73a9d6d2
 3004	1	yusk	jusk	n	boot	1	f	vulgar	4211a1d8f89202857e07e7dabb3b4c6b461fc99d
 3005	1	yust	just	n	breakfast	1	f	vulgar	89773e5cd83ff649e4ec1ba56a0faf29f36b85ca
-3006	1	yutgo	ˈjutgo	n	advertisement	1	f	vulgar	11ea3b59d43a2e95387f377589e4d28e11581026
+3006	1	yutgo	ˈjutgo	n	advertisement	1	t	vulgar	11ea3b59d43a2e95387f377589e4d28e11581026
 3007	1	yutn	jutn	v	pause; halt	2	f	vulgar	52d2e14ebeaed74ada28a103af204efa4f46df95
-3008	1	yutsuls	ˈjuʦuls	n	discussion	1	f	vulgar	ac2c41e4740147554919896727035d407a305e85
-3009	1	yutsusi	juˈʦusi	n	destruction	1	f	vulgar	68da4ea503e075816b4db78ba7706207ad86d3ce
-3010	1	yuwend	ˈjuweⁿd	n	division	1	f	vulgar	7d0256d1fce04692b4c9ba0d579d4ea434488342
-3011	1	yuwitn	ˈjuwitn	n	kiss	1	f	vulgar	ce8ad1228030adce471666f4d1d82ca9d5558dc6
-3012	1	yuwob	ˈjuwob	n	flight	1	f	vulgar	a40493dd76bff103319e1c0893970f1bc8f53d7f
-3013	1	yuyapul	juˈjapul	n	suggestion	1	f	vulgar	4eb14004fda9e4c505c623e44b09ceee63132d22
-3014	1	yuyask	ˈjujask	n	pressure	1	f	vulgar	6abacb90fccb9eeeca4387b088438df48fb25ec8
+3008	1	yutsuls	ˈjuʦuls	n	discussion	1	t	vulgar	ac2c41e4740147554919896727035d407a305e85
+3009	1	yutsusi	juˈʦusi	n	destruction	1	t	vulgar	68da4ea503e075816b4db78ba7706207ad86d3ce
+3010	1	yuwend	ˈjuweⁿd	n	division	1	t	vulgar	7d0256d1fce04692b4c9ba0d579d4ea434488342
+3011	1	yuwitn	ˈjuwitn	n	kiss	1	t	vulgar	ce8ad1228030adce471666f4d1d82ca9d5558dc6
+3012	1	yuwob	ˈjuwob	n	flight	1	t	vulgar	a40493dd76bff103319e1c0893970f1bc8f53d7f
+3013	1	yuyapul	juˈjapul	n	suggestion	1	t	vulgar	4eb14004fda9e4c505c623e44b09ceee63132d22
+3014	1	yuyask	ˈjujask	n	pressure	1	t	vulgar	6abacb90fccb9eeeca4387b088438df48fb25ec8
 3015	1	yuytul	ˈjujtul	prep	during	1	f	vulgar	a1f2ffe3e3ddc9acde6486b20194610e61cff388
+3016	1	kits	kiʦ	dem	these	1	f	supplement	ca37965d36c5214d945c9b8d958352c1f1bb391e
+3017	1	tsedn	ʦedn	dem	those	1	f	supplement	4855212effb86b70cb6d27910b55d4ef76a7619f
+3018	1	lo	lo	det	another	1	f	supplement	e5c434a277e8008ff7724f65c49cd04dcd5aecec
+3019	1	gohi lo	ˈgohi lo	pron	another	1	f	supplement	0cf7ed02cb0d9664f7737781d925a16d50744749
+3020	1	gohi legolp	ˈgohi ˈlegolp	pron	anyone	1	f	supplement	0f546691706329b5faaef682a2dccfe18941acc1
+3021	1	gohi lo albi	ˈgohi lo ˈalbi	pron	each other, one another	1	f	supplement	9223521d094bdf994ee5bb718da659263187706a
+3022	1	yi	ji	pron	whom	1	f	supplement	0ec732d9d0c83ca6bd6c9a365e77a6a40911a21c
+3023	1	gohi kigch	ˈgohi kigʧ	pron	mine	1	f	supplement	8a0b89232747963ca11e39e78533d7e27066e429
+3024	1	gohi o	ˈgohi o	pron	yours (singular), thine	1	f	supplement	78b04183657915ea396fd98d90c33338e28ac668
+3025	1	gohi ndi	ˈgohi ⁿdi	pron	his	1	f	supplement	9d300fdb3083d0c7aeb909677bb0014e4ab8f94d
+3026	1	gohi ka	ˈgohi ka	pron	hers	1	f	supplement	84277ca0b2652a0cc624573eb4745b8eecc0f290
+3027	1	gohi lo	ˈgohi lo	pron	ours	1	f	supplement	30e7e335668f95c4b9c0b06b4cf844c3b7b24747
+3028	1	gohi khug	ˈgohi xug	pron	yours (plural), y'all's	1	f	supplement	8cf6e744572862a3b2cb9ec7d1b8ec8d8124c871
+3029	1	gohi no	ˈgohi no	pron	theirs	1	f	supplement	cd39e1e8da2664c544038392b033cac71a007154
+3030	1	wad kigch	wad kigʧ	pron	myself	1	f	supplement	f40d1fa4f4de50b872da1d21ce179ed7cb6ebeb3
+3031	1	wad o	wad o	pron	yourself (singular), thine self	1	f	supplement	fca52e70a10344a5f645685e3252910bfb7dbe93
+3032	1	wad ndi	wad ⁿdi	pron	himself	1	f	supplement	7b5a16c32d7d0ecabae15ad9e2051fb44f12d04f
+3033	1	wad ka	wad ka	pron	herself	1	f	supplement	9fb57f2631becf0c704cf15d8bfb4caeda2d0022
+3034	1	otnawad lo	otˈnawad lo	pron	ourselves	1	f	supplement	5feb823d93d4a26b82352f7dc9500790146a2e52
+3035	1	otnawad khug	otˈnawad xug	pron	yourselves	1	f	supplement	4985ea33fbce467bed82fec868718cd8712ee76e
+3036	1	otnawad no	otˈnawad no	pron	themselves	1	f	supplement	785df04ca838af7e55901713b5732dc37b3b7608
+3037	1	mba	ᵐba	v	shall	1	f	supplement	f192305aec238ab61a45ed8717fdf17541a1232f
 \.
 
 
@@ -7872,6 +8969,28 @@ COPY public.sense (sense_id, lexeme_id, sense_order, gloss, gloss_norm, qualifie
 4400	3013	1	suggestion	suggestion	\N
 4401	3014	1	pressure	pressure	\N
 4402	3015	1	during	during	\N
+4403	3016	1	these	these	\N
+4404	3017	1	those	those	\N
+4405	3018	1	another	another	\N
+4406	3019	1	another	another	\N
+4407	3020	1	anyone	anyone	\N
+4408	3021	1	each other, one another	each other, one another	\N
+4409	3022	1	whom	whom	\N
+4410	3023	1	mine	mine	\N
+4411	3024	1	yours (singular), thine	yours , thine	singular
+4412	3025	1	his	his	\N
+4413	3026	1	hers	hers	\N
+4414	3027	1	ours	ours	\N
+4415	3028	1	yours (plural), y'all's	yours , y'all's	plural
+4416	3029	1	theirs	theirs	\N
+4417	3030	1	myself	myself	\N
+4418	3031	1	yourself (singular), thine self	yourself , thine self	singular
+4419	3032	1	himself	himself	\N
+4420	3033	1	herself	herself	\N
+4421	3034	1	ourselves	ourselves	\N
+4422	3035	1	yourselves	yourselves	\N
+4423	3036	1	themselves	themselves	\N
+4424	3037	1	shall	shall	\N
 \.
 
 
@@ -7887,7 +9006,7 @@ COPY public.sense_embedding (sense_id, model, embed_text, embedding) FROM stdin;
 -- Name: derivation_derivation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.derivation_derivation_id_seq', 1, false);
+SELECT pg_catalog.setval('public.derivation_derivation_id_seq', 347, true);
 
 
 --
@@ -7915,28 +9034,28 @@ SELECT pg_catalog.setval('public.fact_translation_translation_id_seq', 1, false)
 -- Name: grammar_rule_rule_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.grammar_rule_rule_id_seq', 1, false);
+SELECT pg_catalog.setval('public.grammar_rule_rule_id_seq', 68, true);
 
 
 --
 -- Name: lang_lang_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.lang_lang_id_seq', 2, true);
+SELECT pg_catalog.setval('public.lang_lang_id_seq', 1, true);
 
 
 --
 -- Name: lexeme_lexeme_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.lexeme_lexeme_id_seq', 6030, true);
+SELECT pg_catalog.setval('public.lexeme_lexeme_id_seq', 3037, true);
 
 
 --
 -- Name: sense_sense_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.sense_sense_id_seq', 4402, true);
+SELECT pg_catalog.setval('public.sense_sense_id_seq', 4424, true);
 
 
 --
@@ -8004,11 +9123,11 @@ ALTER TABLE ONLY public.dim_prompt
 
 
 --
--- Name: dim_prompt dim_prompt_version_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: dim_prompt dim_prompt_version_template_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.dim_prompt
-    ADD CONSTRAINT dim_prompt_version_key UNIQUE (version);
+    ADD CONSTRAINT dim_prompt_version_template_hash_key UNIQUE (version, template_hash);
 
 
 --
