@@ -58,6 +58,10 @@ class TranslationResult(BaseModel):
     direction: str
     is_fallback: bool = False
     fallback_reason: str | None = None
+    words_used: list[str] = []  # spellings of the dictionary words put in the prompt
+    rules_used: list[str] = []  # rule_keys of the grammar rules put in the prompt
+    unknown_words: list[str] = []  # no dictionary or vector match, or flagged by the LLM
+    latency_ms: int | None = None
 
 class Lexeme(BaseModel):
     lexeme_id: int | None = None

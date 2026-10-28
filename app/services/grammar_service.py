@@ -160,6 +160,19 @@ def get_rules_by_kind(
         sql.SQL("g.rule_key"),
     )
 
+def get_rules_except_kind(
+    kind: str,
+    lang: str,
+) -> list[GrammarRule]:
+    """Return all rules not of one category, ordered by category and key."""
+
+    return query_rules(
+        lang,
+        sql.SQL("g.kind <> %s"),
+        (kind,),
+        sql.SQL("g.kind, g.rule_key"),
+    )
+
 def get_all_rules(lang: str) -> list[GrammarRule]:
     """Return all rules, ordered by category and key."""
 

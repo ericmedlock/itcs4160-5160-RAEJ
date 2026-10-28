@@ -66,6 +66,29 @@ You can also load everything by hand instead of using setup.sh by following the 
 
 Tests: `pip install -r requirements.txt`, then `pytest`.
 
+### Translating (needs an LLM)
+
+The English → Yopowi pipeline (`app.controller.router.route`) talks to any
+OpenAI-compatible server. Set these in `.env` (see `.env.example`):
+
+- `LLM_PROVIDER`: `lmstudio`, `ollama` or `openai`. `LLM_BASE_URL`
+  defaults to the provider's local URL (or the OpenAI API).
+- `LLM_MODEL`: the model id as the server lists it.
+- `LLM_API_KEY`: needed for `openai`; optional for LM Studio and Ollama.
+- `SIMILARITY_THRESHOLD`: 0.85 for LM Studio's Nomic embeddings, 0.83 for
+  Ollama's. Vector search also needs embeddings from the same provider:
+  `EMBED_PROVIDER=ollama python -m app.ingestion.run_embeddings` (or
+  `lmstudio`, the default).
+
+**Context length:** load the model with at least **8192** tokens of
+context. RAG prompts are about 2–3k tokens and reasoning models add 1–4k
+output tokens. In LM Studio set it when loading the model. For Ollama, start
+the server with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`, or use a Modelfile
+with `PARAMETER num_ctx 8192`.
+
+Check the connection first: `python -m app.llm.lmstudio_cli --check` (for
+Ollama add `--url http://localhost:11434/v1`).
+
 Services, ports, storage and configuration are documented in
 [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -120,8 +143,7 @@ expected early in Sprint 3.
   sentence from the retrieved dictionary entries and grammar rules.
 - **LLM access** goes through one client interface (`app/llm/client.py`),
   provider chosen in `.env`: LM Studio, Ollama or the OpenAI API, all over
-  OpenAI-compatible HTTP. The LM Studio connection CLI works today; the
-  translation adapters (including Ollama) are Sprint 3 work.
+  OpenAI-compatible HTTP (see "Translating" above).
 
 **Evaluation** (`evaluation/`, Sprint 3) scores a validated gold-standard
 sentence set by round-trip translation, and compares RAG with a full-context

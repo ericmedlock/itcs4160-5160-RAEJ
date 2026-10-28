@@ -1,26 +1,120 @@
 """
-Direction router.
+Direction router and English -> target pipeline.
 
-A plain conditional (no LLM involved) that dispatches a translation
-request to the correct parser based on the user's explicitly selected
+A plain conditional (no LLM involved) on the user's explicitly selected
 source language:
-  - English source -> app.controller.english_parser (rule-based, spaCy)
-  - Foreign-language source -> app.controller.foreign_parser (LLM-based)
+  - English source -> app.controller.english_parser (spaCy), retrieval,
+    then app.controller.translator. Every call is logged to fact_translation.
+  - Foreign-language source -> not built yet (SCRUM-112); returns a
+    fallback result.
 
-The chosen parser's output feeds into app.controller.translator to
-produce the final translation.
+Retrieval, per distinct lemma:
+  - nouns, verbs, adjectives, adverbs: exact gloss match, else vector
+    lookup (vector_service.semantic_search), else unknown word (fallback);
+  - pronouns, possessive determiners, prepositions and conjunctions:
+    exact gloss match only (Yopowi prepositions are postpositions);
+  - auxiliaries and articles (SKIP_LEMMAS) and all other words: no lookup,
+    the grammar rules cover them. An exact match on "will", for example,
+    finds the noun 'volition', which would put a wrong word in the prompt.
+
+If retrieval fails (database or embedding server down), or the LLM does,
+the result is a fallback, never an exception.
 """
 
-from app.models.schemas import TranslationRequest, TranslationResult
+import logging
+import time
+from contextlib import closing
+
+import psycopg2
+
+from app import db
+from app.controller import english_parser, fallback, translator
+from app.controller.fallback import OOVWord
+from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult
+from app.services import analytics_service, dictionary_service, grammar_service
+from app.services.vector_service import semantic_search
+
+logger = logging.getLogger(__name__)
+
+ENGLISH = {"en", "english"}
+DIRECTION = "en_to_target"
+OPEN_CLASS_POS = {"NOUN", "VERB", "ADJ", "ADV"}
+EXACT_ONLY_POS = {"PRON", "ADP", "CCONJ", "SCONJ"}
+POSSESSIVE_DETERMINERS = {"my", "your", "his", "her", "its", "our", "their"}
+SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
+MAX_CANDIDATES = 3  # dictionary words per English lemma
 
 
-def route(request: TranslationRequest) -> TranslationResult:
-    """Dispatch a translation request to the appropriate parser and translator.
+def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int], list[OOVWord]]:
+    """Lexeme ids to put in the prompt, and the words with no match. See the module docstring."""
+    ids, oov, seen = [], [], set()
+    for segment in segments:
+        lemma = (segment.lemma or segment.text).lower()
+        if lemma in SKIP_LEMMAS or lemma in seen:
+            continue
+        seen.add(lemma)
+        pos = segment.part_of_speech
+        if pos in OPEN_CLASS_POS:
+            hits = semantic_search(lemma, lang=lang, conn=conn, top_k=MAX_CANDIDATES)
+            if not hits:
+                oov.append(fallback.handle_no_match(segment.text, "vector"))
+            ids += [hit.lexeme_id for hit in hits]
+        elif pos in EXACT_ONLY_POS or (pos == "DET" and lemma in POSSESSIVE_DETERMINERS):
+            matches = dictionary_service.lookup_by_gloss(lemma, lang=lang, conn=conn)
+            ids += [word.lexeme_id for word, _ in matches[:MAX_CANDIDATES]]
+    return list(dict.fromkeys(ids)), oov
+
+
+# Database down, embedding server down or misconfigured, unknown lang.
+RETRIEVAL_ERRORS = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError, ValueError)
+
+
+def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord]]:
+    """The dictionary words and grammar rules for the prompt, and the words with no match."""
+    with closing(db.connect()) as conn, conn:
+        ids, oov = retrieve(english_parser.parse(source_text), lang, conn)
+    words = dictionary_service.get_lexemes_by_ids(ids, lang)
+    # Until grammar concept selection (SCRUM-86) exists, send every rule
+    # except the collision notes.
+    rules = grammar_service.get_rules_except_kind("collision", lang)
+    return words, rules, oov
+
+
+def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) -> TranslationResult:
+    """Translate a request and log it.
 
     Args:
-        request: user-submitted source text, source language, and target language.
+        request: source text, source language and target language (lang.code).
+        prompt_version: "v1" (zero-shot) or "v2" (few-shot).
+        llm: chat client; defaults to app.llm.client.get_llm_client().
 
     Returns:
-        The final TranslationResult produced by the main translator.
+        The TranslationResult; a fallback result if the direction isn't
+        supported, retrieval fails or the LLM fails.
     """
-    raise NotImplementedError
+    if request.source_lang.lower() not in ENGLISH:
+        return fallback.error_result("target_to_en", "Translating into English is not built yet (SCRUM-112)")
+
+    start = time.perf_counter()
+    lang = request.target_lang
+    try:
+        words, rules, oov = gather(request.source_text, lang)
+    except RETRIEVAL_ERRORS as exc:
+        return fallback.error_result(DIRECTION, f"Retrieval failed: {exc}",
+                                     latency_ms=round((time.perf_counter() - start) * 1000))
+    run = translator.translate(request.source_text, DIRECTION, words, rules, lang=lang,
+                               unknown_words=[w.term for w in oov],
+                               prompt_version=prompt_version, llm=llm)
+    result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000)})
+    try:
+        with closing(db.connect()) as conn, conn:
+            analytics_service.log_translation(
+                conn, lang=lang, provider=run.provider, model_name=run.model,
+                prompt_version=run.prompt_version, template_hash=run.template_hash,
+                direction=DIRECTION, source_text=request.source_text,
+                output_text=result.translated_text or None, latency_ms=result.latency_ms,
+                tokens_in=run.tokens_in, tokens_out=run.tokens_out, oov_count=len(oov),
+            )
+    except (psycopg2.Error, ValueError) as exc:
+        logger.warning("fact_translation not written: %s", exc)
+    return result

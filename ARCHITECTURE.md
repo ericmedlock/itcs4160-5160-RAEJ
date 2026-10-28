@@ -30,7 +30,7 @@ language auto-detection.
 | Grammar service | `app/services/grammar_service.py` | Contract + SQL documented, bodies stubbed |
 | Dictionary service | `app/services/dictionary_service.py` | `search_by_word` **done** (exact SQL match on `gloss_norm`); `get_entry_by_id` stub |
 | Vector service | `app/services/vector_service.py` | Stub |
-| LLM adapters + factory | `app/llm/base.py`, `client.py`, `*_adapter.py` | Factory works; adapters stubbed |
+| LLM client | `app/llm/base.py`, `client.py` | **Done** (SCRUM-89): one OpenAI-compatible client for LM Studio, Ollama and OpenAI |
 | Controller (router, parsers, translator, fallback) | `app/controller/` | Stub |
 | Health checks | `app/main.py`, `app/db.py` | **Done**, tested: `/health` (liveness), `/health/db` (runs `SELECT version()`, 503 if Postgres is down) |
 | Web UI | `app/web/` | **Single-word demo:** pick one of 15 English words, `POST /translate` shows its Yopowi matches and the SQL that ran (no LLM) |
@@ -76,8 +76,8 @@ Web UI  (translated text, or an explicit fallback result)
 | Dictionary | `app/services/dictionary_service.py` | SQL over `lexeme` / `sense` / `v_gloss_candidates` |
 | Vector search | `app/services/vector_service.py` | pgvector over `sense_embedding` |
 | Grammar | `app/services/grammar_service.py` | SQL at call time, see §5 |
-| Fallback | `app/controller/fallback.py` | Lookup misses become a flagged `TranslationResult`, never silent |
-| Translator | `app/controller/translator.py` | LangChain `PromptTemplate` + `LLMClient` |
+| Fallback | `app/controller/fallback.py` | A word miss becomes an `OOVWord` (listed in `unknown_words`); LLM failures become a flagged `TranslationResult`. Never silent |
+| Translator | `app/controller/translator.py` | `build_prompt(mode="rag")` + `LLMClient`; parses the JSON reply, one retry |
 
 How a dictionary miss cascades (exact match, then looser matches, then
 vector search, then fallback) is not settled yet.
@@ -135,25 +135,18 @@ the shapes passed between layers. `DictionaryEntry` mirrors a
 
 ## 6. LLM backend abstraction
 
-**Deprecated for the Sprint 2 demo.** Nothing in the running stack calls an
-LLM, and Compose passes no LLM settings. The code below stays in place for
-later work.
+- `app/llm/base.py` defines `LLMClient.generate(messages) -> LLMReply` (final answer, model name, tokens in/out) and `LLMError`. Callers depend only on this interface. Embeddings are separate (`app/ingestion/embedder.py`).
+- `app/llm/client.py` `get_llm_client()` returns one OpenAI-compatible client (`langchain_openai.ChatOpenAI`) for every provider. Providers differ only in their default base URL and whether a key is needed.
+- Reasoning markup (gpt-oss channels, Qwen 3 `<think>`) is stripped from the answer.
+- Switching backends is a `.env` change, not a code change. No model name is hard-coded.
 
-- `app/llm/base.py` defines `LLMClient` with `generate()` and `embed()`. Callers depend only on this interface.
-- `app/llm/client.py` provides `get_llm_client()`, which picks the adapter from `LLM_PROVIDER`.
-- Each adapter will wrap `langchain_openai.ChatOpenAI`. LM Studio and Ollama both expose OpenAI-compatible endpoints.
-- Switching backends must be a `.env` change, not a code change.
-
-| Provider | Adapter | Env vars |
+| Provider | Default `LLM_BASE_URL` | Key (`LLM_API_KEY`) |
 | --- | --- | --- |
-| `lmstudio` | `lmstudio_adapter.py` (stub) | `LMSTUDIO_BASE_URL`, `LMSTUDIO_API_KEY`, `LMSTUDIO_MODEL` |
-| `openai` | `openai_adapter.py` (stub) | `OPENAI_API_KEY`, `OPENAI_MODEL` |
-| `ollama` | not yet in code | — |
+| `lmstudio` | `http://localhost:1234/v1` | optional |
+| `ollama` | `http://localhost:11434/v1` | none |
+| `openai` | `https://api.openai.com/v1` | required |
 
-**Requirement not yet met:** Ollama must be selectable by config, because the
-course instructor will run the app with their own Postgres and Ollama + Qwen.
-Nothing may assume LM Studio or a team machine. See AGENTS.md, "Decisions
-already made".
+`LLM_MODEL` is required for all three; `LLM_TIMEOUT_SECONDS` defaults to 120.
 
 `app/llm/lmstudio_cli.py` is a standalone tool for checking the LM Studio
 connection and chatting with the model (`python -m app.llm.lmstudio_cli --check`).
