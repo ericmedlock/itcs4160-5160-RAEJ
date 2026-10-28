@@ -23,10 +23,10 @@ SEARCH_SQL = (
 )
 
 # Every lexeme of one language (vulgar + supplement), for the full-context prompt.
-# Columns are selected in Lexeme field order (get_all_lexemes relies on it).
+# The column list is built from the Lexeme fields by name, so a new Lexeme field
+# without a matching lexeme column fails loudly instead of misaligning rows.
 ALL_LEXEMES_SQL = (
-    "SELECT x.lexeme_id, x.lang_id, x.spelling, x.ipa, x.pos_code, x.raw_english,\n"
-    "       x.sense_count, x.is_polysemous_hub, x.is_derived, x.source, x.source_row_hash\n"
+    "SELECT " + ", ".join(f"x.{name}" for name in Lexeme.model_fields) + "\n"
     "FROM lexeme AS x JOIN lang AS l ON l.lang_id = x.lang_id\n"
     "WHERE l.code = %s\n"
     "ORDER BY x.spelling, x.lexeme_id"
