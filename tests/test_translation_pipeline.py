@@ -8,6 +8,7 @@ Never point it at the database you use for development.
 """
 
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -143,11 +144,13 @@ def test_prepositions_and_conjunctions_are_exact_matched_only(pipeline) -> None:
     assert pipeline["vector"] == ["sleep", "house", "eat"]
 
 
-@pytest.mark.parametrize("error", [
-    RuntimeError("Could not reach the embedding server at http://localhost:1234/v1"),
-    ValueError("Calibrate SIMILARITY_THRESHOLD, or pass threshold=-1.0 for exploration"),
+@pytest.mark.parametrize("error, code, reason", [
+    (RuntimeError("Embedding request failed for lmstudio/nomic."), "retrieval_unavailable",
+     "Retrieval unavailable: RuntimeError"),
+    (ValueError("Calibrate SIMILARITY_THRESHOLD, or pass threshold=-1.0 for exploration"), "config_error",
+     "Configuration error: Calibrate SIMILARITY_THRESHOLD, or pass threshold=-1.0 for exploration"),
 ])
-def test_embedding_failure_gives_error_result_not_crash(pipeline, monkeypatch, error) -> None:
+def test_embedding_failure_gives_error_result_not_crash(pipeline, monkeypatch, error, code, reason) -> None:
     def broken_search(query_text, **kw):
         raise error
 
@@ -156,7 +159,7 @@ def test_embedding_failure_gives_error_result_not_crash(pipeline, monkeypatch, e
     result = _route(llm)
 
     assert result.is_fallback and result.translated_text == ""
-    assert result.fallback_reason == f"Retrieval failed: {error}"
+    assert (result.fallback_code, result.fallback_reason) == (code, reason)
     assert llm.calls == [] and pipeline["logged"] == []
 
 
@@ -169,8 +172,18 @@ def test_database_down_gives_error_result_not_crash(pipeline, monkeypatch) -> No
     monkeypatch.setattr(router.db, "connect", no_db)
     result = _route(FakeLLM())
 
-    assert result.is_fallback
-    assert result.fallback_reason.startswith("Retrieval failed: connection to server")
+    assert result.is_fallback and result.fallback_code == "retrieval_unavailable"
+    assert result.fallback_reason == "Retrieval unavailable: OperationalError"  # no host
+
+
+def test_missing_llm_setting_is_a_config_error_not_a_crash(pipeline, monkeypatch) -> None:
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setattr(router, "get_llm_client", llm_client.get_llm_client)
+    result = router.route(TranslationRequest(source_text=SENTENCE, source_lang="en", target_lang="yopowi"))
+
+    assert result.is_fallback and result.fallback_code == "config_error"
+    assert result.fallback_reason == "Configuration error: Set LLM_MODEL to the model to use (see .env.example)"
+    assert pipeline["vector"] == []  # fails before any retrieval
 
 
 def test_every_call_is_logged(pipeline) -> None:
@@ -185,10 +198,11 @@ def test_every_call_is_logged(pipeline) -> None:
 
 
 def test_llm_unreachable_gives_error_result_not_crash(pipeline) -> None:
-    result = _route(FakeLLM(LLMError("lmstudio at http://localhost:1234/v1: Connection error.")))
+    result = _route(FakeLLM(LLMError("lmstudio: APIConnectionError")))
 
     assert result.is_fallback and result.translated_text == ""
-    assert result.fallback_reason.startswith("LLM unavailable: lmstudio at http://localhost:1234/v1")
+    assert result.fallback_code == "llm_unavailable"
+    assert result.fallback_reason == "LLM unavailable: lmstudio: APIConnectionError"
     assert result.words_used == ["kigch", "al", "gelub", "akhu"]
     [row] = pipeline["logged"]
     assert row["output_text"] is None and row["model_name"] == "fake-model"
@@ -200,6 +214,7 @@ def test_bad_json_is_retried_once_then_falls_back(pipeline) -> None:
 
     assert len(llm.calls) == 2
     assert result.is_fallback and result.fallback_reason == "LLM reply was not valid JSON after 2 attempts"
+    assert result.fallback_code == "llm_bad_reply"
     assert pipeline["logged"][0]["tokens_in"] == 1200
 
 
@@ -225,6 +240,7 @@ def test_foreign_source_is_a_fallback_for_now(pipeline) -> None:
     result = _route(FakeLLM(), text="Kid mba chagakhku yald.", source_lang="yopowi")
 
     assert result.is_fallback and "SCRUM-112" in result.fallback_reason
+    assert result.fallback_code == "unsupported_direction"
     assert pipeline["logged"] == []
 
 
@@ -290,8 +306,11 @@ def test_unreachable_server_raises_llm_error(llm_env) -> None:
     llm_env.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")  # discard port: nothing listens
     llm_env.setenv("LLM_TIMEOUT_SECONDS", "2")
 
-    with pytest.raises(LLMError, match="lmstudio at http://127.0.0.1:9/v1"):
+    with pytest.raises(LLMError) as raised:
         llm_client.get_llm_client().generate([HumanMessage("ping")])
+
+    assert re.fullmatch(r"lmstudio: \w+Error", str(raised.value))  # provider + error type, no URL
+    assert "127.0.0.1" not in str(raised.value)
 
 
 def test_reasoning_markup_is_stripped(llm_env, monkeypatch) -> None:

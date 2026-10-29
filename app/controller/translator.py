@@ -101,7 +101,7 @@ def translate(
         try:
             reply = llm.generate(bundle.messages)
         except LLMError as exc:
-            return run(fallback.error_result(direction, f"LLM unavailable: {exc}", **used))
+            return run(fallback.error_result(direction, f"LLM unavailable: {exc}", code="llm_unavailable", **used))
         model = reply.model
         tokens_in = _add_tokens(tokens_in, reply.tokens_in)
         tokens_out = _add_tokens(tokens_out, reply.tokens_out)
@@ -110,7 +110,8 @@ def translate(
             break
     else:
         return run(fallback.error_result(
-            direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts", **used))
+            direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts",
+            code="llm_bad_reply", **used))
 
     flagged = [w for w in parsed.get("unknown_words") or [] if isinstance(w, str)]
     used["unknown_words"] += [w for w in flagged if w not in used["unknown_words"]]

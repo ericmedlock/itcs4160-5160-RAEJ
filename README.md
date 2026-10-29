@@ -58,7 +58,8 @@ You can also load everything by hand instead of using setup.sh by following the 
    - <http://localhost:8000/> — web frontend: pick an English word and
      click Translate to see its Yopowi matches, looked up live in PostgreSQL
      (no LLM), plus service status
-   - <http://localhost:8000/health> — backend liveness, returns `{"status": "ok"}`
+   - <http://localhost:8000/health> — always 200; reports each dependency:
+     `{"status": "ok"|"degraded", "postgres": bool, "llm": bool, "llm_provider": ..., "model": ...}`
    - <http://localhost:8000/health/db> — runs `SELECT version()` against
      PostgreSQL; returns 200 with a message naming the query, the query, and
      its result (the server version), or 503 if the DB is unreachable
@@ -88,6 +89,22 @@ with `PARAMETER num_ctx 8192`.
 
 Check the connection first: `python -m app.llm.lmstudio_cli --check` (for
 Ollama add `--url http://localhost:11434/v1`).
+
+**API.** `POST /api/translate` translates English into a target language;
+`GET /api/languages` lists the languages; the interactive docs are at
+<http://localhost:8000/docs>.
+
+```bash
+curl -s -X POST http://localhost:8000/api/translate \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "My mother will buy a blue umbrella.", "direction": "en_to_target", "lang": "yopowi"}'
+```
+
+`text` is 1–500 characters; `direction` and `lang` are required, and only
+`en_to_target` works this sprint. Responses: 200 with the translation (or
+`is_fallback: true` and a `fallback_reason`), 422 for bad input, 503 when
+the database, embedding server or LLM is unreachable, 500 when a setting
+is missing.
 
 Services, ports, storage and configuration are documented in
 [DEPLOYMENT.md](DEPLOYMENT.md).

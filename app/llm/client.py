@@ -18,6 +18,7 @@ call a provider SDK directly from elsewhere.
 import os
 
 import openai
+import requests
 from langchain_core.messages import BaseMessage
 from langchain_openai import ChatOpenAI
 
@@ -42,6 +43,7 @@ class OpenAICompatibleClient(LLMClient):
         self.provider = provider
         self.base_url = base_url
         self.model = model
+        self._api_key = api_key
         self._chat_model = ChatOpenAI(
             model=model,
             base_url=base_url,
@@ -50,11 +52,21 @@ class OpenAICompatibleClient(LLMClient):
             max_retries=0,  # the translator decides about retries
         )
 
+    def is_reachable(self, timeout: float = 2.0) -> bool:
+        """True if GET {base_url}/models answers 2xx (Bearer key only if one is set)."""
+        headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
+        try:
+            return requests.get(f"{self.base_url}/models", headers=headers, timeout=timeout).ok
+        except requests.RequestException:
+            return False
+
     def generate(self, messages: list[BaseMessage]) -> LLMReply:
         try:
             response = self._chat_model.invoke(messages)
         except openai.OpenAIError as exc:
-            raise LLMError(f"{self.provider} at {self.base_url}: {exc}") from exc
+            # Provider and error type only: the base URL (e.g. the team's
+            # Funnel URL) and the key never go into messages or logs.
+            raise LLMError(f"{self.provider}: {type(exc).__name__}") from None
         usage = response.usage_metadata or {}
         return LLMReply(
             text=extract_final_answer(response.content),
@@ -77,7 +89,7 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
     """
     provider = provider or os.environ.get("LLM_PROVIDER") or "lmstudio"
     if provider not in DEFAULT_BASE_URLS:
-        raise ValueError(f"Unknown LLM_PROVIDER: {provider!r} (expected lmstudio, ollama or openai)")
+        raise ValueError("Unknown LLM_PROVIDER (expected lmstudio, ollama or openai)")
     model = os.environ.get("LLM_MODEL")
     if not model:
         raise ValueError("Set LLM_MODEL to the model to use (see .env.example)")
