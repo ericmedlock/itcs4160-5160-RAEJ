@@ -26,7 +26,7 @@ def test_health_returns_ok(monkeypatch) -> None:
 
 
 def test_home_page_renders() -> None:
-    response = client.get("/")
+    response = client.get("/lookup")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "RAEJ Translator" in response.text

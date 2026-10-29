@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from app.controller import fallback
 from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
-from app.models.schemas import GrammarRule, Lexeme, TranslationResult
+from app.models.schemas import GrammarRule, Lexeme, TranslationResult, WordUsed
 from app.prompting.builder import build_prompt
 
 # One retry on a reply that isn't the JSON the prompt asks for.
@@ -88,6 +88,7 @@ def translate(
                           words=words, rules=grammar_rules, prompt_version=prompt_version)
     used = {
         "words_used": [w.spelling for w in words],
+        "words": [WordUsed(spelling=w.spelling, gloss=w.raw_english) for w in words],
         "rules_used": [r.rule_key for r in grammar_rules],
         "unknown_words": list(unknown_words),
     }

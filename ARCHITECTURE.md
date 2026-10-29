@@ -69,7 +69,7 @@ Web UI  (translated text, or an explicit fallback result)
 
 | Step | Module | Notes |
 | --- | --- | --- |
-| Web form | `app/web/routes.py`, `templates/index.html` | `GET /`, `POST /translate` (today: single-word SQL lookup, bypasses the router) |
+| Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate` only; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult` |
 | English parser | `app/controller/english_parser.py` | Should use `app/nlp/lemmatizer.LemmaNormalizer` |
 | Foreign parser | `app/controller/foreign_parser.py` | LLM-based; uses `grammar_service.get_morphology_info` |
