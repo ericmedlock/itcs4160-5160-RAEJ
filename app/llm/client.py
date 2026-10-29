@@ -10,6 +10,8 @@ only in their default base URL and whether they need a key:
     LLM_API_KEY    optional for lmstudio and ollama, required for openai
     LLM_MODEL      required; there is no built-in model name
     LLM_TIMEOUT_SECONDS   per request, default 120
+    LLM_TEMPERATURE       optional; unset = the server's default (some OpenAI
+                          reasoning models reject a temperature)
 
 get_llm_client() is the single entry point; never build a chat model or
 call a provider SDK directly from elsewhere.
@@ -39,10 +41,12 @@ class OpenAICompatibleClient(LLMClient):
     """LLMClient for any OpenAI-compatible server, via langchain_openai.ChatOpenAI."""
 
     def __init__(self, provider: str, base_url: str, model: str,
-                 api_key: str | None = None, timeout: float = 120.0) -> None:
+                 api_key: str | None = None, timeout: float = 120.0,
+                 temperature: float | None = None) -> None:
         self.provider = provider
         self.base_url = base_url
         self.model = model
+        self.temperature = temperature
         self._api_key = api_key
         self._chat_model = ChatOpenAI(
             model=model,
@@ -50,6 +54,8 @@ class OpenAICompatibleClient(LLMClient):
             api_key=api_key or LOCAL_PLACEHOLDER_KEY,
             timeout=timeout,
             max_retries=0,  # the translator decides about retries
+            # Unset: send no temperature and let the server use its default.
+            **({} if temperature is None else {"temperature": temperature}),
         )
 
     def is_reachable(self, timeout: float = 2.0) -> bool:
@@ -84,8 +90,8 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
             LLM_PROVIDER env var, then "lmstudio".
 
     Raises:
-        ValueError: unknown provider, LLM_MODEL not set, or no
-            LLM_API_KEY for openai.
+        ValueError: unknown provider, LLM_MODEL not set, no LLM_API_KEY
+            for openai, or LLM_TEMPERATURE not a number.
     """
     provider = provider or os.environ.get("LLM_PROVIDER") or "lmstudio"
     if provider not in DEFAULT_BASE_URLS:
@@ -96,10 +102,17 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
     api_key = os.environ.get("LLM_API_KEY") or None
     if provider == "openai" and not api_key:
         raise ValueError("LLM_PROVIDER=openai needs LLM_API_KEY")
+    temperature = os.environ.get("LLM_TEMPERATURE") or None
+    if temperature is not None:
+        try:
+            temperature = float(temperature)
+        except ValueError:
+            raise ValueError("LLM_TEMPERATURE must be a number") from None
     return OpenAICompatibleClient(
         provider=provider,
         base_url=os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URLS[provider],
         model=model,
         api_key=api_key,
         timeout=float(os.environ.get("LLM_TIMEOUT_SECONDS", "120")),
+        temperature=temperature,
     )

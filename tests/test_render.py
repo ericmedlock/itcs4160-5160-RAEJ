@@ -1,5 +1,8 @@
 """Tests for app.prompting.render: the renderers shared by full-context and RAG mode."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from app.models.schemas import GrammarRule, Lexeme
@@ -117,3 +120,95 @@ def test_render_full_context_uses_all_rules_and_all_lexemes(monkeypatch) -> None
         "## Grammar\n" + render.render_grammar(RULES)
         + "\n## Dictionary\n" + render.render_lexicon(LEXEMES)
     )
+
+
+# ---------------------------------------------------------------- readable text (SCRUM-129)
+FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "yopowi_grammar_rules.json").read_text(encoding="utf-8"))
+REAL = {r["rule_key"]: _rule(r["rule_key"], r["kind"], r["doc"]) for r in FIXTURE["rules"]}
+RAG_RULES = [rule for rule in REAL.values() if rule.kind != "collision"]
+
+
+def _text(rule_key) -> str:
+    return render.render_rule_text(REAL[rule_key], YOPOWI_SPELLING)
+
+
+@pytest.mark.parametrize("rule_key, line", [
+    # The three examples in SCRUM-129:
+    ("VERB.PRESENT.1SG", "VERB.PRESENT.1SG: verb, present tense, 1SG (I): prefix cha- /ʧa-/"),
+    ("NOUN.PLURAL", "NOUN.PLURAL: noun plural: prefix otn- /otn-/ if the stem starts with a vowel; "
+                    "otherwise otna- /otna-/"),
+    ("VERB.FUTURE", "VERB.FUTURE: future: word mba /ᵐba/ before the verb"),
+    # One per remaining shape in the RAG set:
+    ("VERB.PRESENT.2SG", "VERB.PRESENT.2SG: verb, present tense, 2SG (you, one person): prefix ts- /ʦ-/ "
+                         "if the stem starts with a vowel; otherwise tse- /ʦe-/"),
+    ("ADJ.COMPARATIVE", "ADJ.COMPARATIVE: adjective comparative: prefix h- /h-/ if the stem starts with a vowel; "
+                        "otherwise hi- /hi-/"),
+    ("DER.ADVERB", "DER.ADVERB: derivation, adverb: suffix -sk /-sk/ if the stem ends with a vowel; "
+                   "otherwise -isk /-isk/"),
+    ("DER.DIM", "DER.DIM: derivation, diminutive: prefix no- /no-/"),
+    ("VERB.PROGRESSIVE", "VERB.PROGRESSIVE: progressive: word mbils /ᵐbils/ before the verb"),
+    ("PRON.SET", "PRON.SET: subject pronouns: I = kid /kid/, you = lus /lus/, he = wu /wu/, she = kankh /kanx/, "
+                 "we = ni /ni/, you all = tsi /ʦi/, they = ho /ho/. Object pronouns: me = ndik /ⁿdik/, "
+                 "you = wamb /waᵐb/, him = ka /ka/, her = higch /higʧ/, us = yi /ji/, you all = eng /eᵑg/, "
+                 "them = i /i/."),
+    ("POSS.DET.SET", "POSS.DET.SET: possessive words: my = kigch /kigʧ/, your = o /o/, his = ndi /ⁿdi/, "
+                     "her = ka /ka/, our = lo /lo/, your (you all) = khug /xug/, their = no /no/."),
+    ("ORTHOGRAPHY", "ORTHOGRAPHY: forms are shown as spelling /IPA/; spelling replaces, in order: "
+                    "j→y, ⁿd→nd, ᵑg→ng, ᵐb→mb, ʧ→ch, ʦ→ts, x→kh."),
+    ("COLLISION.e", "COLLISION.e: e /e/ is both the affix VERB.IMPERATIVE and the word e 'something'."),
+])
+def test_render_rule_text_exact_lines(rule_key, line) -> None:
+    assert _text(rule_key) == line
+
+
+def test_typology_text_keeps_definitions_and_drops_lead_ins_and_headings() -> None:
+    lines = _text("TYPOLOGY").splitlines()
+
+    assert lines[0] == ("TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go "
+                        "after the noun; postpositions (after the noun); no articles (no 'the' or 'a'); number base 10.")
+    assert lines[1] == ("TYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening "
+                        "at the time of speaking, such as ‘I am learning’.")
+    assert len(lines) == 7 and all(line.startswith("TYPOLOGY") for line in lines)
+    assert not any(line.endswith(":") for line in lines)
+    assert "standalone particle word" not in _text("TYPOLOGY")  # a lead-in; VERB.FUTURE covers it
+    assert "Perfect aspect" not in _text("TYPOLOGY")  # a heading
+
+
+def test_every_rag_rule_renders_as_text_with_its_key_and_no_json() -> None:
+    assert len(RAG_RULES) == 40
+    text = render.render_grammar(RAG_RULES, fmt="text")
+    keys = {rule.rule_key for rule in RAG_RULES}
+
+    assert len(text.splitlines()) == 40 + 6  # 6 TYPOLOGY notes
+    for line in text.splitlines():
+        assert line.split(":")[0].split(" note ")[0] in keys
+    for rule in RAG_RULES:
+        if rule.kind in ("affix", "particle"):
+            assert "{" not in render.render_rule_text(rule, YOPOWI_SPELLING)
+
+
+def test_render_grammar_text_without_a_table_shows_ipa_as_spelling() -> None:
+    assert render.render_grammar([REAL["VERB.FUTURE"]], fmt="text") == \
+        "VERB.FUTURE: future: word ᵐba /ᵐba/ before the verb"
+
+
+def test_render_grammar_rejects_an_unknown_format() -> None:
+    with pytest.raises(ValueError, match="PROMPT_GRAMMAR_FORMAT"):
+        render.render_grammar(RAG_RULES, fmt="yaml")
+
+
+@pytest.mark.parametrize("doc, line", [
+    ({"rule": "The possessive word goes after the noun.", "examples": [{"en": "my mother", "yo": "al kigch"}],
+      "rationale": "matches adjectives", "decided_by": "Alec", "source": "team"},
+     "CONV.X: The possessive word goes after the noun. Examples: my mother → al kigch."),
+    ({"text": "Undecided", "examples": ["gs-068"]}, "CONV.X: Undecided. Examples: gs-068."),
+    ({"description": "No examples"}, "CONV.X: No examples."),
+])
+def test_convention_rules_render_as_text_plus_examples(doc, line) -> None:
+    assert render.render_rule_text(_rule("CONV.X", "convention", doc), YOPOWI_SPELLING) == line
+
+
+def test_unknown_kind_falls_back_to_compact_json() -> None:
+    rule = _rule("NEW.KIND", "something_new", {"a": [1, "ᵐb"]})
+
+    assert render.render_rule_text(rule, YOPOWI_SPELLING) == 'NEW.KIND [something_new]: {"a":[1,"ᵐb"]}'
