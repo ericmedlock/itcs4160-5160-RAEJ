@@ -365,3 +365,35 @@ def test_log_translation_writes_fact_row_and_upserts_dims() -> None:
             analytics_service.log_translation(conn, **{**row, "lang": "nope"})
     finally:
         conn.close()
+
+
+# ---------------------------------------------------------------- temperature, grammar format (SCRUM-129)
+def test_llm_temperature_is_passed_when_set(llm_env) -> None:
+    llm_env.setenv("LLM_TEMPERATURE", "0")
+    llm = llm_client.get_llm_client()
+
+    assert llm.temperature == 0.0 and llm._chat_model.temperature == 0.0
+
+
+def test_llm_temperature_unset_sends_none(llm_env) -> None:
+    llm_env.delenv("LLM_TEMPERATURE", raising=False)
+    llm = llm_client.get_llm_client()
+
+    assert llm.temperature is None and llm._chat_model.temperature is None
+
+
+def test_bad_llm_temperature_names_the_setting_not_the_value(llm_env) -> None:
+    llm_env.setenv("LLM_TEMPERATURE", "warm-ish")
+
+    with pytest.raises(ValueError) as raised:
+        llm_client.get_llm_client()
+    assert str(raised.value) == "LLM_TEMPERATURE must be a number"
+
+
+def test_bad_grammar_format_is_a_config_error_before_retrieval(pipeline, monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "yaml")
+    result = _route(FakeLLM())
+
+    assert result.fallback_code == "config_error"
+    assert result.fallback_reason == "Configuration error: PROMPT_GRAMMAR_FORMAT must be text or json"
+    assert pipeline["vector"] == []

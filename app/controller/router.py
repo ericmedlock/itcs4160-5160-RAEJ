@@ -32,6 +32,7 @@ from app import db
 from app.controller import english_parser, fallback, translator
 from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
+from app.prompting.builder import grammar_format
 from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult
 from app.services import analytics_service, dictionary_service, grammar_service
 from app.services.vector_service import semantic_search
@@ -104,6 +105,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
     lang = request.target_lang
     try:
         llm = llm or get_llm_client()
+        grammar_format()  # fail fast on a bad PROMPT_GRAMMAR_FORMAT
         words, rules, oov = gather(request.source_text, lang)
     except ValueError as exc:
         # The messages name the setting, never its value.

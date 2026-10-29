@@ -78,13 +78,16 @@ def test_system_message_asks_for_spelling_not_ipa() -> None:
     assert "Write Yopowi in spelling, never IPA." in _build("rag").messages[0].content
 
 
-def test_rag_fetches_the_spelling_table_when_orthography_is_not_given() -> None:
+def test_rag_fetches_the_spelling_table_when_orthography_is_not_given(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "json")
     bundle = builder.build_prompt(SENTENCE, "en_to_target", "rag", "yopowi", words=[], rules=[FUTURE])
 
     assert '"ipa":"ᵐba","spelling":"mba"' in bundle.messages[1].content
 
 
 def test_rag_uses_the_given_orthography_rule_without_fetching(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "json")
+
     def no_fetch(kind, lang):
         raise AssertionError("should not fetch")
 
@@ -110,7 +113,8 @@ def test_full_prompt_contains_every_lexeme_line() -> None:
     assert _dictionary_lines(_build("full")) == render.render_lexicon(LEXEMES).splitlines()
 
 
-def test_rule_doc_with_braces_renders_intact() -> None:
+def test_rule_doc_with_braces_renders_intact(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "json")
     user = _build("rag").messages[1].content
 
     assert render.render_grammar(RULES) in user
@@ -141,3 +145,52 @@ def test_unknown_mode_or_version_raises() -> None:
         _build("hybrid")
     with pytest.raises(ValueError):
         _build("rag", "v9")
+
+
+# ---------------------------------------------------------------- grammar format (SCRUM-129)
+def test_rag_renders_readable_text_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("PROMPT_GRAMMAR_FORMAT", raising=False)
+    user = builder.build_prompt(SENTENCE, "en_to_target", "rag", "yopowi", words=[], rules=[FUTURE]).messages[1].content
+
+    assert "VERB.FUTURE: word mba /ᵐba/ before the verb" in user  # FUTURE here has no category
+    assert '"allomorphs"' not in user
+
+
+def test_full_mode_uses_the_same_format(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "text")
+    user = _build("full").messages[1].content
+
+    assert render.render_grammar(RULES, fmt="text") in user
+
+
+def _legacy_hash(version) -> str:
+    """template_hash as it was before SCRUM-129 (JSON grammar only)."""
+    import hashlib
+    text = builder.SYSTEM_TEMPLATE + "\n" + builder.USER_TEMPLATES[version]
+    if version == "v2":
+        text += "\n" + builder.render_examples()
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_template_hash_differs_by_format_and_json_is_unchanged(version) -> None:
+    text, json_ = builder.template_hash(version, "text"), builder.template_hash(version, "json")
+
+    assert text != json_
+    assert json_ == _legacy_hash(version)
+
+
+def test_bundle_hash_follows_prompt_grammar_format(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "json")
+    as_json = _build("rag").template_hash
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "text")
+    as_text = _build("rag").template_hash
+
+    assert (as_json, as_text) == (builder.template_hash("v1", "json"), builder.template_hash("v1", "text"))
+
+
+def test_unknown_grammar_format_is_an_error(monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "yaml")
+
+    with pytest.raises(ValueError, match="PROMPT_GRAMMAR_FORMAT must be text or json"):
+        _build("rag")

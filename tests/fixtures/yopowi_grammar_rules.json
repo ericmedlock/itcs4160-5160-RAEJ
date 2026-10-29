@@ -1,0 +1,860 @@
+{
+ "_comment": "The 40 Yopowi rules RAG sends (every kind except collision) plus two collision rules, as stored in grammar_rule (SCRUM-129 tests).",
+ "rules": [
+  {
+   "rule_key": "ADJ.COMPARATIVE",
+   "kind": "affix",
+   "doc": {
+    "pos": "adj",
+    "features": {
+     "category": "comparative"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "h",
+      "position": "prefix"
+     },
+     {
+      "ipa": "hi",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Adjectives"
+   }
+  },
+  {
+   "rule_key": "ADJ.SUPERLATIVE",
+   "kind": "affix",
+   "doc": {
+    "pos": "adj",
+    "features": {
+     "category": "superlative"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "n",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ni",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Adjectives"
+   }
+  },
+  {
+   "rule_key": "DER.ACT.OF",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "ACT.OF"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "j",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ju",
+      "else": true,
+      "position": "prefix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.ADVERB",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "ADVERB"
+    },
+    "allomorphs": [
+     {
+      "if": "V#",
+      "ipa": "sk",
+      "position": "suffix"
+     },
+     {
+      "ipa": "isk",
+      "else": true,
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.AUG",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "AUG"
+    },
+    "allomorphs": [
+     {
+      "if": "V#",
+      "ipa": "dja",
+      "position": "suffix"
+     },
+     {
+      "ipa": "edja",
+      "else": true,
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.DIM",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "DIM"
+    },
+    "allomorphs": [
+     {
+      "ipa": "no",
+      "position": "prefix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.DOER",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "DOER"
+    },
+    "allomorphs": [
+     {
+      "if": "V#",
+      "ipa": "lʧ",
+      "position": "suffix"
+     },
+     {
+      "ipa": "ulʧ",
+      "else": true,
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.HAVING.QUALITY.OF",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "HAVING.QUALITY.OF"
+    },
+    "allomorphs": [
+     {
+      "ipa": "i",
+      "position": "prefix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.NOUN.TO.VERB",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "NOUN.TO.VERB"
+    },
+    "allomorphs": [
+     {
+      "ipa": "oʦ",
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.PLACE.OF",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "PLACE.OF"
+    },
+    "allomorphs": [
+     {
+      "if": "V#",
+      "ipa": "k",
+      "position": "suffix"
+     },
+     {
+      "ipa": "uk",
+      "else": true,
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.PRODUCT.OF",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "PRODUCT.OF"
+    },
+    "allomorphs": [
+     {
+      "if": "V#",
+      "ipa": "k",
+      "position": "suffix"
+     },
+     {
+      "ipa": "ik",
+      "else": true,
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.QUALITY.OF.BEING",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "QUALITY.OF.BEING"
+    },
+    "allomorphs": [
+     {
+      "ipa": "hu",
+      "position": "prefix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.RELATING.TO",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "RELATING.TO"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ujt",
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.RESULT.OF.DOING",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "RESULT.OF.DOING"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ilp",
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.TENDING.TO",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "TENDING.TO"
+    },
+    "allomorphs": [
+     {
+      "ipa": "i",
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "DER.TO.MAKE",
+   "kind": "affix",
+   "doc": {
+    "features": {
+     "derivation": "TO.MAKE"
+    },
+    "allomorphs": [
+     {
+      "ipa": "esk",
+      "position": "suffix"
+     }
+    ]
+   }
+  },
+  {
+   "rule_key": "NOUN.PLURAL",
+   "kind": "affix",
+   "doc": {
+    "pos": "noun",
+    "features": {
+     "category": "plural"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "otn",
+      "position": "prefix"
+     },
+     {
+      "ipa": "otna",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Nouns"
+   }
+  },
+  {
+   "rule_key": "NOUN.POSSESSIVE",
+   "kind": "affix",
+   "doc": {
+    "pos": "noun",
+    "features": {
+     "category": "possessive"
+    },
+    "allomorphs": [
+     {
+      "ipa": "we",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Possession"
+   }
+  },
+  {
+   "rule_key": "VERB.IMPERATIVE",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "imperative"
+    },
+    "allomorphs": [
+     {
+      "ipa": "e",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PASSIVE",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "passive"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "j",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ji",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.1PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "1PL"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ᵑge",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.1SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "1SG"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "ⁿd",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ⁿdi",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.2PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "2PL"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "itk",
+      "position": "prefix"
+     },
+     {
+      "ipa": "itki",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.2SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "2SG"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ʦu",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.3PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "3PL"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "w",
+      "position": "prefix"
+     },
+     {
+      "ipa": "wu",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PAST.3SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "past",
+     "person_number": "3SG"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "h",
+      "position": "prefix"
+     },
+     {
+      "ipa": "he",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PERFECT",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "perfect"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ju",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.1PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "1PL"
+    },
+    "allomorphs": [
+     {
+      "ipa": "i",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.1SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "1SG"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ʧa",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.2PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "2PL"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "ʧ",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ʧe",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.2SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "2SG"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "ʦ",
+      "position": "prefix"
+     },
+     {
+      "ipa": "ʦe",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.3PL",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "3PL"
+    },
+    "allomorphs": [
+     {
+      "if": "#V",
+      "ipa": "n",
+      "position": "prefix"
+     },
+     {
+      "ipa": "na",
+      "else": true,
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PRESENT.3SG",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "tense": "present",
+     "person_number": "3SG"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ge",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.QUESTION",
+   "kind": "affix",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "question"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ⁿda",
+      "position": "prefix"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "ORTHOGRAPHY",
+   "kind": "orthography",
+   "doc": {
+    "conditions": {
+     "#V": "stem begins with a vowel",
+     "V#": "stem ends with a vowel"
+    },
+    "ipa_to_spelling": [
+     [
+      "j",
+      "y"
+     ],
+     [
+      "ⁿd",
+      "nd"
+     ],
+     [
+      "ᵑg",
+      "ng"
+     ],
+     [
+      "ᵐb",
+      "mb"
+     ],
+     [
+      "ʧ",
+      "ch"
+     ],
+     [
+      "ʦ",
+      "ts"
+     ],
+     [
+      "x",
+      "kh"
+     ]
+    ]
+   }
+  },
+  {
+   "rule_key": "VERB.FUTURE",
+   "kind": "particle",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "future"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ᵐba",
+      "position": "before_verb"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "VERB.PROGRESSIVE",
+   "kind": "particle",
+   "doc": {
+    "pos": "verb",
+    "features": {
+     "category": "progressive"
+    },
+    "allomorphs": [
+     {
+      "ipa": "ᵐbils",
+      "position": "before_verb"
+     }
+    ],
+    "source_section": "Verbs"
+   }
+  },
+  {
+   "rule_key": "POSS.DET.SET",
+   "kind": "possessive_set",
+   "doc": {
+    "1PL": "lo",
+    "1SG": "kigʧ",
+    "2PL": "xug",
+    "2SG": "o",
+    "3PL": "no",
+    "3SG.F": "ka",
+    "3SG.M": "ⁿdi"
+   }
+  },
+  {
+   "rule_key": "PRON.SET",
+   "kind": "pronoun_set",
+   "doc": {
+    "1PL": {
+     "acc": "ji",
+     "nom": "ni"
+    },
+    "1SG": {
+     "acc": "ⁿdik",
+     "nom": "kid"
+    },
+    "2PL": {
+     "acc": "eᵑg",
+     "nom": "ʦi"
+    },
+    "2SG": {
+     "acc": "waᵐb",
+     "nom": "lus"
+    },
+    "3PL": {
+     "acc": "i",
+     "nom": "ho"
+    },
+    "3SG.F": {
+     "acc": "higʧ",
+     "nom": "kanx"
+    },
+    "3SG.M": {
+     "acc": "ka",
+     "nom": "wu"
+    }
+   }
+  },
+  {
+   "rule_key": "TYPOLOGY",
+   "kind": "typology",
+   "doc": {
+    "notes": {
+     "Verbs": [
+      "Yopowi uses a standalone particle word for future tense:",
+      "Progressive aspect",
+      "The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.",
+      "Yopowi uses a standalone particle word for progressive:",
+      "Perfect aspect",
+      "The perfect aspect in English is exemplified in ‘I have learned the lesson’,",
+      "which expresses an event that took place before the time spoken",
+      "but which has an effect on or is in some way still relevant to the present.",
+      "Yopowi uses an affix for the perfect aspect:",
+      "Passive voice",
+      "The passive voice refers allows speakers to omit who is doing the verb.",
+      "For example, the sentence ‘The lesson was learned’ does not say who learned the lesson,",
+      "which contrasts with active voice: ‘He learned the lesson’.",
+      "Yopowi uses an affix for the passive voice:",
+      "Imperative mood",
+      "The imperative mood is used for commands or requests.",
+      "English has no affix for commands and requests, we simply say the verb, e.g. \"learn!\"",
+      "Yopowi uses an affix for the imperative mood:",
+      "Questions",
+      "Yopowi uses an affix on the verb to form questions:"
+     ],
+     "Articles": [
+      "Yopowi has no definite article ‘the’, or indefinite article ‘a’."
+     ],
+     "Possession": [
+      "Yopowi marks the the possessor of the noun with an affix.",
+      "E.g. dogʼs bone."
+     ]
+    },
+    "articles": "none",
+    "adjective": "after_noun",
+    "adposition": "postposition",
+    "word_order": "S-V-IO-O",
+    "number_base": 10
+   }
+  },
+  {
+   "rule_key": "COLLISION.e",
+   "kind": "collision",
+   "doc": {
+    "ipa": "e",
+    "lexemes": [
+     "e 'something'"
+    ],
+    "affix_rules": [
+     "VERB.IMPERATIVE"
+    ]
+   }
+  },
+  {
+   "rule_key": "COLLISION.esk",
+   "kind": "collision",
+   "doc": {
+    "ipa": "esk",
+    "lexemes": [
+     "esk 'brown'",
+     "esk 'orange'",
+     "esk 'yellow'"
+    ],
+    "affix_rules": [
+     "DER.TO.MAKE"
+    ]
+   }
+  }
+ ]
+}
