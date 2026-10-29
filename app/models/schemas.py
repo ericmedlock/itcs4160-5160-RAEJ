@@ -51,6 +51,13 @@ class TranslationRequest(BaseModel):
     round_trip: bool = False
 
 
+class WordUsed(BaseModel):
+    """A dictionary word put in the prompt, with its English gloss (lexeme.raw_english)."""
+
+    spelling: str
+    gloss: str
+
+
 class TranslationResult(BaseModel):
     """Final translation output, or a fallback/error result."""
 
@@ -60,6 +67,7 @@ class TranslationResult(BaseModel):
     fallback_reason: str | None = None
     fallback_code: str | None = None  # why it's a fallback; values in app.controller.fallback
     words_used: list[str] = []  # spellings of the dictionary words put in the prompt
+    words: list[WordUsed] = []  # the same words with their English glosses
     rules_used: list[str] = []  # rule_keys of the grammar rules put in the prompt
     unknown_words: list[str] = []  # no dictionary or vector match, or flagged by the LLM
     latency_ms: int | None = None

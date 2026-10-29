@@ -55,9 +55,13 @@ You can also load everything by hand instead of using setup.sh by following the 
    `psql -U <user> -d <db> -f db/raej_demo_seed.sql` (empty database,
    pgvector available).
 3. Open:
-   - <http://localhost:8000/> — web frontend: pick an English word and
-     click Translate to see its Yopowi matches, looked up live in PostgreSQL
-     (no LLM), plus service status
+   - <http://localhost:8000/> — sentence translation page: type an English
+     sentence and see the Yopowi translation, the words (with glosses) and
+     grammar rules used, unknown words and latency (needs an LLM; see
+     "Translating" below)
+   - <http://localhost:8000/lookup> — single-word lookup: pick an English word
+     and see its Yopowi matches, looked up live in PostgreSQL (no LLM), plus
+     service status
    - <http://localhost:8000/health> — always 200; reports each dependency:
      `{"status": "ok"|"degraded", "postgres": bool, "llm": bool, "llm_provider": ..., "model": ...}`
    - <http://localhost:8000/health/db> — runs `SELECT version()` against
@@ -117,7 +121,7 @@ Services, ports, storage and configuration are documented in
 `app_net` network:
 
 - `python-app` (FastAPI + Jinja2, port 8000): serves the web page and the
-  API from one container (`/`, `/translate`, `/health`, `/health/db`).
+  API from one container (`/`, `/lookup`, `/translate`, `/api/...`, `/health`, `/health/db`).
 - `postgres` (PostgreSQL 16 + pgvector, port 5432): all project data, in the
   `postgres_data` volume. It loads `db/raej_demo_seed.sql` the first time
   the volume is created.
