@@ -11,10 +11,13 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
 from app import db
+from app.api.routes import router as api_router
+from app.llm.client import get_llm_client
 from app.web.routes import router as web_router
 
 app = FastAPI(title="RAEJ")
 app.include_router(web_router)
+app.include_router(api_router)
 
 
 @app.exception_handler(db.DatabaseUnavailable)
@@ -30,10 +33,36 @@ def database_unavailable(_request, exc: db.DatabaseUnavailable) -> JSONResponse:
     )
 
 
+def postgres_ok() -> bool:
+    """True if Postgres answers `SELECT 1`."""
+    try:
+        db.fetch_all("SELECT 1")
+        return True
+    except db.DatabaseUnavailable:
+        return False
+
+
 @app.get("/health")
 def health() -> dict:
-    """Basic liveness check; does not touch Postgres or the LLM."""
-    return {"status": "ok"}
+    """Status of each dependency and which LLM provider is active.
+
+    Always HTTP 200 (setup.sh waits on it, and the app is alive even when
+    a dependency is down); "degraded" if Postgres or the LLM is unreachable
+    or the LLM settings are incomplete (then llm_provider and model are null).
+    """
+    try:
+        llm = get_llm_client()
+    except ValueError:
+        llm = None
+    postgres = postgres_ok()
+    llm_up = llm is not None and llm.is_reachable()
+    return {
+        "status": "ok" if postgres and llm_up else "degraded",
+        "postgres": postgres,
+        "llm": llm_up,
+        "llm_provider": llm.provider if llm else None,
+        "model": llm.model if llm else None,
+    }
 
 
 @app.get("/health/db")

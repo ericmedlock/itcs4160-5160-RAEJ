@@ -8,10 +8,21 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_health_returns_ok() -> None:
+def test_health_returns_ok(monkeypatch) -> None:
+    import app.main as main
+
+    class ReachableLLM:
+        provider, model = "lmstudio", "some-model"
+
+        def is_reachable(self):
+            return True
+
+    monkeypatch.setattr(main, "postgres_ok", lambda: True)
+    monkeypatch.setattr(main, "get_llm_client", ReachableLLM)
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "postgres": True, "llm": True,
+                               "llm_provider": "lmstudio", "model": "some-model"}
 
 
 def test_home_page_renders() -> None:

@@ -39,6 +39,14 @@ LEXEMES_BY_IDS_SQL = _LEXEME_SELECT + " AND x.lexeme_id = ANY(%s)\nORDER BY x.sp
 
 LANG_NAME_SQL = "SELECT name FROM lang WHERE code = %s"
 
+# Every language with its lexeme count, for the API's language list.
+LANGUAGES_SQL = (
+    "SELECT l.code, l.name, count(x.lexeme_id)\n"
+    "FROM lang AS l LEFT JOIN lexeme AS x ON x.lang_id = l.lang_id\n"
+    "GROUP BY l.lang_id\n"
+    "ORDER BY l.code"
+)
+
 def lookup_by_spelling(
     word: str,
     *,
@@ -119,6 +127,13 @@ def get_lang_name(lang: str) -> str:
     if not rows:
         raise ValueError(f"Unknown language: {lang!r}")
     return rows[0][0]
+
+def get_languages() -> list[tuple[str, str, int]]:
+    """(code, name, lexeme count) for every language, ordered by code.
+
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    return db.fetch_all(LANGUAGES_SQL)
 
 def lookup_by_gloss(
     english: str,

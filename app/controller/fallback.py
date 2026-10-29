@@ -6,8 +6,14 @@ silently or producing a garbled translation:
   - handle_no_match: one word had no dictionary or vector match. The
     sentence is still translated; the word goes to the LLM as unknown
     (it writes [UNK:word]) and into TranslationResult.unknown_words.
-  - error_result: the whole request can't be translated (LLM unreachable,
-    bad JSON after a retry, unsupported direction).
+  - error_result: the whole request can't be translated. Its `code`
+    (TranslationResult.fallback_code) says why, so callers such as the
+    API branch on it instead of parsing fallback_reason:
+      llm_unavailable        LLM server unreachable or erroring
+      llm_bad_reply          reply was not valid JSON after a retry
+      retrieval_unavailable  database or embedding server down
+      config_error           a setting is missing or invalid
+      unsupported_direction  e.g. target_to_en before SCRUM-112
 """
 
 from dataclasses import dataclass
@@ -33,7 +39,10 @@ def handle_no_match(term: str, source: str) -> OOVWord:
     return OOVWord(term=term, source=source)
 
 
-def error_result(direction: str, reason: str, **fields) -> TranslationResult:
-    """A TranslationResult flagged as a fallback, with no translation."""
-    return TranslationResult(translated_text="", direction=direction,
-                             is_fallback=True, fallback_reason=reason, **fields)
+def error_result(direction: str, reason: str, *, code: str, **fields) -> TranslationResult:
+    """A TranslationResult flagged as a fallback, with no translation.
+
+    `reason` is shown to users: it must never contain a URL, host or key.
+    """
+    return TranslationResult(translated_text="", direction=direction, is_fallback=True,
+                             fallback_reason=reason, fallback_code=code, **fields)

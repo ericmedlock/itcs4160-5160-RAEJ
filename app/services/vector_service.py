@@ -127,7 +127,11 @@ def semantic_search(
                 "or pass threshold=-1.0 for exploration"
             )
 
-        threshold = float(configured)
+        try:
+            threshold = float(configured)
+        except ValueError:
+            # Name the setting, never echo its value.
+            raise ValueError("SIMILARITY_THRESHOLD must be a number") from None
 
     if not -1 <= threshold <= 1:
         raise ValueError(

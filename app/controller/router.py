@@ -17,8 +17,9 @@ Retrieval, per distinct lemma:
     the grammar rules cover them. An exact match on "will", for example,
     finds the noun 'volition', which would put a wrong word in the prompt.
 
-If retrieval fails (database or embedding server down), or the LLM does,
-the result is a fallback, never an exception.
+If a setting is missing, retrieval fails (database or embedding server
+down) or the LLM does, the result is a fallback with a fallback_code,
+never an exception.
 """
 
 import logging
@@ -30,6 +31,7 @@ import psycopg2
 from app import db
 from app.controller import english_parser, fallback, translator
 from app.controller.fallback import OOVWord
+from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult
 from app.services import analytics_service, dictionary_service, grammar_service
 from app.services.vector_service import semantic_search
@@ -65,8 +67,9 @@ def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int],
     return list(dict.fromkeys(ids)), oov
 
 
-# Database down, embedding server down or misconfigured, unknown lang.
-RETRIEVAL_ERRORS = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError, ValueError)
+# Database or embedding server down. (A ValueError is a missing or invalid
+# setting, e.g. SIMILARITY_THRESHOLD or EMBED_*, and becomes config_error.)
+RETRIEVAL_UNAVAILABLE = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError)
 
 
 def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord]]:
@@ -89,18 +92,27 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
         llm: chat client; defaults to app.llm.client.get_llm_client().
 
     Returns:
-        The TranslationResult; a fallback result if the direction isn't
-        supported, retrieval fails or the LLM fails.
+        The TranslationResult; a fallback result (see fallback_code) if
+        the direction isn't supported, a setting is missing, retrieval
+        fails or the LLM fails.
     """
     if request.source_lang.lower() not in ENGLISH:
-        return fallback.error_result("target_to_en", "Translating into English is not built yet (SCRUM-112)")
+        return fallback.error_result("target_to_en", "Translating into English is not built yet (SCRUM-112)",
+                                     code="unsupported_direction")
 
     start = time.perf_counter()
     lang = request.target_lang
     try:
+        llm = llm or get_llm_client()
         words, rules, oov = gather(request.source_text, lang)
-    except RETRIEVAL_ERRORS as exc:
-        return fallback.error_result(DIRECTION, f"Retrieval failed: {exc}",
+    except ValueError as exc:
+        # The messages name the setting, never its value.
+        return fallback.error_result(DIRECTION, f"Configuration error: {exc}", code="config_error",
+                                     latency_ms=round((time.perf_counter() - start) * 1000))
+    except RETRIEVAL_UNAVAILABLE as exc:
+        # Exception type only: database errors can name the host.
+        return fallback.error_result(DIRECTION, f"Retrieval unavailable: {type(exc).__name__}",
+                                     code="retrieval_unavailable",
                                      latency_ms=round((time.perf_counter() - start) * 1000))
     run = translator.translate(request.source_text, DIRECTION, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
@@ -116,5 +128,5 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
                 tokens_in=run.tokens_in, tokens_out=run.tokens_out, oov_count=len(oov),
             )
     except (psycopg2.Error, ValueError) as exc:
-        logger.warning("fact_translation not written: %s", exc)
+        logger.warning("fact_translation not written: %s", type(exc).__name__)
     return result
