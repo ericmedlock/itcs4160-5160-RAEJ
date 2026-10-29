@@ -1,14 +1,14 @@
-# Yopowi Grammar \& Vocabulary Supplemental Reference
+# Yopowi Grammar & Vocabulary Supplemental Reference
 
 By Alec; polished by Google Gemini
 
 This document serves as an official addendum to the Yopowi language specification, addressing edge cases in English translation, pronoun construction, word-order syntax, expanded numeral formations, and relative clause structures.
 
-\---
+---
 
-## 1\. Pronominal Systems \& Determiners
+## 1. Pronominal Systems & Determiners
 
-### 1.1 Demonstratives \& Quantifiers
+### 1.1 Demonstratives & Quantifiers
 
 * **These / Those:** Number distinction is contextually inferred or marked on adjacent nouns. The demonstratives `kits` "this" and `tsedn` "that" are used identically for plural demonstratives (*these / those*).
 * **Some:** Left untranslated in general declarative contexts; functions implicitly like the indefinite article "a / an".
@@ -22,9 +22,9 @@ This document serves as an official addendum to the Yopowi language specificatio
 * **Whom:** Merged entirely with the primary interrogative pronoun `yi` "who".
 * **Each Other / One Another:** Constructed using the tripartite sequence `gohi` + `lo` + `albi` "each another one".
 
-### 1.3 Standalone Possessives \& Word Order Syntax
+### 1.3 Standalone Possessives & Word Order Syntax
 
-* **Standalone Possessives (*mine, yours, his, hers, ours, theirs, its*):** Formed by compounding the pronominal base `gohi` "one" with the regular possessive modifier (conceptually parallel to the Japanese `〜のもの` "thing/one of \~" construction).
+* **Standalone Possessives (*mine, yours, his, hers, ours, theirs, its*):** Formed by compounding the pronominal base `gohi` "one" with the regular possessive modifier (conceptually parallel to the Japanese `〜のもの` "thing/one of ~" construction).
 * **Word Order Directive:** Contrary to automated default outputs (e.g., VulgarLang's initial mapping), **possessive modifiers strictly follow the governing noun** in standard Yopowi grammar; this fits more naturally with the head-initial tendencies of the rest of the syntax.
 
 ### 1.4 Reflexive Pronouns (*"-self / -selves"*)
@@ -33,25 +33,25 @@ Reflexive pronouns are formed using a corporal-metaphorical system rooted in `wa
 
 |Number|Pattern|Example Construction|English Equivalent|
 |-|-|-|-|
-|**Singular**|`wad` + Possessive|`wad \\\[possessive]`|*myself / yourself / himself / herself*|
-|**Plural**|`otnawad` + Possessive|`otnawad \\\[possessive]`|*ourselves / yourselves / themselves*|
+|**Singular**|`wad` + Possessive|`wad [possessive]`|*myself / yourself / himself / herself*|
+|**Plural**|`otnawad` + Possessive|`otnawad [possessive]`|*ourselves / yourselves / themselves*|
 
 * *Example:* `otnawad lo` (*our faces*) --> **"ourselves"**
 
-\---
+---
 
-## 2\. Modal Auxiliary Particles
+## 2. Modal Auxiliary Particles
 
 * **Shall:** Expressed using the future/modal particle **`mba`** "will / should".
 
-\---
+---
 
-## 3\. Numeral Formation \& Higher-Order Constants
+## 3. Numeral Formation \& Higher-Order Constants
 
 Yopowi uses a base-10 multiplicative-additive counting system governed by the structural formula:
 
 ```
-otna\\\[place] \\\[value] le \\\[remainder]
+otna[place] [value] le [remainder]
 ```
 
 * **`otna`**: Plural prefix / marker for powers of ten
@@ -104,28 +104,28 @@ For higher orders, place values are grouped by thousands in a structure analogou
 
 
 
-\---
+---
 
-## 4\. Complex Syntax: Relative Clauses ("Nested Sentences")
+## 4. Complex Syntax: Relative Clauses ("Nested Sentences")
 
 Relative clauses (embedded modifier sentences) are introduced using the subordinating conjunction **`ke`** "that".
 
 ```
-\\\[Head Noun] ke \\\[Subordinate Verb Phrase]
+[Head Noun] ke [Subordinate Verb Phrase]
 ```
 
 ### Structural Examples
 
 1. **Declarative Relative Phrase:**
 
-> \\\*\\\*koyk ke heninyub kikhkahe\\\*\\\*
-> \\\*"The woman that crashed the ship"\\\*
+> **koyk ke heninyub kikhkahe**
+> *"The woman that crashed the ship"*
 
 
 
 2. **Interrogative Matrix Clause with Embedded Relative:**
 
-> \\\*\\\*Tsedn ndageu koyk ke heninyub kikhkahe?\\\*\\\*
-> \\\*"Is that the woman that crashed the ship?"\\\*
-> \\\*(Literal: That QUESTION-3SG-be woman that crashed ship?)\\\*
+> **Tsedn ndageu koyk ke heninyub kikhkahe?**
+> *"Is that the woman that crashed the ship?"*
+> *(Literal: That QUESTION-3SG-be woman that crashed ship?)*
 
