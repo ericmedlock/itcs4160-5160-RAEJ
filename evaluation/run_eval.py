@@ -358,6 +358,7 @@ def evaluate(*, prompts: list[str], runs: int, models: list[tuple[str, str | Non
                     llm = RecordingLLM(base)
                     result = backend.translate(sentence["en"], version, llm)
                     if not calls and result.is_fallback and result.fallback_code in FATAL_CODES:
+                        print("LLM_BASE_URL", os.environ.get("LLM_BASE_URL"), result)
                         raise SystemExit(f"First call failed ({result.fallback_code}): {result.fallback_reason}")
                     reported = llm.reported_model or reported
                     calls.append(score_call(sentence, run, result, llm, vocab, verbs))
