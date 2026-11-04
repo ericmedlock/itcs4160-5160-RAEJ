@@ -1,0 +1,3107 @@
+## Grammar
+ADJ.COMPARATIVE [affix] {"pos":"adj","features":{"category":"comparative"},"allomorphs":[{"if":"#V","ipa":"h","spelling":"h","position":"prefix"},{"ipa":"hi","spelling":"hi","else":true,"position":"prefix"}],"source_section":"Adjectives"}
+ADJ.SUPERLATIVE [affix] {"pos":"adj","features":{"category":"superlative"},"allomorphs":[{"if":"#V","ipa":"n","spelling":"n","position":"prefix"},{"ipa":"ni","spelling":"ni","else":true,"position":"prefix"}],"source_section":"Adjectives"}
+DER.ACT.OF [affix] {"features":{"derivation":"ACT.OF"},"allomorphs":[{"if":"#V","ipa":"j","spelling":"y","position":"prefix"},{"ipa":"ju","spelling":"yu","else":true,"position":"prefix"}]}
+DER.ADVERB [affix] {"features":{"derivation":"ADVERB"},"allomorphs":[{"if":"V#","ipa":"sk","spelling":"sk","position":"suffix"},{"ipa":"isk","spelling":"isk","else":true,"position":"suffix"}]}
+DER.AUG [affix] {"features":{"derivation":"AUG"},"allomorphs":[{"if":"V#","ipa":"dja","spelling":"dya","position":"suffix"},{"ipa":"edja","spelling":"edya","else":true,"position":"suffix"}]}
+DER.DIM [affix] {"features":{"derivation":"DIM"},"allomorphs":[{"ipa":"no","spelling":"no","position":"prefix"}]}
+DER.DOER [affix] {"features":{"derivation":"DOER"},"allomorphs":[{"if":"V#","ipa":"lʧ","spelling":"lch","position":"suffix"},{"ipa":"ulʧ","spelling":"ulch","else":true,"position":"suffix"}]}
+DER.HAVING.QUALITY.OF [affix] {"features":{"derivation":"HAVING.QUALITY.OF"},"allomorphs":[{"ipa":"i","spelling":"i","position":"prefix"}]}
+DER.NOUN.TO.VERB [affix] {"features":{"derivation":"NOUN.TO.VERB"},"allomorphs":[{"ipa":"oʦ","spelling":"ots","position":"suffix"}]}
+DER.PLACE.OF [affix] {"features":{"derivation":"PLACE.OF"},"allomorphs":[{"if":"V#","ipa":"k","spelling":"k","position":"suffix"},{"ipa":"uk","spelling":"uk","else":true,"position":"suffix"}]}
+DER.PRODUCT.OF [affix] {"features":{"derivation":"PRODUCT.OF"},"allomorphs":[{"if":"V#","ipa":"k","spelling":"k","position":"suffix"},{"ipa":"ik","spelling":"ik","else":true,"position":"suffix"}]}
+DER.QUALITY.OF.BEING [affix] {"features":{"derivation":"QUALITY.OF.BEING"},"allomorphs":[{"ipa":"hu","spelling":"hu","position":"prefix"}]}
+DER.RELATING.TO [affix] {"features":{"derivation":"RELATING.TO"},"allomorphs":[{"ipa":"ujt","spelling":"uyt","position":"suffix"}]}
+DER.RESULT.OF.DOING [affix] {"features":{"derivation":"RESULT.OF.DOING"},"allomorphs":[{"ipa":"ilp","spelling":"ilp","position":"suffix"}]}
+DER.TENDING.TO [affix] {"features":{"derivation":"TENDING.TO"},"allomorphs":[{"ipa":"i","spelling":"i","position":"suffix"}]}
+DER.TO.MAKE [affix] {"features":{"derivation":"TO.MAKE"},"allomorphs":[{"ipa":"esk","spelling":"esk","position":"suffix"}]}
+NOUN.PLURAL [affix] {"pos":"noun","features":{"category":"plural"},"allomorphs":[{"if":"#V","ipa":"otn","spelling":"otn","position":"prefix"},{"ipa":"otna","spelling":"otna","else":true,"position":"prefix"}],"source_section":"Nouns"}
+NOUN.POSSESSIVE [affix] {"pos":"noun","features":{"category":"possessive"},"allomorphs":[{"ipa":"we","spelling":"we","position":"prefix"}],"source_section":"Possession"}
+VERB.IMPERATIVE [affix] {"pos":"verb","features":{"category":"imperative"},"allomorphs":[{"ipa":"e","spelling":"e","position":"prefix"}],"source_section":"Verbs"}
+VERB.PASSIVE [affix] {"pos":"verb","features":{"category":"passive"},"allomorphs":[{"if":"#V","ipa":"j","spelling":"y","position":"prefix"},{"ipa":"ji","spelling":"yi","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.1PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"1PL"},"allomorphs":[{"ipa":"ᵑge","spelling":"nge","position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.1SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"1SG"},"allomorphs":[{"if":"#V","ipa":"ⁿd","spelling":"nd","position":"prefix"},{"ipa":"ⁿdi","spelling":"ndi","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.2PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"2PL"},"allomorphs":[{"if":"#V","ipa":"itk","spelling":"itk","position":"prefix"},{"ipa":"itki","spelling":"itki","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.2SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"2SG"},"allomorphs":[{"ipa":"ʦu","spelling":"tsu","position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.3PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"3PL"},"allomorphs":[{"if":"#V","ipa":"w","spelling":"w","position":"prefix"},{"ipa":"wu","spelling":"wu","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PAST.3SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"3SG"},"allomorphs":[{"if":"#V","ipa":"h","spelling":"h","position":"prefix"},{"ipa":"he","spelling":"he","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PERFECT [affix] {"pos":"verb","features":{"category":"perfect"},"allomorphs":[{"ipa":"ju","spelling":"yu","position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.1PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"1PL"},"allomorphs":[{"ipa":"i","spelling":"i","position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.1SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"1SG"},"allomorphs":[{"ipa":"ʧa","spelling":"cha","position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.2PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"2PL"},"allomorphs":[{"if":"#V","ipa":"ʧ","spelling":"ch","position":"prefix"},{"ipa":"ʧe","spelling":"che","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.2SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"2SG"},"allomorphs":[{"if":"#V","ipa":"ʦ","spelling":"ts","position":"prefix"},{"ipa":"ʦe","spelling":"tse","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.3PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"3PL"},"allomorphs":[{"if":"#V","ipa":"n","spelling":"n","position":"prefix"},{"ipa":"na","spelling":"na","else":true,"position":"prefix"}],"source_section":"Verbs"}
+VERB.PRESENT.3SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"3SG"},"allomorphs":[{"ipa":"ge","spelling":"ge","position":"prefix"}],"source_section":"Verbs"}
+VERB.QUESTION [affix] {"pos":"verb","features":{"category":"question"},"allomorphs":[{"ipa":"ⁿda","spelling":"nda","position":"prefix"}],"source_section":"Verbs"}
+COLLISION.e [collision] {"ipa":"e","spelling":"e","lexemes":["e 'something'"],"affix_rules":["VERB.IMPERATIVE"]}
+COLLISION.esk [collision] {"ipa":"esk","spelling":"esk","lexemes":["esk 'brown'","esk 'orange'","esk 'yellow'"],"affix_rules":["DER.TO.MAKE"]}
+COLLISION.ge [collision] {"ipa":"ge","spelling":"ge","lexemes":["ge 'either'","ge 'or'"],"affix_rules":["VERB.PRESENT.3SG"]}
+COLLISION.hi [collision] {"ipa":"hi","spelling":"hi","lexemes":["hi 'feel (perceive; sense)'","hi 'feel (sense by touch)'"],"affix_rules":["ADJ.COMPARATIVE"]}
+COLLISION.hu [collision] {"ipa":"hu","spelling":"hu","lexemes":["hu 'test'","hu 'try (test out)'"],"affix_rules":["DER.QUALITY.OF.BEING"]}
+COLLISION.i [collision] {"ipa":"i","spelling":"i","lexemes":["i 'them'","i 'which'"],"affix_rules":["DER.HAVING.QUALITY.OF","DER.TENDING.TO","VERB.PRESENT.1PL"]}
+COLLISION.ik [collision] {"ipa":"ik","spelling":"ik","lexemes":["ik 'brace'","ik 'build'","ik 'construct'","ik 'establish'","ik 'evoke'","ik 'induce'","ik 'make'","ik 'prepare'","ik 'rehearse'","ik 'train'"],"affix_rules":["DER.PRODUCT.OF"]}
+COLLISION.ilp [collision] {"ipa":"ilp","spelling":"ilp","lexemes":["ilp 'exist'"],"affix_rules":["DER.RESULT.OF.DOING"]}
+COLLISION.isk [collision] {"ipa":"isk","spelling":"isk","lexemes":["isk 'below'","isk 'under'"],"affix_rules":["DER.ADVERB"]}
+COLLISION.ji [collision] {"ipa":"ji","spelling":"yi","lexemes":["yi 'us'","yi 'who'","yi 'whom'"],"affix_rules":["VERB.PASSIVE"]}
+COLLISION.ju [collision] {"ipa":"ju","spelling":"yu","lexemes":["yu 'ask (invite)'"],"affix_rules":["DER.ACT.OF","VERB.PERFECT"]}
+COLLISION.na [collision] {"ipa":"na","spelling":"na","lexemes":["na 'many'"],"affix_rules":["VERB.PRESENT.3PL"]}
+COLLISION.ni [collision] {"ipa":"ni","spelling":"ni","lexemes":["ni 'put (place)'","ni 'put on'","ni 'we'"],"affix_rules":["ADJ.SUPERLATIVE"]}
+COLLISION.no [collision] {"ipa":"no","spelling":"no","lexemes":["no 'social'","no 'their'"],"affix_rules":["DER.DIM"]}
+COLLISION.otn [collision] {"ipa":"otn","spelling":"otn","lexemes":["otn 'screw'"],"affix_rules":["NOUN.PLURAL"]}
+COLLISION.oʦ [collision] {"ipa":"oʦ","spelling":"ots","lexemes":["ots 'persist'","ots 'remain'","ots 'stay'"],"affix_rules":["DER.NOUN.TO.VERB"]}
+COLLISION.uk [collision] {"ipa":"uk","spelling":"uk","lexemes":["uk 'inside'"],"affix_rules":["DER.PLACE.OF"]}
+COLLISION.ulʧ [collision] {"ipa":"ulʧ","spelling":"ulch","lexemes":["ulch 'crime'","ulch 'felony'"],"affix_rules":["DER.DOER"]}
+COLLISION.we [collision] {"ipa":"we","spelling":"we","lexemes":["we 'most'"],"affix_rules":["NOUN.POSSESSIVE"]}
+COLLISION.wu [collision] {"ipa":"wu","spelling":"wu","lexemes":["wu 'he'","wu 'hundred'","wu 'it (m.)'"],"affix_rules":["VERB.PAST.3PL"]}
+COLLISION.ʦe [collision] {"ipa":"ʦe","spelling":"tse","lexemes":["tse 'against'"],"affix_rules":["VERB.PRESENT.2SG"]}
+COLLISION.ʦu [collision] {"ipa":"ʦu","spelling":"tsu","lexemes":["tsu 'demonstrate'","tsu 'show'"],"affix_rules":["VERB.PAST.2SG"]}
+COLLISION.ʧa [collision] {"ipa":"ʧa","spelling":"cha","lexemes":["cha 'nine'"],"affix_rules":["VERB.PRESENT.1SG"]}
+COLLISION.ʧe [collision] {"ipa":"ʧe","spelling":"che","lexemes":["che 'academy'","che 'school'"],"affix_rules":["VERB.PRESENT.2PL"]}
+COLLISION.ᵐba [collision] {"ipa":"ᵐba","spelling":"mba","lexemes":["mba 'shall'","mba 'should'"],"affix_rules":["VERB.FUTURE"]}
+COLLISION.ᵑge [collision] {"ipa":"ᵑge","spelling":"nge","lexemes":["nge 'ill'","nge 'sick'","nge 'unwell'"],"affix_rules":["VERB.PAST.1PL"]}
+COLLISION.ⁿda [collision] {"ipa":"ⁿda","spelling":"nda","lexemes":["nda 'call (request the attendance of)'"],"affix_rules":["VERB.QUESTION"]}
+COLLISION.ⁿdi [collision] {"ipa":"ⁿdi","spelling":"ndi","lexemes":["ndi 'his'","ndi 'item'","ndi 'matter (substance; material)'","ndi 'object'","ndi 'stuff'","ndi 'thing'"],"affix_rules":["VERB.PAST.1SG"]}
+ORTHOGRAPHY [orthography] {"conditions":{"#V":"stem begins with a vowel","V#":"stem ends with a vowel"},"ipa_to_spelling":[["j","y"],["ⁿd","nd"],["ᵑg","ng"],["ᵐb","mb"],["ʧ","ch"],["ʦ","ts"],["x","kh"]]}
+VERB.FUTURE [particle] {"pos":"verb","features":{"category":"future"},"allomorphs":[{"ipa":"ᵐba","spelling":"mba","position":"before_verb"}],"source_section":"Verbs"}
+VERB.PROGRESSIVE [particle] {"pos":"verb","features":{"category":"progressive"},"allomorphs":[{"ipa":"ᵐbils","spelling":"mbils","position":"before_verb"}],"source_section":"Verbs"}
+POSS.DET.SET [possessive_set] {"1PL":{"ipa":"lo","spelling":"lo"},"1SG":{"ipa":"kigʧ","spelling":"kigch"},"2PL":{"ipa":"xug","spelling":"khug"},"2SG":{"ipa":"o","spelling":"o"},"3PL":{"ipa":"no","spelling":"no"},"3SG.F":{"ipa":"ka","spelling":"ka"},"3SG.M":{"ipa":"ⁿdi","spelling":"ndi"}}
+PRON.SET [pronoun_set] {"1PL":{"acc":{"ipa":"ji","spelling":"yi"},"nom":{"ipa":"ni","spelling":"ni"}},"1SG":{"acc":{"ipa":"ⁿdik","spelling":"ndik"},"nom":{"ipa":"kid","spelling":"kid"}},"2PL":{"acc":{"ipa":"eᵑg","spelling":"eng"},"nom":{"ipa":"ʦi","spelling":"tsi"}},"2SG":{"acc":{"ipa":"waᵐb","spelling":"wamb"},"nom":{"ipa":"lus","spelling":"lus"}},"3PL":{"acc":{"ipa":"i","spelling":"i"},"nom":{"ipa":"ho","spelling":"ho"}},"3SG.F":{"acc":{"ipa":"higʧ","spelling":"higch"},"nom":{"ipa":"kanx","spelling":"kankh"}},"3SG.M":{"acc":{"ipa":"ka","spelling":"ka"},"nom":{"ipa":"wu","spelling":"wu"}}}
+TYPOLOGY [typology] {"notes":{"Verbs":["Yopowi uses a standalone particle word for future tense:","Progressive aspect","The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.","Yopowi uses a standalone particle word for progressive:","Perfect aspect","The perfect aspect in English is exemplified in ‘I have learned the lesson’,","which expresses an event that took place before the time spoken","but which has an effect on or is in some way still relevant to the present.","Yopowi uses an affix for the perfect aspect:","Passive voice","The passive voice refers allows speakers to omit who is doing the verb.","For example, the sentence ‘The lesson was learned’ does not say who learned the lesson,","which contrasts with active voice: ‘He learned the lesson’.","Yopowi uses an affix for the passive voice:","Imperative mood","The imperative mood is used for commands or requests.","English has no affix for commands and requests, we simply say the verb, e.g. \"learn!\"","Yopowi uses an affix for the imperative mood:","Questions","Yopowi uses an affix on the verb to form questions:"],"Articles":["Yopowi has no definite article ‘the’, or indefinite article ‘a’."],"Possession":["Yopowi marks the the possessor of the noun with an affix.","E.g. dogʼs bone."]},"articles":"none","adjective":"after_noun","adposition":"postposition","word_order":"S-V-IO-O","number_base":10}
+## Dictionary
+ab,v,affect; influence; persuade
+abbig,n,button (pushbutton); knob
+abn,det,much
+ach,v,vanish; disappear
+achi,adj,blonde
+achowpu,n,boat; ship; raft; yacht
+achtik,adv,there
+ad,n,doll; puppet
+adn,n,instrument; equipment; fixture
+agi,v,lick
+agu,n,salad
+ahbou,n,hangover
+ahe,n,whiskey
+ahkatn,v,glance
+aho,n,breast; chest
+ahos,pron,none
+ahoumb,adj,buxom
+ahweb,v,soak; drench; saturate; irrigate; marinate
+ak,n,bulb (plant root)
+akak,v,supply; cater
+akh,v,modify
+akhga,n,hobby
+akhu,n,umbrella
+akhuch,n,discount
+al,n,mother
+alb,v,test
+albi,det,each
+alkh,n,horizon; panorama
+alki,v,emit; discharge
+all,adj,nice
+als,n,paw; hoof
+alt,n,stall; kiosk
+amb,n,bee
+and,v,convince
+anda,v,wake; wake up; get up
+ande,v,stalk
+ang,n,pattern; style; rhythm
+angull,v,allocate
+ankh,n,leisure; recreation
+ans,n,course (direction of travel); direction (way)
+anw,n,food; cuisine
+anwe,n,buffalo
+anya,n,gum
+apa,n,clothes; clothing
+atchotsle,n,angle
+ati,n,politics
+atilch,n,politician
+atimb,n,linguistics
+atiuyt,adj,political
+atn,adj,distinct; apparent; unique
+atna,n,rock; stone; jewel; gem; metal
+ats,v,detect
+atti,n,hurdle
+atyilt,n,gun; rifle; firearm
+awch,n,table; desk
+awkosk,n,debt
+aws,adj,specific; definite; particular
+awsonnu,n,comedy; humor
+awsuseld,adj,naive; innocent
+aygo,n,prejudice; bias
+ayinw,n,liquor
+ayk,n,pile; heap
+aynald,v,access
+ayt,v,snap
+aytond,v,linger
+cha,num,nine
+chad,n,lease
+chag,v,assume; presume; deduce
+chagch,n,echo
+chagdisk,adv,ever
+chaghi,n,field; country (rural area); pasture; garden
+chahach,n,treason
+chahilu,v,frown
+chak,n,valley; canyon
+chakh,n,shrub; bush
+chakha,n,saliva
+chalch,n,stripe; strip; ribbon
+chald,n,knight
+chall,n,rhetoric
+chalp,n,habit; ritual
+chaltsi,n,axis; axle
+chando,n,crack
+chando,v,crack
+chang,n,economy
+changuyt,adj,economic
+chans,v,identify; point out; establish; diagnose
+chanw,n,salt
+chast,n,rake
+chaswo,n,compost; fertilizer
+chati,v,count; calculate
+chatsnu,v,stack
+chaws,n,vampire
+chayl,v,create; found
+chayla,adj,precious; rare
+chayle,n,male; guy
+chayu,v,roast
+che,n,school; academy
+cheb,n,mountain
+chech,n,job; task
+ched,v,merge
+chedinchas,n,liquid
+chedye,v,continue; keep (continue); remain; persist
+chehalt,n,bridge
+chehbe,v,watch; monitor; spectate
+chehlaytu,n,label
+chehwu,n,suburb
+chei,n,horn; penis (slang)
+chekh,v,yank; jerk; tug
+chekha,n,conquest
+chekhaots,v,conquer
+chel,n,darling
+chelch,v,prefer
+chelch,n,teacher
+chelchayl,n,thunder
+chelkh,v,kidnap
+chell,v,exert
+cheng,n,mouth; lip
+chengid,v,chat
+cheng ndikhu,n,lipstick
+chenguyt,adj,oral
+cheni,v,satisfy; indulge
+chepni,v,encounter
+chesk,n,staff
+chest,n,almond
+chetn,v,shudder; shiver
+cheuyt,adj,academic
+chewsi,v,decide; judge
+cheyk,n,interior
+cheykuyt,adj,internal
+cheylu,n,wagon; carriage
+cheyt,n,skirt
+cheytatkhu,n,title
+chi,conj,if; when
+chib,conj,because
+chiba,n,flower
+chibalch,n,florist
+chich,n,petal
+chiche,n,screen
+chid,n,news
+chidest,n,ray (of light)
+chigch,n,experiment
+chigets,v,retire
+chigi,n,specimen
+chihihkis,n,infant
+chihle,n,cherry
+chik,n,right; entitlement; privilege; license
+chikh,n,station (railroad; bus)
+chikha,n,shoe
+chikhi,n,mouse
+chiksengo,n,hip
+chiksu,n,tiger
+chilb,v,agree
+chilch,n,page
+child,n,ancestor; forefather
+chilitn,n,prostitute
+chilkh,n,question
+chill,n,cream; milk
+chillakh,n,lake; pond; pool
+chillakh al,n,ocean
+chilp,n,nut
+chilp ndisk,n,coconut
+chils,n,pin
+chilt,prep,except; besides
+chind,num,three
+chine,v,prepare; assemble; summon
+ching,n,insurgent; rebel
+chinhotsa,n,ring
+chini,v,surprise; startle
+chinpipkhol,n,factor; variable
+chins,adj,serial
+chipech,v,detain
+chipechik,n,detention
+chipyu,n,road; street; trail; artery
+chisk,n,guy
+chist,n,bass
+chitdol,n,adventure
+chitn,n,man
+chits,n,flesh
+chiwe,n,blanket; quilt; sheet
+cho,v,think; consider; analyze; ponder; meditate; inspect; scrutinize; examine; audit; probe
+chob,n,resident
+chobe,n,courier
+choblo,n,nail
+chobn,adj,intimate
+choch,n,year
+choch hol,n,decade
+chochne,v,hiss
+chochto,n,shark
+chodn,n,oxygen
+chodu,v,shuffle; shift
+chohegch,n,pet
+chok,n,drug; medicine
+chokhgi,adj,rough; raw
+chokho,det,few
+choknilkis,n,theory
+chokuk,n,drugstore
+chol,adj,necessary
+cholkh,n,vagina
+cholp,n,wolf
+chols,adj,fertile
+choltsa,v,fascinate
+chondu,v,refuse
+chonelbi,v,perform; behave
+chonw,adj,thin (narrow)
+chopa,v,control
+chos,n,spot
+chotn,n,ferry
+chotog,n,log
+chowku,n,level (degree; stage)
+chows,n,fantasy
+chowts,n,asteroid; comet
+choyk,n,glove
+chu,prep,at
+chub,v,confuse; distract; complicate
+chubal,n,gallery (art)
+chubilp,adj,complex
+chugch,v,mean (signify)
+chuhing,n,silence
+chuing,n,mistake; error
+chuk,v,trip; stumble; slip
+chukh,n,trial
+chukill,v,intimidate
+chul,adj,long
+chull,n,tie
+chult,n,summer
+chumb,n,size; capacity
+chumbu,n,outline
+chunchi,adj,special
+chunchisk,adv,especially
+chund,adj,hot (attractive)
+chunda,v,impress
+chupkhu,v,call (refer to by name)
+chus,n,destination
+chust,n,urge
+chuswe,v,freeze
+chuswek,n,frost
+chutba,v,harass; intimidate
+chutchutn,n,perfume
+chuttuld,n,artillery
+chuygu,v,migrate
+chuyl,n,career
+chuyni,n,sauce
+e,pron,something
+ebn,v,receive; collect
+ebso,n,wax
+ech,v,talk; speak; pronounce
+edyilkh,v,roll; revolve; rotate; spin
+eg,adv,here
+egullets,adj,deaf
+ehe,n,step (footstep)
+eho,v,register; book
+ehold,n,vein
+ek,n,queen
+ekh,n,silk; thread
+ekhkayt,n,stamp
+el,n,worker; employee
+elch,v,manufacture
+eld,n,complex
+elik,n,visit
+ell,n,empire
+elli,v,glow; sweat
+elp,v,sort; arrange
+els,v,steal; kidnap; rob; snatch
+elt,adj,happy
+elts,v,might
+emb,n,peace
+embu,n,basket
+eneto,v,escape; flee; dodge
+eng,n,bag; luggage; baggage; equipment
+eng,pron,you all
+engu,n,letter (of an alphabet)
+engulkh,n,accountant
+eng yalb,n,backpack
+enkh,n,chapter
+enwopkholp,n,upper class
+epkeyl,v,use; utilize; manipulate; exert
+epkeyl,n,use
+epkudn,v,warn; alert
+epye,v,get; obtain; take; acquire
+es,n,beverage
+esk,adj,yellow; orange; brown
+etn,v,swallow
+etnelkh,adj,vibrant
+ewch,n,note
+ews,n,front; facade
+ewts,v,stamp; press
+eygi,v,burst; explode; blow up; blast
+eyiws,n,trouble
+eyk,num,one
+eyl,n,census
+eyt,n,grandmother
+ga,adv,much
+gabbo,n,yogurt
+gabows,n,pottery
+gach,n,waist
+gachtest,n,tea
+gagch,n,corn
+gak,n,guide
+gakatna,n,chemical
+gakhku,v,drink
+gakhku,n,drink
+gal,n,ambition
+galbi,n,stump; root; source
+gald,prep,beyond
+galli,adj,dumb (speechless)
+gallo,n,section; piece; portion
+galt,v,grow up; sprout
+galtso,n,coil
+gamb,v,shine; glare
+gambi,adj,shiny
+gancho,n,shooting star
+gane,n,beetle
+gankh,n,princess
+gans,adj,infinite
+gapkhondu,adj,exact; precise; definite
+gapkhondusk,adv,exactly
+gask,n,chalk
+gassimb,adj,right (direction)
+gatn,n,shield
+gats,n,beard
+gaws,n,compass
+gayl,v,decay
+gayuts,v,follow
+ge,conj,or; either
+gebo,n,habitat
+gech,n,brick
+gegch,v,see; understand; realize; look; read; perceive; envision; foresee; examine; peer; study; anticipate; predict; squint
+gek,n,remains; remnant
+gekni,v,export
+gelkh,v,change; vary
+gelkh,n,change
+gelko,n,chart; graph; diagram
+gellel,n,plateau
+genbe,n,intestine
+gend,n,interest (curiosity; concern)
+gendeb,v,torture
+geng,n,anxiety
+geptebi,n,uncle
+gewch,n,stool (seat)
+gewsi,v,raise; erect
+gewts,n,critique
+gewtsots,v,criticize
+gewtsotsi,adj,critical
+geyk,adj,triple
+geyoltsa,v,charge
+geyto,n,wife
+gi,n,home
+gib,n,saw
+gigch,adj,stupid; dumb; dull; silly; dim; blunt
+gigitta,n,core
+gihang,v,grind; chew
+gihubins,n,dictionary
+gik,n,sorrow
+gikhok,v,relax; relieve
+gikilb,v,approach
+gild,v,recite
+gilemb,n,literature; prose
+gilhach,v,fix; mend; repair; recover
+gilkh,v,lift; climb; boost; escalate
+gils,adj,mobile; portable
+gilt,adj,sophisticated; intricate
+gilts,n,thumb
+gind,n,flaw; defect
+ging,n,biscuit
+ginw,n,revenge
+gipta,v,inhibit
+gis,v,cast; fling
+gisk,n,dinner
+gisse,v,please
+gitbok,v,celebrate
+gitest,v,ignite
+gitkha,n,priest
+gitkhach,n,farm
+gitkhachulch,n,farmer
+giwch,n,foam
+giws,n,justice
+giwts,n,spectrum
+go,adj,good; excellent; fantastic; wonderful; fabulous; terrific; superb; hot (attractive); nice; great (excellent); moral; warm; amazing
+gob,adj,smart; intelligent; clever; wise
+gobn,n,map; layout; diagram
+gobo,n,cuff
+goch,v,glide; slide; slip
+gochnu,n,orgasm
+godobn,adj,stable; steady; consistent; compatible
+gohi,pron,one
+gohi ka,pron,hers
+gohi khug,pron,yours (plural), y'all's
+gohi kigch,pron,mine
+gohi legolp,pron,anyone
+gohi lo,pron,another
+gohi lo,pron,ours
+gohi lo albi,pron,each other, one another
+gohi ndi,pron,his
+gohi no,pron,theirs
+gohi o,pron,yours (singular), thine
+gohu,n,custom; tradition
+goittu,v,multiply
+gok,v,seem; appear; imply
+gokhsi,v,enrich
+gol,n,comb
+golb,adj,fluent
+golch,n,meat; fish
+golchel,adv,else; otherwise
+gold,n,mustache
+golkh,n,whip
+golp,v,operate; perform; treat
+gols,n,bunch; array
+golt,adj,hard; difficult; firm
+gomb,v,drain
+gombik,n,sewer
+gong,n,alphabet
+gonkh,adj,noble
+gonno,v,reveal
+gons,n,oval
+gonyolkh,interj,no
+gopo,v,mix
+gos,n,soup; broth
+gotn,n,room (space); capacity
+gotni,v,forge
+gotusk,n,bump
+goyl,v,jump; leap
+gu,adj,real; authentic
+guch,n,bow (decorative material)
+guchi,n,spasm; seizure
+guchu,n,patent
+gudn,adj,clean; clear
+gudn,v,clean
+gug,n,parent
+gugo,n,dot
+guk,v,spill
+gul,adj,coherent
+gulch,n,race (competition)
+gulits,n,twin
+gulp,n,mill; laboratory
+gult,adj,complicated
+gunkh,v,volunteer; enlist
+guns,n,wind
+gupkiwpo,n,ankle
+gus,v,solve; figure out; deduce; deem
+gust,n,dress; costume
+guswu,adj,external
+gutn,v,blush
+ha,det,all
+hab,interj,hello
+habe,v,deal
+habelch,n,dealer
+hach,v,find; discover; detect; encounter; uncover
+had,n,lawn
+hadyotn,adj,rigorous
+hag,v,notify; inform
+hagi,v,wrestle
+hahehba,n,heart; soul; mind
+hak,v,smack
+hakh,n,journey; tour; voyage
+hakheyta,adv,well
+hakhnalb,n,afternoon
+haki,n,butter
+haksad,v,sip
+hakso,n,fluke; accident
+hal,n,plan; strategy (plan)
+hal,v,plan
+halch,adj,elegant
+halkh,n,hunger
+hall,n,coal; charcoal; fuel
+halli,n,period (duration of time)
+hallu,n,lesbian
+halp,n,bruise
+hals,n,way; style; route; direction (way)
+hanba,v,blame; accuse
+hanbailp,adj,guilty
+hand,n,god; idol
+hane,n,sanctuary; haven
+hang,n,limb
+hangas,v,reject; veto
+hange,n,scout
+hangu,adj,loyal
+hanhu,adv,least
+hankh,n,lobster
+hanw,n,stage
+hapkha,n,credit (of money)
+hapte,n,column; pillar; mast
+has,adv,about
+hask,adj,deep
+hast,n,controversy
+hats,n,cart
+hatu,v,crawl
+hatyupki,n,game; sport
+hatyupkilch,n,athlete
+haws,n,stitch
+hayi,adj,serious
+hayk,n,wall
+hayl,v,swim
+haynatn,n,platform; balcony
+hayo,n,ammunition
+heb,v,cook (heat food); cook (prepare food)
+hebeksi,n,ice
+heblald,adj,private
+hebsa,v,stir
+hebulch,n,chef; cook
+hech,n,tense
+hed,v,brag
+hedn,v,look out; watch out
+hedung,adv,soon; now
+hedya,n,goose
+hegch,n,document
+hegi,n,semen
+hehi,adv,ago
+heho,n,hut; shack; shed
+hek,n,formula
+hekhge,n,casino
+hektsi,n,rod; shaft; bar; cylinder; pole
+hel,adj,high; tall
+helch,v,complain
+heli,adj,perfect; pure
+helkal,n,structure; system
+hell,n,tornado
+help,n,sibling
+hels,v,pinch
+helt,n,spike; stake
+helts,n,dagger
+hend,prep,according to
+heng,n,ethic
+henkh,n,protagonist
+hepeyge,n,dignity
+hepi,n,whore
+hes,n,blasphemy; heresy
+hesi,n,void
+hesk,n,cult
+hesoko,n,volume
+hetbok,num,zero
+hetkhe,n,speed; velocity
+hetn,n,patient; victim
+hets,v,prosecute
+hetsilba,n,mail
+hetsnid,v,vow; swear
+hewch,n,goblin
+hewsi,num,second
+heyk,adj,violent
+heyla,n,hood
+hi,v,feel (perceive; sense); feel (sense by touch)
+hib,v,cause; induce
+hib,n,cause
+hibn,adj,last (final); last (previous)
+hich,n,orc
+hichsu,v,rally
+hid,prep,on
+hidyodn,n,mask; veil
+hig,v,pull
+higch,v,describe; define
+higch,pron,her; it (f.)
+hihlats,v,arouse
+hihwuns,n,mafia; mob
+hik,n,effort
+hikh,n,snow
+hikh,v,snow
+hiksa,v,faint
+hil,n,flame
+hilch,n,baby
+hild,v,intervene
+hilhonu,n,sweetheart
+hill,prep,of
+hilp,v,compromise
+hilts,n,mess; rubble; debris; junk
+hiltsi,n,kink (sharp twist)
+himb,n,fur
+himb lag,n,wool
+himb yatinyo,n,pubic hair
+hinchug,n,bachelor
+hind,adv,just; hardly
+hinde,n,cannon
+hing,n,spoon
+hinga,n,archive
+hinilp,n,lecture
+hinnob,n,virgin
+hins,v,bore
+hinsi,adj,boring
+hinu,v,sew
+hinw,v,stain
+hipkhi,n,dump
+hipwi,n,surface
+his,n,ball; bullet; circle; wheel; ring; sphere; disk
+hisk,v,last
+his mbamb,n,eyeball
+hissa,n,fury
+hist,adj,former
+hiswi,v,retrieve; bring back; fetch
+hitchek,adj,ironic
+hitn,n,grave
+hitnuk,n,graveyard
+hits,n,shame; stigma
+hitsi,n,class
+hitsi mbing,n,lower class
+hitsi nal,n,middle class
+hitsli,adj,volatile
+hiu,v,sweep
+hiws,n,fork
+hiwses,v,practice
+hiwts,n,pipe; vent
+hiwts wal,n,throat
+ho,pron,they
+hoba,n,bit
+hod,n,force; leverage
+hog,v,feel (sense by touch); feel (examine by touch)
+hogch,n,pasture; prairie
+hoge,n,pen; pencil
+hohkuk,n,rival
+hohlid,v,spawn
+hohohu,n,taxi; cab
+hoi,adj,arrogant
+hokh,v,expose
+hokho,n,angel; saint
+hokull,n,dove
+hol,num,ten
+holbu,n,clown
+holch,v,scream
+holheg,n,cartoon
+holhuk,v,dispose
+holi,v,situate
+holl,v,compel; oblige
+holp,v,tease; mock
+hols,v,quote
+holts,v,cough
+homb,n,pistol
+honans,v,prove
+honbi,n,vine
+hond,v,shake; rattle; vibrate
+hondub,n,hero; idol
+hong,n,ally
+hongo,v,choose; select
+honnoyk,n,shade; shadow
+hons,adj,convenient
+honw,adj,wide; broad
+hos,n,energy (strength; stamina)
+hosk,n,guilt
+hosopta,v,hope
+hosopta,n,hope
+hoti,n,candle
+hotn,v,mimic; mock
+hots,adj,sorry
+hotto,n,pornography
+hows,n,niche
+howsust,adj,static; passive
+howts,v,bake
+hoyaylo,adj,cute
+hoyge,v,leave (depart); depart
+hoyi,n,garbage; trash; rubbish
+hoyk,adj,physical; tangible
+hoyl,adj,rich
+hoytis,n,fang
+hu,v,try (test out); test
+hub,n,coin
+hubins,n,word; name; phrase
+hubins,v,name
+hublolch,adv,often
+hubn,n,palace
+huch,n,colony
+huchols,n,fertility
+huchto,n,plague
+huchul,n,length
+hud,n,tribunal
+huelt,n,happiness
+hug,n,vocabulary
+huginne,v,cover; protect
+huha,n,desert
+huhel,n,height
+huheli,n,perfection
+huheyk,n,violence
+huhitchek,n,irony
+huhiwpu,n,hazard
+huho,v,ridicule; humiliate; mock
+huhonw,n,width
+huhuls,n,hallway; corridor
+huhutn,n,hierarchy
+huk,n,passenger
+hukawu,n,absence
+hukebn,n,success
+hukelb,n,strength
+hukh,v,bribe
+hukhenwans,n,distance
+hukhno,n,universe
+hukhsu,n,grade
+hukhu,n,foreigner
+huki,v,liberate
+hukoyto,n,skill
+hukuts,n,possibility
+hulb,v,gamble
+hulbi,v,embark
+hulke,n,skeptic
+hulkell,v,provide
+hulkh,v,stop; arrest
+hulki,n,furniture
+hulp,adj,sharp; acute
+hult,n,society
+hulu,n,knee
+hululb,n,fat (bodily substance)
+humbokhki,n,tension
+hunatn,n,beauty
+hunda,n,nickname
+huneb,n,corner
+hunge,n,sickness
+hungene,n,difference
+hungidn,n,anger
+hunhand,adv,aboard
+hunhi,v,nod
+hunho,adj,polite
+huno,v,stand
+huns,prep,upon
+hunuls,n,sadness
+hus,n,cell (room in a prison); compartment
+huse,v,kick
+husi,n,floor; ground; bottom (lowest part)
+husk,n,trunk (of tree)
+huso,v,fall; collapse; tumble; topple
+hust,prep,between; among
+hustwend,v,interrupt
+huswi,n,buttocks; ass
+hutku,n,drill
+hutn,adj,major
+huts,n,voice
+hutsall,n,fun
+hutsild,n,ability
+hutsilp,n,civilization
+hutsung,n,power
+hutto,n,harbor
+huwek,n,truth
+huwinbe,n,subtlety
+huwis,n,darkness
+huyenkh,n,moisture
+huyl,n,potato
+huytu,v,assassinate
+huytulch,n,assassin
+i,det,which
+i,pron,them
+i,pron,which
+ia,n,center; heart; hub (center of activity)
+ialt,n,rail
+ib,v,work
+ibbeng,n,trend
+ibbo,n,tuna
+ibe,v,edit; revise
+ibli,n,leg; foot; thigh
+ibli kanw,n,ham
+ibsi,v,act; behave
+ich,n,pub; bar (pub)
+ichuhing,adj,silent
+id,n,jersey; sweater
+ide,v,bang
+idn,n,bank; fund
+idu,n,illusion
+idyalt,v,nag
+idyi,n,radius
+ig,v,breathe
+igakhku,adj,drunk (inebriated)
+igch,v,keep (save; retain); save
+igeng,adj,anxious
+ighagch,adj,fresh; raw
+igi,prep,across
+igolli,n,shrine
+igonkh,adj,neat
+igya,v,flick
+ihalkh,adj,hungry
+ihast,n,temper
+ihba,n,treasure
+ihi,v,meditate
+ihilts,adj,messy
+ihissa,adj,furious
+iho,v,hang
+ihwens,n,glory
+iia,adj,central
+iiwch,adj,bloody
+ik,v,make; build; construct; prepare; establish; induce; train; rehearse; brace; evoke
+ike,v,boil
+ikh,n,arm; wing
+ikhe,adj,straight
+ikhil,v,sigh
+ikhkull,n,kit
+ikhnaki,pron,everyone
+ikhnall,v,rise
+ikhsiguk,n,expert; specialist
+ikh ughotte,n,branch (tree part)
+ikik,n,bra
+ikonw,adj,lucky
+iksi,adj,blank; plain
+iktso,n,lever; pedal; knob
+ikudyi,adj,risky
+ikudyi,adj,dangerous
+ikugch,adj,hot
+ikuk,n,factory
+ik yatinyo,v,have sex
+il,n,paper; magazine; contract
+ilaltseb,adj,comfortable
+ilb,n,traffic
+ilbilt,n,sword; blade
+ilchold,n,statistic
+ild,n,day; date; light; world; earth
+ilkh,v,bark; roar
+ilkibbi,v,hate; resent
+ilkibbi,n,hate
+ill,n,mud; swamp
+il lanpidi,n,foil
+ilopyo,adj,bright
+ilp,v,exist
+ils,adv,less
+ilts,adj,awful; terrible
+ilu,n,scale (skin of reptiles)
+imbaha,v,devote
+imbis,adj,healthy
+imbolp,v,hug; embrace; cuddle; huddle
+imbowts,adj,fashionable
+inbudn,v,like; love
+inchibn,n,pandemic
+ind,n,recipe
+inde,n,closure
+indihwe,adj,greedy
+indo,n,teenager; adolescent
+indu,v,pave
+inelp,adj,friendly
+ing,n,second (time)
+ingad,n,filter
+ingaltsa,v,relate; correlate; refer
+ingaltsak,n,relationship
+ingol,adj,urban
+ingudyutn,v,smile
+inhals,n,prophet
+inhungo,n,divorce
+innel,n,message; letter (written document)
+ins,n,detail
+inulkoti,adj,reasonable
+inw,n,combat
+inya,n,awe
+ipne,num,seven
+is,v,hold; grip; clutch
+isk,prep,under; below
+isolle,v,write; draw
+isollek,n,drawing
+isollelch,n,author; writer
+ist,interj,welcome
+iswitkho,n,servant; waiter
+iti,v,spell
+itik,n,spelling
+itols,n,bicycle
+its,adv,however
+itsodyi,adj,golden
+itsoksu,adj,evident
+itsond,adj,local
+itsonhal,n,adult
+itu,n,harmony
+ityo,adv,yet
+iutbe,adj,heavy
+iwch,n,blood; race; ethnicity
+iwchots,v,bleed
+iwitsung,adj,confident
+iwpull,n,east
+iws,n,science
+iws ild,n,geography
+iws kich,n,astronomy
+iws kitchis,n,psychology
+iws kitchisulch,n,psychologist
+iwsulch,n,scientist
+iwts,n,ass
+iwull,adj,dirty
+iyatinyo,adj,sexual
+iyatinyo kilp,n,homosexual
+iyatse,adj,young
+iyist,adj,painful
+iyuch,adj,proud
+iyukinchak,adj,expensive
+ka,prep,by (agent performing an action); by (author or creator)
+ka,pron,him; it (m.)
+ka,det,her
+kab,n,offer
+kabi,v,float; skim
+kabipe,v,affiliate
+kabli,v,bounce
+kablo,n,archipelago
+kabots,v,offer
+kachsi,n,shoulder
+kachsiwsi,v,reap; plow
+kachtolo,v,nominate
+kad,v,taste
+kadye,n,banner
+kagch,n,muscle
+kagho,n,surgery
+kagobn,adj,stubborn
+kahawe,v,graze (feed on)
+kahbo,n,tongue; language; dialect
+kahews,v,prevent
+kahu,n,devil
+kahwi,n,shirt; blouse; top (clothing)
+kahwo,adj,rude; crude; vulgar
+kak,n,student
+kakatn,n,spice
+kakh,v,mumble
+kakha,n,rubble; debris
+kakhilt,n,fruit; seed; grain; cereal
+kakhke,v,separate; divide; isolate; segregate
+kakhkopkhals,v,laugh; chuckle; giggle
+kakhkopkhals,n,laugh
+kakhsua,n,bead
+kald,n,sister
+kalkh,v,turn on
+kall,n,film
+kalp,n,trivia
+kalt,v,discover
+kamb,v,work (be employed); work (toil)
+kamb,n,work
+kanall,v,build; construct; erect; produce (manufacture)
+kanallik,n,product (item made)
+kanallik,n,building
+kand,v,burn; cook (heat food); simmer
+kandi,v,hover
+kang,det,most
+kankh,pron,she; it (f.)
+kanpohas,v,grow; evolve; flourish
+kanu,adv,also; as well
+kanw,n,pig; pork
+kanyoko,n,canal; trench
+kapki,v,exaggerate
+kas,n,crew
+kasek,n,dwarf
+kask,n,raid
+kata,n,tag
+katcho,pron,nothing
+kates,adj,scarce
+kati,n,husband
+katka,n,survey
+katkankh,v,favor
+katn,v,release; let go; let out; dismiss
+kats,n,steam
+katsle,v,show off
+kawch,n,offspring
+kawo,adv,why
+kawts,v,cheer
+kawu,adj,absent
+kayk,n,bow (weapon)
+kayl,n,knot
+kayli,n,metro
+kaylu,n,organ
+kayt,v,try (attempt); attempt
+kayta,v,comply; conform
+kayte,n,footpath; sidewalk
+ke,conj,that
+keba,n,sling
+kebang,v,complement
+kebn,adj,successful
+kech,n,vegetable
+kechsa,v,revise; amend
+kechuk,n,grocer
+ked,n,reward; award; prize; medal; trophy; souvenir
+kedn,v,attack
+kedye,v,thrust
+keg,adj,single
+kegch,n,sign
+kegdowpu,n,skeleton; hull; carcass
+kehiwch,n,person
+kehiwchuyt,adj,personal
+kehwo,n,wire
+kek,adj,last (only remaining)
+kekh,v,deteriorate
+kekhi,n,apartment
+kekhso,n,square; cube
+kekhu,v,vibrate; shiver
+kekhult,n,mammal
+keksi,n,cement
+kel,n,revolution
+kelb,adj,strong; tough; sturdy; robust
+kelch,v,gasp; pant
+keld,n,sound
+kelho,v,exercise; train
+kell,n,parcel; package; bundle
+kelt,n,sap; glue; paste; cement
+kelts,v,aim
+keltse,v,tread; step on
+kenchok,v,defecate
+kend,adj,significant
+keng,v,secure
+kengik,n,insurance
+kenkh,n,battle
+kennest,n,ghost; spirit
+kenw,n,reversal
+kenwots,v,reverse
+kenya,v,hit; beat (strike); punch; slap
+keo,n,fuel
+kepkats,v,crunch
+kes,adj,common; normal; regular
+ketalkh,v,assault
+ketda,v,devise; come up with
+ketn,adv,now
+kets,v,lead
+ketya,n,fire
+kewa,v,travel
+kewalch,n,tourist
+kewch,n,handcuff
+kewpa,n,citadel
+kews,v,save (put aside); rescue
+kewts,n,puddle
+keygo,adj,manual
+keyling,v,surpass
+kha,adj,great (excellent); awesome
+khab,n,chaos
+khabbo,v,depend; rely on
+khablodi,n,market
+khahoch,n,venom
+khahu,n,rat
+khak,n,letter (written document)
+khakh,n,wood; pole; stick; beam
+khal,n,axe
+khala,n,apron
+khalb,n,therapy; remedy
+khalcho,n,river; stream; creek
+khalcho hebeksi,n,glacier
+khalkh,v,avert
+khall,v,arrive
+khanbo,n,strawberry
+khanga,n,human
+khankh,adj,easy
+khanope,n,dragon
+khans,v,remember; recognize
+khanw,n,frame; hull
+khas,n,state (province; country)
+khatni,n,thief
+khatnu,v,elaborate
+khats,n,saddle
+khawch,n,calendar; schedule
+khawts,v,set
+khaynu,n,marathon
+khayt,adj,exotic
+khe,prep,like
+khebupkuyt,n,wit
+khech,n,cork; plug
+khedn,v,spread
+khegya,v,foster; adopt
+khek,n,crab
+khel,n,version
+khelka,n,room (of house)
+khelkh,adj,sober
+khels,n,series
+kheltsi,n,pillow; breast (slang)
+khemb,n,agriculture
+khend,n,land; country (rural area)
+khenkh,adj,fine (okay)
+khens,n,lettuce
+khenw,n,medium
+khenwans,adj,distant
+khepins,n,bench
+khepwu,v,contain; include; involve; entail; incorporate
+khepwulch,n,container
+khepyils,adj,live
+khes,v,express
+khesk,adj,formal
+khest,v,explain; discuss
+khete,v,sell
+khete,n,sale
+khetelch,n,vendor
+khets,adv,so; very; really; quite; rather
+khewch,adv,somewhat; fairly; pretty; quite
+khewenyul,v,refine
+khews,adj,jealous
+kheyk,det,several
+kheyl,v,accept
+kheytu,n,squirrel
+khi,adv,up
+khi,prep,up
+khibn,n,number
+khich,n,prince
+khicho,n,dew
+khid,v,skid
+khidyu,v,upset; disrupt
+khig,n,tin
+khihbi,n,plaque
+khihlu,adj,lethal; fatal
+khiholt,n,window; view; opinion
+khik,v,leave (let remain); let
+khikh,n,alcohol
+khiknawch,n,house; tribe
+khiknawch chukh,n,court (of law)
+khiknawchedya,n,mansion
+khiknawch hepi,n,brothel
+khilch,n,fossil
+khild,v,bring; fetch; deliver; carry; deposit; transfer
+khilko,n,well; reservoir
+khill,n,company
+khillots,v,accompany
+khilp,v,rape
+khilt,v,circulate
+khilts,n,fear
+khiltsid,v,oppress
+khimb,n,score
+khind,n,berry; bean
+khinhakh,n,trauma
+khinkh,v,punish; torture; violate
+khins,adj,early
+khinwe,n,cloud; mist
+khinweki,n,text; prose
+khipeg,v,moan
+khipkhe,v,eat
+khis,n,symbol; flag
+khisa,n,scarf
+khisas,adj,false; fake
+khisk,v,blink
+khist,v,visit
+khistulch,n,visitor
+khiswi,n,cheek
+khitdowch,n,summary
+khitn,v,penetrate
+khits,adv,almost
+khitsa,n,bedroom
+khitutsne,v,devastate
+khiwch,v,starve
+khiws,n,proverb
+kho,v,be (located); stay
+khob,n,flour
+khobn,n,mood
+khoch,n,secret
+khodn,n,tool; appliance; weapon; machine; fixture
+khog,n,rodent
+khoha,n,process; procedure
+khohich,n,business
+khohku,adj,reverse
+khok,n,curve
+khokhniwpuk,n,nephew
+khokhok,n,result; outcome
+khokni,adj,sore
+khokse,n,cynic
+khol,v,can
+khold,v,annoy; bother; agitate; exacerbate
+kholl,n,rope
+khols,n,dart
+khomb,v,cooperate; collaborate
+khons,n,conference
+khonw,v,inhabit
+khonyals,n,enemy
+khos,n,concrete; pavement
+khosk,n,diamond
+khost,n,wound; trauma; scar
+khotn,n,sea
+khots,adj,white; blank
+khows,n,doctor
+khows tsist,n,dentist
+khoyk,n,ear
+khoyl,n,province
+khoyt,v,dangle
+khu,adj,foreign
+khub,v,estimate
+khubo,n,zombie
+khuch,n,pick
+khuchnu,n,boulder; stone; slab
+khud,interj,goodbye
+khudn,n,deputy
+khug,n,phone
+khug,det,your (pl)
+khugch,n,century
+khui,v,segregate; discriminate
+khuk,n,path; track; avenue; direction (way)
+khukh,n,louse
+khul,v,drop
+khull,n,fraud; hoax
+khuls,v,deserve
+khults,n,impulse
+khumb,adj,general; generic
+khund,v,reflect
+khundob,n,accident
+khunge,n,dash
+khungets,adj,green; sick
+khuns,adj,certain; sure
+khunsisk,adv,certainly
+khunya,v,suppress; squash
+khupi,adj,cool (slightly cold)
+khupto,adj,opposite
+khus,conj,than
+khusk,n,flavor
+khutn,adv,tomorrow
+khuts,num,two
+khutsukh,n,champion
+khuyk,n,gap
+khuyl,v,embarrass; humiliate
+ki,conj,but
+kib,conj,until
+kibn,n,manual
+kich,n,star
+kichsi,v,concentrate; focus
+kichtok,n,chicken; fowl; poultry
+kid,n,base; ground
+kid,pron,I
+kidi,v,differ
+kidn,adj,pink
+kiepyo,n,will
+kig,v,generate
+kigch,det,my
+kigdawts,n,line
+kiha,n,passion
+kihe,n,abuse
+kiheots,v,abuse
+kihi,v,lack
+kihib,n,ceremony
+kihke,v,launch; cast; embark
+kihlu,v,dance
+kihlulch,n,dancer
+kiho,v,spank
+kihosk,v,drown; drench; saturate
+kihwu,n,elbow
+kik,adj,poor; weak; sick; fragile
+kike,n,store; shop; salon; office
+kikesk,adj,vacant
+kikh,n,bird
+kikhkahe,n,ship
+kikhki,conj,when
+kikhkis,n,vulture
+kikhnob,n,mat; rug
+kikniko,v,admit; confess; affirm
+kiku,v,collect; congregate
+kil,n,boy
+kilch,interj,yes
+kilkh,n,belly
+kilkohku,n,paragraph
+killi,pron,someone; somebody
+kilp,adj,same
+kils,v,masturbate
+kilt,v,study; examine
+kiltsil,n,toast
+kimb,v,know (a fact); know (be acquainted with)
+kimbik,n,knowledge
+kinbul,v,trade
+kinbululch,n,trader
+kinchag,adj,sudden; abrupt
+kinchagisk,adv,suddenly
+kinchak,v,cost
+kinchu,n,ramp
+kind,num,million
+kindu,n,oasis
+kine,n,receipt
+king,v,betray
+kingug,n,spouse
+kinhe,adv,nevertheless; regardless; even though
+kinkh,prep,with (accompanied by)
+kinna,n,stew
+kinoba,v,charm
+kinpi,n,destiny; fate
+kins,adj,relevant
+kipkhe,adj,cool (fashionable)
+kipkhek,n,cloth; fabric; textile; rag; napkin
+kipte,v,respond; answer; reply
+kipte,n,answer
+kipwich,adj,previous
+kipwichisk,adv,previously
+kipyol,v,bid
+kis,prep,from
+kisk,v,settle
+kiso,v,teach; instruct; educate; coach; explain; train
+kist,n,witch
+kiswo,n,premise; thesis
+kitbilkh,n,soldier; veteran
+kitchis,n,mind
+kitcho,adj,crazy; insane
+kitdach,n,demise
+kitn,v,squeeze; clutch
+kitna,n,twilight
+kitnas,n,biology
+kitnuk,v,sentence; punish
+kits,dem,this
+kits,pron,this
+kits,dem,these
+kittas,n,bastard
+kiwch,n,architecture
+kiwka,n,pyramid
+kiwki,prep,versus
+kiws,n,diameter
+ko,prep,in; within; into
+kob,n,committee; tribunal
+kobilch,v,contribute
+koblel,v,muffle
+kobn,n,piece; member; item; segment
+kobn tsed,n,citizen
+kobo,n,scar
+kobso,v,earn
+koch,v,stroke
+kochtihi,adj,loud; noisy
+koda,v,murmur; hum
+kodyu,n,forest; jungle
+kog,v,tell; speak; state; declare; mention
+kogch,n,volcano
+koghi,n,novice; rookie
+kogyos,n,lamb; victim
+kohayk,n,citadel
+kohe,n,magnet
+kohist,n,craft
+kohkik,v,hike
+kohu,v,negotiate
+kohwi,n,cliff
+kok,n,figure
+kokh,adv,that
+kokheg,v,erode
+kokhgel,adj,best
+kokhi,n,hair (of body); fur
+kokhsob,n,canopy
+koktsu,n,hammer
+kol,v,understand; realize
+kolb,n,galaxy
+kolbald,n,sympathy; empathy
+kolch,n,needle
+kold,n,garment
+kolhi,n,temperature
+kolkh,v,clarify
+koll,adj,free
+kols,n,back (of body); back (reverse side)
+kolts,n,memoir
+koltsodn,n,sentence
+komb,n,moment
+kombuch,n,orchard; plantation
+koncha,n,compliment
+kond,num,four
+kondo,v,swirl
+kondo,v,ignore; neglect; overlook
+kondots,n,double
+konkh,n,rose
+konnu,n,apparatus
+kons,n,acronym
+konw,n,luck
+konwusk,n,cheese
+koptemb,v,convict
+kos,det,such
+kosi,adv,only; merely; hardly
+kosso,n,chime
+kost,det,more
+kotchusk,n,stock
+kotkha,v,matter
+kotn,v,peel
+kots,v,gain; earn
+kotsi,v,vomit
+kotsnutseyt,v,attend; date; go out; show up
+kotta,v,care
+kotta,n,care
+kottai,adj,careful
+kou,n,bear
+kowch,n,tribute
+kowidn,v,sustain; survive
+kowpe,n,lava
+koyk,n,woman; wife; mother
+koyti,adj,fragile
+koyto,adj,skilled
+ku,prep,about; concerning; regarding
+kub,n,flag
+kubn,v,appeal
+kuchnilp,n,hay
+kuchu,adj,bad; evil
+kud,prep,for (in favor of)
+kudyi,n,danger; risk; threat
+kudyitno,n,population
+kudyitnoots,v,populate
+kuehkits,v,start; begin
+kuenw,n,niece
+kug,n,hour
+kugch,n,heat
+kuhloch,v,win
+kuhwus,v,splash
+kuk,adj,thin (slender); slim
+kukha,n,string
+kukhke,adj,hollow
+kukhsi,n,fog
+kuku,v,abolish
+kukulp,adj,alone
+kul,v,need (require); need (lack)
+kul,n,need
+kulbokhki,n,bone
+kuld,n,apology
+kulka,n,father
+kulkh,n,vehicle
+kull,n,comment
+kullo,n,vision
+kulp,prep,without
+kuls,adj,quiet; calm; patient; shy; reluctant
+kult,v,have; take; receive; capture; collect; carry; seize; understand; eat; remove; take out; deprive; take away; must; have to; possess; comprehend; fathom; grasp; include; gather; clutch; grip; deposit; expel; evacuate; accumulate; compile; huddle
+kults,adj,basic
+kumb,v,smell (sense with nose)
+kunas,n,group; crowd; party
+kund,v,invent
+kundikhek,v,interfere
+kung,n,peasant
+kunga,n,bat (winged mammal)
+kungi,v,state; declare; say
+kunnokh,n,corpse; carcass
+kuno,v,shoot; fire (detonate weapon); hurl
+kunw,v,hurt; injure
+kunya,v,wreck; ruin; spoil
+kupta,v,duck
+kupti,v,pollute; infect; contaminate
+kuptik,n,infection
+kus,n,diet
+kusk,v,add; inject; implant; embed
+kuswi,v,claim; allege
+kuta,n,mule
+kutchu,n,granite
+kutkhu,n,chord
+kutn,n,expression (facial)
+kuts,adj,possible; plausible
+kutsa,n,armor
+kutya,n,fan
+kuyk,v,ride
+kuyt,n,harvest
+kuyted,n,benefit; profit
+kuyti,adj,fast; smart; intelligent; quick
+kuytisk,adv,quickly
+la,adj,next
+labn,v,certify
+labnik,n,certificate
+lach,n,planet
+lad,n,ledge
+ladye,n,riot
+ladyo,n,wage; salary
+lag,n,sheep
+lagdiku,v,grab; clutch; grasp
+lahumb,adj,abundant; lush
+lakh,n,bracket
+lako,v,argue; testify
+lal,n,part; portion
+lalhogayt,n,past
+lallol,n,circus
+lalp,n,show (performance); play (stage play)
+lals,n,ceiling
+lalts,adj,extreme; intense; severe
+laltseb,n,comfort
+lana,n,media
+land,v,direct; conduct
+lange,adj,weird; strange; bizarre; peculiar
+lanpidi,n,metal
+lans,n,clay
+lapto,v,plant; bury; embed
+laso,n,brush; brush (for hair)
+last,n,memento
+latn,n,language
+latslikh,v,promote
+laws,v,sit; sit down
+lawsi,n,surf
+layl,n,mall
+laylukhelt,v,exclaim; proclaim
+le,conj,and
+led,v,die
+ledilp,adj,dead
+ledn,v,sniff; smell (sense with nose)
+legi,v,adapt
+legolp,det,any
+lehi,n,meadow; prairie
+lel,adv,too; so
+leld,adj,round
+lels,v,wait; expect; pause; predict; anticipate; assume; presume
+lemb,n,limit; border; boundary; perimeter
+lendu,n,bureaucrat
+leng,v,notice; recognize
+lenne,v,strive
+lens,n,band (musical group)
+lest,v,could
+leta,v,vote
+lewch,v,stab; pierce; prick
+li,prep,for (the purpose of)
+lib,adv,once
+libsa,v,feed
+lid,adj,sour; bitter
+lihel,adj,solid; sturdy; compact
+lihi,n,icon
+lik,n,law
+likha,v,twist; wiggle
+likhi,n,fuse
+likhneblo,adj,probable
+likhneblosk,adv,probably
+likna,n,hole; ditch; gap; crater; cavity; armpit
+likulch,n,lawyer
+likuyt,adj,legal
+lil,n,drum
+lilb,v,fill
+lild,v,hear
+lilkh,n,thorn
+lilli,adj,wild
+lillo,v,avoid; escape
+lilp,prep,along
+lils,n,season (quarter of the year)
+lils mbok,n,winter
+lilts,n,lid
+lilts mbamb,n,eyelid
+limb,n,autumn
+lind,v,erase
+linkh,n,prison; jail
+linkhulch,n,prisoner
+linpo,n,clan; kin
+lins,n,syrup
+lis,n,son
+lisatta,n,plant; shrub
+lisi,n,lord
+lisk,v,increase; expand; extend; stretch; exacerbate
+list,conj,although; though
+litn,n,failure
+litnots,v,fail
+lits,conj,unless
+litsa,v,must; have to
+litsu,v,enter
+liwpo,n,suitcase
+liws,v,walk
+liwtoch,v,mold
+liwtok,n,dawn
+lo,adj,other
+lo,det,our
+lo,det,another
+loadyol,n,hell
+lob,n,lap
+lochuye,n,horse
+lodukhi,adv,when
+log,n,tax; tariff
+lohats,n,mural
+lohwa,v,bow (greet)
+lok,n,switch
+lokh,n,coincidence
+lokho,v,sneeze
+lokhsa,n,basement; cellar
+lokne,v,whistle
+lola,n,lounge; couch; sofa
+lold,v,flirt
+loldi,adj,flirtatious
+lolo,n,copper; bronze
+lols,n,reptile
+lolt,adj,massive; enormous
+loltse,n,pirate
+lomb,n,camel
+lonchu,v,emphasize
+long,n,transport
+lons,v,skip; hop; skim
+lonw,v,scratch; scrape; rub; scoop
+lopwa,n,widow
+lopyo,v,light; illuminate; shine
+los,n,heritage
+losk,n,carpet
+lotn,v,prowl; lurk
+lots,n,animal; creature
+lotsa,n,dam
+lowal,n,opening
+lowalots,v,open
+lowch,n,pumpkin
+lows,v,drive; steer
+lowsulch,n,driver
+loyl,n,knife
+lu,prep,with (using)
+lub,v,buy; purchase; shop
+lubsos,n,poison
+lub uknok,n,cafe
+luch,n,bat (club)
+lucha,n,bargain
+luchsu,n,violin
+lud,n,idiot; fool
+lug,conj,even
+lugholch,n,pan; saucepan
+luhalt,n,porch; veranda; terrace
+luho,adj,vague; ambiguous
+luhwu,n,turtle
+luk,n,skin
+lukag,v,summon
+lukhe,v,poise
+lulb,adj,thick; fat; dense
+lulch,n,cove
+lunge,n,default
+luni,n,overdose
+lunnins,n,scandal
+lupkepni,n,challenge
+lus,v,give; donate; present; introduce; supply; permit
+lus,pron,you
+lutdimb,n,team
+lutn,v,slash
+luts,n,cabinet; drawer
+mba,v,should
+mba,v,shall
+mbabn,v,complete; achieve; accomplish
+mbabob,n,stereotype
+mbachnambilch,v,inspire; influence; arouse; encourage
+mbad,adj,clear; transparent
+mbada,n,leaf; sheet; foliage
+mbadisk,adv,clearly
+mbadn,v,gag
+mbag,n,jelly
+mbahko,v,bloom; blossom; flourish; sprout
+mbakh,n,fin (of fish)
+mbalilp,n,sausage
+mball,n,penis
+mbalt,n,dome
+mbaltsu,adv,nowadays
+mbamb,n,eye
+mband,adv,again
+mbani,adj,big; great (very large)
+mbas,n,issue; concern; problem
+mbask,adj,random
+mbast,v,peek
+mbatn,adj,radical
+mbats,adj,minor; mere; petty
+mbayk,n,fatigue
+mbe,prep,over
+mbech,v,oblige; put (cause to be)
+mbechno,adj,corrupt
+mbed,n,amateur; novice
+mbedn,n,total; sum
+mbeg,v,swing; rock (move back and forth); wave (salutation)
+mbegyi,n,slice
+mbek,v,speculate; wonder
+mbeke,v,drag; tow; draw
+mbel,n,flake
+mbelch,adv,maybe; perhaps
+mbeli,adj,skinny
+mbemb,n,crumb
+mbend,n,price; fee; salary
+mbendi,n,lace
+mbenho,n,wedding
+mbepa,n,medicine
+mbepauyt,adj,medical
+mbepwikh,n,hair (of head); hair (of body)
+mbepwikh mbamb,n,eyelash
+mbes,prep,per; for each
+mbesk,n,gate; exit; port
+mbets,adj,imminent; pending
+mbetslu,adj,confidential
+mbews,v,drift; sail; navigate
+mbewsulch,n,sailor
+mbewtidn,v,repeat; replicate
+mbeyk,v,clip; snip; trim
+mbi,num,five
+mbibn,v,damage; impair
+mbibnik,n,damage
+mbich,n,customer; patron
+mbid,n,weapon
+mbidn,n,frog
+mbiduk,n,armory
+mbihwi,v,ache
+mbik,n,crisis; catastrophe
+mbikhsa,v,run
+mbikhsalch,n,runner
+mbikhse,adj,arrogant
+mbiki,n,couple
+mbil,prep,to; towards
+mbilb,n,oyster
+mbilkh,v,encounter
+mbilp,n,canyon
+mbilt,v,move; come
+mbilts,v,graduate
+mbinduns,n,wrinkle; crease
+mbing,adj,short; low
+mbinkh,adj,ready
+mbinneweb,n,strength
+mbinno,n,capital (city)
+mbinwu,adj,flat
+mbinyust,n,dictator
+mbis,n,health
+mbitki,n,record (written account); contract
+mbitkiots,v,record
+mbitn,n,bottle
+mbits,n,crown
+mbiunimb,n,anchor
+mbiwch,n,cabin; hut
+mbiwi,n,rib
+mbiws,v,frustrate
+mbiwta,n,capsule
+mbo,v,want; require; oblige; desire; crave; wish
+mbob,v,lie
+mbob,n,lie
+mbobulch,n,liar
+mbog,n,slogan
+mbogch,n,dish; plate; bowl; cup; platter
+mbok,adj,cold
+mbokhki,adj,tight; tense; firm; narrow; compact
+mbokhsanw,n,spell (of magic)
+mbol,n,chest
+mbola,n,chore
+mbolbapakh,n,laundry
+mboll,v,fight; attack
+mboll,n,fight
+mbolob,n,step (one level of stairs)
+mbolp,adj,silly; absurd
+mbols,n,den
+mbolts,v,bite; chew
+mbomb,n,zoo
+mbond,n,helmet
+mbonhe,n,homeland; motherland
+mbonkh,n,emotion; affection; passion
+mbonkh hil,n,agony
+mbonw,n,lyrics
+mbopkho,n,camera
+mbopkhu,n,arsenal
+mbos,n,kettle
+mbosk,n,siege
+mbotbe,v,substitute
+mbotki,n,bell
+mbots,n,parsley
+mbows,n,reception (of office or hotel)
+mbowts,n,fashion
+mboyl,n,public
+mboyt,v,wander
+mboyu,n,cord
+mbu,v,come; go; arrive; become (change into); get; occur
+mbub,n,leather
+mbuch,v,suspect; estimate
+mbuchilp,adj,suspicious
+mbudn,v,clap; pat
+mbug,v,reign
+mbugch,v,recover
+mbugda,v,haunt
+mbuk,n,monster; beast
+mbulb,v,ask (inquire); ask (request)
+mbull,n,tire
+mbuls,n,hose
+mbumb,n,loop
+mbund,v,whisper
+mbung,v,surrender; give up
+mbuptu,n,merchandise
+mbus,v,lay
+mbusk,adj,comic
+mbuts,n,load
+mbuyi,v,dive
+mbuylo,v,obey
+na,det,many
+nab,v,play (have fun); compete
+nable,n,venue
+nabulch,n,player
+nad,num,eight
+nadn,n,analogy
+nag,v,tangle
+nagya,adj,sole; lone
+nak,n,sky; space (beyond Earth); darling
+nakaka,n,cage; crate; prison; jail
+nakh,n,cave; tomb
+nakha,n,goat
+nakida,n,honey; darling
+nal,adj,middle
+nalch,adj,alternate
+nals,v,squat; crouch; lurk
+nand,n,shit
+nang,v,read
+nankh,n,barrel; cylinder
+nans,n,screw
+nanw,v,suffocate
+napka,n,witness
+napo,n,bucket; tub; basin; reservoir
+napulb,adj,funny
+nast,v,sneak; creep; lurk
+naswa,v,provoke; exacerbate
+natkhik,n,gender
+natn,adj,beautiful; pretty
+natte,adj,spare
+natyi,n,girl
+natyilt,n,rust
+nayl,n,fluid
+nayt,n,ash
+naytisu,adj,custom
+nda,v,call (request the attendance of)
+ndab,adv,actually
+ndach,adj,spontaneous
+ndacho,n,coffin
+ndachu,v,scare; frighten
+ndad,adj,simple; poor
+ndadisk,adv,simply
+ndadn,adv,together
+ndadyas,v,chase
+ndag,n,nursery
+ndagch,n,brain; wit
+ndaha,v,capture; seize
+ndahi,n,pear
+ndak,n,tunnel
+ndakha,v,cull
+ndakne,n,sketch
+ndal,v,bow
+ndalch,v,invade
+ndall,v,wink
+ndalp,n,technology
+ndalpuyt,adj,technological
+ndaltses,n,fiber
+ndamb,n,grandfather
+ndambo,adj,sensible
+ndand,n,rubber
+ndang,v,demand; impose
+ndani,n,lightning
+ndanno,adv,therefore; thus
+ndans,n,block; cube
+ndanw,v,arrange; organize
+ndanwik,n,organization
+ndas,n,area; region
+ndask,n,sense
+ndatn,adj,keen
+ndawpi,n,program
+ndaws,v,panic
+ndayl,n,origin; root
+nde,adv,not
+ndeb,n,courtesy
+ndebe,adj,obese
+ndebsa,n,moon
+ndechnews,v,massage
+nded,n,elf
+ndedi,n,project
+ndedn,n,car
+ndek,v,promise; assure
+ndeka,n,orbit
+ndekis,n,head
+ndekis,n,leader
+ndekis golt,n,skull
+ndekod,n,trip
+ndel,v,discourage; inhibit; deter
+ndelha,v,seduce; lure; tempt
+ndelkh,v,elect
+ndelt,v,harm; impair
+ndembo,n,diaper
+ndeng,n,accent (of language)
+ndenw,n,partner
+ndeokna,n,web
+ndets,v,would
+ndewch,n,charity
+ndewe,n,guest; patron
+ndews,v,trick; deceive; bluff
+ndewts,n,uniform; costume
+ndi,n,thing; stuff; matter (substance; material); object; item
+ndi,det,his
+ndib,v,live; survive; withstand
+ndibik,n,life (living organism)
+ndibik lots,n,wildlife
+ndiblu,n,chance; odds; luck
+ndich,v,roam; prowl
+ndichsa,v,delay; postpone; stall
+ndid,n,rabbit
+ndidn,n,beer
+ndig,v,replace
+ndigdo,v,value
+ndihki,v,animate
+ndihwe,n,greed
+ndik,adv,today; now
+ndik,pron,me
+ndikhu,adj,red
+ndiko,n,patriot
+ndilb,n,trap
+ndilch,v,regard; deem
+ndili,n,crystal; prism
+ndilp,adj,permanent
+ndils,adj,dry; crisp
+ndilts,n,box; crate
+ndiltsedya,n,trunk (large box)
+ndimb,n,steel; iron
+ndinde,v,contaminate
+nding,v,donate
+ndins,adv,never
+ndipno,v,strip
+ndis,n,art
+ndisedyaws,n,weather; climate
+ndisi,v,pray
+ndisk,n,milk
+ndisulch,n,artist
+ndita,v,beg
+nditcha,n,blade
+nditcha yokhsipto,n,razor
+nditn,adj,favorite; popular; famous
+nditokh,v,obsess
+ndiwch,v,check; confirm
+ndiws,v,restrict; confine
+ndo,adv,as
+ndoche,adv,nowhere
+ndochnusk,adj,famous
+ndoe,n,kidney
+ndogch,v,exploit
+ndogda,v,fit; apply
+ndok,n,tower
+ndokest,n,olive
+ndokh,n,officer
+ndol,n,boyfriend; girlfriend
+ndoll,prep,for (a period of time or length of distance)
+ndols,v,become (begin to be); become (change into)
+ndolt,adj,light (weight)
+ndomb,n,hospital; ward
+ndonda,v,lose
+ndonde,n,piano
+ndong,v,interpret; translate
+ndonkh,prep,through
+ndons,v,inhale
+ndonw,n,fringe; mane
+ndos,n,sugar
+ndosa,v,radiate
+ndosk,n,coat; jacket; layer; cloak
+ndost,prep,out; outside
+ndotdewpusk,v,disguise; deceive
+ndotkanw,n,toddler
+ndotn,n,demographic
+ndots,n,lung
+ndotsne,adj,aesthetic
+ndows,v,chop
+ndoyna,adj,warm
+ndoytalkh,n,feather
+ndu,n,state (condition); condition (state)
+ndualt,adj,great (very large); enormous
+ndub,v,disturb; disrupt
+ndubn,v,bump
+nduch,v,flash
+ndud,n,tap (faucet)
+ndudn,n,pole; mast
+ndug,v,trust
+ndugo,adj,backward
+nduk,v,attach; stick
+ndukho,adj,blind
+ndul,n,drain
+ndult,n,frenzy
+ndunkh,prep,around
+nduo,n,half
+ndust,n,linen
+nduswolkh,adj,busy
+ndutbo,v,compose
+ndutgu,n,pot
+ndutgudya,n,cauldron
+ndutn,pron,anything
+ndutnilts,det,whose
+ne,n,child (young human being); child (son or daughter of any age)
+neats,n,desk
+nech,n,verse
+ned,n,finger; claw; hook
+ned ibli,n,toe
+nedyo,n,clinic
+negch,v,suck; extract; pluck
+nei,n,ginger
+nek,n,crest
+nekhi,v,turn; rotate; wind
+nekno,adv,later
+neksutche,n,descendant; heir
+nel,v,work (function)
+nelb,v,decorate
+neld,v,afford
+nell,n,bully
+nelp,n,friend; acquaintance
+nels,n,calf
+neng,adj,benign; gentle
+nennas,v,indicate; express
+nens,n,shape; architecture
+nes,num,third
+nesk,adj,accurate; valid
+nesso,n,fly
+nest,n,flu
+netn,v,escort
+newpab,n,birth
+neyl,n,range; extent
+nga,adv,still
+ngach,n,medal; badge; symbol
+ngad,n,war
+ngadn,v,worry
+ngad onkh,n,crusade
+ngadulch,n,warrior
+ngadyo,adj,delicious
+ngag,v,arrest
+ngagch,adj,bald
+ngagech,adj,usual
+ngagechisk,adv,usually
+ngahki,n,bread
+ngahki tsach,n,cake
+ngaho,adj,vicious; cruel; wild
+ngahomb,n,bed; mattress
+ngak,v,belong
+ngaka,n,policy
+ngaketya,n,match (for fire)
+ngakhe,v,supplement
+ngakhedn,n,tide
+ngakhga,n,eclipse
+ngal,n,percent
+ngald,n,broom
+ngalkh,n,spine
+ngalp,n,mound
+ngalts,n,university; academy
+ngask,v,wear; put on
+ngati,v,guess; estimate
+ngati,n,guess
+ngatn,n,dream
+ngatn,v,dream
+ngats,n,cat
+ngayk,n,tablet; slab; loaf
+nge,adj,sick; ill; unwell
+ngeb,n,fence; barrier
+ngebn,n,town; city
+ngebn yo,n,village
+ngebn yo yoba,n,resort
+nged,v,defeat; beat
+ngede,n,pair
+ngedn,n,island
+ngedn nduo,n,peninsula
+ngekh,n,port
+ngelch,n,fabric; textile
+ngell,v,wind
+ngelp,n,reef
+ngend,n,tattoo
+ngene,adj,different; various; unique
+ngeng,n,joke
+ngenkh,n,cousin
+ngepid,n,giant
+ngepkha,n,garden
+ngepkhalch,n,gardener
+nges,n,sequence; order
+ngesots,v,order
+ngeti,n,demon
+ngetkha,v,choke
+ngewch,v,touch; feel (sense by touch)
+ngewe,v,found; establish
+ngi,v,help; assist; amend; improve; relieve
+ngi,n,help
+ngibn,n,trail
+ngich,n,lust
+ngid,n,rebel; guerrilla
+ngidn,adj,angry; mad
+ngidyo,n,magic
+ngik,n,goal (objective); target
+ngikhko,v,attract; lure
+ngikhkoi,adj,attractive
+ngiksi,n,click
+ngiku,n,erection
+ngil,n,dungeon
+ngilkh,v,dig; scoop
+ngill,n,fungus
+ngilp,n,urine
+ngils,n,life (lifetime); life (soul)
+ngilt,n,culture; tradition; ritual
+ngilts,n,premiere
+ngiltuyt,adj,cultural
+ngilu,n,picture
+ngimb,v,reproduce
+ngimbi,v,cram; jam; squeeze
+ngind,n,system
+nginw,n,tribe
+ngis,v,return; go back
+ngisk,n,story; fable; plot; fiction; narrative; novel
+ngisk chul,n,history
+ngist,adj,rugged
+ngitn,v,surround
+ngits,v,drench; flush
+ngitse,n,stomach; gut
+ngiws,v,paralyze
+ngiwsa,v,regret
+ngiwsels,v,stretch
+ngo,det,both
+ngobn,n,amount; quantity
+ngobu,n,mass
+ngoch,n,exhibit
+ngod,n,purpose
+ngodn,n,carrot
+ngog,v,stick; cling
+ngogi,adj,sticky
+ngohi,v,enjoy; appreciate
+ngok,adj,ugly; awful; terrible
+ngokok,adj,gay; homosexual
+ngol,n,city
+ngolch,adj,instant
+ngolt,adj,black; blue; purple; green
+ngolts,n,juice
+ngomb,n,mug
+ngonchi,adj,awesome
+ngonda,n,brass
+ngong,v,own; possess
+ngongulch,n,owner
+ngono,n,world; sphere
+ngons,adj,steep
+ngonw,v,wrap; drape
+ngos,v,cry; sob; weep; mourn; lament
+ngosk,v,defend; protect; resist; withstand; justify
+ngosselt,n,membrane
+ngotn,n,tape
+ngoyle,v,deploy
+ngu,v,miss (not hit); miss (not take advantage of)
+ngublo,adj,stiff
+ngug,n,clause
+ngugch,v,take apart; dismantle
+nguk,n,bathroom
+ngull,v,manipulate
+ngullo,n,disease; defect
+ngulp,n,oil; grease
+ngult,n,code
+ngults,v,long (want for)
+ngung,v,shout; yell; call (cry out)
+ngunga,n,crust; bark (of tree)
+ngunkh,n,fan (enthusiast)
+ngus,n,butt
+ngutgo,adj,soft; smooth; gentle
+ngutn,adj,damn
+nguyu,n,snack
+ni,v,put (place); put on
+ni,pron,we
+nib,n,herd; flock
+niblib,n,source; origin; well; resource
+niblins,v,erupt
+niblo,v,quit; give up
+nid,v,carry out; implement
+nide,n,organism
+nidn,n,vinegar
+nig,n,kid
+nigch,adj,parallel
+nigdeblak,n,villain
+nihe,v,tie
+nik,num,six
+nikh,num,first
+nikhidya,v,announce; proclaim
+nikolch,n,celebrity
+niksid,v,sponsor
+niktsons,n,diary
+nil,n,police
+nilb,n,option
+nilbo,n,electricity
+nild,v,blow
+nilkh,n,museum
+nilp,n,sample
+nilts,adj,awkward
+nimb,n,unit
+ninbis,n,embassy
+nind,n,time; past
+nind la,n,future
+ning,v,thank; praise; bless; admire
+ningi,v,install
+ninhu,n,catalog
+ninpend,n,creek
+nins,conj,since
+ninyub,v,crash; collide
+nipik,n,nutrition
+nipne,n,drama; story; fable
+nis,adv,sometimes
+nisk,n,seat; chair; buttocks; stool (seat)
+nitn,v,share
+nits,n,week
+nitsugya,v,say
+nitulch,n,judge
+niws,v,borrow
+niwts,v,dare
+no,adj,social
+no,det,their
+nob,v,perch
+noch,adj,practical; pragmatic
+nochikha,n,sock
+nodn,v,shock; startle
+nog,adj,swift
+nogye,n,campaign
+nogyi,v,love; admire
+nogyilch,n,lover
+nogyi mbani,n,romance
+nohisu,n,dog
+nohisu esk,n,fox
+nok,n,sponge
+nokh,v,groan; moan
+nokhablodi,adj,cheap
+nol,n,hag (old woman)
+nolb,n,daughter
+nold,n,present; gift; souvenir
+nole,v,amuse
+nollusk,v,drip
+nolp,n,legend; myth
+nolt,n,post
+nomb,v,ring
+nond,num,billion
+nong,n,apple
+nongats,n,kitten
+nonkh,v,assign
+nonohisu,n,puppy
+nopkhig,n,tribunal
+nos,v,confirm; validate; verify
+nosk,n,torch; lamp
+nossi,n,shelf; rack
+notdi,adj,tropical
+notn,n,property
+nots,adj,medium
+nows,n,hotel; inn; lodge
+noyl,v,rock (move back and forth); toss
+noyloch,n,attitude
+noynukh,n,heaven; paradise
+nu,n,space (empty area); room (space)
+nub,n,earthquake
+nubsad,n,altitude
+nuch,adj,even; equal; smooth; equivalent; sleek
+nud,adj,casual
+nugch,v,inflict; impose
+nuhi,n,ministry; embassy
+nuk,n,fur
+nukhnos,v,join; marry; connect; combine; bond
+nukhnos,n,joint
+nulch,n,church; chapel; religion
+nulcho,v,may
+nulchuyt,adj,religious
+nulkoti,n,reason; logic; rationale
+nulkotiuyt,adj,logical
+nuls,adj,sad
+nult,n,lens
+nults,adj,immune; exempt
+numb,n,sun; light
+nunche,prep,beside
+nund,n,curtain
+nunpo,n,jar
+nuns,adj,gross
+nunw,n,bureaucracy
+nus,adv,either
+nusk,n,list
+nusk anw,n,menu
+nuts,n,orchestra; choir
+nuyi,v,invest
+nuyl,n,card; ticket; voucher; sheet
+nuyt,adj,evil; mean; rude
+o,v,do
+o,det,your
+ob,n,loser
+obinde,v,contrast
+obn,v,weave
+obo,v,consult
+obsal,v,serve; treat
+oche,v,sleep; nap
+oche,n,sleep
+ochelb,n,caterpillar
+ochsing,adj,nasty
+odn,prep,down
+og,v,be (age)
+ogch,n,egg
+ogdub,n,trousers; pants
+ogi,n,disaster; catastrophe
+oguyl,n,kind; type; breed
+oguyl kulka,n,prototype
+ohba,n,matter (substance; material); content
+ohkuk,adj,obscure
+ohlu,v,enforce
+oho,v,learn
+ok,v,let; allow (let); approve; tolerate; enable; permit
+okh,n,chin; jaw
+okha,v,compare
+okhsa,v,insure; assure; guarantee
+oki,adj,naked; nude
+ol,v,focus
+ola,n,civilian; citizen
+olch,n,paradox
+olkig,n,soap
+oll,n,body
+olli,n,trailer
+olp,v,scrub; rub
+ols,n,pulse; rhythm
+olt,v,tackle
+olts,adj,tired (needing sleep); tired (needing rest)
+omb,n,throne
+ona,v,cure
+onchiptu,n,match (game); contest
+ond,v,spin
+onda,v,deny; contradict; veto
+ondu,adj,fair; just; moral
+ong,n,shovel
+ongi,n,dynamics
+oniwki,n,vanilla
+onkh,adj,holy; sacred
+onpe,n,tear
+ons,n,schedule; roster
+optulhuns,adj,nervous
+os,v,cross
+osawts,n,scrap
+osk,n,stem
+ossu,n,spinach
+ost,n,canvas
+otkad,n,shelter; bunker
+otn,v,screw
+otnawad khug,pron,yourselves
+otnawad lo,pron,ourselves
+otnawad no,pron,themselves
+ots,v,stay; remain; persist
+otsak,v,improve; enhance; amend
+owch,n,castle
+owpeytu,n,pedestrian
+ows,adj,loose
+owte,n,shrimp
+owts,n,symptom
+oyt,n,logo
+oyti,adj,pregnant
+tsa,prep,by (using the means of); by (using a route)
+tsab,v,shift
+tsabe,n,cupboard
+tsabn,n,research
+tsabn,v,research
+tsach,adj,sweet; delicious
+tsachsats,v,command; dominate
+tsad,v,go down; descend
+tsadn,n,constitution
+tsadya,v,clear
+tsadyeld,n,row
+tsahe,num,thousand
+tsahlilhis,v,haggle; negotiate
+tsakh,v,achieve; accomplish; work (have desired result)
+tsakha,n,vest
+tsakhgo,n,tactic
+tsakhsu,n,compound
+tsakna,n,task
+tsaku,n,border; boundary; margin; verge
+tsal,v,close; shut; block; deter
+tsalayk,adj,past
+tsald,adj,pretty
+tsall,adj,fun
+tsalts,adj,full
+tsamb,v,tremble; vibrate
+tsand,n,pasta
+tsandins,v,lean; tilt
+tsando,v,confront; resist
+tsando,n,abdomen; midriff
+tsang,v,limp
+tsangi,v,guard
+tsango,n,pepper
+tsanild,v,astonish; shock
+tsanpe,n,bud; fetus; embryo; spark
+tsans,n,idea; opinion; concept
+tsanw,v,possess
+tsapyu,n,motif
+tsas,adv,already
+tsasok,v,mark; stain
+tsate,v,sweat; work (toil)
+tsatn,n,update
+tsatols,v,explode; blow up
+tsawa,v,inherit
+tsawch,n,wardrobe
+tsawse,n,draft
+tsayk,n,wizard
+tsayl,v,reach
+tsayli,n,lobby
+tse,prep,against
+tseb,n,prey
+tsebn,n,hedge; shrub
+tsed,n,country (nation); nation
+tsedn,dem,that
+tsedn,pron,that
+tsedn,dem,those
+tseduyt,adj,national
+tsedyes,n,bay
+tseg,adj,available
+tsegch,v,march
+tsegins,n,miracle
+tsehbu,n,composite; hybrid
+tsekh,v,fuck (slang)
+tsekhkust,adj,slow; late
+tsekhkustisk,adv,recently
+tsel,v,inquire
+tselhatto,v,employ
+tselhattolch,n,employer
+tselhets,v,intend; mean (intend)
+tselkh,v,scramble
+tsell,n,race (ethnicity); ethnicity
+tsels,n,rank (military); rank (position)
+tsemb,adj,new; recent; current
+tsend,n,color; hue; paint
+tsenes,n,interview
+tseng,v,experience
+tseng,n,experience
+tsengi,n,cotton
+tsenkh,v,catch; capture; seize; intercept
+tsenw,adv,etcetera
+tsenwa,n,park
+tsenyi,adj,selfish
+tsepnu,v,bust
+tses,v,mock; imitate
+tseso,v,respect; admire; worship
+tseso,n,respect
+tsewch,n,noon; midday
+tsewch tsunw,n,morning
+tsews,v,growl; grunt
+tseylis,n,pest
+tseyt,v,alert
+tsi,n,fat (component in food)
+tsi,pron,you all
+tsib,n,clock
+tsich,v,manage
+tsichulch,n,manager
+tsidn,v,flee; retreat
+tsig,det,every; each
+tsigdetche,n,spider
+tsigi,n,puzzle; mystery; maze
+tsihek,n,metropolis
+tsihi,adv,yesterday
+tsihwatgu,n,ant
+tsihwu,n,authority
+tsihwuots,v,authorize
+tsik,v,search; look up; explore; scan; hunt; seek
+tsikh,n,triangle
+tsikheb,n,lime
+tsikheg,n,faith
+tsikhuyk,v,pat
+tsiksa,n,flood
+tsiktsag,n,rumor; gossip
+tsikulch,n,hunter
+tsil,n,situation (circumstances; context)
+tsilb,v,tolerate
+tsilch,v,rest; relax; nap
+tsild,adj,able; capable; competent
+tsill,n,site
+tsillets,n,lot
+tsillod,v,advance
+tsilp,adj,civilized
+tsils,n,appetite
+tsilt,n,nature; environment (natural world)
+tsilts,v,hang out
+tsiltuyt,adj,natural
+tsimb,adv,tonight
+tsina,n,continent
+tsinbi,n,militia
+tsinkh,adj,innocent
+tsinni,n,locker
+tsinwa,v,reconcile
+tsipno,n,coral
+tsis,n,present (time)
+tsiseld,n,territory
+tsisk,n,book; novel; fiction
+tsisk ewch,n,notebook
+tsiskuk,n,library
+tsist,n,tooth; tusk
+tsiswi,n,arch; arc
+tsiswi nak,n,rainbow
+tsitbu,n,molecule
+tsiti,n,navy
+tsitko,n,government
+tsitkoots,v,govern
+tsitn,n,month
+tsitsodn,n,maximum
+tsitsuktsa,n,scissors
+tsitya,n,community
+tsiws,v,smirk
+tsiwti,n,hatch
+tsiwts,n,scale (instrument for weighing)
+tso,v,try (strive); struggle
+tsob,adj,blunt
+tsobilt,n,wealth
+tsobn,n,tone; pitch
+tsoch,n,trigger
+tsochni,n,carriage; cart
+tsod,n,tail
+tsodn,v,distinguish
+tsodyi,n,gold
+tsodyo,n,hill; slope; slant; dune
+tsogch,n,grass; lawn; pasture
+tsohahe,n,bracelet
+tsohik,adv,barely; merely; hardly
+tsohilch,n,clerk
+tsohub,n,characteristic
+tsok,v,patrol
+tsokh,n,illness
+tsoksu,n,evidence
+tsol,n,audience
+tsold,n,curl
+tsold khoyk,n,earring
+tsoli,n,referendum
+tsoll,n,tray; platter
+tsolts,n,wine
+tsoltsos,v,forgive; excuse; vindicate; pardon
+tsoltsos,n,excuse
+tsoltsuk,n,winery
+tsond,adj,deliberate
+tsondug,n,belt; strap
+tsong,interj,okay
+tsonge,v,defy
+tsonguk,adj,ignorant
+tsonhe,n,perception
+tsonkh,n,contract
+tsons,n,candy
+tsopkha,adj,wholesome
+tsos,n,top; mountain; peak
+tsosk,n,staple
+tsos khiknawch,n,roof
+tsost,n,towel
+tsosu,adj,whole; entire
+tsoswows,n,integrity
+tsote,v,flow; leak
+tsotn,n,lizard
+tsots,v,face
+tsowko,n,cathedral; temple
+tsowkuls,v,keep (store); store
+tsows,n,brother
+tsowso,n,shore; coast
+tsowso khotn,n,beach
+tsoyl,v,import
+tsu,v,show; demonstrate
+tsub,n,hand; palm (of hand)
+tsuble,n,valve
+tsubsu,adj,humble; modest; shy
+tsud,v,convert
+tsudolchi,n,eel
+tsug,v,call (cry out)
+tsugch,n,lion
+tsuhbi,n,spy
+tsuhwo,v,print
+tsuhwo ned,n,fingerprint
+tsuk,n,rule (law; regulation); condition (requirement; stipulation)
+tsukh,v,smuggle
+tsukha,n,counsel
+tsull,n,button (fastener for clothing)
+tsulp,adj,wrong
+tsulpu,n,sin
+tsuls,v,discuss
+tsult,v,crumple; ruffle
+tsultsak,adj,gradual
+tsumb,v,consolidate
+tsung,adj,powerful
+tsunga,n,underwear
+tsuns,v,cook (prepare food)
+tsunw,prep,before
+tsupna,n,cabbage
+tsupyi,n,ornament
+tsus,n,west
+tsusi,v,kill; murder; execute; destroy
+tsusilch,n,killer
+tsust,v,commute
+tsuswad,n,funeral
+tsutdunw,v,measure; calculate
+tsutgo,v,cover up
+tsuygui,n,owl
+tsuyo,n,paint
+tsuyolch,n,painter
+tsuyt,n,herb; flower
+tsuytu,n,toy
+u,v,be (permanent state); be (temporary state)
+ubaynekh,n,scene
+uble,n,mosquito
+ubn,n,stand
+uchnoimb,n,neighbor
+uchte,n,song
+uchtelch,n,singer
+uchteots,v,sing
+udn,v,lend; loan; invest
+udyi,n,chorus
+ug,det,enough
+uga,n,liberty
+ughaws,v,absorb
+ughotte,n,tree; wood
+ugyotn,adj,aroused (sexually)
+uhets,v,heal
+uhil,n,lesson; lecture
+uhkogch,n,meeting
+uhkogchots,v,meet
+uhla,v,exclude
+uhlolb,n,friction
+uhwo,v,qualify
+ui,n,security
+uk,prep,inside
+ukhgi,v,cruise
+ukhgo,n,clue
+ukhsinkh,n,basil
+uknok,n,coffee
+ul,n,mission
+ulch,n,crime; felony
+ulchulch,n,criminal
+uld,n,jam
+ull,conj,whether
+ulp,n,whisker
+uls,n,condition (requirement; stipulation)
+ult,n,canoe
+ults,v,spray
+umb,v,finish; complete
+umb,n,end
+umbilp,adj,final
+umbilpisk,adv,finally
+umbo,adj,awake; aware; conscious
+unbe,adj,classic
+unbu,n,case; event (occurrence); incident
+ung,v,pour
+unhe,n,genetics
+unkh,n,potion; elixir
+unw,v,protest; resist; complain
+unwa,n,allergy
+uomb,v,dial
+upwa,v,copy; imitate; replicate
+us,n,moss
+usahid,v,monitor
+ust,v,recommend; advise; endorse
+utbe,n,weight; leverage
+utbeots,v,weigh
+utgo,v,display; advertise; reveal
+utgulb,n,family (children and parents); family (related by blood)
+utiwens,n,inn; lodge
+utkik,v,restrain
+uts,n,wedge
+uttach,n,bath
+utte,n,neck; collar
+uygipni,n,signal; alarm; siren
+uyk,n,trumpet
+uyti,n,alibi
+wa,v,be (exist)
+wab,n,lunch
+wachi,n,span
+wachni,n,bitch
+wachoiws,n,article (text)
+wad,n,face; forehead; brow; front; character; persona; facade; surface
+wad ka,pron,herself
+wad kigch,pron,myself
+wadn,n,prestige
+wad ndi,pron,himself
+wad o,pron,yourself (singular), thine self
+wag,n,oven
+wagya,n,edge; verge
+wahlals,n,nucleus
+wakho,adv,more
+wal,n,air; gas; atmosphere; breeze; weather
+walli,v,miss (long for)
+walp,n,cow
+wals,n,nurse
+walt,v,date; go out; escort
+walts,n,compassion; empathy
+wamb,n,train
+wamb,pron,you
+wande,n,stable
+wanekh,n,mattress; cushion
+wang,pron,everything
+wans,n,hawk
+wanw,adj,bankrupt; broke
+wapyolch,adj,curious
+was,n,nerve
+wask,n,excitement
+waskots,v,excite
+wasold,v,fire (from job); discharge
+watki,prep,throughout
+watkuka,n,torso
+watslemb,n,wave (ocean); surge
+waws,v,stare; glare
+wawtond,n,army; military
+wayk,num,trillion
+wayt,v,pick
+we,adv,most
+web,n,vase; urn
+websibse,v,wash; rinse
+wech,n,average
+wed,n,recession
+wedn,n,quality
+wedn gu,n,essence
+wegu,n,mathematics
+wehilts,v,snatch
+wek,adj,right; correct; true; appropriate; honest; pure; sincere; clean; earnest
+wekhi,v,imagine
+wekhkas,v,divert; distract
+weksa,n,seaweed
+well,n,bubble
+welp,n,oath
+wels,n,elk
+wemb,n,silver; money; coin
+wend,v,break; shatter; smash; split; destroy; divide
+wendeg,v,invite
+wendilp,adj,broken
+weno,n,pea
+wepkehinw,v,post
+wepto,n,cone
+wepyo,n,reservation
+wepyoots,v,reserve
+weso,n,criteria
+wets,n,bill; check
+wews,n,victim
+weyo,pron,everybody
+wi,adv,down
+wibond,v,sway; convince
+wide,n,peach
+widn,n,door
+widuksu,n,gravel
+widyawpo,n,acid
+widyik,n,chasm
+wig,v,row
+wigch,n,manner
+wige,v,feign
+wihbubli,v,tear; rip
+wihbusk,v,pose
+wihkobn,n,tragedy
+wik,n,belief
+wikh,v,applaud; cheer; hail
+wikha,n,luxury
+wikhits,n,pocket
+wikots,v,believe
+wilb,det,no
+wilch,v,discharge; excuse
+wilhe,n,master; boss
+wilkh,v,breed
+will,v,supervise
+willu,n,gang
+wilp,n,channel (of water); artery
+wils,v,listen
+wilt,n,robe; gown
+wilts,n,education
+wimb,interj,well
+winbe,adj,subtle; elusive
+wind,n,jewel; gem
+windi,n,file; folder; record (written account)
+wing,n,candidate
+winholb,v,gather; assemble; accumulate
+winkh,v,doubt
+winpe,n,nostril
+wins,adj,native
+winu,n,blur
+wi numb,n,dusk
+wiping,v,stun
+wipwus,v,transcend
+wis,adj,dark
+wisk,v,bless
+wist,v,smell (emit odor); stink
+wiswe,v,withdraw; take out
+witchi,adj,fuzzy
+witdihi,n,wallet
+witkhi,n,tab
+witn,v,kiss
+witsung,n,confidence
+witu,adj,empty; naked; nude
+wityi,n,cleavage
+wiws,prep,onto
+wiwts,adj,fancy
+wo,v,go; leave (depart)
+wob,v,fly
+woch,n,fort
+wod,n,spring (season)
+wodyetko,v,investigate; inspect; interrogate; probe
+wog,n,usher
+wogch,v,owe
+wohek,adj,handsome
+wohwoi,n,heel
+wok,n,bottom (lowest part); buttocks
+wokeda,v,hop
+wokhi,prep,after
+woktsi,n,tenant
+woktso,adj,left
+wolch,n,scope; extent
+wolidn,n,drought
+wolp,adj,only
+wolt,n,evening
+wolts,v,support; brace; justify; advocate; reinforce
+wolts,n,support
+wong,n,rice; grain
+wongins,v,stoke
+wongo,n,lottery
+wonw,n,liver
+wopu,n,meal; feast; festival; picnic
+wopuk,n,restaurant
+wopyi,n,storm; hurricane; turmoil
+wos,n,information; data
+wosk,n,soul
+wost,n,bug; insect
+wota,v,curse
+wotda,n,stalemate
+wotkhu,n,contact
+wotnayk,n,bait
+wots,adj,gray
+wows,n,ambassador
+wowts,n,burger
+woyind,v,spit
+woyl,n,net
+woyle,adv,away
+woyt,n,gene
+woyta,n,pearl
+wu,num,hundred
+wu,pron,he; it (m.)
+wub,n,pastry
+wudyikh,n,melody; tune
+wug,v,hide; protect
+wuga,n,maid
+wugya,n,phrase
+wugye,v,insist
+wuhus,n,grill; barbecue
+wui,n,party
+wuk,n,soil
+wukhi,n,dairy
+wul,n,smoke; cloud; dust
+wuld,adj,temporary; brief
+wull,n,dirt; pornography
+wuls,conj,while
+wult,n,parlor; salon
+wundo,n,talent
+wungo,n,worm
+wuniwpes,n,female
+wuns,adj,extinct
+wunw,n,packet
+wupkhesk,n,mold
+wus,n,diner
+wusk,n,stay
+wust,v,extinguish; put out
+wutn,n,luggage; baggage
+wuto,n,sermon
+wuts,adj,automatic
+wuyk,adv,off
+wuyt,v,ban; prohibit; restrict; veto
+ya,det,what
+ya,pron,what
+yab,v,melt; dissolve
+yabn,n,south
+yabu,n,current; wave (ocean)
+yach,v,abandon; desert; evacuate
+yadn,n,tent; camp
+yagch,n,spear; lance; pike
+yaha,n,discourse
+yahilhu,n,spa (mineral spring)
+yahist,n,shell
+yahos,v,review; analyze
+yak,adv,always; all the time; forever
+yakh,v,fry; simmer
+yakhna,n,ink
+yakitni,n,nest
+yaksuhe,n,counter (flat; elevated surface)
+yal,n,credit (recognition)
+yalb,adv,behind; back
+yalb,n,test
+yalbak,n,kitchen; cuisine
+yalch,v,distort
+yald,n,water; rain; shower
+yalp,n,theater
+yals,n,glass
+yals mbamb,n,glasses
+yambak,n,device; appliance; gadget; fixture
+yanba,n,sand; shore
+yand,n,age
+yandayl,v,throw; hurl; cast; propel
+yangisk,v,debate
+yanhu,n,spur
+yani,adj,main; premier
+yankh,n,bullet
+yanpi,v,dub
+yanpo,n,pump
+yans,v,rule; reign; dominate
+yansulch,n,ruler
+yaponwi,v,stress
+yapul,v,suggest; hint; imply; remind
+yapul,n,hint
+yask,v,push; shove; grow; press; propel; hurl
+yask ibli,n,footprint
+yast,v,illustrate; manifest
+yatbolts,v,shrug
+yatdeyt,n,advice
+yatinyo,n,sex
+yatn,n,image; appearance (looks)
+yatse,n,youth
+yatsi,v,hire; rent; recruit
+yawch,v,scatter
+yawpuchu,v,send; transfer
+yayt,adv,where
+yayta,n,disgust
+yayto,n,currency
+ye,n,night
+yebn,n,virus
+yedodn,v,dine
+yehi,n,topic; theme
+yehkab,n,gauge
+yeho,n,posture (bodily position)
+yehuhkesk,n,thread; strand
+yek,v,set up
+yeke,n,cigarette; cigar
+yekhi,adj,close; accurate
+yekhna,n,chain; link
+yekhna utte,n,necklace
+yekso,adj,due
+yeld,prep,near
+yelp,n,wrist
+yels,n,excrement; sewage
+yelts,v,balance
+yemb,v,arm
+ye nal,n,midnight
+yenbo,n,grid
+yende,n,chick (girl)
+yeng,prep,including
+yenkh,adj,wet; damp; moist
+yenpa,n,millennium
+yenw,v,remark
+yes,n,eagle
+yesk,n,plane
+yeteld,n,lump
+yetgeg,n,pact
+yetkhi,adj,antique
+yetn,v,recycle
+yets,v,accuse
+yetyi,v,refer; attribute
+yews,v,fade; evaporate
+yewts,n,lock
+yewtsig,n,key
+yewtsulch,n,locksmith
+yeyle,n,effect
+yeyt,n,snake
+yeytato,v,sink
+yi,pron,who
+yi,pron,us
+yi,pron,whom
+yibn,n,fairy
+yibsi,n,behavior
+yibsi,n,action (movement)
+yich,n,trade
+yicho,n,cane
+yid,v,forget; ignore; overlook
+yide,n,minute
+yidik,v,crush; grind; crumble
+yigch,adj,gorgeous; handsome
+yihwo,adv,how
+yik,n,place; location; point; position (location)
+yik,v,place
+yikapwag,n,aunt
+yikels,n,germ; bacteria
+yikh,prep,above
+yil,n,parliament
+yilb,n,engine; motor
+yild,n,mirror
+yilkib,n,mistress
+yilla,n,music
+yilo,n,slave; servant
+yilp,n,existence
+yils,adj,rare; funny
+yilt,n,gas
+yilts,v,cut; snip; tear; rip
+yiltsik,n,cut
+yimb,v,rate
+yimb,n,rate
+yinbu,n,example
+yind,n,orphan
+ying,n,nose
+ying kikh,n,beak
+yinkh,adj,scared; afraid
+yins,n,supervisor
+yipech,n,terror
+yipeghi,v,publish
+yipo,v,wipe
+yis,adj,safe
+yisk,n,fact
+yist,n,pain; wound
+yiting,adj,large; huge
+yitn,n,opinion
+yits,n,budget
+yitslost,v,terminate
+yittag,prep,alongside; as well as
+yitya,v,polish; shine
+yiwch,n,hat
+yiwid,v,insult; offend
+yiwidi,adj,offensive
+yiwpo,n,king; emperor
+yiwponw,n,fountain
+yiws,n,spring (coil)
+yiwts,adv,very; really; pretty
+yiwus,n,north
+yo,adj,small; little; miniature; narrow
+yoba,n,holiday; vacation
+yobbulkh,n,attic
+yobsal,n,service
+yobsal,n,treatment
+yocha,n,fury
+yod,v,bend; fold
+yodeyk,v,innovate
+yodn,v,resemble
+yogdu,n,arena; stadium
+yoghusk,n,poem
+yoghuskulch,n,poet
+yohbe,n,sewage
+yohi,n,propaganda
+yohinbe,n,noise
+yohwa,n,address
+yok,n,side
+yok,n,permission
+yokh,v,pass; happen; occur; expire; excel
+yokha,n,priority
+yokhko,n,chief
+yokhsipto,v,shave; trim; skim
+yolch,adj,important
+yolchi,v,elevate
+yolchik,n,elevation
+yold,n,eyeball
+yole,n,warrant
+yolkh,adj,old; mature; ripe
+yolkhedya,adj,ancient
+yoll,n,toilet
+yolt,n,professor
+yomb,n,dust; powder
+yondodek,v,pay; spend
+yondoyk,n,fracture
+yons,adv,out
+yonw,n,arrow (weapon); arrow (sign)
+yosilp,n,tailor
+yoso,n,landlord
+yoti,adv,far
+yotn,n,host
+yotna,n,look; appearance (looks)
+yowch,n,species
+yowkikho,n,massacre; genocide
+yowok,n,constellation
+yows,n,painting
+yoyt,v,knock
+yoytes,n,gravity
+yu,v,ask (invite)
+yuch,n,honor; pride
+yuchewsi,n,decision
+yuchilb,n,agreement
+yuchine,n,preparation
+yuchipkho,v,graze (touch); skim
+yuchnekhe,adj,elite
+yucho,n,thought
+yucho,n,analysis
+yucho,n,exam
+yuchopa,n,control
+yuchta,v,skate
+yudyo,adj,eager
+yug,v,involve; entail
+yugch,v,waste
+yugisse,n,pleasure
+yugok,n,appearance (act of appearing)
+yuhi,n,feeling
+yuhigch,n,description
+yuhild,n,intervention
+yuhkewts,v,keep (not return)
+yuhonans,n,proof
+yuhongo,n,choice
+yuhuginne,n,protection
+yuk,v,request
+yukalt,n,discovery
+yukanpohas,n,growth
+yukhall,n,arrival
+yukhans,n,memory
+yukhans,n,recognition
+yukhest,n,explanation
+yukhi,v,appreciate
+yukhilt,n,circulation
+yukhob,adv,then
+yukhund,n,reflection
+yukilt,n,study
+yukinchak,n,cost
+yukipte,n,response
+yukisk,n,settlement (village)
+yukuehkits,n,start; beginning
+yukuhloch,n,victory
+yul,n,atom
+yulako,n,argument
+yuld,n,clash
+yuled,n,death
+yulild,n,hearing
+yulitsu,n,entrance
+yulonchu,n,emphasis
+yulp,n,atmosphere; mood
+yults,v,report
+yults,n,report
+yumb,n,affection
+yumbewtidn,n,repetition
+yumbilt,n,movement; motion
+yund,adj,similar
+yunda,n,suit; costume
+yundelkh,n,election
+yundigdo,n,value
+yundonda,n,loss
+yung,n,slope; slant; bank (river)
+yungis,n,return
+yungosk,n,defense
+yuno,v,blend
+yupne,adj,lazy
+yupnupwe,n,accessory; fixture
+yus,adj,frequent
+yusk,n,boot
+yust,n,breakfast
+yutgo,n,advertisement
+yutn,v,pause; halt
+yutsuls,n,discussion
+yutsusi,n,destruction
+yuwend,n,division
+yuwitn,n,kiss
+yuwob,n,flight
+yuyapul,n,suggestion
+yuyask,n,pressure
+yuytul,prep,during

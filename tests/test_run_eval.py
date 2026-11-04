@@ -1,0 +1,254 @@
+"""Tests for evaluation/metrics.py and evaluation/run_eval.py (SCRUM-113). No DB, no LLM."""
+
+import csv
+import json
+
+import pytest
+
+from app.llm.base import LLMClient, LLMError, LLMReply
+from app.models.schemas import TranslationResult
+from evaluation import metrics, run_eval
+
+
+# --- metrics -----------------------------------------------------------------
+
+def test_normalize_strips_case_and_punctuation():
+    assert metrics.normalize("Al kigch, mba GELUB akhu?!") == "al kigch mba gelub akhu"
+    assert metrics.tokens(None) == []
+
+
+def test_word_f1_uses_multisets():
+    assert metrics.word_f1("Kid chakhipkhe ngahki.", "kid chakhipkhe ngahki") == 1.0
+    # output "a a b" vs gold "a b": overlap 2, precision 2/3, recall 1
+    assert metrics.word_f1("a a b", "a b") == pytest.approx(0.8)
+    assert metrics.word_f1("", "a b") == 0.0
+    assert metrics.word_f1(None, "a b") == 0.0
+
+
+def test_exact_match():
+    assert metrics.exact_match("kid chakhipkhe ngahki", "Kid chakhipkhe ngahki.")
+    assert not metrics.exact_match("kid ngahki", "Kid chakhipkhe ngahki.")
+    assert not metrics.exact_match("", "")
+
+
+def test_ipa_and_unk():
+    assert metrics.has_ipa("kid ʧakhipkhe")
+    assert metrics.has_ipa("ᵐba")
+    assert not metrics.has_ipa("kid chakhipkhe mba")
+    assert metrics.unk_count("kid [UNK:umbrella] [unk:x] ngahki") == 2
+
+
+def test_vocabulary_accepts_dictionary_words_with_affixes():
+    vocab = metrics.Vocabulary({"lub", "kid", "nohisu", "tsewch tsunw"}, prefixes={"ge", "otna", "mba"},
+                               suffixes={"ulch"})
+    assert vocab.is_valid("lub")
+    assert vocab.is_valid("Gelub")         # person prefix + stem
+    assert vocab.is_valid("otnanohisu")    # plural
+    assert vocab.is_valid("geotnalub")     # two prefixes
+    assert vocab.is_valid("lubulch")       # suffix
+    assert not vocab.is_valid("xyzzy")
+    assert not vocab.is_valid("ge")        # a bare affix is not a word
+    assert vocab.validity("kid gelub [UNK:umbrella] xyzzy.") == (2, 3)
+
+
+def test_missing_person_prefix():
+    words = [{"yo": "gelub", "rule": ["VERB.PRESENT.3SG"]},
+             {"yo": "kigch", "rule": ["DET.POSS.1SG"]},
+             {"yo": "tsewch tsunw", "rule": ["COMPOUND"]}]
+    assert metrics.missing_person_prefix("al kigch lub", words, {"lub"}) == (1, 1)
+    assert metrics.missing_person_prefix("al kigch gelub", words, {"lub"}) == (0, 1)
+    # a word that isn't a dictionary verb stem doesn't count
+    assert metrics.missing_person_prefix("al kigch ub", words, {"lub"}) == (0, 1)
+    assert metrics.missing_person_prefix(None, words, {"lub"}) == (0, 1)
+
+
+def test_consistency():
+    identical, similarity = metrics.consistency([["a b", "A b.", "a b"], ["a b", "a c", "a b"]])
+    assert identical == 0.5
+    assert 0.5 < similarity < 1.0
+    assert metrics.consistency([["only one run"]]) == (None, None)
+
+
+# --- runner -----------------------------------------------------------------
+
+GOLD = {"version": 1, "lang": "yopowi", "sentences": [
+    {"id": "gs-001", "en": "I eat bread.", "yo": "Kid chakhipkhe ngahki.",
+     "words": [{"yo": "chakhipkhe", "rule": ["VERB.PRESENT.1SG"]}]},
+    {"id": "gs-002", "en": "You drink water.", "yo": "Lus tsegakhku yald.",
+     "words": [{"yo": "tsegakhku", "rule": ["VERB.PRESENT.2SG"]}]},
+]}
+
+# What the fake LLM answers, per prompt version: v2 is right, v1 drops a prefix
+# on the first sentence, and its first reply to the second sentence is not JSON.
+REPLIES = {
+    ("v1", "I eat bread."): ['{"translation": "Kid khipkhe ngahki."}'],
+    ("v1", "You drink water."): ["not json", '{"translation": "lus tsegakhku yald"}'],
+    ("v2", "I eat bread."): ['{"translation": "Kid chakhipkhe ngahki."}'],
+    ("v2", "You drink water."): ['{"translation": "Lus tsegakhku yald."}'],
+}
+
+
+class FakeLLM(LLMClient):
+    provider, model, temperature = "lmstudio", "fake-model", 0.0
+
+    def generate(self, messages):
+        raise AssertionError("FakeBackend.translate drives the replies")
+
+
+class FakeBackend(run_eval.Backend):
+    def __init__(self, fail_first=None):
+        self.next_id = 100
+        self.logged = []
+        self.fail_first = fail_first
+
+    def make_llm(self, provider, model):
+        return FakeLLM()
+
+    def translate(self, text, prompt_version, llm):
+        if self.fail_first:
+            return TranslationResult(translated_text="", direction="en_to_target", is_fallback=True,
+                                     fallback_code=self.fail_first, fallback_reason="down")
+        replies = REPLIES[(prompt_version, text)]
+        llm.replies.extend(replies)
+        llm.reported_model = "fake-model"
+        self.next_id += 1
+        self.logged.append((prompt_version, text))
+        output = json.loads(replies[-1])["translation"]
+        return TranslationResult(translated_text=output, direction="en_to_target", latency_ms=1000)
+
+    def template_hash(self, prompt_version):
+        return f"hash-{prompt_version}"
+
+    def grammar_format(self):
+        return "text"
+
+    def check_tables(self):
+        pass
+
+    def max_translation_id(self):
+        return self.next_id
+
+    def fact_stats(self, start_id, end_id, lang, sources):
+        assert (start_id, end_id) == (100, self.next_id)
+        assert sources == sorted(s["en"] for s in GOLD["sentences"])
+        return [{"provider": "lmstudio", "model_name": "fake-model", "version": v, "template_hash": f"hash-{v}",
+                 "n": 4, "latency_p50": 1000.0, "latency_p95": 1200.0, "tokens_in_mean": 600,
+                 "tokens_out_mean": 100, "tokens_in_total": 2400, "tokens_out_total": 400, "oov_total": 1}
+                for v in ("v1", "v2")]
+
+    def vocabulary(self, lang):
+        words = {"kid", "khipkhe", "ngahki", "lus", "gakhku", "yald"}
+        return metrics.Vocabulary(words, prefixes={"cha", "tse"}), {"khipkhe", "gakhku"}
+
+    def recall(self, lang, probes, k=5):
+        return {"k": k, "n": len(probes), "recall_at_1": 0.5, "recall_at_k": 1.0, "rows": []}
+
+
+@pytest.fixture
+def gold_file(tmp_path):
+    path = tmp_path / "gold_set.json"
+    path.write_text(json.dumps(GOLD), encoding="utf-8")
+    probes = tmp_path / "probes.json"
+    probes.write_text(json.dumps({"probes": [{"probe": "devour", "expected": "eat"}]}), encoding="utf-8")
+    return path, probes
+
+
+def run(gold_file, tmp_path, backend=None, **kw):
+    gold, probes = gold_file
+    args = dict(prompts=["v1", "v2"], runs=2, models=[("lmstudio", None)], gold_path=gold, probes_path=probes,
+                out_dir=tmp_path / "results", tag="t", backend=backend or FakeBackend(), log=lambda *_: None)
+    return run_eval.evaluate(**{**args, **kw})
+
+
+def test_evaluate_scores_each_prompt_version(gold_file, tmp_path):
+    results = run(gold_file, tmp_path)
+    v1, v2 = (g["summary"] for g in results["groups"])
+
+    assert v2["word_f1"] == 1.0 and v2["exact_match"] == 1.0
+    assert v1["word_f1"] == pytest.approx((2 / 3 + 1.0) / 2)
+    assert v1["exact_match"] == 0.5
+    assert v1["missing_person_prefix"] == 0.5 and v1["missing_person_prefix_count"] == 2
+    assert v1["json_first_try"] == 0.5 and v2["json_first_try"] == 1.0
+    assert v1["consistency_identical"] == 1.0
+    assert v1["word_validity"] == 1.0
+    assert v1["latency_p50_ms"] == 1000.0 and v1["tokens_in_mean"] == 600 and v1["oov_count"] == 1
+    assert v1["recall_at_1"] == 0.5 and v1["recall_at_5"] == 1.0
+    assert v1["calls"] == 4 and v1["fallbacks"] == 0
+    assert "SCRUM-112" in v1["round_trip"]
+
+
+def test_run_metadata_records_temperature_format_and_prompt(gold_file, tmp_path):
+    results = run(gold_file, tmp_path)
+    assert results["grammar_format"] == "text"
+    assert results["models"] == [{"provider": "lmstudio", "model": "fake-model", "temperature": 0.0}]
+    assert [(g["prompt_version"], g["template_hash"]) for g in results["groups"]] == [("v1", "hash-v1"),
+                                                                                     ("v2", "hash-v2")]
+    assert results["fact_translation_ids"] == [101, 108]
+
+
+def test_reports_written_with_word_f1_first(gold_file, tmp_path):
+    run(gold_file, tmp_path)
+    out = tmp_path / "results"
+    assert {p.name for p in out.iterdir()} == {"t.md", "t.csv", "t.json", "t_word_f1.svg", "t_latency.svg"}
+
+    md = (out / "t.md").read_text(encoding="utf-8")
+    table = [line for line in md.splitlines() if line.startswith("| ")]
+    assert table[0] == "| Metric | v1 | v2 |"
+    assert table[1].startswith("| Word F1 (mean) | 0.833 | 1.000 |")
+    assert table[2].startswith("| Exact match | 50.0% | 100.0% |")
+    assert "temperature 0" in md and "Grammar format: `text`" in md
+    assert "gs-001 (F1 0.67)" in md
+
+    rows = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")))
+    assert [r["prompt_version"] for r in rows] == ["v1", "v2"]
+    assert list(rows[0])[6] == "word_f1"
+    assert rows[0]["temperature"] == "0" and rows[0]["grammar_format"] == "text"
+    assert (out / "t_word_f1.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_rerun_on_fresh_tables_works_first_time(gold_file, tmp_path):
+    backend = FakeBackend()
+    backend.next_id = 0  # empty fact_translation: max id 0
+    backend.fact_stats = lambda start, end, lang, sources: []
+    results = run(gold_file, tmp_path, backend=backend, prompts=["v1"], runs=1)
+    s = results["groups"][0]["summary"]
+    assert s["word_f1"] is not None and s["latency_p50_ms"] is None and s["fact_rows"] == 0
+    assert s["consistency_identical"] is None  # one run: no consistency
+
+
+def test_first_call_failure_stops_with_reason(gold_file, tmp_path):
+    with pytest.raises(SystemExit, match="llm_unavailable"):
+        run(gold_file, tmp_path, backend=FakeBackend(fail_first="llm_unavailable"))
+
+
+def test_missing_probe_file_skips_recall(gold_file, tmp_path):
+    results = run(gold_file, tmp_path, probes_path=tmp_path / "none.json", prompts=["v1"], runs=1)
+    assert "skipped" in results["recall"]
+    assert results["groups"][0]["summary"]["recall_at_5"] is None
+
+
+def test_recording_llm_keeps_every_reply():
+    class Inner(LLMClient):
+        provider, model, temperature = "ollama", "m", 0.6
+        answers = [LLMReply(text="x", model="m-served")]
+
+        def generate(self, messages):
+            if not self.answers:
+                raise LLMError("down")
+            return self.answers.pop()
+
+    llm = run_eval.RecordingLLM(Inner())
+    assert llm.generate([]).text == "x"
+    with pytest.raises(LLMError):
+        llm.generate([])
+    assert llm.replies == ["x", None]
+    assert (llm.provider, llm.temperature, llm.reported_model) == ("ollama", 0.6, "m-served")
+
+
+def test_parse_models():
+    assert run_eval.parse_models("lmstudio, ollama=gpt-oss:20b") == [("lmstudio", None), ("ollama", "gpt-oss:20b")]
+
+
+def test_cli_rejects_zero_runs():
+    with pytest.raises(SystemExit):
+        run_eval.main(["--runs", "0"])
