@@ -92,12 +92,18 @@ CREATE TABLE IF NOT EXISTS grammar_rule (
     rule_key     TEXT NOT NULL,                     -- 'VERB.PAST.1SG', 'DER.DOER'
     kind         TEXT NOT NULL CHECK (kind IN
                    ('typology','orthography','affix','particle',
-                    'pronoun_set','possessive_set','collision')),
+                    'pronoun_set','possessive_set','collision','convention')),
     concept_tags TEXT[] NOT NULL DEFAULT '{}',      -- {'verb','past','1sg'}
     doc          JSONB NOT NULL,                    -- the rule body (allomorphs, tables, notes)
     source_hash  TEXT NOT NULL,
     UNIQUE (lang_id, rule_key)
 );
+-- Upgrade path for databases created before kind 'convention' existed
+-- (team-supplied conventions, SCRUM-122). Re-creates the same constraint on fresh DBs.
+ALTER TABLE grammar_rule DROP CONSTRAINT IF EXISTS grammar_rule_kind_check;
+ALTER TABLE grammar_rule ADD CONSTRAINT grammar_rule_kind_check CHECK (kind IN
+    ('typology','orthography','affix','particle',
+     'pronoun_set','possessive_set','collision','convention'));
 CREATE INDEX IF NOT EXISTS grammar_rule_tags_idx ON grammar_rule USING GIN (concept_tags);
 CREATE INDEX IF NOT EXISTS grammar_rule_doc_idx  ON grammar_rule USING GIN (doc jsonb_path_ops);
 
