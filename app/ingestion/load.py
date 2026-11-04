@@ -335,10 +335,12 @@ def load_grammar(
             DELETE FROM grammar_rule
             WHERE lang_id = %s
               AND NOT (rule_key = ANY(%s::text[]))
+              AND kind <> 'convention'
             """,
             (lang_id, keys),
         )
         # Remove rules no longer produced for this language.
+        # Team conventions (load_conventions) are not parser output; keep them.
 
     return len(rules)
     # The runner handles committing or rolling back.

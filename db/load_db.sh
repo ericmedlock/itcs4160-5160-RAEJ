@@ -3,7 +3,8 @@
 #
 # Creates the schema (db/init_db.py) and loads the Yopowi dictionary,
 # supplement words, derivations and grammar rules
-# (app.ingestion.run_ingestion). Optionally generates embeddings.
+# (app.ingestion.run_ingestion), then the team grammar conventions
+# (app.ingestion.load_conventions). Optionally generates embeddings.
 #
 # Run from the root of a clone of github.com/ericmedlock/itcs4160-5160-RAEJ:
 #     ./load_db.sh            # asks before dropping existing RAEJ tables
@@ -43,7 +44,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
   || die "Run this from the repo root (db/init_db.py not found)."
 
 DATA=data/conlang
-for f in YopowiDictionary.csv Yopowi.vulgar YopowiSupplement.csv; do
+for f in YopowiDictionary.csv Yopowi.vulgar YopowiSupplement.csv yopowi_conventions.json; do
   [ -f "$DATA/$f" ] || die "Missing $DATA/$f (git pull?)."
 done
 
@@ -117,6 +118,9 @@ INGEST_ARGS=(--lang-code yopowi --lang-name Yopowi
 [ "$EMBED" = 1 ] && INGEST_ARGS+=(--embed)
 "$PY" -m app.ingestion.run_ingestion "${INGEST_ARGS[@]}"
 
+echo "Loading team grammar conventions ..."
+"$PY" -m app.ingestion.load_conventions --file "$DATA/yopowi_conventions.json"
+
 # --- 6. Verify ---------------------------------------------------------------
 echo "Verifying ..."
 "$PY" - <<'EOF'
@@ -133,6 +137,7 @@ with conn, conn.cursor() as cur:
         "lexeme (supplement)": one("SELECT count(*) FROM lexeme WHERE source = 'supplement'"),
         "sense": one("SELECT count(*) FROM sense"),
         "grammar_rule": one("SELECT count(*) FROM grammar_rule"),
+        "convention rules": one("SELECT count(*) FROM grammar_rule WHERE kind = 'convention'"),
         "sense_embedding": one("SELECT count(*) FROM sense_embedding"),
     }
 conn.close()
@@ -142,6 +147,7 @@ problems = []
 if counts["pos"] != 12: problems.append("pos should be 12")
 if counts["lexeme (vulgar)"] != 3015: problems.append("vulgar lexemes should be 3015")
 if counts["grammar_rule"] == 0: problems.append("no grammar rules loaded")
+if counts["convention rules"] != 4: problems.append("convention rules should be 4")
 if problems:
     sys.exit("FAILED: " + "; ".join(problems))
 print("OK: database built.")

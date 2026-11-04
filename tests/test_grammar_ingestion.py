@@ -237,6 +237,14 @@ def grammar_database(monkeypatch, prepared_rules):
             "Yopowi",
         )
 
+        # Start from the parser's rules only: team conventions (SCRUM-122)
+        # survive load_grammar, so remove them here (rolled back below).
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM grammar_rule WHERE lang_id = %s AND kind = 'convention'",
+                (lang_id,),
+            )
+
         load_grammar(
             conn,
             lang_id,

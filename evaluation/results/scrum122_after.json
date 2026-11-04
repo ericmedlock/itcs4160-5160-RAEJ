@@ -1,0 +1,749 @@
+{
+ "tag": "scrum122_after",
+ "story": "SCRUM-113",
+ "started_at": "2026-11-04T16:07:38+00:00",
+ "lang": "yopowi",
+ "gold_set": "data/gold_set.json",
+ "sentences": 25,
+ "runs": 1,
+ "prompt_versions": [
+  "v1"
+ ],
+ "grammar_format": "text",
+ "models": [
+  {
+   "provider": "lmstudio",
+   "model": "openai/gpt-oss-20b",
+   "temperature": 0.0
+  }
+ ],
+ "similarity_threshold": "0.85",
+ "fact_translation_ids": [
+  209,
+  233
+ ],
+ "gold_word_validity": 1.0,
+ "round_trip": "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)",
+ "recall": {
+  "k": 5,
+  "n": 30,
+  "recall_at_1": 0.0,
+  "recall_at_k": 0.0,
+  "rows": [
+   {
+    "probe": "devour",
+    "expected": "eat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "consume",
+    "expected": "eat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "sprint",
+    "expected": "run",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "stroll",
+    "expected": "walk",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "slumber",
+    "expected": "sleep",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "observe",
+    "expected": "see",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "gaze",
+    "expected": "look",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "conclude",
+    "expected": "end",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "hound",
+    "expected": "dog",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "feline",
+    "expected": "cat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "dwelling",
+    "expected": "house",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "automobile",
+    "expected": "car",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "physician",
+    "expected": "doctor",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "pupil",
+    "expected": "student",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "timber",
+    "expected": "wood",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "lad",
+    "expected": "boy",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "steed",
+    "expected": "horse",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "vessel",
+    "expected": "ship",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "blaze",
+    "expected": "fire",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "brook",
+    "expected": "river",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "summit",
+    "expected": "top",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "instructor",
+    "expected": "teacher",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "attire",
+    "expected": "clothes",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "cash",
+    "expected": "money",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "tiny",
+    "expected": "small",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "joyful",
+    "expected": "happy",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "sorrowful",
+    "expected": "sad",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "rapid",
+    "expected": "fast",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "frigid",
+    "expected": "cold",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "youthful",
+    "expected": "young",
+    "rank": null,
+    "top": []
+   }
+  ]
+ },
+ "groups": [
+  {
+   "provider": "lmstudio",
+   "model": "openai/gpt-oss-20b",
+   "temperature": 0.0,
+   "prompt_version": "v1",
+   "template_hash": "16e7a56aa1a4a88aa1f1ebc927724b86c49d2ae9d53914a191ea135e1671fa76",
+   "summary": {
+    "word_f1": 0.7861082251082252,
+    "exact_match": 0.0,
+    "missing_person_prefix": 0.07142857142857142,
+    "missing_person_prefix_count": 2,
+    "ipa_in_output": 0.0,
+    "word_validity": 0.9109947643979057,
+    "json_first_try": 1.0,
+    "consistency_identical": null,
+    "consistency_similarity": null,
+    "latency_p50_ms": 3332.0,
+    "latency_p95_ms": 6640.5999999999985,
+    "tokens_in_mean": "2067.0800000000000000",
+    "tokens_out_mean": "445.3200000000000000",
+    "tokens_in_total": 51677,
+    "tokens_out_total": 11133,
+    "oov_count": 0,
+    "unk_markers": 7,
+    "fallbacks": 0,
+    "calls": 25,
+    "fact_rows": 25,
+    "recall_at_1": 0.0,
+    "recall_at_5": 0.0,
+    "round_trip": "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)"
+   },
+   "calls": [
+    {
+     "id": "gs-001",
+     "en": "My mother will buy a blue umbrella at the market.",
+     "gold": "Al kigch mba gelub akhu ngolt khablodi chu.",
+     "run": 1,
+     "output": "al kigch mba ge-lub akhu ngolt chu khablodi",
+     "fallback_code": null,
+     "latency_ms": 13637,
+     "json_first_try": true,
+     "word_f1": 0.875,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 7,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-002",
+     "en": "The old man and his dog walk to the river every morning.",
+     "gold": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+     "run": 1,
+     "output": "chitn yolkh le nohisu ndi nalivs mbil khalcho [UNK:every] tsewch tsunw",
+     "fallback_code": null,
+     "latency_ms": 4305,
+     "json_first_try": true,
+     "word_f1": 0.8181818181818182,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 9,
+     "total_words": 10,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "every"
+     ]
+    },
+    {
+     "id": "gs-003",
+     "en": "We should drink water after a long run in the sun.",
+     "gold": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+     "run": 1,
+     "output": "ni [UNK:should] gakhku yald wokhi mbikhsa chul numb ko",
+     "fallback_code": null,
+     "latency_ms": 3132,
+     "json_first_try": true,
+     "word_f1": 0.7777777777777778,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 8,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "should"
+     ]
+    },
+    {
+     "id": "gs-004",
+     "en": "I never eat salad for breakfast.",
+     "gold": "Kid ndins chakhipkhe agu yust li.",
+     "run": 1,
+     "output": "kid ndins chakhipkhe agu li yust.",
+     "fallback_code": null,
+     "latency_ms": 3072,
+     "json_first_try": true,
+     "word_f1": 1.0,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-005",
+     "en": "Your children can sing a song before they go to bed.",
+     "gold": "Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.",
+     "run": 1,
+     "output": "otna-ne khug [UNK:can] uchteots uchte tsunw ho nawo mbil ngahomb",
+     "fallback_code": null,
+     "latency_ms": 5399,
+     "json_first_try": true,
+     "word_f1": 0.7,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 8,
+     "total_words": 9,
+     "person_missing": 0,
+     "person_marked": 2,
+     "unknown_words": [
+      "can"
+     ]
+    },
+    {
+     "id": "gs-006",
+     "en": "The bee will land on a red flower in our garden.",
+     "gold": "Amb mba getsad chiba ndikhu hid ngepkha lo ko.",
+     "run": 1,
+     "output": "amb mba ge-land hid chiba ndikhu ko ngepkha lo",
+     "fallback_code": null,
+     "latency_ms": 3659,
+     "json_first_try": true,
+     "word_f1": 0.8888888888888888,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 9,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "land"
+     ]
+    },
+    {
+     "id": "gs-007",
+     "en": "They often sail a small boat near the horizon.",
+     "gold": "Ho hublolch nambews achowpu yo alkh yeld.",
+     "run": 1,
+     "output": "ho hublolch nabews achowpu yo yeld alkh.",
+     "fallback_code": null,
+     "latency_ms": 4094,
+     "json_first_try": true,
+     "word_f1": 0.8571428571428571,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 7,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-008",
+     "en": "She would like a discount on that table.",
+     "gold": "Kankh gendets mbo akhuch tsedn awch hid.",
+     "run": 1,
+     "output": "kankh mba ge-inbudn akhuch hid [UNK:that] awch",
+     "fallback_code": null,
+     "latency_ms": 3317,
+     "json_first_try": true,
+     "word_f1": 0.5714285714285714,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 5,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "that"
+     ]
+    },
+    {
+     "id": "gs-009",
+     "en": "You can see the moon from the top of the hill.",
+     "gold": "Lus tsekhol gegch ndebsa tsos wetsodyo kis.",
+     "run": 1,
+     "output": "lus [UNK:can] gegch ndebsa kis tsos hill",
+     "fallback_code": null,
+     "latency_ms": 2827,
+     "json_first_try": true,
+     "word_f1": 0.7142857142857143,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "can"
+     ]
+    },
+    {
+     "id": "gs-010",
+     "en": "A young girl will paint a picture of a buffalo.",
+     "gold": "Natyi iyatse mba getsendots ngilu anwe hill.",
+     "run": 1,
+     "output": "natyi iyatse mba ge-tsuyoots ngilu hill anw e",
+     "fallback_code": null,
+     "latency_ms": 4279,
+     "json_first_try": true,
+     "word_f1": 0.6666666666666666,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 7,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-011",
+     "en": "I love the smell of rain at night.",
+     "gold": "Kid chainbudn wistilp yald hill ye chu.",
+     "run": 1,
+     "output": "kid nogyi [UNK:smell] hill yald chu ye",
+     "fallback_code": null,
+     "latency_ms": 2421,
+     "json_first_try": true,
+     "word_f1": 0.7142857142857143,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "smell"
+     ]
+    },
+    {
+     "id": "gs-012",
+     "en": "We will cook fish and rice for dinner tonight.",
+     "gold": "Ni mba iheb golch le wong gisk li tsimb.",
+     "run": 1,
+     "output": "Ni mba ihb golch le wong kud gisk tsimb.",
+     "fallback_code": null,
+     "latency_ms": 6951,
+     "json_first_try": true,
+     "word_f1": 0.7777777777777778,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 9,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-013",
+     "en": "He could not find his key under the bed.",
+     "gold": "Wu nde helest hach yewtsig ndi ngahomb isk.",
+     "run": 1,
+     "output": "wu hach ndi yewtsig isk ngahomb",
+     "fallback_code": null,
+     "latency_ms": 2908,
+     "json_first_try": true,
+     "word_f1": 0.8571428571428571,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "could",
+      "not"
+     ]
+    },
+    {
+     "id": "gs-014",
+     "en": "The politician will speak to the crowd tomorrow.",
+     "gold": "Atilch mba gekog kunas mbil khutn.",
+     "run": 1,
+     "output": "atilch mba geech mbil kunas khutn",
+     "fallback_code": null,
+     "latency_ms": 3162,
+     "json_first_try": true,
+     "word_f1": 0.8333333333333334,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-015",
+     "en": "My father should modify the old engine before winter.",
+     "gold": "Kulka kigch gemba akh yilb yolkh lils mbok tsunw.",
+     "run": 1,
+     "output": "Kulka kigch mba ge-akh yolkh yilb tsunw lils mbok",
+     "fallback_code": null,
+     "latency_ms": 4222,
+     "json_first_try": true,
+     "word_f1": 0.7777777777777778,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 9,
+     "person_missing": 1,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-016",
+     "en": "They never drink whiskey on a school night.",
+     "gold": "Ho ndins nagakhku ahe ye che hid.",
+     "run": 1,
+     "output": "ho ndins na-gakhku ahe hid che ye",
+     "fallback_code": null,
+     "latency_ms": 2454,
+     "json_first_try": true,
+     "word_f1": 0.8571428571428571,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 7,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-017",
+     "en": "Each student will test the new equipment in the laboratory.",
+     "gold": "Albi kak mba gealb adn tsemb gulp ko.",
+     "run": 1,
+     "output": "eac kak mba gehhu adn tsemb ko gulp",
+     "fallback_code": null,
+     "latency_ms": 3970,
+     "json_first_try": true,
+     "word_f1": 0.75,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 7,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "eac"
+     ]
+    },
+    {
+     "id": "gs-018",
+     "en": "I always glance at the clock during a long class.",
+     "gold": "Kid yak chaahkatn tsib chu hitsi chul yuytul.",
+     "run": 1,
+     "output": "kid yak chaahkatn chu tsib yuytul hitsi chul",
+     "fallback_code": null,
+     "latency_ms": 3280,
+     "json_first_try": true,
+     "word_f1": 1.0,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-019",
+     "en": "The doll and the puppet sit on a shelf in my room.",
+     "gold": "Ad le ad nalaws nossi hid khelka kigch ko.",
+     "run": 1,
+     "output": "ad le [UNK:puppet] laws hid nossi ko nu kigch",
+     "fallback_code": null,
+     "latency_ms": 3332,
+     "json_first_try": true,
+     "word_f1": 0.6666666666666666,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 8,
+     "total_words": 8,
+     "person_missing": 1,
+     "person_marked": 1,
+     "unknown_words": [
+      "puppet"
+     ]
+    },
+    {
+     "id": "gs-020",
+     "en": "You should soak the rice in water for an hour.",
+     "gold": "Lus tsemba ahweb wong yald ko kug ndoll.",
+     "run": 1,
+     "output": "lus tsahweb ko yald ndoll kug",
+     "fallback_code": null,
+     "latency_ms": 2820,
+     "json_first_try": true,
+     "word_f1": 0.7142857142857143,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 6,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-021",
+     "en": "Our dog will vanish if you open the gate.",
+     "gold": "Nohisu lo mba geach chi lus tselowalots mbesk.",
+     "run": 1,
+     "output": "nohisu lo mba ge-ach chi wamb tse-lowalots mbesk.",
+     "fallback_code": null,
+     "latency_ms": 3268,
+     "json_first_try": true,
+     "word_f1": 0.625,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 8,
+     "person_missing": 0,
+     "person_marked": 2,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-022",
+     "en": "She will wake up early and walk to the beach.",
+     "gold": "Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.",
+     "run": 1,
+     "output": "kankh mba ge-anda khinsk le mba ge-liws mbil tsowso khotn",
+     "fallback_code": null,
+     "latency_ms": 4413,
+     "json_first_try": true,
+     "word_f1": 0.7,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 10,
+     "person_missing": 0,
+     "person_marked": 2,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-023",
+     "en": "We can supply food and clothing for the poor.",
+     "gold": "Ni ikhol akak anw le apa otnakehiwch kik kud.",
+     "run": 1,
+     "output": "ni akak anw le apa kud kik",
+     "fallback_code": null,
+     "latency_ms": 2262,
+     "json_first_try": true,
+     "word_f1": 0.8750000000000001,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 7,
+     "total_words": 7,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "can"
+     ]
+    },
+    {
+     "id": "gs-024",
+     "en": "The cat will lick her paw after a meal.",
+     "gold": "Ngats mba geagi als ka wopu wokhi.",
+     "run": 1,
+     "output": "ngats mba ge-agi als ka wokhi wopu",
+     "fallback_code": null,
+     "latency_ms": 3885,
+     "json_first_try": true,
+     "word_f1": 0.8571428571428571,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 6,
+     "total_words": 7,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-025",
+     "en": "I will convince my brother to visit the museum with me.",
+     "gold": "Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
+     "run": 1,
+     "output": "Kid mba cha-and tsows kigch khist nilkh lu ndik.",
+     "fallback_code": null,
+     "latency_ms": 5148,
+     "json_first_try": true,
+     "word_f1": 0.7777777777777778,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 9,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    }
+   ]
+  }
+ ]
+}
