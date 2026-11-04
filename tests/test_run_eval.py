@@ -221,6 +221,18 @@ def test_first_call_failure_stops_with_reason(gold_file, tmp_path):
         run(gold_file, tmp_path, backend=FakeBackend(fail_first="llm_unavailable"))
 
 
+def test_first_call_failure_never_prints_the_base_url(gold_file, tmp_path, monkeypatch, capsys):
+    sentinel = "http://SENTINEL.invalid"
+    monkeypatch.setenv("LLM_BASE_URL", sentinel)
+
+    with pytest.raises(SystemExit) as stop:
+        run(gold_file, tmp_path, backend=FakeBackend(fail_first="llm_unavailable"))
+
+    captured = capsys.readouterr()
+    assert "SENTINEL" not in captured.out + captured.err + str(stop.value)
+    assert "lmstudio fake-model" in str(stop.value)
+
+
 def test_missing_probe_file_skips_recall(gold_file, tmp_path):
     results = run(gold_file, tmp_path, probes_path=tmp_path / "none.json", prompts=["v1"], runs=1)
     assert "skipped" in results["recall"]
