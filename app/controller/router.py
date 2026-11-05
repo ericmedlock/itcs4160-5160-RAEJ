@@ -58,7 +58,8 @@ def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int],
         seen.add(lemma)
         pos = segment.part_of_speech
         if pos in OPEN_CLASS_POS:
-            hits = semantic_search(lemma, lang=lang, conn=conn, top_k=MAX_CANDIDATES)
+            # No vector fill: it changes prompt contents and needs its own before/after eval (Sprint 4).
+            hits = semantic_search(lemma, lang=lang, conn=conn, top_k=MAX_CANDIDATES, fill_with_vectors=False)
             if not hits:
                 oov.append(fallback.handle_no_match(segment.text, "vector"))
             ids += [hit.lexeme_id for hit in hits]
