@@ -66,7 +66,7 @@ Word F1: F1 over normalized word multisets (lowercase, `.,?!` stripped) vs. gold
 
 ## Team analysis
 
-_Drafted by Claude Code from the run data; reviewed by: ___
+_Drafted by Claude Code from the run data; reviewed by: Eric Medlock, 2026-11-05._
 
 **Setup.** SIMILARITY_THRESHOLD 0.69, recalibrated Nov 5: the Oct 15 value (0.85) kept no synonym probe after the embedding-text format change in 24c0fa6.
 
