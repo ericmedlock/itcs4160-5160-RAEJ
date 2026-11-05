@@ -93,7 +93,8 @@ def test_affix_spellings_come_from_affix_rules_in_spelling_longest_first():
 def test_stem_candidates_hyphen_parts_then_one_prefix_one_suffix():
     prefixes, suffixes = router.affix_spellings(FAKE_RULES)
 
-    assert router.stem_candidates("cha-inbudn", prefixes, suffixes) == ["cha", "inbudn", "ainbudn"]
+    # "cha" is a known prefix, so it isn't looked up as a word (follow-up on PR #26).
+    assert router.stem_candidates("cha-inbudn", prefixes, suffixes) == ["inbudn", "ainbudn"]
     assert router.stem_candidates("chatsiskots", prefixes, suffixes) == [
         "tsiskots", "atsiskots", "chatsisk", "tsisk", "atsisk"]
 
@@ -160,3 +161,23 @@ def test_a_whole_spelling_match_is_not_affix_stripped():
     ids, oov = _retrieve_stems("tsisk")
 
     assert _spellings(ids) == ["tsisk"] and oov == []
+
+
+def test_hyphenated_known_prefix_part_is_not_a_word_candidate():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+    candidates = router.stem_candidates("cha-inbudn", prefixes, suffixes)
+
+    assert "inbudn" in candidates and "cha" not in candidates
+
+
+def test_hyphenated_first_part_that_is_not_a_prefix_is_kept():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+
+    assert router.stem_candidates("lilts-mbamb", prefixes, suffixes)[:2] == ["lilts", "mbamb"]
+
+
+def test_hyphenated_known_suffix_part_is_dropped():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+    candidates = router.stem_candidates("tsisk-ots", prefixes, suffixes)
+
+    assert candidates[0] == "tsisk" and "ots" not in candidates

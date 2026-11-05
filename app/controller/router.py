@@ -101,11 +101,18 @@ def affix_spellings(rules: list[GrammarRule]) -> tuple[list[str], list[str]]:
 def stem_candidates(word: str, prefixes: list[str], suffixes: list[str]) -> list[str]:
     """Spellings to try for a word with no whole-spelling match.
 
-    The hyphen-separated parts ("cha-inbudn" -> "cha", "inbudn"), then the
-    word without hyphens minus one prefix, minus one suffix, and minus one
-    of each; a stripped remainder must be at least MIN_STEM characters.
+    The hyphen-separated parts, except a first part that is a known prefix
+    or a last part that is a known suffix ("cha-inbudn" -> "inbudn": cha is
+    the 1SG prefix, not the word 'nine'); then the word without hyphens
+    minus one prefix, minus one suffix, and minus one of each; a stripped
+    remainder must be at least MIN_STEM characters.
     """
-    candidates = [part for part in word.split("-") if part] if "-" in word else []
+    parts = [part for part in word.split("-") if part] if "-" in word else []
+    if len(parts) >= 2:
+        start = 1 if parts[0] in prefixes else 0
+        end = len(parts) - 1 if parts[-1] in suffixes else len(parts)
+        parts = parts[start:end]
+    candidates = parts
     bare = word.replace("-", "")
     heads = [bare[len(p):] for p in prefixes if bare.startswith(p)]
     tails = [bare[:-len(s)] for s in suffixes if bare.endswith(s)]
