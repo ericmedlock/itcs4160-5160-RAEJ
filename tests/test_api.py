@@ -13,6 +13,7 @@ from app import db
 from app.api import routes as api
 from app.controller import fallback, router
 from app.llm import client as llm_client
+from app.llm.base import LLMClient, LLMReply
 from app.models.schemas import TranslationResult
 from app.prompting import builder
 
@@ -102,12 +103,58 @@ def test_unknown_lang_is_422(api_calls) -> None:
     assert api_calls == []
 
 
-def test_target_to_en_is_422(api_calls) -> None:
-    response = client.post("/api/translate", json={**BODY, "direction": "target_to_en"})
+def test_target_to_en_is_no_longer_422_and_maps_to_a_yopowi_source(api_calls) -> None:
+    # SCRUM-130 replaces the old 422 (target_to_en "not available yet").
+    response = client.post("/api/translate", json={**BODY, "text": "Kid mba chagakhku yald.",
+                                                     "direction": "target_to_en"})
+
+    assert response.status_code == 200
+    request, _ = api_calls[0]
+    assert (request.source_text, request.source_lang, request.target_lang) == ("Kid mba chagakhku yald.", "yopowi", "en")
+
+
+def test_target_to_en_unknown_lang_is_still_422(api_calls) -> None:
+    response = client.post("/api/translate", json={**BODY, "direction": "target_to_en", "lang": "klingon"})
 
     assert response.status_code == 422
-    assert "SCRUM-112" in _detail(response)[0]["msg"]
     assert api_calls == []
+
+
+def test_target_to_en_returns_a_translation_through_the_pipeline(monkeypatch) -> None:
+    """The real route() with a fake LLM and no database (lookups and logging patched)."""
+    class ReverseLLM(LLMClient):
+        provider, model = "lmstudio", "fake"
+
+        def generate(self, messages):
+            assert messages[0].content.startswith("You translate from Yopowi")
+            return LLMReply('{"translation": "I will drink water.", "unknown_words": ["chagakhku"], "notes": ""}',
+                            "fake")
+
+    class Conn:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(api.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
+    monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
+    monkeypatch.setattr(api, "get_llm_client", ReverseLLM)
+    monkeypatch.setattr(api.pipeline, "gather_foreign", lambda text, lang: ([], [], []))
+    monkeypatch.setattr(api.pipeline.db, "connect", Conn)
+    monkeypatch.setattr(api.pipeline.analytics_service, "log_translation", lambda conn, **row: 1)
+
+    response = client.post("/api/translate", json={**BODY, "text": "Kid mba chagakhku yald.",
+                                                     "direction": "target_to_en"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["translated_text"] == "I will drink water."
+    assert body["direction"] == "target_to_en" and not body["is_fallback"]
 
 
 def test_unknown_direction_is_422(api_calls) -> None:

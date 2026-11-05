@@ -37,6 +37,18 @@ SYSTEM_TEMPLATE = (
     'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
 )
 
+# target_to_en (SCRUM-130, preliminary): words are matched by whole
+# spelling, so the model must find stems of affixed words from the rules.
+REVERSE_SYSTEM_TEMPLATE = (
+    "You translate from {lang_name}, a constructed language, into English. "
+    "Use ONLY the dictionary words and grammar rules provided. "
+    "{lang_name} words may carry prefixes, suffixes or particles that are not in the dictionary list: "
+    "use the affix and particle rules (spelling and IPA) to find the stem and its meaning. "
+    "If a word can't be identified, write it as [UNK:word]. "
+    'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
+)
+REVERSE = "target_to_en"
+
 # Context first and sentence last, so the server can reuse the cached prefix.
 # v1 = zero-shot; v2 = few-shot (worked examples just before the sentence).
 USER_TEMPLATES = {
@@ -78,17 +90,22 @@ def grammar_format() -> str:
     return fmt
 
 
-def template_hash(prompt_version: str, fmt: str | None = None) -> str:
+def template_hash(prompt_version: str, fmt: str | None = None, direction: str = "en_to_target") -> str:
     """sha256 of everything fixed in a prompt version, so a template or example change is a new dim_prompt row.
 
     `fmt` defaults to grammar_format(). The json hash is the same as before
     SCRUM-129, so earlier JSON runs share its dim_prompt rows; text adds a marker.
+    en_to_target hashes are unchanged by SCRUM-130; target_to_en hashes its
+    own system template plus a direction marker.
     """
-    text = SYSTEM_TEMPLATE + "\n" + USER_TEMPLATES[prompt_version]
+    system = REVERSE_SYSTEM_TEMPLATE if direction == REVERSE else SYSTEM_TEMPLATE
+    text = system + "\n" + USER_TEMPLATES[prompt_version]
     if prompt_version == "v2":
         text += "\n" + render_examples()
     if (fmt or grammar_format()) != "json":
         text += f"\ngrammar_format={fmt or grammar_format()}"
+    if direction == REVERSE:
+        text += f"\ndirection={direction}"
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -105,7 +122,7 @@ def build_prompt(
 
     Args:
         source_text: the sentence to translate.
-        direction: translation direction flag, e.g. "en_to_target".
+        direction: "en_to_target", or "target_to_en" (reverse system template).
         mode: "full" (whole grammar and dictionary of `lang`) or "rag"
             (only `words` and `rules`; the ORTHOGRAPHY rule's spelling
             table is fetched if `rules` doesn't include it).
@@ -145,12 +162,13 @@ def build_prompt(
         values["examples"] = render_examples()
 
     template = ChatPromptTemplate.from_messages(
-        [("system", SYSTEM_TEMPLATE), ("human", USER_TEMPLATES[prompt_version])]
+        [("system", REVERSE_SYSTEM_TEMPLATE if direction == REVERSE else SYSTEM_TEMPLATE),
+         ("human", USER_TEMPLATES[prompt_version])]
     )
     messages = template.format_messages(**values)
     return PromptBundle(
         messages=messages,
         prompt_version=prompt_version,
         token_estimate=sum(len(_encoding().encode(m.content)) for m in messages),
-        template_hash=template_hash(prompt_version, fmt),
+        template_hash=template_hash(prompt_version, fmt, direction),
     )

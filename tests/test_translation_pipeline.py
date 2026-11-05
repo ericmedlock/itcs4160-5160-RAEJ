@@ -1,4 +1,4 @@
-"""Tests for the English -> Yopowi pipeline (app.controller.router.route).
+"""Tests for the translation pipeline (app.controller.router.route), both directions.
 
 A fake LLM and monkeypatched lookups, so no LLM and no database are needed,
 except the fact_translation test at the end: it re-creates every table, so
@@ -244,12 +244,82 @@ def test_logging_failure_warns_and_still_returns_result(pipeline, monkeypatch, c
     assert "fact_translation not written" in caplog.text
 
 
-def test_foreign_source_is_a_fallback_for_now(pipeline) -> None:
+def test_neither_side_english_is_unsupported(pipeline) -> None:
+    # SCRUM-130: Yopowi -> English works now; a pair with no English side doesn't.
     result = _route(FakeLLM(), text="Kid mba chagakhku yald.", source_lang="yopowi")
 
-    assert result.is_fallback and "SCRUM-112" in result.fallback_reason
+    assert result.is_fallback and "to or from English" in result.fallback_reason
     assert result.fallback_code == "unsupported_direction"
     assert pipeline["logged"] == []
+
+
+# --- SCRUM-130: Yopowi -> English (target_to_en) ------------------------------
+
+COLLISION = GrammarRule(rule_key="COLLISION.MBA", kind="collision", concept_tags=["collision"],
+                        doc={"ipa": "ᵐba", "affix_rules": ["VERB.FUTURE"], "lexemes": ["mba"]}, source_hash="h")
+REVERSE_REPLY = '{"translation": "My mother will buy an umbrella.", "unknown_words": ["gelub"], "notes": ""}'
+
+
+@pytest.fixture
+def reverse(pipeline, monkeypatch):
+    """Whole-spelling lookups for the reverse path: al, kigch, akhu are words; gelub is not."""
+    spellings = {"al": 2, "kigch": 1, "akhu": 4}
+    pipeline["spelling"] = []
+
+    def fake_lookup_by_spelling(word, *, lang, conn):
+        pipeline["spelling"].append(word)
+        return [LEXEMES[spellings[word]]] if word in spellings else []
+
+    monkeypatch.setattr(router.dictionary_service, "lookup_by_spelling", fake_lookup_by_spelling)
+    monkeypatch.setattr(router.grammar_service, "get_all_rules", lambda lang: [*RULES, COLLISION])
+    return pipeline
+
+
+def _route_reverse(llm, text="Al kigch gelub akhu.", **kw):
+    return router.route(TranslationRequest(source_text=text, source_lang="yopowi", target_lang="en"),
+                        llm=llm, **kw)
+
+
+def test_reverse_translates_with_all_rules_and_logs_its_direction(reverse) -> None:
+    llm = FakeLLM(REVERSE_REPLY)
+    result = _route_reverse(llm)
+
+    assert not result.is_fallback and result.direction == "target_to_en"
+    assert result.translated_text == "My mother will buy an umbrella."
+    assert result.words_used == ["kigch", "al", "akhu"]  # get_lexemes_by_ids order
+    assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE", "COLLISION.MBA"]  # collision notes included
+    assert result.unknown_words == ["gelub"]
+    system, user = (m.content for m in llm.calls[0])
+    assert system.startswith("You translate from Yopowi, a constructed language, into English.")
+    assert "## Translate (target_to_en)" in user and user.endswith("Al kigch gelub akhu.")
+    assert [row["direction"] for row in reverse["logged"]] == ["target_to_en"]
+    assert reverse["logged"][0]["template_hash"] == builder.template_hash("v1", direction="target_to_en")
+    assert reverse["vector"] == [] and reverse["exact"] == []  # no English retrieval
+
+
+def test_reverse_tries_two_word_spellings_before_single_words(reverse) -> None:
+    _route_reverse(FakeLLM(REVERSE_REPLY))
+
+    assert reverse["spelling"] == ["al kigch", "al", "kigch gelub", "kigch", "gelub akhu", "gelub", "akhu"]
+
+
+def test_reverse_with_prompt_v2_is_a_config_error(reverse) -> None:
+    llm = FakeLLM()
+    result = _route_reverse(llm, prompt_version="v2")
+
+    assert result.is_fallback and result.fallback_code == "config_error"
+    assert "v1 only" in result.fallback_reason and result.direction == "target_to_en"
+    assert llm.calls == [] and reverse["logged"] == []
+
+
+def test_reverse_database_down_is_retrieval_unavailable(reverse, monkeypatch) -> None:
+    def down(*args, **kwargs):
+        raise router.db.DatabaseUnavailable("down")
+
+    monkeypatch.setattr(router.db, "connect", down)
+    result = _route_reverse(FakeLLM())
+
+    assert result.fallback_code == "retrieval_unavailable" and result.direction == "target_to_en"
 
 
 @pytest.mark.parametrize("text, expected", [

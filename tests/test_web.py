@@ -20,8 +20,27 @@ def test_root_serves_the_sentence_page() -> None:
     page = response.text
     assert '<textarea id="text"' in page and 'maxlength="500"' in page
     assert 'fetch("/api/translate"' in page
-    assert 'direction: "en_to_target", lang: "yopowi"' in page
+    # SCRUM-130: the direction comes from the toggle; English -> Yopowi stays the default.
+    assert '<input type="radio" name="direction" value="en_to_target" checked>' in page
+    assert 'direction: sent, lang: "yopowi"' in page
     assert 'href="/lookup"' in page
+
+
+def test_sentence_page_has_a_direction_toggle_for_both_directions() -> None:
+    page = client.get("/").text
+
+    assert "English → Yopowi" in page and "Yopowi → English" in page
+    assert '<input type="radio" name="direction" value="target_to_en">' in page
+    # Label, placeholder and subtitle switch with the direction.
+    assert 'label: "English sentence"' in page and 'label: "Yopowi sentence"' in page
+    assert "Al kigch mba gelub akhu ngolt khablodi chu." in page
+    assert '$("subtitle").textContent = d.subtitle' in page
+    # The direction sent is the selected one, read when the form is submitted.
+    assert "const sent = direction();" in page
+    assert """document.querySelector('input[name="direction"]:checked').value""" in page
+    # The preliminary note shows only for Yopowi -> English results.
+    assert "Preliminary: words are matched by whole spelling" in page
+    assert '$("preliminary").hidden = sent !== "target_to_en"' in page
 
 
 def test_sentence_page_has_no_mode_selector_and_no_unescaped_output() -> None:

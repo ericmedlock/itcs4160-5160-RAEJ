@@ -1,14 +1,16 @@
 """
 JSON API for translation (SCRUM-115). RAG only; no mode or prompt_version.
 
-    POST /api/translate   English -> target language through the pipeline
+    POST /api/translate   English -> target language (en_to_target), or
+                          target language -> English (target_to_en,
+                          preliminary: whole-word lookup, SCRUM-130)
     GET  /api/languages   languages with their lexeme counts
 
 Status codes for /api/translate:
     200  a translation, or a fallback that isn't an outage or a setup
          problem (e.g. the LLM's reply wasn't valid JSON): see is_fallback
     422  bad body: text empty or over 500 chars, unknown direction,
-         target_to_en (SCRUM-112), unknown lang
+         unknown lang
     503  a server is temporarily unavailable: database, embedding server
          or LLM
     500  misconfiguration: a setting is missing or invalid (named, never
@@ -33,10 +35,11 @@ router = APIRouter(prefix="/api", tags=["api"])
 class TranslateBody(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    text: str = Field(min_length=1, max_length=500, description="English text to translate")
+    text: str = Field(min_length=1, max_length=500, description="Text to translate, in the source language")
     direction: Literal["en_to_target", "target_to_en"] = Field(
-        description="Only en_to_target this sprint; target_to_en is SCRUM-112")
-    lang: str = Field(min_length=1, description="Target lang.code, e.g. yopowi")
+        description="en_to_target: English -> lang. target_to_en: lang -> English "
+                    "(preliminary: words matched by whole spelling; the model works out affixes)")
+    lang: str = Field(min_length=1, description="The non-English lang.code, e.g. yopowi")
 
 
 class Language(BaseModel):
@@ -52,9 +55,7 @@ def _invalid(field: str, message: str) -> HTTPException:
 
 @router.post("/translate", response_model=TranslationResult)
 def translate(body: TranslateBody) -> TranslationResult:
-    """Translate English text into `lang` (dictionary + grammar RAG, then the LLM)."""
-    if body.direction == "target_to_en":
-        raise _invalid("direction", "target_to_en is not available yet (SCRUM-112); use en_to_target")
+    """Translate between English and `lang` in `direction` (dictionary + grammar RAG, then the LLM)."""
     try:
         dictionary_service.get_lang_name(body.lang)
     except ValueError:
@@ -66,8 +67,11 @@ def translate(body: TranslateBody) -> TranslationResult:
     except ValueError as exc:
         raise HTTPException(500, f"Configuration error: {exc}") from None
 
-    result = pipeline.route(
-        TranslationRequest(source_text=body.text, source_lang="en", target_lang=body.lang), llm=llm)
+    if body.direction == "target_to_en":
+        request = TranslationRequest(source_text=body.text, source_lang=body.lang, target_lang="en")
+    else:
+        request = TranslationRequest(source_text=body.text, source_lang="en", target_lang=body.lang)
+    result = pipeline.route(request, llm=llm)
 
     if result.fallback_code == "llm_unavailable":
         raise HTTPException(503, f"LLM server unreachable ({llm.provider})")

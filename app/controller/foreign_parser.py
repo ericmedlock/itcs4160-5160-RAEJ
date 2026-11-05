@@ -1,26 +1,36 @@
 """
-Foreign-language parser (LLM-based).
+Foreign-language parser (whole-word, preliminary; SCRUM-130).
 
 Used when the user selects the target (constructed or low-resource)
-language as the source language. No trained NLP model exists for these
-languages, so an LLM (via app.llm.client) is used to identify grammatical
-concepts and word boundaries instead of a rule-based pipeline.
+language as the source language. Splits the text into words, strips
+surrounding punctuation and lower-cases each word, so the router can look
+each word up by its whole spelling (app.services.dictionary_service
+.lookup_by_spelling). No DB access and no LLM here.
 
-Queries app.services.grammar_service for morphology info to help the LLM
-interpret the source text, then app.services.dictionary_service to
-resolve identified terms.
+Affix analysis (finding the stem of a prefixed or suffixed word) is not
+done here; the LLM works it out from the grammar rules in the prompt.
+A real affix-stripping parser comes in SCRUM-112.
 """
 
 from app.models.schemas import ParsedSegment
 
+PUNCTUATION = ".,?!;:\"'"
+
 
 def parse(source_text: str) -> list[ParsedSegment]:
-    """Parse foreign-language source text using the configured LLM backend.
+    """Split foreign-language text into whole words.
 
     Args:
         source_text: raw source text in the target (non-English) language.
 
     Returns:
-        A list of parsed segments to query against the Dictionary DB.
+        One segment per word: text = the word as written, lemma = the word
+        without surrounding punctuation, lower-cased; part_of_speech = None.
+        Words that are only punctuation are dropped.
     """
-    raise NotImplementedError
+    segments = []
+    for word in source_text.split():
+        normalized = word.strip(PUNCTUATION).lower()
+        if normalized:
+            segments.append(ParsedSegment(text=word, lemma=normalized, part_of_speech=None))
+    return segments
