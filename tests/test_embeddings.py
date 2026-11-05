@@ -482,11 +482,14 @@ def test_exact_match_skips_embedding_and_threshold(monkeypatch):
 
     fake = FakeEmbedder()
 
+    # Exact-match-only path (SCRUM-124: with fill on, one exact match and
+    # top_k=5 would fill from the vector search; see the fill tests below).
     result = vector_service.semantic_search(
         "eat",
         lang="yopowi",
         conn=DB(),
         embedder=fake,
+        fill_with_vectors=False,
     )
 
     assert result[0].score == 1
@@ -646,3 +649,99 @@ def test_exact_matches_carry_qualifier_and_respect_k(monkeypatch):
     assert not fake.calls
 
 
+
+
+# --- SCRUM-124: fill top_k from the vector search after exact matches -------
+
+def exact_match(lexeme_id, spelling, count=1):
+    word = SimpleNamespace(lexeme_id=lexeme_id, spelling=spelling, pos_code="v",
+                           sense_count=count, source="vulgar")
+    return word, SimpleNamespace(sense_id=lexeme_id * 10, gloss="eat", qualifier=None)
+
+
+def fill_search(monkeypatch, exact, search_rows, **kwargs):
+    """semantic_search("eat") with the given exact matches and vector rows."""
+    monkeypatch.setattr(vector_service, "lookup_by_gloss", lambda *args, **kw: exact)
+    conn, fake = DB(), FakeEmbedder()
+    conn.search_rows = search_rows
+    result = vector_service.semantic_search("eat", lang="yopowi", conn=conn, embedder=fake, **kwargs)
+    return result, fake, conn
+
+
+def test_exact_match_first_then_vector_fill_up_to_k(monkeypatch):
+    result, fake, conn = fill_search(monkeypatch, [exact_match(10, "kult", 29)], [
+        row(1, 20, 1, 0.80), row(2, 30, 2, 0.75), row(3, 40, 3, 0.72),
+        row(4, 50, 1, 0.71), row(5, 60, 1, 0.70),
+    ], threshold=0.69)
+
+    assert [c.lexeme_id for c in result] == [10, 20, 30, 40, 50]  # exactly k=5
+    assert result[0].score == 1.0
+    assert len(fake.calls) == 1
+    # Enough nearby senses for k words after removing the exact matches.
+    assert conn.queries[-1][1][-1] == (5 + 1) * 3
+
+
+def test_fill_leaves_out_candidates_below_the_threshold(monkeypatch):
+    result, _, _ = fill_search(monkeypatch, [exact_match(10, "kult")], [
+        row(1, 20, 1, 0.80), row(2, 30, 1, 0.68), row(3, 40, 1, 0.50),
+    ], threshold=0.69)
+
+    assert [c.lexeme_id for c in result] == [10, 20]  # shorter than k
+
+
+def test_exact_matches_are_kept_even_if_no_fill_passes(monkeypatch):
+    result, _, _ = fill_search(monkeypatch, [exact_match(10, "kult")], [row(1, 20, 1, 0.30)], threshold=0.69)
+
+    assert [c.lexeme_id for c in result] == [10]
+
+
+def test_fill_has_no_duplicate_lexemes_and_ranks_by_score(monkeypatch):
+    result, _, _ = fill_search(monkeypatch, [exact_match(10, "kult", 29), exact_match(20, "khipkhe")], [
+        row(1, 10, 29, 0.95),   # exact match again via the vector path: skipped
+        row(2, 30, 4, 0.71),
+        row(3, 20, 1, 0.90),    # exact match again: skipped
+        row(4, 40, 2, 0.85),
+        row(5, 50, 1, 0.71),    # ties word 30, fewer senses: ranks first
+        row(6, 40, 2, 0.80),    # second sense of word 40: collapsed away
+    ], threshold=0.69)
+
+    ids = [c.lexeme_id for c in result]
+    assert ids == [20, 10, 40, 50, 30]
+    assert len(ids) == len(set(ids))
+    assert [c.score for c in result[2:]] == sorted((c.score for c in result[2:]), reverse=True)
+
+
+def test_exact_matches_filling_k_skip_the_embedder(monkeypatch):
+    result, fake, _ = fill_search(monkeypatch, [exact_match(i, f"w{i}") for i in (10, 20, 30)],
+                                  [row(1, 40, 1, 0.99)], top_k=3)
+
+    assert [c.lexeme_id for c in result] == [10, 20, 30]
+    assert not fake.calls
+
+
+def test_fill_off_matches_todays_exact_only_output(monkeypatch):
+    exact = [exact_match(10, "kult", 29), exact_match(20, "khipkhe")]
+    monkeypatch.delenv("SIMILARITY_THRESHOLD", raising=False)  # no threshold needed
+    off, fake, _ = fill_search(monkeypatch, exact, [row(1, 30, 1, 0.99)], fill_with_vectors=False)
+
+    assert off == vector_service.collapse_candidates(
+        [{"sense_id": w.lexeme_id * 10, "lexeme_id": w.lexeme_id, "spelling": w.spelling, "pos_code": "v",
+          "gloss": "eat", "sense_count": w.sense_count, "source": "vulgar", "score": 1.0, "qualifier": None}
+         for w, _ in exact], 5)
+    assert not fake.calls
+
+
+def test_k_1_with_an_exact_match_is_unchanged(monkeypatch):
+    result, fake, _ = fill_search(monkeypatch, [exact_match(10, "kult")], [row(1, 20, 1, 0.99)], top_k=1)
+
+    assert [c.lexeme_id for c in result] == [10]
+    assert not fake.calls
+
+
+def test_filled_candidates_carry_their_qualifier(monkeypatch):
+    result, _, _ = fill_search(monkeypatch, [exact_match(10, "kult")], [
+        {**row(1, 20, 1, 0.80), "qualifier": "a meal"},
+        {**row(2, 30, 1, 0.75), "qualifier": None},
+    ], threshold=0.69)
+
+    assert [(c.lexeme_id, c.qualifier) for c in result] == [(10, None), (20, "a meal"), (30, None)]

@@ -56,68 +56,8 @@ def collapse_candidates(rows, top_k):
     )[:top_k]
 
 
-def semantic_search(
-    query_text,
-    *,
-    lang,
-    conn,
-    top_k=5,
-    embedder=None,
-    threshold=None,
-    vector_only=False,
-):
-    # Return matching Candidate objects.
-    #
-    # query_text:
-    #     The English word or phrase being searched.
-    #
-    # lang:
-    #     Restrict results to this language.
-    #
-    # conn:
-    #     A database connection owned by the caller.
-    #     Call this function inside with conn: so SET LOCAL has a transaction.
-    #
-    # vector_only:
-    #     Bypass exact matching for manual vector-quality checks.
-    #
-    # threshold:
-    #     An explicit cutoff, or SIMILARITY_THRESHOLD from .env.
-    #     Use -1.0 only when exploring results without a calibrated cutoff.
-
-    load_dotenv()
-
-    if top_k < 1:
-        raise ValueError("top_k must be positive")
-
-    if not vector_only:
-        # Reuse the dictionary lookup function you already implemented.
-        # It normalizes the query and returns (Lexeme, Sense) pairs.
-        exact_matches = lookup_by_gloss(
-            query_text,
-            lang=lang,
-            conn=conn,
-        )
-
-        if exact_matches:
-            rows = [
-                {
-                    "sense_id": sense.sense_id,
-                    "lexeme_id": word.lexeme_id,
-                    "spelling": word.spelling,
-                    "pos_code": word.pos_code,
-                    "gloss": sense.gloss,
-                    "sense_count": word.sense_count,
-                    "source": word.source,
-                    "score": 1.0,
-                    "qualifier": getattr(sense, "qualifier", None),
-                }
-                for word, sense in exact_matches
-            ]
-
-            # Exact matching requires no request to the embedding model.
-            return collapse_candidates(rows, top_k)
-
+def _resolve_threshold(threshold):
+    # An explicit cutoff, or SIMILARITY_THRESHOLD from .env; validated.
     if threshold is None:
         configured = os.getenv("SIMILARITY_THRESHOLD")
 
@@ -140,11 +80,11 @@ def semantic_search(
             "Cosine threshold must be between -1 and 1"
         )
 
-    embedder = embedder or Embedder()
+    return threshold
 
-    # embed_query adds search_query: before contacting Nomic.
-    query_vector = embedder.embed_query(query_text)
 
+def _nearest_words(query_vector, *, lang, conn, model_key, words):
+    # The `words` nearest dictionary words, one Candidate per word, ranked.
     with conn.cursor(cursor_factory=RealDictCursor) as cursor:
         # Follow Section 12's HNSW search setting.
         # SET LOCAL applies only within the current transaction.
@@ -177,9 +117,9 @@ def semantic_search(
             (
                 vector_literal(query_vector),
                 lang,
-                embedder.model_key,
+                model_key,
                 vector_literal(query_vector),
-                top_k * 3,
+                words * 3,
             ),
         )
 
@@ -187,12 +127,110 @@ def semantic_search(
         # 1 - distance produces similarity: higher is closer.
         #
         # Use the same provider/model identity used during embedding.
-        # Following Section 12, fetch top_k * 3 nearby senses before
+        # Following Section 12, fetch words * 3 nearby senses before
         # collapsing them into one result per dictionary word.
-        candidates = collapse_candidates(
-            cursor.fetchall(),
-            top_k,
+        return collapse_candidates(cursor.fetchall(), words)
+
+
+def semantic_search(
+    query_text,
+    *,
+    lang,
+    conn,
+    top_k=5,
+    embedder=None,
+    threshold=None,
+    vector_only=False,
+    fill_with_vectors=True,
+):
+    # Return up to top_k matching Candidate objects, best first.
+    #
+    # query_text:
+    #     The English word or phrase being searched.
+    #
+    # lang:
+    #     Restrict results to this language.
+    #
+    # conn:
+    #     A database connection owned by the caller.
+    #     Call this function inside with conn: so SET LOCAL has a transaction.
+    #
+    # vector_only:
+    #     Bypass exact matching for manual vector-quality checks.
+    #
+    # threshold:
+    #     An explicit cutoff, or SIMILARITY_THRESHOLD from .env.
+    #     Use -1.0 only when exploring results without a calibrated cutoff.
+    #
+    # fill_with_vectors:
+    #     When exact gloss matches fill fewer than top_k slots, fill the rest
+    #     from the vector search (other words only, each scoring at least
+    #     the threshold). Exact matches (score 1.0) always come first.
+    #     False: exact matches alone, with no embedding call.
+
+    load_dotenv()
+
+    if top_k < 1:
+        raise ValueError("top_k must be positive")
+
+    exact = []
+
+    if not vector_only:
+        # Reuse the dictionary lookup function you already implemented.
+        # It normalizes the query and returns (Lexeme, Sense) pairs.
+        exact_matches = lookup_by_gloss(
+            query_text,
+            lang=lang,
+            conn=conn,
         )
+
+        if exact_matches:
+            rows = [
+                {
+                    "sense_id": sense.sense_id,
+                    "lexeme_id": word.lexeme_id,
+                    "spelling": word.spelling,
+                    "pos_code": word.pos_code,
+                    "gloss": sense.gloss,
+                    "sense_count": word.sense_count,
+                    "source": word.source,
+                    "score": 1.0,
+                    "qualifier": getattr(sense, "qualifier", None),
+                }
+                for word, sense in exact_matches
+            ]
+
+            exact = collapse_candidates(rows, top_k)
+
+            # Exact matching alone requires no request to the embedding model.
+            if len(exact) >= top_k or not fill_with_vectors:
+                return exact
+
+    threshold = _resolve_threshold(threshold)
+
+    embedder = embedder or Embedder()
+
+    # embed_query adds search_query: before contacting Nomic.
+    query_vector = embedder.embed_query(query_text)
+
+    candidates = _nearest_words(
+        query_vector,
+        lang=lang,
+        conn=conn,
+        model_key=embedder.model_key,
+        words=top_k + len(exact),
+    )
+
+    if exact:
+        # Fill the free slots: words not already matched exactly, each at
+        # or above the threshold, in vector order. May leave slots empty.
+        taken = {candidate.lexeme_id for candidate in exact}
+        fill = [
+            candidate
+            for candidate in candidates
+            if candidate.lexeme_id not in taken and candidate.score >= threshold
+        ]
+        return exact + fill[: top_k - len(exact)]
 
     # A weak best match returns [] so the caller can use its fallback.
     if not candidates or candidates[0].score < threshold:

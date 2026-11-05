@@ -72,10 +72,11 @@ class FakeConn:
 @pytest.fixture
 def pipeline(monkeypatch):
     """Patch every lookup and the logger; returns what the pipeline asked for."""
-    seen = {"vector": [], "exact": [], "logged": []}
+    seen = {"vector": [], "vector_fill": [], "exact": [], "logged": []}
 
-    def fake_semantic_search(query_text, *, lang, conn, top_k):
+    def fake_semantic_search(query_text, *, lang, conn, top_k, fill_with_vectors):
         seen["vector"].append(query_text)
+        seen["vector_fill"].append(fill_with_vectors)
         if query_text not in VECTOR_HITS:
             return []
         word = LEXEMES[VECTOR_HITS[query_text]]
@@ -126,6 +127,13 @@ def test_retrieval_skips_aux_and_articles_and_exact_matches_pronouns_only(pipeli
 
     assert pipeline["vector"] == ["mother", "buy", "blue", "umbrella"]
     assert pipeline["exact"] == ["my"]  # "will" and "a" are never looked up
+
+
+def test_router_vector_lookup_does_not_fill_with_vectors(pipeline) -> None:
+    # SCRUM-124: fill stays off in the pipeline until its own before/after eval.
+    _route(FakeLLM(GOOD_REPLY))
+
+    assert pipeline["vector_fill"] and set(pipeline["vector_fill"]) == {False}
 
 
 def test_be_have_do_are_skipped_but_open_class_misses_are_unknown(pipeline) -> None:
