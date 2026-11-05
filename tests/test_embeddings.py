@@ -526,8 +526,8 @@ def test_vector_path_filters_model_and_applies_threshold(monkeypatch):
         fake.model_key,
     )
 
-    # Default top_k=10 means the query requests 30 nearest senses.
-    assert parameters[-1] == 30
+    # Default top_k=5 means the query requests 15 nearest senses.
+    assert parameters[-1] == 15
     assert "ORDER BY e.embedding <=>" in sql
     assert "e.model = %s" in sql
 
@@ -543,3 +543,106 @@ def test_vector_path_filters_model_and_applies_threshold(monkeypatch):
         embedder=fake,
         threshold=0.8,
     ) == []
+
+
+def test_vector_path_returns_up_to_k_ranked_words(monkeypatch):
+    monkeypatch.setattr(
+        vector_service,
+        "lookup_by_gloss",
+        lambda *args, **kwargs: [],
+    )
+
+    conn = DB()
+
+    conn.search_rows = [
+        row(1, 10, 29, 0.90),
+        row(2, 10, 29, 0.85),   # Second sense of word 10: collapsed away.
+        row(3, 20, 1, 0.90),    # Ties word 10, fewer senses: ranks first.
+        row(4, 30, 2, 0.80),
+        row(5, 40, 3, 0.75),
+        row(6, 50, 1, 0.70),
+        row(7, 60, 1, 0.65),    # Sixth word: cut by the default k=5.
+    ]
+
+    result = vector_service.semantic_search(
+        "eat",
+        lang="yopowi",
+        conn=conn,
+        embedder=FakeEmbedder(),
+        threshold=-1.0,
+        vector_only=True,
+    )
+
+    assert [candidate.lexeme_id for candidate in result] == [20, 10, 30, 40, 50]
+
+
+def test_k_1_returns_single_best_word(monkeypatch):
+    monkeypatch.setattr(
+        vector_service,
+        "lookup_by_gloss",
+        lambda *args, **kwargs: [],
+    )
+
+    conn = DB()
+
+    conn.search_rows = [
+        row(1, 10, 29, 0.9),
+        row(2, 20, 1, 0.9),
+    ]
+
+    result = vector_service.semantic_search(
+        "eat",
+        lang="yopowi",
+        conn=conn,
+        embedder=FakeEmbedder(),
+        threshold=-1.0,
+        top_k=1,
+    )
+
+    assert [candidate.lexeme_id for candidate in result] == [20]
+
+
+def test_exact_matches_carry_qualifier_and_respect_k(monkeypatch):
+    def exact(lexeme_id, spelling, count, qualifier=None):
+        word = SimpleNamespace(
+            lexeme_id=lexeme_id,
+            spelling=spelling,
+            pos_code="v",
+            sense_count=count,
+            source="vulgar",
+        )
+
+        sense = SimpleNamespace(
+            sense_id=lexeme_id * 10,
+            gloss="eat",
+            qualifier=qualifier,
+        )
+
+        return word, sense
+
+    monkeypatch.setattr(
+        vector_service,
+        "lookup_by_gloss",
+        lambda *args, **kwargs: [
+            exact(10, "kult", 29),
+            exact(20, "khipkhe", 1, qualifier="food"),
+            exact(30, "other", 5),
+        ],
+    )
+
+    fake = FakeEmbedder()
+
+    result = vector_service.semantic_search(
+        "eat",
+        lang="yopowi",
+        conn=DB(),
+        embedder=fake,
+        top_k=2,
+    )
+
+    # All score 1.0, so fewer senses ranks first; k=2 cuts the third word.
+    assert [candidate.spelling for candidate in result] == ["khipkhe", "other"]
+    assert result[0].qualifier == "food"
+    assert not fake.calls
+
+

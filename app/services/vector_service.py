@@ -30,6 +30,7 @@ class Candidate:
     sense_count: int
     source: str
     score: float
+    qualifier: str | None = None  # Text from the gloss's parentheses, if any.
 
 
 def collapse_candidates(rows, top_k):
@@ -60,7 +61,7 @@ def semantic_search(
     *,
     lang,
     conn,
-    top_k=10,
+    top_k=5,
     embedder=None,
     threshold=None,
     vector_only=False,
@@ -109,6 +110,7 @@ def semantic_search(
                     "sense_count": word.sense_count,
                     "source": word.source,
                     "score": 1.0,
+                    "qualifier": getattr(sense, "qualifier", None),
                 }
                 for word, sense in exact_matches
             ]
@@ -158,7 +160,8 @@ def semantic_search(
                 s.gloss,
                 x.sense_count,
                 x.source,
-                1 - (e.embedding <=> %s::vector) AS score
+                1 - (e.embedding <=> %s::vector) AS score,
+                s.qualifier
             FROM sense_embedding AS e
             JOIN sense AS s
                 ON s.sense_id = e.sense_id
