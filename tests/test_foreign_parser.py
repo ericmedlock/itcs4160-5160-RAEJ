@@ -1,10 +1,12 @@
-"""Tests for SCRUM-130: whole-word Yopowi parsing and reverse (target_to_en) retrieval."""
+"""Tests for SCRUM-130/131: whole-word Yopowi parsing and reverse (target_to_en) retrieval with candidate stems."""
 
 from contextlib import closing
 
 import pytest
 
 from app.controller import foreign_parser, router
+from app.models.schemas import GrammarRule
+from app.services import grammar_service
 from db.init_db import connect
 
 
@@ -63,3 +65,119 @@ def test_reverse_retrieval_returns_every_homograph():
     ids, oov = _retrieve("ka")
 
     assert len(ids) == 3 and set(_spellings(ids)) == {"ka"} and oov == []
+
+
+# --- SCRUM-131: candidate stems for words with no whole-spelling match --------
+
+def _rule(rule_key, kind, doc):
+    return GrammarRule(rule_key=rule_key, kind=kind, concept_tags=[], doc=doc, source_hash="h")
+
+
+FAKE_RULES = [
+    _rule("ORTHOGRAPHY", "orthography", {"ipa_to_spelling": [["ʧ", "ch"], ["ʦ", "ts"]]}),
+    _rule("VERB.PRESENT.1SG", "affix", {"allomorphs": [{"ipa": "ʧa", "position": "prefix", "if": "#V"},
+                                                       {"ipa": "ʧ", "position": "prefix", "else": True}]}),
+    _rule("DER.X", "affix", {"allomorphs": [{"ipa": "oʦ", "position": "suffix"}]}),
+    _rule("VERB.FUTURE", "particle", {"allomorphs": [{"ipa": "ᵐba", "position": "before_verb"}]}),
+    _rule("COLLISION.X", "collision", {"ipa": "ʧa", "position": "prefix"}),  # not an affix rule
+]
+
+
+def test_affix_spellings_come_from_affix_rules_in_spelling_longest_first():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+
+    assert prefixes == ["cha", "ch"]  # IPA -> spelling; conditions ignored; particles before_verb skipped
+    assert suffixes == ["ots"]
+
+
+def test_stem_candidates_hyphen_parts_then_one_prefix_one_suffix():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+
+    # "cha" is a known prefix, so it isn't looked up as a word (follow-up on PR #26).
+    assert router.stem_candidates("cha-inbudn", prefixes, suffixes) == ["inbudn", "ainbudn"]
+    assert router.stem_candidates("chatsiskots", prefixes, suffixes) == [
+        "tsiskots", "atsiskots", "chatsisk", "tsisk", "atsisk"]
+
+
+def test_stem_candidates_reject_remainders_shorter_than_two_characters():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+
+    assert router.stem_candidates("chau", prefixes, suffixes) == ["au"]  # "u" (cha-) is too short
+    assert router.stem_candidates("chu", prefixes, suffixes) == []
+
+
+def _retrieve_stems(text):
+    rules = grammar_service.get_all_rules("yopowi")
+    with closing(connect()) as conn, conn:
+        return router.retrieve_foreign(foreign_parser.parse(text), "yopowi", conn, rules)
+
+
+@pytest.mark.integration
+def test_hyphen_split_finds_the_stem():
+    ids, oov = _retrieve_stems("cha-inbudn")
+
+    assert "inbudn" in _spellings(ids) and oov == []
+
+
+@pytest.mark.integration
+def test_prefix_strip_finds_the_stem():
+    ids, oov = _retrieve_stems("gelub")  # ge- + lub "buy"
+
+    assert _spellings(ids) == ["lub"] and oov == []
+
+
+@pytest.mark.integration
+def test_prefix_strip_on_an_unhyphenated_word():
+    ids, oov = _retrieve_stems("chainbudn")  # cha- + inbudn "like"
+
+    assert _spellings(ids) == ["inbudn"] and oov == []
+
+
+@pytest.mark.integration
+def test_suffix_strip_finds_the_stem():
+    ids, oov = _retrieve_stems("yaldik")  # yald "water" + -ik
+
+    assert _spellings(ids) == ["yald"] and oov == []
+
+
+@pytest.mark.integration
+def test_a_one_character_stem_is_not_accepted():
+    # ge- + u: "u" is a dictionary word ("be"), but too short to accept as a stem.
+    ids, oov = _retrieve_stems("geu")
+
+    assert ids == [] and [w.term for w in oov] == ["geu"]
+
+
+@pytest.mark.integration
+def test_a_word_with_no_stem_match_is_still_unknown():
+    ids, oov = _retrieve_stems("zzqx")
+
+    assert ids == [] and [(w.term, w.source) for w in oov] == [("zzqx", "spelling")]
+
+
+@pytest.mark.integration
+def test_a_whole_spelling_match_is_not_affix_stripped():
+    # tsisk "book"; its stripped forms isk, is, tsi and tsis are all words too.
+    ids, oov = _retrieve_stems("tsisk")
+
+    assert _spellings(ids) == ["tsisk"] and oov == []
+
+
+def test_hyphenated_known_prefix_part_is_not_a_word_candidate():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+    candidates = router.stem_candidates("cha-inbudn", prefixes, suffixes)
+
+    assert "inbudn" in candidates and "cha" not in candidates
+
+
+def test_hyphenated_first_part_that_is_not_a_prefix_is_kept():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+
+    assert router.stem_candidates("lilts-mbamb", prefixes, suffixes)[:2] == ["lilts", "mbamb"]
+
+
+def test_hyphenated_known_suffix_part_is_dropped():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)
+    candidates = router.stem_candidates("tsisk-ots", prefixes, suffixes)
+
+    assert candidates[0] == "tsisk" and "ots" not in candidates

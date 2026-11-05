@@ -7,9 +7,11 @@ languages:
     retrieval, then app.controller.translator.
   - English target (target_to_en, preliminary, SCRUM-130) ->
     app.controller.foreign_parser (whole words), lookup by whole spelling
-    (a two-word spelling first, e.g. "lilts mbamb"), then the translator
-    with every grammar rule, collision notes included. The LLM works out
-    affixes from the rules; affix stripping is SCRUM-112. Prompt v1 only.
+    (a two-word spelling first, e.g. "lilts mbamb"); a word with no match
+    gets candidate stems (SCRUM-131: crude stem finder: hyphen split + one
+    prefix/suffix, no allomorph conditions; SCRUM-112 replaces it). Then the
+    translator with every grammar rule, collision notes included; the LLM
+    picks among the candidates. Prompt v1 only.
   - Neither side English -> an "unsupported_direction" fallback.
 Every translation is logged to fact_translation with its direction.
 
@@ -38,6 +40,7 @@ from app.controller import english_parser, fallback, foreign_parser, translator
 from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
 from app.prompting.builder import grammar_format
+from app.prompting.render import apply_orthography
 from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult
 from app.services import analytics_service, dictionary_service, grammar_service
 from app.services.vector_service import semantic_search
@@ -52,6 +55,7 @@ EXACT_ONLY_POS = {"PRON", "ADP", "CCONJ", "SCONJ"}
 POSSESSIVE_DETERMINERS = {"my", "your", "his", "her", "its", "our", "their"}
 SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
 MAX_CANDIDATES = 3  # dictionary words per English lemma
+MIN_STEM = 2  # shortest stem accepted after stripping an affix
 
 
 def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int], list[OOVWord]]:
@@ -75,13 +79,61 @@ def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int],
     return list(dict.fromkeys(ids)), oov
 
 
-def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int], list[OOVWord]]:
-    """target_to_en: lexeme ids by whole spelling, and the words with no match.
+def affix_spellings(rules: list[GrammarRule]) -> tuple[list[str], list[str]]:
+    """Prefix and suffix spellings from the affix and particle rules, longest first.
+
+    Every allomorph (and a top-level ipa/position, if a doc has one) whose
+    position is "prefix" or "suffix", IPA converted with the ORTHOGRAPHY
+    rule's table. Allomorph conditions (#V / V#) are ignored (SCRUM-112).
+    """
+    table = next((r.doc.get("ipa_to_spelling", []) for r in rules if r.kind == "orthography"), [])
+    found = {"prefix": set(), "suffix": set()}
+    for rule in rules:
+        if rule.kind not in ("affix", "particle"):
+            continue
+        for form in [*rule.doc.get("allomorphs", []), rule.doc]:
+            if form.get("position") in found and form.get("ipa"):
+                found[form["position"]].add(apply_orthography(form["ipa"], table))
+    order = lambda forms: sorted(forms, key=lambda s: (-len(s), s))  # noqa: E731 - determinism only
+    return order(found["prefix"]), order(found["suffix"])
+
+
+def stem_candidates(word: str, prefixes: list[str], suffixes: list[str]) -> list[str]:
+    """Spellings to try for a word with no whole-spelling match.
+
+    The hyphen-separated parts, except a first part that is a known prefix
+    or a last part that is a known suffix ("cha-inbudn" -> "inbudn": cha is
+    the 1SG prefix, not the word 'nine'); then the word without hyphens
+    minus one prefix, minus one suffix, and minus one of each; a stripped
+    remainder must be at least MIN_STEM characters.
+    """
+    parts = [part for part in word.split("-") if part] if "-" in word else []
+    if len(parts) >= 2:
+        start = 1 if parts[0] in prefixes else 0
+        end = len(parts) - 1 if parts[-1] in suffixes else len(parts)
+        parts = parts[start:end]
+    candidates = parts
+    bare = word.replace("-", "")
+    heads = [bare[len(p):] for p in prefixes if bare.startswith(p)]
+    tails = [bare[:-len(s)] for s in suffixes if bare.endswith(s)]
+    both = [head[:-len(s)] for head in heads for s in suffixes if head.endswith(s)]
+    candidates += [stem for stem in heads + tails + both if len(stem) >= MIN_STEM]
+    return list(dict.fromkeys(candidates))
+
+
+def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
+                     rules: list[GrammarRule] = ()) -> tuple[list[int], list[OOVWord]]:
+    """target_to_en: lexeme ids by spelling, and the words with no match.
 
     A word and the next one are tried together first (two-word spellings,
     e.g. "lilts mbamb"); a match uses up both. Otherwise each distinct word
-    is looked up alone. Every match goes in, homographs included.
+    is looked up alone. A word with no whole-spelling match gets candidate
+    stems (stem_candidates, affixes from `rules`): crude stem finder: hyphen
+    split + one prefix/suffix, no allomorph conditions; SCRUM-112 replaces
+    it. Every match goes in, homographs and all candidate stems included;
+    the model chooses. A word is unknown only if nothing matched.
     """
+    prefixes, suffixes = affix_spellings(list(rules))
     ids, oov, seen = [], [], set()
     words = [segment.lemma for segment in segments]
     i = 0
@@ -95,6 +147,9 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn) -> tuple[li
         if words[i] not in seen:
             seen.add(words[i])
             matches = dictionary_service.lookup_by_spelling(words[i], lang=lang, conn=conn)
+            if not matches:
+                for stem in stem_candidates(words[i], prefixes, suffixes):
+                    matches += dictionary_service.lookup_by_spelling(stem, lang=lang, conn=conn)
             if matches:
                 ids += [word.lexeme_id for word in matches]
             else:
@@ -121,12 +176,13 @@ def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule]
 
 def gather_foreign(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord]]:
     """target_to_en: the dictionary words and grammar rules for the prompt, and the words with no match."""
-    with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve_foreign(foreign_parser.parse(source_text), lang, conn)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
     # Every rule, collision notes included: they matter when reading the
-    # language (a form that is both an affix and a word).
+    # language (a form that is both an affix and a word). Fetched once; the
+    # stem finder reads the affix spellings from them.
     rules = grammar_service.get_all_rules(lang)
+    with closing(db.connect()) as conn, conn:
+        ids, oov = retrieve_foreign(foreign_parser.parse(source_text), lang, conn, rules)
+    words = dictionary_service.get_lexemes_by_ids(ids, lang)
     return words, rules, oov
 
 
