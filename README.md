@@ -104,8 +104,9 @@ curl -s -X POST http://localhost:8000/api/translate \
   -d '{"text": "My mother will buy a blue umbrella.", "direction": "en_to_target", "lang": "yopowi"}'
 ```
 
-`text` is 1–500 characters; `direction` and `lang` are required, and only
-`en_to_target` works this sprint. Responses: 200 with the translation (or
+`text` is 1–500 characters; `direction` and `lang` are required. Both
+directions work: `en_to_target`, and `target_to_en`, which is preliminary
+(Yopowi words are matched by whole spelling). Responses: 200 with the translation (or
 `is_fallback: true` and a `fallback_reason`), 422 for bad input, 503 when
 the database, embedding server or LLM is unreachable, 500 when a setting
 is missing.

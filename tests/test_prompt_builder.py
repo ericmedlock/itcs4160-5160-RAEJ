@@ -194,3 +194,42 @@ def test_unknown_grammar_format_is_an_error(monkeypatch) -> None:
 
     with pytest.raises(ValueError, match="PROMPT_GRAMMAR_FORMAT must be text or json"):
         _build("rag")
+
+
+# --- SCRUM-130: target_to_en system template; forward hashes unchanged -------
+
+# Computed on main before SCRUM-130 (c9e618e). en_to_target must keep these.
+FORWARD_HASHES = {
+    ("v1", "text"): "16e7a56aa1a4a88aa1f1ebc927724b86c49d2ae9d53914a191ea135e1671fa76",
+    ("v1", "json"): "c90f5a8551f3f9877820f098614950686fcd9397fb025b211aa96f3218db6a7f",
+    ("v2", "text"): "57fd7e39864d0502cb7faaf842d399cc5e87a5073969cd982325c1a1391cc969",
+    ("v2", "json"): "d6fc67ecd267cf0049fefc3d6a47e197adafbc181feef18d4af582ac9048a881",
+}
+
+
+@pytest.mark.parametrize("version, fmt", FORWARD_HASHES)
+def test_forward_template_hashes_are_unchanged(version, fmt) -> None:
+    assert builder.template_hash(version, fmt) == FORWARD_HASHES[(version, fmt)]
+    assert builder.template_hash(version, fmt, "en_to_target") == FORWARD_HASHES[(version, fmt)]
+
+
+def test_reverse_hash_differs_from_forward() -> None:
+    assert builder.template_hash("v1", "text", "target_to_en") != FORWARD_HASHES[("v1", "text")]
+
+
+def test_reverse_uses_the_reverse_system_template() -> None:
+    bundle = builder.build_prompt("Kid mba chagakhku yald.", "target_to_en", "rag", "yopowi",
+                                  words=LEXEMES, rules=RULES)
+    system, user = (m.content for m in bundle.messages)
+
+    assert system.startswith("You translate from Yopowi, a constructed language, into English.")
+    assert "prefixes, suffixes or particles" in system and "[UNK:word]" in system
+    assert '{"translation": "...", "unknown_words": [...], "notes": "..."}' in system
+    assert "## Translate (target_to_en)" in user and user.endswith("Kid mba chagakhku yald.")
+    assert bundle.template_hash == builder.template_hash("v1", direction="target_to_en")
+
+
+def test_forward_still_uses_the_forward_system_template() -> None:
+    system = _build("rag").messages[0].content
+
+    assert system.startswith("You translate between English and Yopowi") and "into English" not in system
