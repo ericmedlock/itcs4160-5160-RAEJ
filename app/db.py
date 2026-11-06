@@ -2,7 +2,9 @@
 Postgres connection helpers for the web app.
 
 Connection settings come from the POSTGRES_* env vars (see .env.example);
-inside docker compose POSTGRES_HOST is the `postgres` service.
+inside docker compose POSTGRES_HOST is the `postgres` service. connect()
+loads the repo's .env first, as db/init_db.py does, so `uvicorn app.main:app`
+works outside Docker; variables already set in the environment win.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import os
 from typing import Callable
 
 import psycopg2
+from dotenv import load_dotenv
 
 VERSION_QUERY = "SELECT version()"
 
@@ -20,6 +23,7 @@ class DatabaseUnavailable(Exception):
 
 
 def connect():
+    load_dotenv()  # never overrides variables that are already set
     return psycopg2.connect(
         host=os.getenv("POSTGRES_HOST", "localhost"),
         port=int(os.getenv("POSTGRES_PORT", "5432")),
