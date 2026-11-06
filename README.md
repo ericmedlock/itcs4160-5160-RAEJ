@@ -81,7 +81,7 @@ OpenAI-compatible server. Set these in `.env` (see `.env.example`):
 - `LLM_MODEL`: the model id as the server lists it.
 - `LLM_API_KEY`: needed for `openai`; optional for LM Studio and Ollama.
 - `SIMILARITY_THRESHOLD`: 0.69 for LM Studio's Nomic embeddings
-  (`text-embedding-nomic-embed-text-v1.5`), 0.83 for Ollama's
+  (`text-embedding-nomic-embed-text-v1.5`), 0.68 for Ollama's
   (`nomic-embed-text`). Vector search also needs embeddings from the same provider:
   `EMBED_PROVIDER=ollama python -m app.ingestion.run_embeddings` (or
   `lmstudio`, the default).

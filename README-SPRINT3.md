@@ -76,7 +76,7 @@ Docker it is replaced automatically). Add these lines to `.env`:
 LLM_PROVIDER=ollama                 # chat model server
 LLM_MODEL=gpt-oss:20b               # chat model, as `ollama list` names it
 EMBED_PROVIDER=ollama               # embedding server (Ollama's nomic-embed-text)
-SIMILARITY_THRESHOLD=0.83           # vector-search cutoff calibrated for Ollama's nomic-embed-text
+SIMILARITY_THRESHOLD=0.68           # vector-search cutoff calibrated for Ollama's nomic-embed-text
 # Optional; these are the defaults (Ollama on this machine, as seen from inside Docker):
 # DOCKER_LLM_BASE_URL=http://host.docker.internal:11434/v1
 # DOCKER_EMBED_BASE_URL=http://host.docker.internal:11434/v1
@@ -101,11 +101,29 @@ db/load_db.sh
 It reads `.env`, inspects the database and only adds what is missing: the
 Sprint 3 schema upgrades, the dictionary supplement, grammar rules and team
 conventions, then one Nomic vector per dictionary sense. Nothing is dropped;
-your existing data is kept. Embedding the senses takes a few minutes the first
-time; running the script again changes nothing. The end of the output looks
+your existing data is kept. Embedding the 4424 senses takes about a minute the
+first time (32–54 s in our test on an Apple Silicon Mac; longer on CPU only);
+running the script again changes nothing. A long list of "Ambiguous base of
+..." warnings while the dictionary loads is normal. The output starts and ends
 like this:
 
 ```text
+Inspecting what the database already has ...
+  schema:      grammar_rule.kind doesn't allow 'convention' -> update (nothing dropped)
+  ...
+  embeddings:  ollama/nomic-embed-text: 0 of 4424 senses -> embed the rest
+...
+Embedding new or changed senses (a few minutes the first time) ...
+  embedding took 54 s
+Verifying ...
+  pos                  12
+  lexeme (vulgar)      3015
+  lexeme (supplement)  22
+  sense                4424
+  grammar_rule         72
+  convention rules     4
+  sense_embedding      4424
+  vectors for ollama/nomic-embed-text: 4424 of 4424 senses
 OK: database is up to date.
 ```
 
@@ -119,7 +137,9 @@ vectors, with exact dictionary matches only.
 - Open <http://localhost:8000/>. With **English → Yopowi** selected, translate
   `My mother will buy a blue umbrella at the market.`
   Switch to **Yopowi → English** and translate `Al kigch mba gelub akhu ngolt khablodi chu.`
-  The first translation can take a minute while Ollama loads the model.
+  The first translation can take a minute while Ollama loads the model; after
+  that, about 10–20 s per sentence in our test. The Sprint 2 word lookup page
+  is now at <http://localhost:8000/lookup>.
 - Open <http://localhost:8000/docs> for the API.
 - <http://localhost:8000/health> should show `"postgres": true` and `"llm": true`.
 - From the command line:
