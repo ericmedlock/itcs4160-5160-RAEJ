@@ -1,0 +1,91 @@
+{
+  "lang": "yopowi",
+  "description": "Examples must never come from the evaluation test set (currently gs-001..gs-025). If more gold sentences become test sentences, re-check these examples.",
+  "conventions": [
+    {
+      "rule_key": "CONV.POSS.ORDER",
+      "concept_tags": [
+        "possessive",
+        "word_order",
+        "convention"
+      ],
+      "rule": "The possessive word goes after the noun it belongs to",
+      "examples": [
+        {
+          "en": "my dog",
+          "yo": "nohisu kigch"
+        },
+        {
+          "en": "our house",
+          "yo": "khiknawch lo"
+        }
+      ],
+      "rationale": "The source grammar does not give the position of possessive words (Yopowi.vulgar has possessiveOrder set to random). The team chose noun-first to match the documented adjectives-after-noun order.",
+      "decided_by": "Alec",
+      "decided_on": "2026-10-15",
+      "source": "team"
+    },
+    {
+      "rule_key": "CONV.FUTURE.PERSON",
+      "concept_tags": [
+        "verb",
+        "future",
+        "convention"
+      ],
+      "rule": "For the future, put mba before the verb; the verb keeps its present-tense person prefix",
+      "examples": [
+        {
+          "en": "I will drink water.",
+          "yo": "Kid mba chagakhku yald."
+        },
+        {
+          "en": "A thousand people will walk to the city.",
+          "yo": "Tsahe otnakehiwch mba naliws ngol mbil."
+        }
+      ],
+      "rationale": "The source grammar says mba goes before the verb but not whether the verb keeps its person prefix. The team kept the present-tense person prefix, as applied throughout the verified gold set.",
+      "decided_by": "team (confirmed by Eric)",
+      "decided_on": "2026-11-04",
+      "source": "team"
+    },
+    {
+      "rule_key": "CONV.BE.PREDICATIVE_ADJ",
+      "concept_tags": [
+        "verb",
+        "be",
+        "adj",
+        "convention"
+      ],
+      "rule": "To say \"be\" + adjective, use u \"be (permanent state)\" with the subject's person prefix, placed before the adjective",
+      "examples": [
+        {
+          "en": "The dogs are big.",
+          "yo": "Otnanohisu nu mbani."
+        }
+      ],
+      "rationale": "The source grammar does not say how to say \"be\" + adjective. Adopted as drafted in gs-068.",
+      "decided_by": "Eric",
+      "decided_on": "2026-11-04",
+      "source": "team"
+    },
+    {
+      "rule_key": "CONV.VERB.PREFIX_ORDER",
+      "concept_tags": [
+        "verb",
+        "question",
+        "convention"
+      ],
+      "rule": "When a verb has both prefixes, the question prefix nda- /ⁿda-/ comes first, then the person prefix, then the verb stem",
+      "examples": [
+        {
+          "en": "Will you eat the bread?",
+          "yo": "Lus mba ndatsekhipkhe ngahki?"
+        }
+      ],
+      "rationale": "The source grammar defines the question prefix and the person prefixes but not their order. Adopted as drafted in gs-066.",
+      "decided_by": "Eric",
+      "decided_on": "2026-11-04",
+      "source": "team"
+    }
+  ]
+}

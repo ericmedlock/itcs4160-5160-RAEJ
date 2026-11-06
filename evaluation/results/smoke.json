@@ -1,0 +1,311 @@
+{
+ "tag": "smoke",
+ "story": "SCRUM-113",
+ "started_at": "2026-11-03T15:13:49+00:00",
+ "lang": "yopowi",
+ "gold_set": "data/gold_set.json",
+ "sentences": 3,
+ "runs": 1,
+ "prompt_versions": [
+  "v1"
+ ],
+ "grammar_format": "text",
+ "models": [
+  {
+   "provider": "lmstudio",
+   "model": "lmstudio",
+   "temperature": 0.0
+  }
+ ],
+ "similarity_threshold": "0.85",
+ "fact_translation_ids": [
+  11,
+  13
+ ],
+ "gold_word_validity": 1.0,
+ "round_trip": "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)",
+ "recall": {
+  "k": 5,
+  "n": 30,
+  "recall_at_1": 0.0,
+  "recall_at_k": 0.0,
+  "rows": [
+   {
+    "probe": "devour",
+    "expected": "eat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "consume",
+    "expected": "eat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "sprint",
+    "expected": "run",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "stroll",
+    "expected": "walk",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "slumber",
+    "expected": "sleep",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "observe",
+    "expected": "see",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "gaze",
+    "expected": "look",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "conclude",
+    "expected": "end",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "hound",
+    "expected": "dog",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "feline",
+    "expected": "cat",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "dwelling",
+    "expected": "house",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "automobile",
+    "expected": "car",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "physician",
+    "expected": "doctor",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "pupil",
+    "expected": "student",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "timber",
+    "expected": "wood",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "lad",
+    "expected": "boy",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "steed",
+    "expected": "horse",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "vessel",
+    "expected": "ship",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "blaze",
+    "expected": "fire",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "brook",
+    "expected": "river",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "summit",
+    "expected": "top",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "instructor",
+    "expected": "teacher",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "attire",
+    "expected": "clothes",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "cash",
+    "expected": "money",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "tiny",
+    "expected": "small",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "joyful",
+    "expected": "happy",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "sorrowful",
+    "expected": "sad",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "rapid",
+    "expected": "fast",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "frigid",
+    "expected": "cold",
+    "rank": null,
+    "top": []
+   },
+   {
+    "probe": "youthful",
+    "expected": "young",
+    "rank": null,
+    "top": []
+   }
+  ]
+ },
+ "groups": [
+  {
+   "provider": "lmstudio",
+   "model": "openai/gpt-oss-20b",
+   "temperature": 0.0,
+   "prompt_version": "v1",
+   "template_hash": "16e7a56aa1a4a88aa1f1ebc927724b86c49d2ae9d53914a191ea135e1671fa76",
+   "summary": {
+    "word_f1": 0.7491830065359477,
+    "exact_match": 0.0,
+    "missing_person_prefix": 0.3333333333333333,
+    "missing_person_prefix_count": 1,
+    "ipa_in_output": 0.0,
+    "word_validity": 0.96,
+    "json_first_try": 1.0,
+    "consistency_identical": null,
+    "consistency_similarity": null,
+    "latency_p50_ms": 18509.0,
+    "latency_p95_ms": 21106.4,
+    "tokens_in_mean": "1838.6666666666666667",
+    "tokens_out_mean": "549.0000000000000000",
+    "tokens_in_total": 5516,
+    "tokens_out_total": 1647,
+    "oov_count": 0,
+    "unk_markers": 1,
+    "fallbacks": 0,
+    "calls": 3,
+    "fact_rows": 3,
+    "recall_at_1": 0.0,
+    "recall_at_5": 0.0,
+    "round_trip": "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)"
+   },
+   "calls": [
+    {
+     "id": "gs-001",
+     "en": "My mother will buy a blue umbrella at the market.",
+     "gold": "Al kigch mba gelub akhu ngolt khablodi chu.",
+     "run": 1,
+     "output": "kigch al mba lub akhu ngolt chu khablodi",
+     "fallback_code": null,
+     "latency_ms": 13013,
+     "json_first_try": true,
+     "word_f1": 0.875,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 8,
+     "total_words": 8,
+     "person_missing": 1,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-002",
+     "en": "The old man and his dog walk to the river every morning.",
+     "gold": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+     "run": 1,
+     "output": "chitn yolkh le wenohisu nal iws mbil khalcho tsewch tsunw",
+     "fallback_code": null,
+     "latency_ms": 21395,
+     "json_first_try": true,
+     "word_f1": 0.6666666666666666,
+     "exact": false,
+     "ipa": false,
+     "unk": 0,
+     "valid_words": 10,
+     "total_words": 10,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": []
+    },
+    {
+     "id": "gs-003",
+     "en": "We should drink water after a long run in the sun.",
+     "gold": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+     "run": 1,
+     "output": "ni i-gakhku yald wokhi [UNK:run] chul ko numb",
+     "fallback_code": null,
+     "latency_ms": 18509,
+     "json_first_try": true,
+     "word_f1": 0.7058823529411765,
+     "exact": false,
+     "ipa": false,
+     "unk": 1,
+     "valid_words": 6,
+     "total_words": 7,
+     "person_missing": 0,
+     "person_marked": 1,
+     "unknown_words": [
+      "should",
+      "run"
+     ]
+    }
+   ]
+  }
+ ]
+}

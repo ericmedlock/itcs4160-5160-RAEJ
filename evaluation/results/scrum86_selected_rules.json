@@ -1,0 +1,369 @@
+{
+  "story": "SCRUM-86",
+  "note": "selected omits the always-on rules: TYPOLOGY, ORTHOGRAPHY and every DER.* rule.",
+  "sentences": [
+    {
+      "id": "gs-001",
+      "en": "My mother will buy a blue umbrella at the market.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-002",
+      "en": "The old man and his dog walk to the river every morning.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.PRESENT.3PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-003",
+      "en": "We should drink water after a long run in the sun.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.1PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-004",
+      "en": "I never eat salad for breakfast.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.1SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-005",
+      "en": "Your children can sing a song before they go to bed.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "NOUN.PLURAL",
+        "POSS.DET.SET",
+        "PRON.SET",
+        "VERB.PRESENT.3PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-006",
+      "en": "The bee will land on a red flower in our garden.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-007",
+      "en": "They often sail a small boat near the horizon.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.3PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-008",
+      "en": "She would like a discount on that table.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-009",
+      "en": "You can see the moon from the top of the hill.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "NOUN.POSSESSIVE",
+        "PRON.SET",
+        "VERB.PRESENT.2PL",
+        "VERB.PRESENT.2SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": [
+        "VERB.PRESENT.2PL"
+      ]
+    },
+    {
+      "id": "gs-010",
+      "en": "A young girl will paint a picture of a buffalo.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "NOUN.POSSESSIVE",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": [
+        "CONV.POSS.ORDER",
+        "NOUN.POSSESSIVE"
+      ]
+    },
+    {
+      "id": "gs-011",
+      "en": "I love the smell of rain at night.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "NOUN.POSSESSIVE",
+        "PRON.SET",
+        "VERB.PRESENT.1SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": [
+        "CONV.POSS.ORDER",
+        "NOUN.POSSESSIVE"
+      ]
+    },
+    {
+      "id": "gs-012",
+      "en": "We will cook fish and rice for dinner tonight.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "PRON.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.1PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-013",
+      "en": "He could not find his key under the bed.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "PRON.SET",
+        "VERB.PAST.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-014",
+      "en": "The politician will speak to the crowd tomorrow.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-015",
+      "en": "My father should modify the old engine before winter.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-016",
+      "en": "They never drink whiskey on a school night.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.3PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-017",
+      "en": "Each student will test the new equipment in the laboratory.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-018",
+      "en": "I always glance at the clock during a long class.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.1SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-019",
+      "en": "The doll and the puppet sit on a shelf in my room.",
+      "selected": [
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.PRESENT.3PL"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-020",
+      "en": "You should soak the rice in water for an hour.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.2PL",
+        "VERB.PRESENT.2SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": [
+        "VERB.PRESENT.2PL"
+      ]
+    },
+    {
+      "id": "gs-021",
+      "en": "Our dog will vanish if you open the gate.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "PRON.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.2PL",
+        "VERB.PRESENT.2SG",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": [
+        "VERB.PRESENT.2PL"
+      ]
+    },
+    {
+      "id": "gs-022",
+      "en": "She will wake up early and walk to the beach.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "PRON.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-023",
+      "en": "We can supply food and clothing for the poor.",
+      "selected": [
+        "PRON.SET",
+        "VERB.PRESENT.1PL"
+      ],
+      "llm_fallback": false,
+      "missing": [
+        "NOUN.PLURAL"
+      ],
+      "extra": []
+    },
+    {
+      "id": "gs-024",
+      "en": "The cat will lick her paw after a meal.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.3SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "gs-025",
+      "en": "I will convince my brother to visit the museum with me.",
+      "selected": [
+        "CONV.FUTURE.PERSON",
+        "CONV.POSS.ORDER",
+        "POSS.DET.SET",
+        "PRON.SET",
+        "VERB.FUTURE",
+        "VERB.PRESENT.1SG"
+      ],
+      "llm_fallback": false,
+      "missing": [],
+      "extra": []
+    }
+  ],
+  "sentences_per_rule": {
+    "DER.ACT.OF": 25,
+    "DER.ADVERB": 25,
+    "DER.AUG": 25,
+    "DER.DIM": 25,
+    "DER.DOER": 25,
+    "DER.HAVING.QUALITY.OF": 25,
+    "DER.NOUN.TO.VERB": 25,
+    "DER.PLACE.OF": 25,
+    "DER.PRODUCT.OF": 25,
+    "DER.QUALITY.OF.BEING": 25,
+    "DER.RELATING.TO": 25,
+    "DER.RESULT.OF.DOING": 25,
+    "DER.TENDING.TO": 25,
+    "DER.TO.MAKE": 25,
+    "ORTHOGRAPHY": 25,
+    "TYPOLOGY": 25,
+    "PRON.SET": 16,
+    "CONV.POSS.ORDER": 13,
+    "CONV.FUTURE.PERSON": 10,
+    "POSS.DET.SET": 10,
+    "VERB.FUTURE": 10,
+    "VERB.PRESENT.3SG": 10,
+    "VERB.PRESENT.3PL": 5,
+    "VERB.PRESENT.1SG": 4,
+    "NOUN.POSSESSIVE": 3,
+    "VERB.PRESENT.1PL": 3,
+    "VERB.PRESENT.2PL": 3,
+    "VERB.PRESENT.2SG": 3,
+    "NOUN.PLURAL": 1,
+    "VERB.PAST.3SG": 1
+  }
+}

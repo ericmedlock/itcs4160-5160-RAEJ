@@ -10,6 +10,7 @@ for English.
 """
 
 from app.models.schemas import ParsedSegment
+from app.nlp.lemmatizer import LemmaNormalizer
 
 
 def parse(source_text: str) -> list[ParsedSegment]:
@@ -19,7 +20,7 @@ def parse(source_text: str) -> list[ParsedSegment]:
         source_text: raw English input text.
 
     Returns:
-        A list of parsed segments (lemma, POS, etc.) to query against
-        the Vector DB and Dictionary DB.
+        One segment per word (punctuation dropped): text, lemma and
+        spaCy coarse POS, to query against the Vector DB and Dictionary DB.
     """
-    raise NotImplementedError
+    return LemmaNormalizer().segment(source_text)

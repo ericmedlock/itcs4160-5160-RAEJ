@@ -1,0 +1,260 @@
+"""
+Shared prompt renderers (spec: RAEJ_Ingestion_Spec.txt, section 13).
+
+The full-context baseline and RAG print words and rules through these same
+functions, so the two experiment modes differ only in which rows are
+selected, never in how a word or rule looks in the prompt.
+"""
+
+import json
+
+from app.services import dictionary_service, grammar_service
+
+
+# Rule kinds whose doc values are bare IPA strings (no "ipa" key).
+IPA_SET_KINDS = {"pronoun_set", "possessive_set"}
+
+
+def apply_orthography(ipa: str, ipa_to_spelling) -> str:
+    """IPA -> spelling: the ORTHOGRAPHY rule's (ipa, spelling) pairs, applied in their stored order."""
+    for source, target in ipa_to_spelling:
+        ipa = ipa.replace(source, target)
+    return ipa
+
+
+def _with_spelling(form: dict, table) -> dict:
+    """A copy of `form` with "spelling" right after its "ipa"."""
+    spelled = {}
+    for key, value in form.items():
+        spelled[key] = value
+        if key == "ipa":
+            spelled["spelling"] = apply_orthography(value, table)
+    return spelled
+
+
+def _spell_set(value, table):
+    """Every IPA string in a pronoun/possessive set as {"ipa": ..., "spelling": ...}."""
+    if isinstance(value, str):
+        return {"ipa": value, "spelling": apply_orthography(value, table)}
+    return {key: _spell_set(item, table) for key, item in value.items()}
+
+
+def spelled_doc(rule, table) -> dict:
+    """The rule's doc with a spelling next to each IPA form; the rule itself is not changed."""
+    if rule.kind in IPA_SET_KINDS:
+        return _spell_set(rule.doc, table)
+    doc = _with_spelling(rule.doc, table) if "ipa" in rule.doc else dict(rule.doc)
+    if "allomorphs" in doc:
+        doc["allomorphs"] = [_with_spelling(form, table) for form in doc["allomorphs"]]
+    return doc
+
+
+# ---------------------------------------------------------------- readable text (SCRUM-129)
+GRAMMAR_FORMATS = ("text", "json")
+
+CONDITION_TEXT = {"#V": "if the stem starts with a vowel", "V#": "if the stem ends with a vowel"}
+PERSON_TEXT = {"1SG": "I", "2SG": "you, one person", "3SG": "he/she/it", "3SG.M": "he", "3SG.F": "she",
+               "1PL": "we", "2PL": "you all", "3PL": "they"}
+# Pronoun and possessive tables, in this order (any other keys follow).
+PERSONS = ("1SG", "2SG", "3SG.M", "3SG.F", "1PL", "2PL", "3PL")
+SUBJECT_TEXT = {"1SG": "I", "2SG": "you", "3SG.M": "he", "3SG.F": "she", "1PL": "we", "2PL": "you all", "3PL": "they"}
+OBJECT_TEXT = {"1SG": "me", "2SG": "you", "3SG.M": "him", "3SG.F": "her", "1PL": "us", "2PL": "you all", "3PL": "them"}
+POSSESSIVE_TEXT = {"1SG": "my", "2SG": "your", "3SG.M": "his", "3SG.F": "her", "1PL": "our",
+                   "2PL": "your (you all)", "3PL": "their"}
+POS_TEXT = {"adj": "adjective"}
+DERIVATION_TEXT = {"DIM": "diminutive", "AUG": "augmentative"}
+WORD_ORDER_TEXT = {"S": "subject", "V": "verb", "O": "object", "IO": "indirect object"}
+TYPOLOGY_TEXT = {
+    "after_noun": "adjectives go after the noun",
+    "before_noun": "adjectives go before the noun",
+    "postposition": "postpositions (after the noun)",
+    "preposition": "prepositions (before the noun)",
+}
+
+
+def _form(ipa: str, position, table) -> str:
+    """`spelling /IPA/`, with a hyphen on the side the stem attaches to."""
+    spelled = apply_orthography(ipa, table)
+    if position == "prefix":
+        return f"{spelled}- /{ipa}-/"
+    if position == "suffix":
+        return f"-{spelled} /-{ipa}/"
+    return f"{spelled} /{ipa}/"
+
+
+def _features(doc: dict) -> str:
+    features = doc.get("features", {})
+    pos = POS_TEXT.get(doc.get("pos"), doc.get("pos"))
+    if "person_number" in features:
+        person = features["person_number"]
+        return f"{pos}, {features.get('tense')} tense, {person} ({PERSON_TEXT.get(person, person)})"
+    if "derivation" in features:
+        name = features["derivation"]
+        return f"derivation, {DERIVATION_TEXT.get(name, name.lower().replace('.', ' '))}"
+    return " ".join(part for part in (pos, features.get("category")) if part)
+
+
+def _allomorphs(forms: list[dict], table) -> str:
+    """`prefix a- /a-/ if ...; otherwise b- /b-/` (the position word once if all forms share it)."""
+    positions = {form.get("position") for form in forms}
+    shared = positions.pop() if len(positions) == 1 else None
+    parts = []
+    for form in forms:
+        text = _form(form["ipa"], form.get("position"), table)
+        if shared is None:
+            text = f"{form.get('position')} {text}"
+        if "if" in form:
+            text += " " + CONDITION_TEXT.get(form["if"], f"if {form['if']}")
+        elif form.get("else"):
+            text = "otherwise " + text
+        parts.append(text)
+    return (f"{shared} " if shared else "") + "; ".join(parts)
+
+
+def _persons(doc: dict) -> list[str]:
+    return [p for p in PERSONS if p in doc] + [p for p in doc if p not in PERSONS]
+
+
+def _person_table(doc: dict, names: dict, table, case=None) -> str:
+    cells = []
+    for person in _persons(doc):
+        ipa = doc[person] if case is None else doc[person].get(case)
+        if ipa:
+            cells.append(f"{names.get(person, person)} = {_form(ipa, None, table)}")
+    return ", ".join(cells)
+
+
+def _typology(doc: dict) -> str:
+    parts = []
+    if "word_order" in doc:
+        order = doc["word_order"]
+        words = [WORD_ORDER_TEXT.get(part, part) for part in order.split("-")]
+        parts.append(f"word order {'–'.join(words)} ({order})")
+    for field in ("adjective", "adposition"):
+        if field in doc:
+            parts.append(TYPOLOGY_TEXT.get(doc[field], f"{field}: {doc[field]}"))
+    if doc.get("articles") == "none":
+        parts.append("no articles (no 'the' or 'a')")
+    elif "articles" in doc:
+        parts.append(f"articles: {doc['articles']}")
+    if "number_base" in doc:
+        parts.append(f"number base {doc['number_base']}")
+    return "; ".join(parts)
+
+
+def _typology_notes(key: str, doc: dict) -> list[str]:
+    """The TYPOLOGY notes worth keeping, one line per topic.
+
+    The notes are line fragments from the source page. Dropped: lead-ins
+    ending in ":" (the examples they introduced were lost in parsing; each
+    fact is in an affix or particle line) and short headings ("Perfect
+    aspect"). The rest (e.g. what the perfect aspect means) is joined per
+    topic, since no other line says it.
+    """
+    lines = []
+    for section, notes in doc.get("notes", {}).items():
+        topic = []
+        for note in [*notes, ":"]:  # the sentinel flushes the last topic
+            note = note.strip()
+            heading = len(note.split()) <= 3 and not note.endswith((".", "!", "?", ",", "’", "'", '"'))
+            if note.endswith(":") or heading:
+                if topic:
+                    lines.append(f"{key} note ({section}): {' '.join(topic)}")
+                topic = []
+            else:
+                topic.append(note)
+    return lines
+
+
+def _example(example) -> str:
+    if isinstance(example, dict):
+        return " → ".join(str(example[k]) for k in ("en", "yo") if k in example) or json.dumps(example)
+    return str(example)
+
+
+def render_rule_text(rule, table) -> str:
+    """One readable line for a rule, starting with its rule key (spelled form first, IPA in /…/)."""
+    key, kind, doc = rule.rule_key, rule.kind, rule.doc
+    if kind == "affix":
+        label = _features(doc)
+        return f"{key}: {label + ': ' if label else ''}{_allomorphs(doc.get('allomorphs', []), table)}"
+    if kind == "particle":
+        forms = doc.get("allomorphs", [])
+        words = " or ".join(_form(form["ipa"], None, table) for form in forms)
+        place = ({form.get("position") for form in forms}.pop() if forms else None) or ""
+        if place.startswith("before_"):
+            place = f" before the {place[len('before_'):]}"
+        elif place:
+            place = f" ({place})"
+        label = doc.get("features", {}).get("category")
+        return f"{key}: {label + ': ' if label else ''}word {words}{place}"
+    if kind == "pronoun_set":
+        return (f"{key}: subject pronouns: {_person_table(doc, SUBJECT_TEXT, table, 'nom')}. "
+                f"Object pronouns: {_person_table(doc, OBJECT_TEXT, table, 'acc')}.")
+    if kind == "possessive_set":
+        return f"{key}: possessive words: {_person_table(doc, POSSESSIVE_TEXT, table)}."
+    if kind == "orthography":
+        pairs = ", ".join(f"{ipa}→{spelling}" for ipa, spelling in doc.get("ipa_to_spelling", []))
+        return f"{key}: forms are shown as spelling /IPA/; spelling replaces, in order: {pairs}."
+    if kind == "typology":
+        return "\n".join([f"{key}: {_typology(doc)}.", *_typology_notes(key, doc)])
+    if kind == "collision":
+        affixes, words = doc.get("affix_rules", []), doc.get("lexemes", [])
+        return (f"{key}: {_form(doc['ipa'], None, table)} is both the affix{'es' if len(affixes) > 1 else ''} "
+                f"{', '.join(affixes)} and the word{'s' if len(words) > 1 else ''} {', '.join(words)}.")
+    if kind == "convention":
+        text = next((doc[k] for k in ("rule", "text", "description") if doc.get(k)), "").rstrip(".")
+        examples = "; ".join(_example(e) for e in doc.get("examples", []))
+        return f"{key}: {text}." + (f" Examples: {examples}." if examples else "")
+    return f"{key} [{kind}]: {json.dumps(doc, ensure_ascii=False, separators=(',', ':'))}"
+
+
+def render_grammar(rules, spelling_table=None, fmt="json") -> str:
+    """One line per rule, ordered by kind then rule_key.
+
+    fmt "json": `RULE_KEY [kind] <doc as compact JSON>`, each IPA form
+    (allomorphs, collision docs, pronoun and possessive sets) with its
+    spelling next to it. fmt "text": render_rule_text. The spelling table
+    is `spelling_table` or else the ORTHOGRAPHY rule among `rules`; with
+    neither, JSON docs render as stored and text shows IPA as the spelling.
+    """
+    if fmt not in GRAMMAR_FORMATS:
+        raise ValueError("PROMPT_GRAMMAR_FORMAT must be text or json")
+    if spelling_table is None:
+        spelling_table = next((rule.doc.get("ipa_to_spelling") for rule in rules
+                               if rule.kind == "orthography"), None)
+    ordered = sorted(rules, key=lambda rule: (rule.kind, rule.rule_key))
+    if fmt == "text":
+        return "\n".join(render_rule_text(rule, spelling_table or []) for rule in ordered)
+
+    def doc(rule):
+        return spelled_doc(rule, spelling_table) if spelling_table else rule.doc
+
+    return "\n".join(
+        f"{rule.rule_key} [{rule.kind}] "
+        f"{json.dumps(doc(rule), ensure_ascii=False, separators=(',', ':'))}"
+        for rule in ordered
+    )
+
+
+def render_lexicon(rows) -> str:
+    """One line per lexeme, `spelling,pos_code,raw_english` (no IPA), in the order given.
+
+    Accepts any objects with spelling, pos_code and raw_english attributes.
+    """
+    return "\n".join(f"{row.spelling},{row.pos_code},{row.raw_english}" for row in rows)
+
+
+def render_context(rules, rows, spelling_table=None, fmt="json") -> str:
+    """`## Grammar` + rendered rules + `## Dictionary` + rendered words; the prompt context in both modes."""
+    return ("## Grammar\n" + render_grammar(rules, spelling_table, fmt)
+            + "\n## Dictionary\n" + render_lexicon(rows))
+
+
+def render_full_context(lang: str, fmt="json") -> str:
+    """The whole grammar and dictionary of `lang` (lang.code), as the baseline prompt context."""
+    return render_context(
+        grammar_service.get_all_rules(lang),
+        dictionary_service.get_all_lexemes(lang),
+        fmt=fmt,
+    )

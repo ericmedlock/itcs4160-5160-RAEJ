@@ -22,6 +22,31 @@ SEARCH_SQL = (
     "ORDER BY sense_count, lexeme_id, sense_id"
 )
 
+# The column list is built from the Lexeme fields by name, so a new Lexeme field
+# without a matching lexeme column fails loudly instead of misaligning rows.
+_LEXEME_SELECT = (
+    "SELECT " + ", ".join(f"x.{name}" for name in Lexeme.model_fields) + "\n"
+    "FROM lexeme AS x JOIN lang AS l ON l.lang_id = x.lang_id\n"
+    "WHERE l.code = %s"
+)
+
+# Every lexeme of one language (vulgar + supplement), for the full-context prompt.
+ALL_LEXEMES_SQL = _LEXEME_SELECT + "\nORDER BY x.spelling, x.lexeme_id"
+
+# Chosen lexemes (e.g. RAG candidates), ordered like ALL_LEXEMES_SQL so both
+# prompt modes list the same word the same way.
+LEXEMES_BY_IDS_SQL = _LEXEME_SELECT + " AND x.lexeme_id = ANY(%s)\nORDER BY x.spelling, x.lexeme_id"
+
+LANG_NAME_SQL = "SELECT name FROM lang WHERE code = %s"
+
+# Every language with its lexeme count, for the API's language list.
+LANGUAGES_SQL = (
+    "SELECT l.code, l.name, count(x.lexeme_id)\n"
+    "FROM lang AS l LEFT JOIN lexeme AS x ON x.lang_id = l.lang_id\n"
+    "GROUP BY l.lang_id\n"
+    "ORDER BY l.code"
+)
+
 def lookup_by_spelling(
     word: str,
     *,
@@ -72,6 +97,43 @@ def search_by_word(word: str, lang: str) -> list[DictionaryEntry]:
         DictionaryEntry(**dict(zip(fields, row)))
         for row in db.fetch_all(SEARCH_SQL, (lang, gloss_norm))
     ]
+
+def get_all_lexemes(lang: str) -> list[Lexeme]:
+    """Every lexeme in `lang` (lang.code), vulgar + supplement, ordered by spelling, lexeme_id.
+
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    fields = Lexeme.model_fields
+    return [Lexeme(**dict(zip(fields, row))) for row in db.fetch_all(ALL_LEXEMES_SQL, (lang,))]
+
+def get_lexemes_by_ids(ids: list[int], lang: str) -> list[Lexeme]:
+    """The lexemes with these ids in `lang` (lang.code), ordered by spelling, lexeme_id.
+
+    Turns vector_service.Candidate rows (which carry no raw_english) into
+    lexemes for app.prompting.render. Ids not in `lang` are left out.
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    fields = Lexeme.model_fields
+    rows = db.fetch_all(LEXEMES_BY_IDS_SQL, (lang, list(ids)))
+    return [Lexeme(**dict(zip(fields, row))) for row in rows]
+
+def get_lang_name(lang: str) -> str:
+    """Display name (lang.name) for a lang.code, e.g. "yopowi" -> "Yopowi".
+
+    Raises ValueError for an unknown lang, app.db.DatabaseUnavailable if
+    Postgres can't be queried.
+    """
+    rows = db.fetch_all(LANG_NAME_SQL, (lang,))
+    if not rows:
+        raise ValueError(f"Unknown language: {lang!r}")
+    return rows[0][0]
+
+def get_languages() -> list[tuple[str, str, int]]:
+    """(code, name, lexeme count) for every language, ordered by code.
+
+    Raises app.db.DatabaseUnavailable if Postgres can't be queried.
+    """
+    return db.fetch_all(LANGUAGES_SQL)
 
 def lookup_by_gloss(
     english: str,

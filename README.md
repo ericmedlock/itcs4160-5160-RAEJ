@@ -55,16 +55,61 @@ You can also load everything by hand instead of using setup.sh by following the 
    `psql -U <user> -d <db> -f db/raej_demo_seed.sql` (empty database,
    pgvector available).
 3. Open:
-   - <http://localhost:8000/> — web frontend: pick an English word and
-     click Translate to see its Yopowi matches, looked up live in PostgreSQL
-     (no LLM), plus service status
-   - <http://localhost:8000/health> — backend liveness, returns `{"status": "ok"}`
+   - <http://localhost:8000/> — sentence translation page: type an English
+     sentence and see the Yopowi translation, the words (with glosses) and
+     grammar rules used, unknown words and latency (needs an LLM; see
+     "Translating" below)
+   - <http://localhost:8000/lookup> — single-word lookup: pick an English word
+     and see its Yopowi matches, looked up live in PostgreSQL (no LLM), plus
+     service status
+   - <http://localhost:8000/health> — always 200; reports each dependency:
+     `{"status": "ok"|"degraded", "postgres": bool, "llm": bool, "llm_provider": ..., "model": ...}`
    - <http://localhost:8000/health/db> — runs `SELECT version()` against
      PostgreSQL; returns 200 with a message naming the query, the query, and
      its result (the server version), or 503 if the DB is unreachable
 4. Stop with `docker compose down` (add `-v` to also delete the database volume).
 
 Tests: `pip install -r requirements.txt`, then `pytest`.
+
+### Translating (needs an LLM)
+
+The English → Yopowi pipeline (`app.controller.router.route`) talks to any
+OpenAI-compatible server. Set these in `.env` (see `.env.example`):
+
+- `LLM_PROVIDER`: `lmstudio`, `ollama` or `openai`. `LLM_BASE_URL`
+  defaults to the provider's local URL (or the OpenAI API).
+- `LLM_MODEL`: the model id as the server lists it.
+- `LLM_API_KEY`: needed for `openai`; optional for LM Studio and Ollama.
+- `SIMILARITY_THRESHOLD`: 0.85 for LM Studio's Nomic embeddings, 0.83 for
+  Ollama's. Vector search also needs embeddings from the same provider:
+  `EMBED_PROVIDER=ollama python -m app.ingestion.run_embeddings` (or
+  `lmstudio`, the default).
+
+**Context length:** load the model with at least **8192** tokens of
+context. RAG prompts are about 2–3k tokens and reasoning models add 1–4k
+output tokens. In LM Studio set it when loading the model. For Ollama, start
+the server with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`, or use a Modelfile
+with `PARAMETER num_ctx 8192`.
+
+Check the connection first: `python -m app.llm.lmstudio_cli --check` (for
+Ollama add `--url http://localhost:11434/v1`).
+
+**API.** `POST /api/translate` translates English into a target language;
+`GET /api/languages` lists the languages; the interactive docs are at
+<http://localhost:8000/docs>.
+
+```bash
+curl -s -X POST http://localhost:8000/api/translate \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "My mother will buy a blue umbrella.", "direction": "en_to_target", "lang": "yopowi"}'
+```
+
+`text` is 1–500 characters; `direction` and `lang` are required. Both
+directions work: `en_to_target`, and `target_to_en`, which is preliminary
+(Yopowi words are matched by whole spelling). Responses: 200 with the translation (or
+`is_fallback: true` and a `fallback_reason`), 422 for bad input, 503 when
+the database, embedding server or LLM is unreachable, 500 when a setting
+is missing.
 
 Services, ports, storage and configuration are documented in
 [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -77,7 +122,7 @@ Services, ports, storage and configuration are documented in
 `app_net` network:
 
 - `python-app` (FastAPI + Jinja2, port 8000): serves the web page and the
-  API from one container (`/`, `/translate`, `/health`, `/health/db`).
+  API from one container (`/`, `/lookup`, `/translate`, `/api/...`, `/health`, `/health/db`).
 - `postgres` (PostgreSQL 16 + pgvector, port 5432): all project data, in the
   `postgres_data` volume. It loads `db/raej_demo_seed.sql` the first time
   the volume is created.
@@ -120,8 +165,7 @@ expected early in Sprint 3.
   sentence from the retrieved dictionary entries and grammar rules.
 - **LLM access** goes through one client interface (`app/llm/client.py`),
   provider chosen in `.env`: LM Studio, Ollama or the OpenAI API, all over
-  OpenAI-compatible HTTP. The LM Studio connection CLI works today; the
-  translation adapters (including Ollama) are Sprint 3 work.
+  OpenAI-compatible HTTP (see "Translating" above).
 
 **Evaluation** (`evaluation/`, Sprint 3) scores a validated gold-standard
 sentence set by round-trip translation, and compares RAG with a full-context

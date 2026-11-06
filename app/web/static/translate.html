@@ -1,0 +1,202 @@
+<!-- Sentence translation page (SCRUM-125; direction toggle SCRUM-130). Plain
+     HTML + JS, no framework, no build step. Calls POST /api/translate only
+     (English -> Yopowi, or the preliminary Yopowi -> English; RAG). -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAEJ Translator</title>
+  <style>
+    :root {
+      --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
+      --panel: #ffffff; --accent: #1d4ed8; --error-bg: #fef2f2; --error-fg: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+        --panel: #292524; --accent: #93c5fd; --error-bg: #450a0a; --error-fg: #fecaca;
+      }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .sub { margin: 0 0 24px; color: var(--muted); }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 80px; padding: 10px;
+               font: inherit; color: inherit; background: var(--panel);
+               border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+    .row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+    button { padding: 8px 18px; font: inherit; font-weight: 600; color: #fff;
+             background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
+    @media (prefers-color-scheme: dark) { button { color: #1c1917; } }
+    button:disabled { opacity: .55; cursor: wait; }
+    #busy { color: var(--muted); }
+    section { margin-top: 24px; padding: 16px; background: var(--panel);
+              border: 1px solid var(--line); border-radius: 8px; }
+    .translation { font-size: 1.4rem; font-weight: 600; margin: 0; }
+    h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em;
+         color: var(--muted); margin: 18px 0 6px; }
+    ul { margin: 0; padding-left: 20px; }
+    .error { background: var(--error-bg); color: var(--error-fg); border-color: var(--error-fg); }
+    .meta { color: var(--muted); font-size: .9rem; margin-top: 14px; }
+    details summary { cursor: pointer; color: var(--muted); }
+    .rules { font-size: .85rem; color: var(--muted); }
+    a { color: var(--accent); }
+    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px;
+                 overflow: hidden; margin: 0 0 14px; padding: 0; }
+    .direction legend { position: absolute; left: -9999px; }
+    .direction label { display: inline-block; margin: 0; padding: 6px 14px; font-weight: 600;
+                       cursor: pointer; background: var(--panel); color: var(--muted); }
+    .direction input { position: absolute; opacity: 0; }
+    .direction input:checked + span { color: var(--accent); }
+    .direction label:has(input:checked) { background: var(--bg); }
+    .direction input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>RAEJ Translator</h1>
+  <p class="sub" id="subtitle">English → Yopowi, one sentence at a time. The backend finds the
+    dictionary words and grammar rules (RAG) and an LLM writes the translation.</p>
+
+  <form id="form">
+    <fieldset class="direction" id="direction">
+      <legend>Direction</legend>
+      <label><input type="radio" name="direction" value="en_to_target" checked><span>English → Yopowi</span></label>
+      <label><input type="radio" name="direction" value="target_to_en"><span>Yopowi → English</span></label>
+    </fieldset>
+    <label for="text" id="text-label">English sentence</label>
+    <textarea id="text" name="text" maxlength="500" required
+              placeholder="e.g. My mother will buy a blue umbrella."></textarea>
+    <div class="row">
+      <button id="go" type="submit">Translate</button>
+      <span id="busy" hidden>Translating… local models can take 30–60 s.</span>
+    </div>
+  </form>
+
+  <section id="error" class="error" hidden role="alert"></section>
+
+  <section id="result" hidden>
+    <p class="translation" id="translation"></p>
+    <p class="note" id="preliminary" hidden>Preliminary: words are matched by whole spelling; the model works out
+      prefixes and suffixes from the grammar rules.</p>
+    <h2>Words used (Yopowi → English)</h2>
+    <ul id="words"></ul>
+    <div id="unknown-block">
+      <h2>Unknown words</h2>
+      <ul id="unknown"></ul>
+    </div>
+    <h2>Grammar rules used</h2>
+    <details>
+      <summary id="rules-summary"></summary>
+      <p class="rules" id="rules"></p>
+    </details>
+    <p class="meta" id="latency"></p>
+  </section>
+
+  <p class="meta">Single-word dictionary lookup: <a href="/lookup">/lookup</a> ·
+    API docs: <a href="/docs">/docs</a></p>
+</main>
+
+<script>
+  // All text goes in with textContent: LLM output is untrusted.
+  const $ = id => document.getElementById(id);
+
+  // What the page shows for each direction (the value sent to /api/translate).
+  const DIRECTIONS = {
+    en_to_target: {
+      label: "English sentence",
+      placeholder: "e.g. My mother will buy a blue umbrella.",
+      subtitle: "English → Yopowi, one sentence at a time. The backend finds the dictionary words "
+        + "and grammar rules (RAG) and an LLM writes the translation.",
+    },
+    target_to_en: {
+      label: "Yopowi sentence",
+      placeholder: "e.g. Al kigch mba gelub akhu ngolt khablodi chu.",
+      subtitle: "Yopowi → English, one sentence at a time (preliminary). The backend finds each "
+        + "Yopowi word by its spelling plus the grammar rules (RAG) and an LLM writes the translation.",
+    },
+  };
+
+  function direction() {
+    return document.querySelector('input[name="direction"]:checked').value;
+  }
+
+  function applyDirection() {
+    const d = DIRECTIONS[direction()];
+    $("text-label").textContent = d.label;
+    $("text").placeholder = d.placeholder;
+    $("subtitle").textContent = d.subtitle;
+    $("result").hidden = true;
+    $("error").hidden = true;
+  }
+
+  $("direction").addEventListener("change", applyDirection);
+
+  function list(id, items) {
+    $(id).replaceChildren(...items.map(text => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      return li;
+    }));
+  }
+
+  function showError(message) {
+    $("result").hidden = true;
+    $("error").textContent = message;
+    $("error").hidden = false;
+  }
+
+  function showResult(r, sent) {
+    $("error").hidden = true;
+    $("preliminary").hidden = sent !== "target_to_en";
+    $("translation").textContent = r.translated_text;
+    list("words", r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
+    list("unknown", r.unknown_words);
+    $("unknown-block").hidden = r.unknown_words.length === 0;
+    $("rules-summary").textContent = `${r.rules_used.length} rules`;
+    $("rules").textContent = r.rules_used.join(", ");
+    $("latency").textContent = r.latency_ms == null ? "" : `Latency: ${(r.latency_ms / 1000).toFixed(1)} s`;
+    $("result").hidden = false;
+  }
+
+  // Map an /api/translate response to what the page shows (see app/api/routes.py).
+  function errorMessage(status, body) {
+    const detail = body && body.detail;
+    if (status === 422 && Array.isArray(detail)) {
+      return "Check the sentence: " + detail.map(d => d.msg).join("; ");
+    }
+    if (status === 503) return "Server unavailable: " + (detail || "try again later");
+    if (status === 500) return detail || "Server error";
+    return `Unexpected response (HTTP ${status})`;
+  }
+
+  $("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("go").disabled = true;
+    $("busy").hidden = false;
+    const sent = direction();
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: $("text").value, direction: sent, lang: "yopowi"}),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) showError(errorMessage(res.status, body));
+      else if (body.fallback_code) showError("No translation: " + body.fallback_reason);
+      else showResult(body, sent);
+    } catch (err) {
+      showError("Could not reach the API: " + err.message);
+    } finally {
+      $("go").disabled = false;
+      $("busy").hidden = true;
+    }
+  });
+</script>
+</body>
+</html>

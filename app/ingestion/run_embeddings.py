@@ -35,7 +35,7 @@ def main():
 
     parser.add_argument(
         "--lang-code",
-        required=True,
+        default="yopowi",
     )
 
     args = parser.parse_args()

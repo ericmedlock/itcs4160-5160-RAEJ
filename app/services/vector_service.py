@@ -30,6 +30,7 @@ class Candidate:
     sense_count: int
     source: str
     score: float
+    qualifier: str | None = None  # Text from the gloss's parentheses, if any.
 
 
 def collapse_candidates(rows, top_k):
@@ -55,17 +56,94 @@ def collapse_candidates(rows, top_k):
     )[:top_k]
 
 
+def _resolve_threshold(threshold):
+    # An explicit cutoff, or SIMILARITY_THRESHOLD from .env; validated.
+    if threshold is None:
+        configured = os.getenv("SIMILARITY_THRESHOLD")
+
+        # The specification says this threshold still needs calibration.
+        # Do not invent a production default.
+        if configured is None or not configured.strip():
+            raise ValueError(
+                "Calibrate SIMILARITY_THRESHOLD, "
+                "or pass threshold=-1.0 for exploration"
+            )
+
+        try:
+            threshold = float(configured)
+        except ValueError:
+            # Name the setting, never echo its value.
+            raise ValueError("SIMILARITY_THRESHOLD must be a number") from None
+
+    if not -1 <= threshold <= 1:
+        raise ValueError(
+            "Cosine threshold must be between -1 and 1"
+        )
+
+    return threshold
+
+
+def _nearest_words(query_vector, *, lang, conn, model_key, words):
+    # The `words` nearest dictionary words, one Candidate per word, ranked.
+    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        # Follow Section 12's HNSW search setting.
+        # SET LOCAL applies only within the current transaction.
+        cursor.execute("SET LOCAL hnsw.ef_search = 100")
+
+        cursor.execute(
+            """
+            SELECT
+                s.sense_id,
+                x.lexeme_id,
+                x.spelling,
+                x.pos_code,
+                s.gloss,
+                x.sense_count,
+                x.source,
+                1 - (e.embedding <=> %s::vector) AS score,
+                s.qualifier
+            FROM sense_embedding AS e
+            JOIN sense AS s
+                ON s.sense_id = e.sense_id
+            JOIN lexeme AS x
+                ON x.lexeme_id = s.lexeme_id
+            JOIN lang AS l
+                ON l.lang_id = x.lang_id
+            WHERE l.code = %s
+              AND e.model = %s
+            ORDER BY e.embedding <=> %s::vector
+            LIMIT %s
+            """,
+            (
+                vector_literal(query_vector),
+                lang,
+                model_key,
+                vector_literal(query_vector),
+                words * 3,
+            ),
+        )
+
+        # <=> calculates cosine distance.
+        # 1 - distance produces similarity: higher is closer.
+        #
+        # Use the same provider/model identity used during embedding.
+        # Following Section 12, fetch words * 3 nearby senses before
+        # collapsing them into one result per dictionary word.
+        return collapse_candidates(cursor.fetchall(), words)
+
+
 def semantic_search(
     query_text,
     *,
     lang,
     conn,
-    top_k=10,
+    top_k=5,
     embedder=None,
     threshold=None,
     vector_only=False,
+    fill_with_vectors=True,
 ):
-    # Return matching Candidate objects.
+    # Return up to top_k matching Candidate objects, best first.
     #
     # query_text:
     #     The English word or phrase being searched.
@@ -83,11 +161,19 @@ def semantic_search(
     # threshold:
     #     An explicit cutoff, or SIMILARITY_THRESHOLD from .env.
     #     Use -1.0 only when exploring results without a calibrated cutoff.
+    #
+    # fill_with_vectors:
+    #     When exact gloss matches fill fewer than top_k slots, fill the rest
+    #     from the vector search (other words only, each scoring at least
+    #     the threshold). Exact matches (score 1.0) always come first.
+    #     False: exact matches alone, with no embedding call.
 
     load_dotenv()
 
     if top_k < 1:
         raise ValueError("top_k must be positive")
+
+    exact = []
 
     if not vector_only:
         # Reuse the dictionary lookup function you already implemented.
@@ -109,83 +195,42 @@ def semantic_search(
                     "sense_count": word.sense_count,
                     "source": word.source,
                     "score": 1.0,
+                    "qualifier": getattr(sense, "qualifier", None),
                 }
                 for word, sense in exact_matches
             ]
 
-            # Exact matching requires no request to the embedding model.
-            return collapse_candidates(rows, top_k)
+            exact = collapse_candidates(rows, top_k)
 
-    if threshold is None:
-        configured = os.getenv("SIMILARITY_THRESHOLD")
+            # Exact matching alone requires no request to the embedding model.
+            if len(exact) >= top_k or not fill_with_vectors:
+                return exact
 
-        # The specification says this threshold still needs calibration.
-        # Do not invent a production default.
-        if configured is None or not configured.strip():
-            raise ValueError(
-                "Calibrate SIMILARITY_THRESHOLD, "
-                "or pass threshold=-1.0 for exploration"
-            )
-
-        threshold = float(configured)
-
-    if not -1 <= threshold <= 1:
-        raise ValueError(
-            "Cosine threshold must be between -1 and 1"
-        )
+    threshold = _resolve_threshold(threshold)
 
     embedder = embedder or Embedder()
 
     # embed_query adds search_query: before contacting Nomic.
     query_vector = embedder.embed_query(query_text)
 
-    with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        # Follow Section 12's HNSW search setting.
-        # SET LOCAL applies only within the current transaction.
-        cursor.execute("SET LOCAL hnsw.ef_search = 100")
+    candidates = _nearest_words(
+        query_vector,
+        lang=lang,
+        conn=conn,
+        model_key=embedder.model_key,
+        words=top_k + len(exact),
+    )
 
-        cursor.execute(
-            """
-            SELECT
-                s.sense_id,
-                x.lexeme_id,
-                x.spelling,
-                x.pos_code,
-                s.gloss,
-                x.sense_count,
-                x.source,
-                1 - (e.embedding <=> %s::vector) AS score
-            FROM sense_embedding AS e
-            JOIN sense AS s
-                ON s.sense_id = e.sense_id
-            JOIN lexeme AS x
-                ON x.lexeme_id = s.lexeme_id
-            JOIN lang AS l
-                ON l.lang_id = x.lang_id
-            WHERE l.code = %s
-              AND e.model = %s
-            ORDER BY e.embedding <=> %s::vector
-            LIMIT %s
-            """,
-            (
-                vector_literal(query_vector),
-                lang,
-                embedder.model_key,
-                vector_literal(query_vector),
-                top_k * 3,
-            ),
-        )
-
-        # <=> calculates cosine distance.
-        # 1 - distance produces similarity: higher is closer.
-        #
-        # Use the same provider/model identity used during embedding.
-        # Following Section 12, fetch top_k * 3 nearby senses before
-        # collapsing them into one result per dictionary word.
-        candidates = collapse_candidates(
-            cursor.fetchall(),
-            top_k,
-        )
+    if exact:
+        # Fill the free slots: words not already matched exactly, each at
+        # or above the threshold, in vector order. May leave slots empty.
+        taken = {candidate.lexeme_id for candidate in exact}
+        fill = [
+            candidate
+            for candidate in candidates
+            if candidate.lexeme_id not in taken and candidate.score >= threshold
+        ]
+        return exact + fill[: top_k - len(exact)]
 
     # A weak best match returns [] so the caller can use its fallback.
     if not candidates or candidates[0].score < threshold:

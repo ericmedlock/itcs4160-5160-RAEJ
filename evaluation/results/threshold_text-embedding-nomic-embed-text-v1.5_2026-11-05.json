@@ -1,0 +1,281 @@
+{
+  "model": "text-embedding-nomic-embed-text-v1.5",
+  "date": "2026-11-05",
+  "note": "Recalibration of the 2026-10-15 file on the vectors now in sense_embedding. The embedding text format changed to 'search_document: <gloss> [<pos>]' in 24c0fa6 (2026-10-20), after the Oct 15 calibration; similarities dropped by about 0.19, so 0.85 kept no probe. Same probes, same negatives, same rule (next 0.01 step above the highest-scoring negative).",
+  "probes": [
+    {
+      "probe": "devour",
+      "expected": "eat",
+      "rank": 36,
+      "similarity": 0.526,
+      "top1": "khitutsne 'devastate' 0.655"
+    },
+    {
+      "probe": "consume",
+      "expected": "eat",
+      "rank": 1,
+      "similarity": 0.667,
+      "top1": "khipkhe 'eat' 0.667"
+    },
+    {
+      "probe": "sprint",
+      "expected": "run",
+      "rank": null,
+      "similarity": null,
+      "top1": "khunge 'dash' 0.575"
+    },
+    {
+      "probe": "stroll",
+      "expected": "walk",
+      "rank": 1,
+      "similarity": 0.674,
+      "top1": "liws 'walk' 0.674"
+    },
+    {
+      "probe": "slumber",
+      "expected": "sleep",
+      "rank": 1,
+      "similarity": 0.65,
+      "top1": "oche 'sleep' 0.650"
+    },
+    {
+      "probe": "observe",
+      "expected": "see",
+      "rank": 11,
+      "similarity": 0.673,
+      "top1": "kotsnutseyt 'attend' 0.700"
+    },
+    {
+      "probe": "gaze",
+      "expected": "look",
+      "rank": 10,
+      "similarity": 0.604,
+      "top1": "ahkatn 'glance' 0.694"
+    },
+    {
+      "probe": "conclude",
+      "expected": "end",
+      "rank": 3,
+      "similarity": 0.649,
+      "top1": "umb 'finish' 0.704"
+    },
+    {
+      "probe": "hound",
+      "expected": "dog",
+      "rank": 1,
+      "similarity": 0.641,
+      "top1": "nohisu 'dog' 0.641"
+    },
+    {
+      "probe": "feline",
+      "expected": "cat",
+      "rank": 1,
+      "similarity": 0.716,
+      "top1": "ngats 'cat' 0.716"
+    },
+    {
+      "probe": "dwelling",
+      "expected": "house",
+      "rank": 4,
+      "similarity": 0.587,
+      "top1": "khonw 'inhabit' 0.646"
+    },
+    {
+      "probe": "automobile",
+      "expected": "car",
+      "rank": 1,
+      "similarity": 0.748,
+      "top1": "ndedn 'car' 0.748"
+    },
+    {
+      "probe": "physician",
+      "expected": "doctor",
+      "rank": 1,
+      "similarity": 0.733,
+      "top1": "khows 'doctor' 0.733"
+    },
+    {
+      "probe": "pupil",
+      "expected": "student",
+      "rank": 1,
+      "similarity": 0.69,
+      "top1": "kak 'student' 0.690"
+    },
+    {
+      "probe": "timber",
+      "expected": "wood",
+      "rank": 1,
+      "similarity": 0.656,
+      "top1": "ughotte 'wood' 0.656"
+    },
+    {
+      "probe": "lad",
+      "expected": "boy",
+      "rank": 18,
+      "similarity": 0.559,
+      "top1": "hektsi 'rod' 0.596"
+    },
+    {
+      "probe": "steed",
+      "expected": "horse",
+      "rank": 29,
+      "similarity": 0.48,
+      "top1": "khid 'skid' 0.532"
+    },
+    {
+      "probe": "vessel",
+      "expected": "ship",
+      "rank": 1,
+      "similarity": 0.655,
+      "top1": "achowpu 'boat' 0.655"
+    },
+    {
+      "probe": "blaze",
+      "expected": "fire",
+      "rank": 2,
+      "similarity": 0.6,
+      "top1": "hil 'flame' 0.621"
+    },
+    {
+      "probe": "brook",
+      "expected": "river",
+      "rank": 17,
+      "similarity": 0.514,
+      "top1": "yung 'bank (river)' 0.558"
+    },
+    {
+      "probe": "summit",
+      "expected": "top",
+      "rank": 1,
+      "similarity": 0.625,
+      "top1": "tsos 'peak' 0.625"
+    },
+    {
+      "probe": "instructor",
+      "expected": "teacher",
+      "rank": 1,
+      "similarity": 0.695,
+      "top1": "chelch 'teacher' 0.695"
+    },
+    {
+      "probe": "attire",
+      "expected": "clothes",
+      "rank": 1,
+      "similarity": 0.7,
+      "top1": "apa 'clothing' 0.700"
+    },
+    {
+      "probe": "cash",
+      "expected": "money",
+      "rank": 1,
+      "similarity": 0.704,
+      "top1": "wemb 'money' 0.704"
+    },
+    {
+      "probe": "tiny",
+      "expected": "small",
+      "rank": 1,
+      "similarity": 0.676,
+      "top1": "yo 'small' 0.676"
+    },
+    {
+      "probe": "joyful",
+      "expected": "happy",
+      "rank": 2,
+      "similarity": 0.558,
+      "top1": "huelt 'happiness' 0.564"
+    },
+    {
+      "probe": "sorrowful",
+      "expected": "sad",
+      "rank": 4,
+      "similarity": 0.533,
+      "top1": "gik 'sorrow' 0.675"
+    },
+    {
+      "probe": "rapid",
+      "expected": "fast",
+      "rank": 2,
+      "similarity": 0.644,
+      "top1": "kuytisk 'quickly' 0.671"
+    },
+    {
+      "probe": "frigid",
+      "expected": "cold",
+      "rank": 21,
+      "similarity": 0.506,
+      "top1": "mbiws 'frustrate' 0.617"
+    },
+    {
+      "probe": "youthful",
+      "expected": "young",
+      "rank": 2,
+      "similarity": 0.688,
+      "top1": "yatse 'youth' 0.721"
+    }
+  ],
+  "negatives": [
+    {
+      "probe": "xylophone",
+      "top1": "yilla 'music'",
+      "similarity": 0.496
+    },
+    {
+      "probe": "quantum",
+      "top1": "wayk 'trillion'",
+      "similarity": 0.588
+    },
+    {
+      "probe": "espresso",
+      "top1": "uknok 'coffee'",
+      "similarity": 0.559
+    },
+    {
+      "probe": "tuxedo",
+      "top1": "ndiltsedya 'trunk (large box)'",
+      "similarity": 0.523
+    },
+    {
+      "probe": "browse",
+      "top1": "wad 'brow'",
+      "similarity": 0.623
+    },
+    {
+      "probe": "skyscraper",
+      "top1": "ndok 'tower'",
+      "similarity": 0.651
+    },
+    {
+      "probe": "algorithm",
+      "top1": "tsa 'by (using a route)'",
+      "similarity": 0.625
+    },
+    {
+      "probe": "satellite",
+      "top1": "nak 'space (beyond Earth)'",
+      "similarity": 0.686
+    },
+    {
+      "probe": "laptop",
+      "top1": "tsisk ewch 'notebook'",
+      "similarity": 0.655
+    },
+    {
+      "probe": "podcast",
+      "top1": "hinilp 'lecture'",
+      "similarity": 0.586
+    }
+  ],
+  "threshold": 0.69,
+  "kept": 7,
+  "correct": 29,
+  "max_negative": 0.686,
+  "r5": 22,
+  "n": 30,
+  "correct_min": 0.48,
+  "correct_median": 0.65,
+  "negative_range": [
+    0.496,
+    0.686
+  ]
+}

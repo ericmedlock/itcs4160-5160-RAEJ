@@ -34,3 +34,54 @@ def test_dictionary_search_by_word_normalizes_and_maps_rows(monkeypatch) -> None
         "lexeme_id": 7, "sense_id": 11, "lang": "yopowi", "spelling": "yald",
         "ipa": "jald", "pos_code": "n", "gloss_norm": "water", "qualifier": None,
     }]
+
+
+def test_dictionary_get_all_lexemes_maps_rows(monkeypatch) -> None:
+    from app import db
+    from app.services import dictionary_service
+
+    calls = []
+
+    def fake_fetch_all(query, params):
+        calls.append((query, params))
+        return [(7, 1, "yald", "jald", "n", "water", 1, False, False, "vulgar", "abc")]
+
+    monkeypatch.setattr(db, "fetch_all", fake_fetch_all)
+    lexemes = dictionary_service.get_all_lexemes("yopowi")
+
+    assert calls == [(dictionary_service.ALL_LEXEMES_SQL, ("yopowi",))]
+    assert [x.model_dump() for x in lexemes] == [{
+        "lexeme_id": 7, "lang_id": 1, "spelling": "yald", "ipa": "jald", "pos_code": "n",
+        "raw_english": "water", "sense_count": 1, "is_polysemous_hub": False,
+        "is_derived": False, "source": "vulgar", "source_row_hash": "abc",
+    }]
+
+
+def test_dictionary_get_lexemes_by_ids_passes_ids_as_array(monkeypatch) -> None:
+    from app import db
+    from app.services import dictionary_service
+
+    calls = []
+
+    def fake_fetch_all(query, params):
+        calls.append((query, params))
+        return [(7, 1, "yald", "jald", "n", "water", 1, False, False, "vulgar", "abc")]
+
+    monkeypatch.setattr(db, "fetch_all", fake_fetch_all)
+    lexemes = dictionary_service.get_lexemes_by_ids((7, 9), "yopowi")
+
+    assert calls == [(dictionary_service.LEXEMES_BY_IDS_SQL, ("yopowi", [7, 9]))]
+    assert [(x.lexeme_id, x.raw_english) for x in lexemes] == [(7, "water")]
+
+
+def test_dictionary_get_lang_name_and_unknown_lang(monkeypatch) -> None:
+    import pytest
+
+    from app import db
+    from app.services import dictionary_service
+
+    monkeypatch.setattr(db, "fetch_all", lambda query, params: [("Yopowi",)] if params == ("yopowi",) else [])
+
+    assert dictionary_service.get_lang_name("yopowi") == "Yopowi"
+    with pytest.raises(ValueError):
+        dictionary_service.get_lang_name("klingon")

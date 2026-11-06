@@ -57,6 +57,8 @@ cover/
 
 # Django stuff:
 *.log
+# Postgres server log (pg_ctl -l logfile)
+logfile
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
@@ -151,6 +153,7 @@ activemq-data/
 .env
 .envrc
 .venv
+.venv-db/
 env/
 venv/
 ENV/

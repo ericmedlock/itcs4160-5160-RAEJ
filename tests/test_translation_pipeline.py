@@ -1,0 +1,477 @@
+"""Tests for the translation pipeline (app.controller.router.route), both directions.
+
+A fake LLM and monkeypatched lookups, so no LLM and no database are needed,
+except the fact_translation test at the end: it re-creates every table, so
+it only runs when RAEJ_TEST_DSN points at a throwaway database, e.g.
+    RAEJ_TEST_DSN="host=localhost port=5432 user=admin password=changeme dbname=raej_test"
+Never point it at the database you use for development.
+"""
+
+import os
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+import pytest
+from langchain_core.messages import AIMessage, HumanMessage
+
+from app.controller import router, translator
+from app.llm import client as llm_client
+from app.llm.base import LLMClient, LLMError, LLMReply
+from app.models.schemas import GrammarRule, Lexeme, TranslationRequest
+from app.prompting import builder
+from app.services import analytics_service
+from app.services.vector_service import Candidate
+
+SENTENCE = "My mother will buy a blue umbrella."
+
+LEXEMES = {
+    1: Lexeme(lexeme_id=1, spelling="kigch", ipa="x", pos_code="pron", raw_english="my", sense_count=1, source_row_hash="h"),
+    2: Lexeme(lexeme_id=2, spelling="al", ipa="x", pos_code="n", raw_english="mother", sense_count=1, source_row_hash="h"),
+    3: Lexeme(lexeme_id=3, spelling="gelub", ipa="x", pos_code="v", raw_english="buy", sense_count=1, source_row_hash="h"),
+    4: Lexeme(lexeme_id=4, spelling="akhu", ipa="x", pos_code="n", raw_english="umbrella", sense_count=1, source_row_hash="h"),
+}
+RULES = [
+    GrammarRule(rule_key="TYPOLOGY", kind="typology", concept_tags=[], doc={"word_order": "S-V-IO-O"}, source_hash="h"),
+    GrammarRule(rule_key="VERB.FUTURE", kind="particle", concept_tags=[], doc={"allomorphs": [{"ipa": "ᵐba"}]}, source_hash="h"),
+]
+# English lemma -> lexeme id. "blue" has no match, so it is an unknown word.
+VECTOR_HITS = {"mother": 2, "buy": 3, "umbrella": 4}
+EXACT_HITS = {"my": 1}
+GOOD_REPLY = '{"translation": "Kigch al mba gelub akhu.", "unknown_words": ["blue"], "notes": ""}'
+
+
+class FakeLLM(LLMClient):
+    provider = "lmstudio"
+    model = "fake-model"
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def generate(self, messages):
+        self.calls.append(messages)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return LLMReply(text=reply, model="fake-model-1.0", tokens_in=600, tokens_out=40)
+
+
+class FakeConn:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def pipeline(monkeypatch):
+    """Patch every lookup and the logger; returns what the pipeline asked for."""
+    seen = {"vector": [], "vector_fill": [], "exact": [], "logged": []}
+
+    def fake_semantic_search(query_text, *, lang, conn, top_k, fill_with_vectors):
+        seen["vector"].append(query_text)
+        seen["vector_fill"].append(fill_with_vectors)
+        if query_text not in VECTOR_HITS:
+            return []
+        word = LEXEMES[VECTOR_HITS[query_text]]
+        return [Candidate(0, word.lexeme_id, word.spelling, word.pos_code, query_text, 1, "vulgar", 1.0)]
+
+    def fake_lookup_by_gloss(english, *, lang, conn):
+        seen["exact"].append(english)
+        return [(LEXEMES[EXACT_HITS[english]], None)] if english in EXACT_HITS else []
+
+    def fake_log(conn, **row):
+        seen["logged"].append(row)
+        return 1
+
+    monkeypatch.setattr(router.db, "connect", FakeConn)
+    monkeypatch.setattr(router, "semantic_search", fake_semantic_search)
+    monkeypatch.setattr(router.dictionary_service, "lookup_by_gloss", fake_lookup_by_gloss)
+    monkeypatch.setattr(router.dictionary_service, "get_lexemes_by_ids",
+                        lambda ids, lang: [LEXEMES[i] for i in sorted(ids)])
+    monkeypatch.setattr(router.grammar_service, "get_rules_except_kind",
+                        lambda kind, lang: [r for r in RULES if r.kind != kind])
+    monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
+    monkeypatch.setattr(router.analytics_service, "log_translation", fake_log)
+    return seen
+
+
+def _route(llm, text=SENTENCE, source_lang="en", **kw):
+    return router.route(TranslationRequest(source_text=text, source_lang=source_lang, target_lang="yopowi"),
+                        llm=llm, **kw)
+
+
+def test_full_flow_returns_translation_words_and_rules(pipeline) -> None:
+    llm = FakeLLM(GOOD_REPLY)
+    result = _route(llm)
+
+    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert result.direction == "en_to_target" and not result.is_fallback
+    assert result.words_used == ["kigch", "al", "gelub", "akhu"]
+    assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE"]
+    assert result.unknown_words == ["blue"]
+    assert result.latency_ms is not None and result.latency_ms >= 0
+    user = llm.calls[0][1].content
+    assert "gelub,v,buy" in user and user.endswith(SENTENCE)
+
+
+def test_retrieval_skips_aux_and_articles_and_exact_matches_pronouns_only(pipeline) -> None:
+    _route(FakeLLM(GOOD_REPLY))
+
+    assert pipeline["vector"] == ["mother", "buy", "blue", "umbrella"]
+    assert pipeline["exact"] == ["my"]  # "will" and "a" are never looked up
+
+
+def test_router_vector_lookup_does_not_fill_with_vectors(pipeline) -> None:
+    # SCRUM-124: fill stays off in the pipeline until its own before/after eval.
+    _route(FakeLLM(GOOD_REPLY))
+
+    assert pipeline["vector_fill"] and set(pipeline["vector_fill"]) == {False}
+
+
+def test_be_have_do_are_skipped_but_open_class_misses_are_unknown(pipeline) -> None:
+    result = _route(FakeLLM('{"translation": "x", "unknown_words": [], "notes": ""}'),
+                    text="The dogs have been big.")
+
+    assert pipeline["vector"] == ["dog", "big"]
+    assert pipeline["exact"] == []
+    assert result.unknown_words == ["dogs", "big"]
+
+
+def test_prepositions_and_conjunctions_are_exact_matched_only(pipeline) -> None:
+    _route(FakeLLM(GOOD_REPLY), text="We sleep in the house and eat because we can.")
+
+    assert pipeline["exact"] == ["we", "in", "and", "because"]
+    assert pipeline["vector"] == ["sleep", "house", "eat"]
+
+
+@pytest.mark.parametrize("error, code, reason", [
+    (RuntimeError("Embedding request failed for lmstudio/nomic."), "retrieval_unavailable",
+     "Retrieval unavailable: RuntimeError"),
+    (ValueError("Calibrate SIMILARITY_THRESHOLD, or pass threshold=-1.0 for exploration"), "config_error",
+     "Configuration error: Calibrate SIMILARITY_THRESHOLD, or pass threshold=-1.0 for exploration"),
+])
+def test_embedding_failure_gives_error_result_not_crash(pipeline, monkeypatch, error, code, reason) -> None:
+    def broken_search(query_text, **kw):
+        raise error
+
+    monkeypatch.setattr(router, "semantic_search", broken_search)
+    llm = FakeLLM()
+    result = _route(llm)
+
+    assert result.is_fallback and result.translated_text == ""
+    assert (result.fallback_code, result.fallback_reason) == (code, reason)
+    assert llm.calls == [] and pipeline["logged"] == []
+
+
+def test_database_down_gives_error_result_not_crash(pipeline, monkeypatch) -> None:
+    import psycopg2
+
+    def no_db():
+        raise psycopg2.OperationalError("connection to server at localhost failed")
+
+    monkeypatch.setattr(router.db, "connect", no_db)
+    result = _route(FakeLLM())
+
+    assert result.is_fallback and result.fallback_code == "retrieval_unavailable"
+    assert result.fallback_reason == "Retrieval unavailable: OperationalError"  # no host
+
+
+def test_missing_llm_setting_is_a_config_error_not_a_crash(pipeline, monkeypatch) -> None:
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setattr(router, "get_llm_client", llm_client.get_llm_client)
+    result = router.route(TranslationRequest(source_text=SENTENCE, source_lang="en", target_lang="yopowi"))
+
+    assert result.is_fallback and result.fallback_code == "config_error"
+    assert result.fallback_reason == "Configuration error: Set LLM_MODEL to the model to use (see .env.example)"
+    assert pipeline["vector"] == []  # fails before any retrieval
+
+
+def test_every_call_is_logged(pipeline) -> None:
+    result = _route(FakeLLM(GOOD_REPLY))
+
+    [row] = pipeline["logged"]
+    assert row["provider"] == "lmstudio" and row["model_name"] == "fake-model-1.0"
+    assert row["prompt_version"] == "v1" and row["template_hash"] == builder.template_hash("v1")
+    assert row["direction"] == "en_to_target" and row["source_text"] == SENTENCE
+    assert row["output_text"] == result.translated_text and row["latency_ms"] == result.latency_ms
+    assert (row["tokens_in"], row["tokens_out"], row["oov_count"]) == (600, 40, 1)
+
+
+def test_llm_unreachable_gives_error_result_not_crash(pipeline) -> None:
+    result = _route(FakeLLM(LLMError("lmstudio: APIConnectionError")))
+
+    assert result.is_fallback and result.translated_text == ""
+    assert result.fallback_code == "llm_unavailable"
+    assert result.fallback_reason == "LLM unavailable: lmstudio: APIConnectionError"
+    assert result.words_used == ["kigch", "al", "gelub", "akhu"]
+    [row] = pipeline["logged"]
+    assert row["output_text"] is None and row["model_name"] == "fake-model"
+
+
+def test_bad_json_is_retried_once_then_falls_back(pipeline) -> None:
+    llm = FakeLLM("I think it is Kigch al...", "still not json")
+    result = _route(llm)
+
+    assert len(llm.calls) == 2
+    assert result.is_fallback and result.fallback_reason == "LLM reply was not valid JSON after 2 attempts"
+    assert result.fallback_code == "llm_bad_reply"
+    assert pipeline["logged"][0]["tokens_in"] == 1200
+
+
+def test_bad_json_then_good_json_succeeds(pipeline) -> None:
+    llm = FakeLLM('{"translation": ', GOOD_REPLY)
+    result = _route(llm)
+
+    assert len(llm.calls) == 2 and result.translated_text == "Kigch al mba gelub akhu."
+
+
+def test_logging_failure_warns_and_still_returns_result(pipeline, monkeypatch, caplog) -> None:
+    def broken_log(conn, **row):
+        raise ValueError("Unknown language: 'yopowi'")
+
+    monkeypatch.setattr(router.analytics_service, "log_translation", broken_log)
+    result = _route(FakeLLM(GOOD_REPLY))
+
+    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert "fact_translation not written" in caplog.text
+
+
+def test_neither_side_english_is_unsupported(pipeline) -> None:
+    # SCRUM-130: Yopowi -> English works now; a pair with no English side doesn't.
+    result = _route(FakeLLM(), text="Kid mba chagakhku yald.", source_lang="yopowi")
+
+    assert result.is_fallback and "to or from English" in result.fallback_reason
+    assert result.fallback_code == "unsupported_direction"
+    assert pipeline["logged"] == []
+
+
+# --- SCRUM-130: Yopowi -> English (target_to_en) ------------------------------
+
+COLLISION = GrammarRule(rule_key="COLLISION.MBA", kind="collision", concept_tags=["collision"],
+                        doc={"ipa": "ᵐba", "affix_rules": ["VERB.FUTURE"], "lexemes": ["mba"]}, source_hash="h")
+REVERSE_REPLY = '{"translation": "My mother will buy an umbrella.", "unknown_words": ["gelub"], "notes": ""}'
+
+
+@pytest.fixture
+def reverse(pipeline, monkeypatch):
+    """Whole-spelling lookups for the reverse path: al, kigch, akhu are words; gelub is not."""
+    spellings = {"al": 2, "kigch": 1, "akhu": 4}
+    pipeline["spelling"] = []
+
+    def fake_lookup_by_spelling(word, *, lang, conn):
+        pipeline["spelling"].append(word)
+        return [LEXEMES[spellings[word]]] if word in spellings else []
+
+    monkeypatch.setattr(router.dictionary_service, "lookup_by_spelling", fake_lookup_by_spelling)
+    monkeypatch.setattr(router.grammar_service, "get_all_rules", lambda lang: [*RULES, COLLISION])
+    return pipeline
+
+
+def _route_reverse(llm, text="Al kigch gelub akhu.", **kw):
+    return router.route(TranslationRequest(source_text=text, source_lang="yopowi", target_lang="en"),
+                        llm=llm, **kw)
+
+
+def test_reverse_translates_with_all_rules_and_logs_its_direction(reverse) -> None:
+    llm = FakeLLM(REVERSE_REPLY)
+    result = _route_reverse(llm)
+
+    assert not result.is_fallback and result.direction == "target_to_en"
+    assert result.translated_text == "My mother will buy an umbrella."
+    assert result.words_used == ["kigch", "al", "akhu"]  # get_lexemes_by_ids order
+    assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE", "COLLISION.MBA"]  # collision notes included
+    assert result.unknown_words == ["gelub"]
+    system, user = (m.content for m in llm.calls[0])
+    assert system.startswith("You translate from Yopowi, a constructed language, into English.")
+    assert "## Translate (target_to_en)" in user and user.endswith("Al kigch gelub akhu.")
+    assert [row["direction"] for row in reverse["logged"]] == ["target_to_en"]
+    assert reverse["logged"][0]["template_hash"] == builder.template_hash("v1", direction="target_to_en")
+    assert reverse["vector"] == [] and reverse["exact"] == []  # no English retrieval
+
+
+def test_reverse_tries_two_word_spellings_before_single_words(reverse) -> None:
+    _route_reverse(FakeLLM(REVERSE_REPLY))
+
+    assert reverse["spelling"] == ["al kigch", "al", "kigch gelub", "kigch", "gelub akhu", "gelub", "akhu"]
+
+
+def test_reverse_with_prompt_v2_is_a_config_error(reverse) -> None:
+    llm = FakeLLM()
+    result = _route_reverse(llm, prompt_version="v2")
+
+    assert result.is_fallback and result.fallback_code == "config_error"
+    assert "v1 only" in result.fallback_reason and result.direction == "target_to_en"
+    assert llm.calls == [] and reverse["logged"] == []
+
+
+def test_reverse_database_down_is_retrieval_unavailable(reverse, monkeypatch) -> None:
+    def down(*args, **kwargs):
+        raise router.db.DatabaseUnavailable("down")
+
+    monkeypatch.setattr(router.db, "connect", down)
+    result = _route_reverse(FakeLLM())
+
+    assert result.fallback_code == "retrieval_unavailable" and result.direction == "target_to_en"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ('{"translation": "Ni ko."}', {"translation": "Ni ko."}),
+    ('```json\n{"translation": "Ni ko.", "notes": ""}\n```', {"translation": "Ni ko.", "notes": ""}),
+    ('{"translation": 5}', None),
+    ("Ni ko.", None),
+])
+def test_parse_reply(text, expected) -> None:
+    assert translator.parse_reply(text) == expected
+
+
+# ---------------------------------------------------------------- LLM client
+@pytest.fixture
+def llm_env(monkeypatch):
+    for name in ("LLM_PROVIDER", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_TIMEOUT_SECONDS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    return monkeypatch
+
+
+@pytest.mark.parametrize("provider, base_url", [
+    ("lmstudio", "http://localhost:1234/v1"),
+    ("ollama", "http://localhost:11434/v1"),
+    ("openai", "https://api.openai.com/v1"),
+])
+def test_get_llm_client_defaults_per_provider(llm_env, provider, base_url) -> None:
+    llm_env.setenv("LLM_PROVIDER", provider)
+    llm_env.setenv("LLM_API_KEY", "sk-test")
+    llm = llm_client.get_llm_client()
+
+    assert (llm.provider, llm.base_url, llm.model) == (provider, base_url, "some-model")
+
+
+def test_get_llm_client_defaults_to_lmstudio_and_honors_base_url(llm_env) -> None:
+    llm_env.setenv("LLM_BASE_URL", "http://other-host:8080/v1")
+    llm = llm_client.get_llm_client()
+
+    assert (llm.provider, llm.base_url) == ("lmstudio", "http://other-host:8080/v1")
+
+
+def test_ollama_needs_no_key(llm_env) -> None:
+    llm_env.setenv("LLM_PROVIDER", "ollama")
+
+    assert llm_client.get_llm_client().provider == "ollama"
+
+
+@pytest.mark.parametrize("env, message", [
+    ({"LLM_PROVIDER": "anthropic"}, "Unknown LLM_PROVIDER"),
+    ({"LLM_MODEL": ""}, "Set LLM_MODEL"),
+    ({"LLM_PROVIDER": "openai"}, "needs LLM_API_KEY"),
+])
+def test_get_llm_client_rejects_bad_config(llm_env, env, message) -> None:
+    for name, value in env.items():
+        llm_env.setenv(name, value)
+
+    with pytest.raises(ValueError, match=message):
+        llm_client.get_llm_client()
+
+
+def test_unreachable_server_raises_llm_error(llm_env) -> None:
+    llm_env.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")  # discard port: nothing listens
+    llm_env.setenv("LLM_TIMEOUT_SECONDS", "2")
+
+    with pytest.raises(LLMError) as raised:
+        llm_client.get_llm_client().generate([HumanMessage("ping")])
+
+    assert re.fullmatch(r"lmstudio: \w+Error", str(raised.value))  # provider + error type, no URL
+    assert "127.0.0.1" not in str(raised.value)
+
+
+def test_reasoning_markup_is_stripped(llm_env, monkeypatch) -> None:
+    llm = llm_client.get_llm_client()
+    reply = AIMessage(content='<think>hmm</think>{"translation": "Ni ko."}',
+                      response_metadata={"model_name": "qwen3:8b"},
+                      usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15})
+    monkeypatch.setattr(type(llm._chat_model), "invoke", lambda self, messages: reply)
+
+    assert llm.generate([]) == LLMReply('{"translation": "Ni ko."}', "qwen3:8b", 10, 5)
+
+
+# ---------------------------------------------------------------- database
+DSN = os.getenv("RAEJ_TEST_DSN")
+
+
+@pytest.mark.skipif(not DSN, reason="set RAEJ_TEST_DSN to a throwaway database")
+def test_log_translation_writes_fact_row_and_upserts_dims() -> None:
+    psycopg2 = pytest.importorskip("psycopg2")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "db"))
+    import init_db as idb
+
+    conn = psycopg2.connect(DSN)
+    try:
+        assert idb.init_db(conn, assume_yes=True) == 0
+        with conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO lang (code, name) VALUES ('yopowi', 'Yopowi')")
+            # The schema file must stay re-runnable on an existing database.
+            cur.execute((Path(idb.DB_DIR) / "analytics_schema.sql").read_text(encoding="utf-8"))
+        row = dict(lang="yopowi", provider="ollama", model_name="qwen3:8b", prompt_version="v1",
+                   template_hash="abc", direction="en_to_target", source_text=SENTENCE,
+                   output_text="Kigch al mba gelub akhu.", latency_ms=1234, tokens_in=600,
+                   tokens_out=40, oov_count=1, day=date(2026, 10, 28))
+        with conn:
+            first = analytics_service.log_translation(conn, **row)
+        with conn:
+            second = analytics_service.log_translation(conn, **row)
+        with conn:
+            analytics_service.log_translation(conn, **{**row, "template_hash": "def"})
+        with conn, conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM dim_model")
+            assert cur.fetchone()[0] == 1
+            cur.execute("SELECT version, template_hash FROM dim_prompt ORDER BY prompt_id")
+            assert cur.fetchall() == [("v1", "abc"), ("v1", "def")]
+            cur.execute("SELECT date_key, direction, retrieval_enabled, output_text, latency_ms, "
+                        "tokens_in, tokens_out, oov_count FROM fact_translation WHERE translation_id = %s",
+                        (first,))
+            assert cur.fetchone() == (20261028, "en_to_target", True, "Kigch al mba gelub akhu.",
+                                      1234, 600, 40, 1)
+        assert second != first
+        with pytest.raises(ValueError, match="Unknown language"), conn:
+            analytics_service.log_translation(conn, **{**row, "lang": "nope"})
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------- temperature, grammar format (SCRUM-129)
+def test_llm_temperature_is_passed_when_set(llm_env) -> None:
+    llm_env.setenv("LLM_TEMPERATURE", "0")
+    llm = llm_client.get_llm_client()
+
+    assert llm.temperature == 0.0 and llm._chat_model.temperature == 0.0
+
+
+def test_llm_temperature_unset_sends_none(llm_env) -> None:
+    llm_env.delenv("LLM_TEMPERATURE", raising=False)
+    llm = llm_client.get_llm_client()
+
+    assert llm.temperature is None and llm._chat_model.temperature is None
+
+
+def test_bad_llm_temperature_names_the_setting_not_the_value(llm_env) -> None:
+    llm_env.setenv("LLM_TEMPERATURE", "warm-ish")
+
+    with pytest.raises(ValueError) as raised:
+        llm_client.get_llm_client()
+    assert str(raised.value) == "LLM_TEMPERATURE must be a number"
+
+
+def test_bad_grammar_format_is_a_config_error_before_retrieval(pipeline, monkeypatch) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "yaml")
+    result = _route(FakeLLM())
+
+    assert result.fallback_code == "config_error"
+    assert result.fallback_reason == "Configuration error: PROMPT_GRAMMAR_FORMAT must be text or json"
+    assert pipeline["vector"] == []
