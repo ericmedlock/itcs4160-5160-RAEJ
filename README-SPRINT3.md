@@ -4,6 +4,11 @@ These steps upgrade a running Sprint 2 setup (Docker Compose: Postgres +
 pgvector and the app on port 8000) to Sprint 3. Your existing database is kept.
 If you run your own Postgres instead of Docker, see step 9.
 
+**To test it:** once setup is done, open <http://localhost:8000/> (the root URL
+on the app's default port, 8000) to launch the new web UI, where you can translate
+a sentence in either direction. If you changed the app's port in
+`docker-compose.yml`, use `http://localhost:<your port>/` instead.
+
 ## 1. What's new in Sprint 3
 
 - **Translation, English → Yopowi**, with retrieval (RAG): only the dictionary
@@ -134,7 +139,7 @@ vectors, with exact dictionary matches only.
 
 ## 8. Try it
 
-- Open <http://localhost:8000/>. With **English → Yopowi** selected, translate
+- Open <http://localhost:8000/> (the root URL) to launch the new web UI. With **English → Yopowi** selected, translate
   `My mother will buy a blue umbrella at the market.`
   Switch to **Yopowi → English** and translate `Al kigch mba gelub akhu ngolt khablodi chu.`
   The first translation can take a minute while Ollama loads the model; after

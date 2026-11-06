@@ -1,6 +1,8 @@
 # RAEJ
 
 > **Sprint 3: to install, update or run the app, follow [README-SPRINT3.md](README-SPRINT3.md).**
+> Once it's running, open <http://localhost:8000/> (the root URL on the default port, 8000)
+> to launch the new web UI and translate a sentence in either direction.
 > The "Run locally" quick start and `setup.sh` below are from Sprint 2: they load the
 > dictionary only, with no LLM, grammar conventions or embeddings.
 
