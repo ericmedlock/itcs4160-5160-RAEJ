@@ -10,6 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# English parser model. `spacy download` picks the en_core_web_sm release
+# that matches the spaCy version just installed (requirements.txt doesn't pin it).
+RUN python -m spacy download en_core_web_sm
 
 COPY app /srv/app
 

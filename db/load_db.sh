@@ -8,19 +8,24 @@
 #   + grammar    or the data isn't there (upserts: existing rows and their
 #                embeddings are kept)
 #   conventions  loaded if data/conlang/yopowi_conventions.json differs from the DB
-#   embeddings   only with --embed; embeds just the senses that have no vector
-#                for the configured model yet
+#   embeddings   if the configured embedding model (EMBED_PROVIDER / EMBED_MODEL,
+#                default lmstudio) has fewer vectors than there are senses;
+#                embeds just the senses that have no vector for it yet. If the
+#                embedding server can't be reached it warns and skips this step
+#                (translation still works, with exact dictionary matches only).
 #
 # Usage (from anywhere; it switches to the repo root itself):
 #     db/load_db.sh                 # check, then add/update only what's missing
 #     db/load_db.sh --check         # report what it would do; change nothing
-#     db/load_db.sh --embed         # also embed new senses (needs EMBED_* and a
-#                                   # reachable LM Studio/Ollama embedding model)
+#     db/load_db.sh --no-embed      # skip the embedding step
+#     db/load_db.sh --embed         # run the embedding step even if the counts
+#                                   # look complete (re-embeds changed senses only)
 #     db/load_db.sh --rebuild       # DROP and re-create every RAEJ table, then load
 #     db/load_db.sh --rebuild --yes #   ... without the confirmation prompt
 #
-# Connection settings come from the environment or the repo root's .env:
+# Settings come from the environment or the repo root's .env:
 #     POSTGRES_HOST  POSTGRES_PORT  POSTGRES_USER  POSTGRES_PASSWORD  POSTGRES_DB
+#     EMBED_PROVIDER (lmstudio | ollama), optionally EMBED_MODEL / EMBED_BASE_URL
 #
 # Needs: python3 (3.10+), network access to PyPI, and the pgvector extension
 # installed on the Postgres server (e.g. `sudo apt install postgresql-16-pgvector`).
@@ -30,17 +35,18 @@
 set -euo pipefail
 
 CHECK=0
-EMBED=0
+EMBED=auto   # auto: only if vectors are missing; force: --embed; skip: --no-embed
 REBUILD=0
 YES=0
 for arg in "$@"; do
   case "$arg" in
     --check)   CHECK=1 ;;
-    --embed)   EMBED=1 ;;
+    --embed)    EMBED=force ;;
+    --no-embed) EMBED=skip ;;
     --rebuild) REBUILD=1 ;;
     --yes)     YES=1 ;;
-    -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "Unknown option: $arg (use --check, --embed, --rebuild, --yes, --help)" >&2; exit 2 ;;
+    -h|--help) sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $arg (use --check, --no-embed, --embed, --rebuild, --yes, --help)" >&2; exit 2 ;;
   esac
 done
 [ "$CHECK" = 1 ] && [ "$REBUILD" = 1 ] && { echo "--check and --rebuild can't be combined." >&2; exit 2; }
@@ -69,10 +75,7 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 PY="$VENV/bin/python"
 "$PY" -m pip install -q --upgrade pip
-"$PY" -m pip install -q psycopg2-binary pydantic python-dotenv
-if [ "$EMBED" = 1 ]; then
-  "$PY" -m pip install -q requests
-fi
+"$PY" -m pip install -q psycopg2-binary pydantic python-dotenv requests
 
 # --- 3. Connection and pgvector check ---------------------------------------
 echo "Checking the database connection ..."
@@ -121,17 +124,18 @@ if [ "$REBUILD" = 1 ]; then
     read -r -p "Type yes to continue: " answer
     [ "$answer" = "yes" ] || { echo "Stopped; nothing changed."; exit 1; }
   fi
-  SCHEMA=rebuild; LOAD_DATA=1; LOAD_CONV=1
+  SCHEMA=rebuild; LOAD_DATA=1; LOAD_CONV=1; EMBED_NEEDED=1
 else
   echo "Inspecting what the database already has ..."
   # Human-readable findings go to stderr (shown as they are); the decision is
-  # the last stdout line: "<schema> <load_data> <load_conventions>".
+  # the last stdout line: "<schema> <load_data> <load_conventions> <embed_needed>".
   DECISION=$("$PY" - <<'EOF'
 import hashlib
 import sys
 from pathlib import Path
 
 from db.init_db import NEW_TABLES, POS_SEED, connect
+from app.ingestion.embedder import EmbedSettings
 from app.ingestion.load_conventions import read_conventions
 
 DATA = Path("data/conlang")
@@ -235,25 +239,39 @@ with conn, conn.cursor() as cur:
     else:
         say("  conventions: table not there yet -> load")
 
-    # --- embeddings: report only (embedding needs --embed and a model server)
+    # --- embeddings: does the configured model have a vector for every sense?
+    try:
+        model_key = EmbedSettings.from_env().model_key
+    except ValueError as exc:  # names the setting, never its value
+        sys.exit(f"ERROR: embedding settings: {exc}")
+    embed_needed = True
     if {"sense", "sense_embedding"} <= have:
-        senses = one("SELECT count(*) FROM sense")
-        cur.execute("SELECT model, count(*) FROM sense_embedding GROUP BY model ORDER BY model")
-        by_model = cur.fetchall()
-        if by_model:
-            for model, n in by_model:
-                say(f"  embeddings:  {model}: {n} of {senses} senses")
+        senses = one("SELECT count(*) FROM sense s JOIN lexeme x USING (lexeme_id) "
+                     "JOIN lang l USING (lang_id) WHERE l.code = %s", (LANG,))
+        vectors = one("SELECT count(*) FROM sense_embedding e JOIN sense s USING (sense_id) "
+                      "JOIN lexeme x USING (lexeme_id) JOIN lang l USING (lang_id) "
+                      "WHERE l.code = %s AND e.model = %s", (LANG, model_key))
+        cur.execute("SELECT model, count(*) FROM sense_embedding WHERE model <> %s GROUP BY model ORDER BY model",
+                    (model_key,))
+        for model, n in cur.fetchall():
+            say(f"  embeddings:  {model}: {n} vectors (another model; not used with these settings)")
+        if senses and vectors >= senses:
+            embed_needed = False
+            say(f"  embeddings:  {model_key}: {vectors} of {senses} senses -> skip")
         else:
-            say(f"  embeddings:  none ({senses} senses); run with --embed to create them")
+            say(f"  embeddings:  {model_key}: {vectors} of {senses} senses -> embed the rest")
+    else:
+        say(f"  embeddings:  {model_key}: tables not there yet -> embed after loading")
 conn.close()
 
-print(schema, int(load_data), int(load_conv))
+print(schema, int(load_data), int(load_conv), int(embed_needed))
 EOF
   )
-  read -r SCHEMA LOAD_DATA LOAD_CONV <<<"$DECISION"
+  read -r SCHEMA LOAD_DATA LOAD_CONV EMBED_NEEDED <<<"$DECISION"
 fi
 
 if [ "$CHECK" = 1 ]; then
+  [ "$EMBED" = skip ] && echo "  (--no-embed: the embedding step would be skipped)"
   echo
   echo "--check: no changes made."
   exit 0
@@ -295,9 +313,41 @@ if [ "$LOAD_CONV" = 1 ]; then
 fi
 
 # --- 8. Embeddings (incremental: only senses without a vector for this model) -
-if [ "$EMBED" = 1 ]; then
-  echo "Embedding new or changed senses ..."
-  "$PY" -m app.ingestion.run_embeddings --lang-code yopowi
+# Never fails the script: without vectors, translation still works with exact
+# dictionary matches only. Messages name the model, never a URL or key.
+if [ "$EMBED" = force ] || { [ "$EMBED" = auto ] && [ "$EMBED_NEEDED" = 1 ]; }; then
+  echo "Embedding new or changed senses (a few minutes the first time) ..."
+  "$PY" - <<'EOF'
+import json
+import sys
+import time
+
+from app.ingestion.embedder import EmbedSettings, Embedder
+from app.ingestion.run_embeddings import run
+
+settings = EmbedSettings.from_env()
+if settings.provider == "ollama":
+    fix = (f"Start Ollama (`ollama serve`) and pull the model (`ollama pull {settings.model}`);\n"
+           "  if Ollama isn't on this machine's port 11434, set EMBED_BASE_URL in .env;")
+else:
+    fix = (f"Start LM Studio's server and load the embedding model ({settings.model});\n"
+           "  check EMBED_BASE_URL / LMSTUDIO_API_KEY in .env;")
+started = time.perf_counter()
+try:
+    Embedder(settings).embed_query("water")  # reachability check: one short request
+    report = run("yopowi", embedder=Embedder(settings))
+except (RuntimeError, ValueError) as exc:
+    print(f"WARNING: embedding skipped for {settings.model_key}: the embedding server can't be reached\n"
+          f"  or returned an error ({type(exc).__name__}).\n"
+          f"  {fix}\n"
+          "  then re-run db/load_db.sh (it embeds only what's missing).\n"
+          "  Translation still works without vectors: exact dictionary matches only.", file=sys.stderr)
+    sys.exit(0)
+print(json.dumps(report, indent=2))
+print(f"  embedding took {time.perf_counter() - started:.0f} s")
+EOF
+elif [ "$EMBED" = skip ]; then
+  echo "Skipping embeddings (--no-embed)."
 fi
 
 # --- 9. Verify -----------------------------------------------------------------
@@ -306,6 +356,7 @@ echo "Verifying ..."
 import sys
 from pathlib import Path
 from db.init_db import connect
+from app.ingestion.embedder import EmbedSettings
 from app.ingestion.load_conventions import read_conventions
 
 _, conventions = read_conventions(Path("data/conlang/yopowi_conventions.json"))
@@ -323,9 +374,14 @@ with conn, conn.cursor() as cur:
         "convention rules": one("SELECT count(*) FROM grammar_rule WHERE kind = 'convention'"),
         "sense_embedding": one("SELECT count(*) FROM sense_embedding"),
     }
+    model_key = EmbedSettings.from_env().model_key
+    cur.execute("SELECT count(*) FROM sense_embedding WHERE model = %s", (model_key,))
+    vectors = cur.fetchone()[0]
 conn.close()
 for name, n in counts.items():
     print(f"  {name:20} {n}")
+print(f"  vectors for {model_key}: {vectors} of {counts['sense']} senses"
+      + ("" if vectors >= counts["sense"] else " (vector search can't find the rest; exact matches still work)"))
 problems = []
 if counts["pos"] != 12: problems.append("pos should be 12")
 if counts["lexeme (vulgar)"] != 3015: problems.append("vulgar lexemes should be 3015")
