@@ -65,19 +65,11 @@ SPACY_TO_POS_CODE = {
 
 | Phase | Strategy | Database Index | Target Use Case | Latency |
 | --- | --- | --- | --- | --- |
-| **Plan A** | Exact Match (`gloss_norm` + `pos_code`) | B-tree (`sense_gloss_norm_idx`)
-
- | Direct lexical hits | $< 1\text{ms}$ |
-| **Plan B** | POS-Relaxed Match (`gloss_norm`) | B-tree (`sense_gloss_norm_idx`)
-
- | POS tagger discrepancies | $< 1\text{ms}$ |
+| **Plan A** | Exact Match (`gloss_norm` + `pos_code`) | B-tree (`sense_gloss_norm_idx`) | Direct lexical hits | $< 1\text{ms}$ |
+| **Plan B** | POS-Relaxed Match (`gloss_norm`) | B-tree (`sense_gloss_norm_idx`) | POS tagger discrepancies | $< 1\text{ms}$ |
 | **Plan C** | Fuzzy Trigram Search (`pg_trgm`) | GIN (`sense_gloss_norm_trgm_idx`) | Typos, hyphens, minor variations | $\approx 2\text{--}5\text{ms}$ |
-| **Plan D** | Vector Similarity Search | HNSW (`sense_embedding_hnsw_idx`)
-
- | Near-synonyms & conceptual fallbacks | $\approx 5\text{--}15\text{ms}$ |
-| **Plan E** | Synthetic Derivation | GIN (`grammar_rule_tags_idx`)
-
- | Dynamic compound/affix assembly | $\approx 1\text{--}3\text{ms}$ |
+| **Plan D** | Vector Similarity Search | HNSW (`sense_embedding_hnsw_idx`) | Near-synonyms & conceptual fallbacks | $\approx 5\text{--}15\text{ms}$ |
+| **Plan E** | Synthetic Derivation | GIN (`grammar_rule_tags_idx`)   | Dynamic compound/affix assembly | $\approx 1\text{--}3\text{ms}$ |
 | **Terminal** | Passthrough Fallback | None | Unresolvable / Out-of-Vocabulary words | $< 0.1\text{ms}$ |
 
 ---
