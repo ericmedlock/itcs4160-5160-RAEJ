@@ -1,5 +1,9 @@
 # RAEJ
 
+> **Sprint 3: to install, update or run the app, follow [README-SPRINT3.md](README-SPRINT3.md).**
+> The "Run locally" quick start and `setup.sh` below are from Sprint 2: they load the
+> dictionary only, with no LLM, grammar conventions or embeddings.
+
 ## Team
 
 - Ryan Brown
