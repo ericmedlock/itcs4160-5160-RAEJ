@@ -123,23 +123,11 @@ Services, ports, storage and configuration are documented in
 
 ## Spark pipeline (Sprint 4)
 
-Docker is the only requirement. Java 17 and PySpark run inside the `spark`
-container (profile `pipeline`, so plain `docker compose up` doesn't start it).
-
-```bash
-docker compose --profile pipeline run --rm spark python -m app.pipeline run --lang-code yopowi
-docker compose --profile pipeline run --rm spark pytest -m spark
-```
-
-The first command builds the image if needed. Output:
-
-- `data/spark/bronze/yopowi/<source>/` (Parquet) and `data/spark/bronze/yopowi/manifest.json` (git-ignored)
-- `evaluation/results/sprint4/record_counts.json` (rows per layer and dataset)
-
-The commands are the same on Windows, macOS and Linux. One difference: on
-**Linux** the container writes files as `1000:1000` unless you set your own
-ids; if `id -u` isn't 1000, add `UID=<id -u>` and `GID=<id -g>` to `.env`.
-Docker Desktop (Windows, macOS) makes the files yours either way.
+A PySpark Bronze/Silver/Gold pipeline that runs in its own `spark` Docker
+container (Java 11 Temurin, Spark 3.5.0, Python 3.11: the course HDFS
+playground's Java and Spark versions). Docker is the only requirement. Setup,
+commands, output and troubleshooting are in
+[DEV-README-SPRINT4.md](DEV-README-SPRINT4.md).
 
 ## Architecture
 
