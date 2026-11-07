@@ -206,11 +206,16 @@ sense rows ── run_embeddings.py (embed_and_index, embedder) ──► sense_
 - **Requirements:** ingestion is idempotent (dedupe on `source_row_hash` and `source_hash`) and language-agnostic (every function takes a `lang`).
 - **Input:** ingestion reads from `data/conlang/`. The `data/raw/` and `data/processed/` folders are empty placeholders.
 
-**Spark (Sprint 4):** a PySpark Bronze/Silver/Gold pipeline with a streaming
-landing folder is being built as an architectural proof of concept (SCRUM-107
-Bronze + runner, SCRUM-109 Silver, SCRUM-110 Gold). It writes Parquet under
-`data/bronze`, `data/silver` and `data/gold` and does not replace
-`run_ingestion.py` as the Postgres loader. Not built yet.
+**Spark (Sprint 4):** a PySpark Bronze/Silver/Gold pipeline plus one Spark ML
+model, being built in `app/pipeline/`: SCRUM-107 (setup, Bronze, runner),
+SCRUM-109 (Silver), SCRUM-110 (Gold + Spark SQL) and SCRUM-134 (model). Not
+built yet.
+- It runs in its own Docker service, `spark` (Compose profile `pipeline`):
+  Java 17, PySpark 3.5.x, Python 3.11, `local[*]`.
+- It writes Parquet under `data/spark/bronze|silver|gold/` (git-ignored; not
+  `data/gold/`) and results under `evaluation/results/sprint4/`.
+- It doesn't replace `run_ingestion.py` as the Postgres loader, and doesn't
+  write to Postgres.
 
 ## 8. Evaluation
 

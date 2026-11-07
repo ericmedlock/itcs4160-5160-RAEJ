@@ -1,0 +1,1 @@
+Read and follow [AGENTS.md](../AGENTS.md) in the repository root before any task. It holds the team's rules, the project context and the current sprint's scope, owners and decisions. Read [ARCHITECTURE.md](../ARCHITECTURE.md) before changing code.
