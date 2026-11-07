@@ -112,8 +112,9 @@ Rules for tests:
 
 ## 8. Git Hygiene
 
-- One task per branch / PR. Keep diffs small enough for one teammate to review in one sitting.
-- Reference the ticket/story key in the branch name and commit message (see Project Context for the format).
+- Work on the human's own branch (see Project Context). Never create a new branch unless the human asks for one.
+- Keep diffs small enough for one teammate to review in one sitting.
+- Reference the ticket/story key in every commit message (see Project Context for the format).
 - Don't commit generated files, local data dumps, model weights, or editor/OS junk.
 - Never force-push, rewrite shared history, or commit directly to the main branch unless told to.
 
@@ -149,8 +150,9 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 
 **Conventions:**
 - Schema naming: the language table/column is `lang` / `lang_id`. Follow it everywhere; don't introduce `language` / `language_id`.
-- Branches/commits: include the Jira key, e.g. `SCRUM-107-spark-bronze`.
-- Merge policy: each story merges to `main` as soon as it is done and reviewed by one teammate. Not batched at sprint end.
+- Branches: each person works on their own named branch: `eric`, `ryan`, `justin`, `alec`. No per-story branches. Eric keeps these branches in sync with `main`; pull yours before starting work.
+- Commits: start the message with the Jira key, e.g. `SCRUM-109: clean lexemes in Silver`.
+- Merge policy: each story merges to `main` (PR from your branch) as soon as it is done and reviewed by one teammate. Not batched at sprint end.
 
 **Decisions already made (don't relitigate without asking):**
 - The LLM provider must be switchable between LM Studio and Ollama via config. The professor will run this herself with her own Postgres and Ollama + Qwen, so nothing may assume LM Studio or a specific team machine.
