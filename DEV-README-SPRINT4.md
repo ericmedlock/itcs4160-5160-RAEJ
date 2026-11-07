@@ -14,7 +14,7 @@ macOS and Linux, on Intel/AMD and ARM (Apple Silicon) machines.
 | Python | **3.11** | The shared app modules (`app.models.schemas`, …) need 3.10+; the playground's Python 3.8 can't import them |
 
 Spark runs in local mode (`local[*]`) inside the container. No cluster is
-needed; see section 10 for the course cluster.
+needed; see sections 10 and 11 to point it elsewhere.
 
 ## 1. Requirements
 
@@ -31,13 +31,20 @@ git pull
 
 Until SCRUM-107 is merged, use its branch instead: `git checkout SCRUM-107-spark-bronze`.
 
-## 3. Linux only: set your user id
+## 3. Create `.env` (and, on Linux, set your user id)
 
-Skip this on Windows and macOS.
+`docker compose` needs a `.env` file in the repo root, even for the spark
+service. If you don't have one yet:
 
-The container writes files as user `1000:1000`. If `id -u` prints something
-other than 1000, add your ids to `.env` (create it with `cp .env.example .env`
-if you don't have one):
+```bash
+cp .env.example .env
+```
+
+The Spark settings in it are commented out, so the defaults apply (see
+section 10).
+
+**Linux only** (skip this on Windows and macOS): the container writes files as
+user `1000:1000`. If `id -u` prints something other than 1000, add your ids:
 
 ```bash
 echo "UID=$(id -u)" >> .env
@@ -98,7 +105,8 @@ Re-running is safe. Each run overwrites the previous output with the same result
 | `data/spark/bronze/yopowi/manifest.json` | Per source: file name, file size, rows, load seconds |
 | `evaluation/results/sprint4/record_counts.json` | Rows per layer and dataset for the last run |
 
-`data/spark/` is git-ignored. It is not shared through git, so everyone runs
+These are the default paths; `SPARK_OUTPUT_ROOT` moves the `data/spark/`
+part (section 10). `data/spark/` is git-ignored. It is not shared through git, so everyone runs
 step 6 on their own machine. Run it again after pulling changes to
 `data/conlang/` or `app/pipeline/`.
 
@@ -108,7 +116,7 @@ step 6 on their own machine. Run it again after pulling changes to
 docker compose --profile pipeline run --rm spark pytest -m spark
 ```
 
-Expected: `6 passed`. On your own machine (outside Docker), plain `pytest`
+Expected: `8 passed`. On your own machine (outside Docker), plain `pytest`
 skips these tests because PySpark and Java aren't installed there. That's
 expected.
 
@@ -122,7 +130,33 @@ expected.
 | Linux: `Permission denied` writing `data/spark/`, or files owned by another user | Do step 3, then `sudo chown -R $(id -u):$(id -g) data/spark evaluation/results/sprint4` once |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop (or `sudo systemctl start docker` on Linux) |
 
-## 10. Running on the course Spark cluster (not supported yet)
+## 10. Pointing at your own Spark / storage
+
+Three settings, read from `.env` (the spark service loads it) or set for one
+run with `-e`. Leave them unset to get the defaults; only the defaults are tested.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `SPARK_MASTER` | `local[*]` | Spark master URL. A `spark://host:7077` master needs workers with Python 3.11 and the packages in `requirements-spark.txt`, and our container must be on the cluster's network (section 11) |
+| `SPARK_INPUT_ROOT` | `data/conlang` | Folder with the source files (`YopowiDictionary.csv`, …) |
+| `SPARK_OUTPUT_ROOT` | `data/spark` | Folder that `bronze/`, `silver/`, `gold/` go under |
+
+- Relative paths are relative to the repo root, so the output lands on your
+  computer. An absolute path is a path **inside the container** (only `/repo`,
+  the repo, is shared with your computer).
+- `hdfs://` and other URL roots aren't supported yet; the pipeline stops with an error.
+- `evaluation/results/sprint4/record_counts.json` always goes to the same place.
+
+Example: write one run's output to another folder without touching `.env`:
+
+```bash
+docker compose --profile pipeline run --rm -e SPARK_OUTPUT_ROOT=data/spark_try spark python -m app.pipeline run --lang-code yopowi --layers bronze
+```
+
+`data/spark_try/` isn't git-ignored; delete it when you're done (or use a
+folder under `data/spark/`).
+
+## 11. Running on the course Spark cluster (not supported yet)
 
 The pipeline only runs in local mode. Running it on the course HDFS
 playground's cluster (Spark master `spark://spark-master:7077`, HDFS
@@ -130,11 +164,13 @@ playground's cluster (Spark master `spark://spark-master:7077`, HDFS
 
 1. The `spark` container joins the playground's Docker network, `ai-data-network`
    (optional, so local runs still work when the playground isn't running).
-2. The master URL instead of `local[*]`, plus a driver host name the workers
-   can reach back on (Spark's `spark.driver.host`).
+2. `SPARK_MASTER=spark://spark-master:7077` (already possible), plus a driver
+   host name the workers can reach back on (Spark's `spark.driver.host`; not set
+   anywhere yet).
 3. HDFS input and output paths. The workers can't see this repo's files, so the
-   sources must be copied into HDFS first (e.g. `hdfs dfs -put`) and the Parquet
-   written to `hdfs://...`.
+   sources must be copied into HDFS first (e.g. `hdfs dfs -put`) and
+   `SPARK_INPUT_ROOT` / `SPARK_OUTPUT_ROOT` set to `hdfs://...` paths, which the
+   pipeline rejects today.
 4. Writing `manifest.json` and `record_counts.json` (and reading source file
    sizes) through HDFS instead of plain Python file access.
 

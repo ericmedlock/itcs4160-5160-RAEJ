@@ -100,6 +100,11 @@ services:
     # them (see README.md). Docker Desktop maps ownership to you either way.
     user: "${UID:-1000}:${GID:-1000}"
     working_dir: /repo
+    # SPARK_MASTER / SPARK_INPUT_ROOT / SPARK_OUTPUT_ROOT (see .env.example).
+    # Optional: without a .env the defaults apply (local[*], data/conlang, data/spark).
+    env_file:
+      - path: .env
+        required: false
     environment:
       HOME: /tmp
       PYTHONPATH: /repo

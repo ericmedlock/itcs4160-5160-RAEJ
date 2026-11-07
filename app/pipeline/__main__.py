@@ -12,11 +12,11 @@ import argparse
 import json
 from datetime import datetime, timezone
 
-from app.pipeline.bronze import REPO_ROOT, run_bronze
+from app.pipeline.bronze import run_bronze
 from app.pipeline.gold import run_gold
 from app.pipeline.model import run_model
 from app.pipeline.silver import run_silver
-from app.pipeline.spark import spark_session
+from app.pipeline.spark import REPO_ROOT, spark_session
 
 LAYERS = {"bronze": run_bronze, "silver": run_silver, "gold": run_gold, "model": run_model}
 RECORD_COUNTS = REPO_ROOT / "evaluation" / "results" / "sprint4" / "record_counts.json"

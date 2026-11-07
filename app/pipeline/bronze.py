@@ -4,7 +4,7 @@ Bronze layer (SCRUM-107): the raw source files as Parquet, unparsed.
     <out_root>/bronze/<lang_code>/<source>/   Parquet, mode overwrite
     <out_root>/bronze/<lang_code>/manifest.json
 
-Sources (from data/conlang/):
+Sources (from the input root, default data/conlang/; see app.pipeline.spark):
   dictionary, supplement  the CSVs, every column a string, names in snake_case
   vulgar_lines            one row per non-empty line of words.value and
                           derivedWords.value in the .vulgar JSON export:
@@ -22,8 +22,7 @@ from pathlib import Path
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-CONLANG_DIR = REPO_ROOT / "data" / "conlang"
+from app.pipeline.spark import input_root, output_root
 
 SOURCES = {
     "yopowi": {
@@ -77,16 +76,21 @@ READERS = {
 }
 
 
-def run_bronze(lang_code, spark, out_root="data/spark") -> dict[str, int]:
-    """Write every source of `lang_code` to Bronze; returns source name -> rows written."""
+def run_bronze(lang_code, spark, out_root=None, in_root=None) -> dict[str, int]:
+    """Write every source of `lang_code` to Bronze; returns source name -> rows written.
+
+    out_root / in_root default to SPARK_OUTPUT_ROOT / SPARK_INPUT_ROOT, else
+    data/spark and data/conlang.
+    """
     files = SOURCES[lang_code]
-    out_dir = REPO_ROOT / out_root / "bronze" / lang_code
+    in_dir = input_root(in_root)
+    out_dir = output_root(out_root) / "bronze" / lang_code
     ingested_at = datetime.now(timezone.utc)
     counts, manifest = {}, {"lang_code": lang_code, "ingested_at": ingested_at.isoformat(), "sources": {}}
 
     for source, file_name in files.items():
         started = time.monotonic()
-        path = CONLANG_DIR / file_name
+        path = in_dir / file_name
         df = READERS[source](spark, path).withColumns(
             {"_source_file": F.lit(file_name), "_ingested_at": F.lit(ingested_at)}
         )

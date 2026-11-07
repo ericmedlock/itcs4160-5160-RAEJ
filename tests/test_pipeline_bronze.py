@@ -16,7 +16,7 @@ if shutil.which("java") is None:
     pytest.skip("java is not on PATH", allow_module_level=True)
 
 from app.pipeline.bronze import run_bronze  # noqa: E402
-from app.pipeline.spark import spark_session  # noqa: E402
+from app.pipeline.spark import output_root, spark_session  # noqa: E402
 
 # Data rows (header excluded) in data/conlang/, counted with Python's csv module.
 DICTIONARY_ROWS = 3015
@@ -73,3 +73,16 @@ def test_manifest_written(bronze):
 def test_rerun_gives_same_counts(spark, bronze):
     out_root, counts = bronze
     assert run_bronze("yopowi", spark, out_root=str(out_root)) == counts
+
+
+def test_output_root_from_env(spark, monkeypatch, tmp_path):
+    monkeypatch.setenv("SPARK_OUTPUT_ROOT", str(tmp_path))
+    counts = run_bronze("yopowi", spark)
+    assert counts["dictionary"] == DICTIONARY_ROWS
+    assert (tmp_path / "bronze" / "yopowi" / "manifest.json").is_file()
+
+
+def test_url_roots_not_supported(monkeypatch):
+    monkeypatch.setenv("SPARK_OUTPUT_ROOT", "hdfs://hadoop-namenode:9000/raej")
+    with pytest.raises(ValueError, match="SPARK_OUTPUT_ROOT"):
+        output_root()
