@@ -206,9 +206,11 @@ sense rows ── run_embeddings.py (embed_and_index, embedder) ──► sense_
 - **Requirements:** ingestion is idempotent (dedupe on `source_row_hash` and `source_hash`) and language-agnostic (every function takes a `lang`).
 - **Input:** ingestion reads from `data/conlang/`. The `data/raw/` and `data/processed/` folders are empty placeholders.
 
-**Spark is deprecated for now.** The earlier Bronze/Silver/Gold Parquet output
-was removed from the repo and is planned for a later sprint. Don't add Spark
-code, dependencies or Bronze/Silver/Gold folders unless a task asks for it.
+**Spark (Sprint 4):** a PySpark Bronze/Silver/Gold pipeline with a streaming
+landing folder is being built as an architectural proof of concept (SCRUM-107
+Bronze + runner, SCRUM-109 Silver, SCRUM-110 Gold). It writes Parquet under
+`data/bronze`, `data/silver` and `data/gold` and does not replace
+`run_ingestion.py` as the Postgres loader. Not built yet.
 
 ## 8. Evaluation
 
@@ -218,6 +220,9 @@ Yopowi → English (SCRUM-112), so for now `run_eval` scores the English →
 Yopowi output against the gold Yopowi sentence.
 
 - **Gold set:** `data/gold_set.json`. 25 sentences (gs-001..gs-025), the test set.
+  The 75 drafted sentences are in `gold_sentences_test_set_pre_review.json`
+  (repo root); sentences 26–75 are the only source of prompt examples
+  (`few_shot_v2.json` uses gs-057, gs-059, gs-063).
 - **OOV probes:** `evaluation/test_sentences/oov_probes.json`.
 
 | File | Does |
@@ -243,7 +248,7 @@ from prototype work that weren't made by code in this repo.
 | `docker-compose.yml` | Two services: `postgres` (`pgvector/pgvector:pg16`, port 5432) and `python-app` (port 8000, reads `.env`). The LLM and the embedding server run **outside** the stack (by default Ollama on the host). Inside the container, `LLM_BASE_URL` / `EMBED_BASE_URL` are replaced by `DOCKER_LLM_BASE_URL` / `DOCKER_EMBED_BASE_URL` (default `http://host.docker.internal:11434/v1`). On a new volume Postgres loads `db/raej_demo_seed.sql` |
 | `db/load_db.sh` | **The way to build or update a database**, Docker or your own Postgres. Checks what is missing and does only that: schema, dictionary + grammar, conventions, embeddings. `--check` reports without changing anything; `--embed` / `--no-embed`; `--rebuild` drops and re-creates the RAEJ tables. Reads `POSTGRES_*` and `EMBED_*` from `.env` |
 | `db/raej_demo_seed.sql` | Older `pg_dump` (schema, dictionary, supplement, derivations, grammar; no embeddings). It does **not** have the team conventions; run `db/load_db.sh` after it to add them and the embeddings |
-| `app/Dockerfile` | Python 3.14 slim image that runs `uvicorn app.main:app` |
+| `app/Dockerfile` | Python 3.14 slim image; installs the spaCy English model (`en_core_web_sm`) and runs `uvicorn app.main:app` |
 | `.dockerignore` | Keeps `.env`, `.venv`, `data/` and `evaluation/results/` out of the image |
 | `setup.sh` | The Sprint 2 demo script (starts the stack, loads the seed, checks `/health`). Not updated for Sprint 3; use README-SPRINT3.md |
 | `setup_sh.bak` | Previous EC2/venv bootstrap script, kept for reference (deprecated) |
