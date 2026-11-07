@@ -8,4 +8,5 @@ dependencies = []
 [tool.pytest.ini_options]
 markers = [
     "integration: tests requiring a throwaway Postgres database",
+    "spark: Spark pipeline tests (need pyspark + Java; run in the spark container)",
 ]

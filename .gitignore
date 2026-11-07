@@ -224,3 +224,6 @@ __marimo__/
 LangChain_Example/*.db
 LangChain_Example/*.sqlite
 LangChain_Example/*.sqlite3
+
+# Spark pipeline output (SCRUM-107; regenerate with python -m app.pipeline run)
+data/spark/

@@ -1,0 +1,4 @@
+# Spark pipeline image only (app/Dockerfile.spark). The app keeps requirements.txt.
+pyspark==3.5.9
+numpy==1.26.4
+pytest==9.1.1

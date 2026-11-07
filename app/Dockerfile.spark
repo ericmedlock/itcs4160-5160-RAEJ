@@ -1,0 +1,25 @@
+# Spark pipeline image (SCRUM-107): PySpark in local[*] mode, Java 17.
+# Used by the `spark` service in docker-compose.yml (profile "pipeline").
+# The code is bind-mounted at /repo, so nothing from the repo is copied in
+# except the requirements file.
+FROM python:3.11-slim-bookworm
+
+# Java 17 only: Spark 3.5 does not support Java 24+.
+# The JVM directory name depends on the CPU (amd64/arm64); the java-17 link doesn't.
+# /etc/passwd is made writable for the entrypoint below.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s "$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")" /usr/lib/jvm/java-17 \
+    && chmod a+w /etc/passwd
+ENV JAVA_HOME=/usr/lib/jvm/java-17
+
+COPY requirements-spark.txt /tmp/requirements-spark.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-spark.txt
+
+WORKDIR /repo
+
+# The container runs as the host's UID (docker-compose.yml `user:`), which has
+# no /etc/passwd entry here. Java and Hadoop need a user name and home
+# directory, so add one (home /tmp) before running the command.
+ENTRYPOINT ["/bin/sh", "-c", "id -un >/dev/null 2>&1 || echo \"spark:x:$(id -u):$(id -g)::/tmp:/bin/sh\" >> /etc/passwd; exec \"$@\"", "--"]

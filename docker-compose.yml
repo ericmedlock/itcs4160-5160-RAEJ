@@ -84,6 +84,28 @@ services:
     networks:
       - app_net
 
+  # Spark pipeline (Sprint 4, SCRUM-107). Only with the "pipeline" profile, so
+  # plain `docker compose up` doesn't start it. One-off commands:
+  #   docker compose --profile pipeline run --rm spark python -m app.pipeline run --lang-code yopowi
+  #   docker compose --profile pipeline run --rm spark pytest -m spark
+  # The repo is bind-mounted, so code changes are live and output
+  # (data/spark/, evaluation/results/sprint4/) lands on the host.
+  spark:
+    profiles: ["pipeline"]
+    build:
+      context: .
+      dockerfile: app/Dockerfile.spark
+    # Linux: files are written as this user, not root. UID/GID are usually not
+    # exported by the shell, so this falls back to 1000:1000 unless you export
+    # them (see README.md). Docker Desktop maps ownership to you either way.
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /repo
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /repo
+    volumes:
+      - .:/repo
+
 volumes:
   postgres_data:
 
