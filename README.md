@@ -1,5 +1,11 @@
 # RAEJ
 
+> **Sprint 3: to install, update or run the app, follow [README-SPRINT3.md](README-SPRINT3.md).**
+> Once it's running, open <http://localhost:8000/> (the root URL on the default port, 8000)
+> to launch the new web UI and translate a sentence in either direction.
+> The "Run locally" quick start and `setup.sh` below are from Sprint 2: they load the
+> dictionary only, with no LLM, grammar conventions or embeddings.
+
 ## Team
 
 - Ryan Brown
@@ -80,8 +86,9 @@ OpenAI-compatible server. Set these in `.env` (see `.env.example`):
   defaults to the provider's local URL (or the OpenAI API).
 - `LLM_MODEL`: the model id as the server lists it.
 - `LLM_API_KEY`: needed for `openai`; optional for LM Studio and Ollama.
-- `SIMILARITY_THRESHOLD`: 0.85 for LM Studio's Nomic embeddings, 0.83 for
-  Ollama's. Vector search also needs embeddings from the same provider:
+- `SIMILARITY_THRESHOLD`: 0.69 for LM Studio's Nomic embeddings
+  (`text-embedding-nomic-embed-text-v1.5`), 0.68 for Ollama's
+  (`nomic-embed-text`). Vector search also needs embeddings from the same provider:
   `EMBED_PROVIDER=ollama python -m app.ingestion.run_embeddings` (or
   `lmstudio`, the default).
 
@@ -94,7 +101,7 @@ with `PARAMETER num_ctx 8192`.
 Check the connection first: `python -m app.llm.lmstudio_cli --check` (for
 Ollama add `--url http://localhost:11434/v1`).
 
-**API.** `POST /api/translate` translates English into a target language;
+**API.** `POST /api/translate` translates between English and a target language, in either direction;
 `GET /api/languages` lists the languages; the interactive docs are at
 <http://localhost:8000/docs>.
 
