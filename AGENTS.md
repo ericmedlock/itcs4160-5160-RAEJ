@@ -134,21 +134,22 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 
 **What this project is:** An LLM-based translation app for low-resource and constructed languages that works from a dictionary + grammar reference only (no parallel corpus). The MVP language is Yopowi. The core comparison is a full-context baseline (all language files in the prompt) vs. RAG (only the retrieved words and grammar rules in the prompt).
 
-**Where tasks live:** Jira project **RAEJ** (stories and acceptance criteria).
+**Where tasks live:** Jira project **RAEJ** (story keys `SCRUM-<n>`; stories and acceptance criteria).
 
-**Stack:** Python, LangChain, PostgreSQL with pgvector, Nomic Embed for embeddings. LLM access via LM Studio **or** Ollama (local, OpenAI-compatible) and the OpenAI API.
+**Stack:** Python 3.14, FastAPI, LangChain, spaCy, PostgreSQL 16 with pgvector, Nomic Embed (768-d) for embeddings. LLM access via LM Studio **or** Ollama (local, OpenAI-compatible) and the OpenAI API. Sprint 4 adds PySpark in its own Docker service (see "Current sprint" below).
 
-**Commands:** <!-- TODO: fill in -->
-- Install: `<command>`
-- Run: `<command>`
-- Test: `<command>`
-- Lint/format: `<command>`
+**Commands** (details in ARCHITECTURE.md §10 and README-SPRINT3.md):
+- Install / run: `cp .env.example .env`, then `docker compose up -d --build`, then `db/load_db.sh` (adds only what the database is missing; `--check` previews). App at <http://localhost:8000/>.
+- Run on the host instead: `pip install -r requirements.txt`, `python -m spacy download en_core_web_sm`, `uvicorn app.main:app --env-file .env --reload`.
+- Test: `pytest` (DB tests need `RAEJ_TEST_DSN`; live tests need `RAEJ_LIVE_LMSTUDIO=1` / `RAEJ_LIVE_DB=1`).
+- Evaluate: `python -m evaluation.run_eval --prompts v1,v2 --runs 3`.
+- Lint/format: none configured.
 
 **Layout:** See [ARCHITECTURE.md](ARCHITECTURE.md) for components, data model, runtime flow, and what is implemented vs. stubbed. Read it before changing code.
 
 **Conventions:**
 - Schema naming: the language table/column is `lang` / `lang_id`. Follow it everywhere; don't introduce `language` / `language_id`.
-- Branches/commits: include the Jira key, e.g. `RAEJ-42-short-desc`. <!-- TODO: confirm format -->
+- Branches/commits: include the Jira key, e.g. `SCRUM-107-spark-bronze`.
 - Merge policy: each story merges to `main` as soon as it is done and reviewed by one teammate. Not batched at sprint end.
 
 **Decisions already made (don't relitigate without asking):**
@@ -161,7 +162,7 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - MongoDB (removed from the architecture).
 - TypeDB for grammar rules (considered and rejected).
 - Fine-tuning / transfer training (dropped; RAG is the deliverable).
-- Spark / PySpark: do not add any Spark code, dependencies, or Bronze/Silver/Gold structure unless the current task explicitly asks for it.
+- Spark / PySpark outside `app/pipeline/` and the `spark` Docker service. Inside them, build only what the Sprint 4 stories below ask for.
 - LLM routing (LLMRouter) is an optional late stretch goal. Don't build it unless the current task explicitly asks for it.
 
 **Secrets and environment:**
@@ -169,3 +170,66 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 
 **Reference code:**
 - The `finished_prototype` branch is a reference model, not a spec. Don't copy or port code from it unless the task explicitly asks; it is ahead of the sprint and will pull you out of scope.
+
+---
+
+## Current sprint: Sprint 4 (Spark + predictive AI)
+
+**Where things stand (Sprint 3, done and on `main`):**
+- **Translation both ways.**
+  - English → Yopowi uses RAG: the spaCy parser, then an exact-match → vector-search lookup cascade, then the LLM.
+  - Yopowi → English is preliminary: whole-word lookup plus a crude stem finder.
+  - Both are served by the web UI at `/` and by `POST /api/translate`.
+- **Database:** 3,037 lexemes (3,015 + 22 supplement), 4,424 senses, 72 grammar rules (68 parsed + 4 team conventions).
+  - One Nomic vector per sense.
+  - `SIMILARITY_THRESHOLD` is 0.69 for LM Studio and 0.68 for Ollama.
+- **Tested model:** gpt-oss:20b with Nomic embeddings, and at least 8192 tokens of context.
+- **Gold set:** `data/gold_set.json` holds the 25 reviewed sentences. The 75 drafts are in `gold_sentences_test_set_pre_review.json` (unreviewed).
+
+**Sprint 4 goal: the course minimum, nothing beyond it.**
+- Bronze/Silver/Gold in Spark: raw data loaded, cleaned and joined, aggregated into a model-ready dataset.
+- At least one Spark SQL query.
+- One Spark ML model with a train/test split, a metric and sample predictions.
+- Record counts, query outputs and the metric written down.
+- An updated architecture.
+
+**Stories and owners.** Each person owns their files; don't edit someone else's layer. Each story's Jira description holds its acceptance criteria.
+
+| Story | Owner | Owns | Reads → writes |
+|---|---|---|---|
+| SCRUM-107 Spark setup, Bronze, runner | Eric | `app/pipeline/spark.py`, `bronze.py`, `__main__.py`, Spark Docker service | `data/conlang/` → `data/spark/bronze/<lang>/` + `evaluation/results/sprint4/record_counts.json` |
+| SCRUM-109 Silver (clean + join) | Ryan | `app/pipeline/silver.py` | Bronze / `data/conlang/` → `data/spark/silver/<lang>/<table>/` (lexeme, sense, derivation, derivation_part, grammar_rule; columns as in `db/postgres_schema.sql`) |
+| SCRUM-110 Gold + Spark SQL | Justin | `app/pipeline/gold.py`, `sql_queries.py` | Silver → `data/spark/gold/<lang>/pos_features/`, `lexicon_stats/`; `evaluation/results/sprint4/spark_sql.md` |
+| SCRUM-134 Spark ML POS classifier | Alec | `app/pipeline/model.py` | `pos_features` → `evaluation/results/sprint4/model_results.md`, `model_metrics.json` |
+| SCRUM-114 Sprint 4 report, SCRUM-132 ARCHITECTURE.md | Eric | docs | — |
+
+**Interfaces:**
+- Signatures: `run_bronze/run_silver/run_gold(lang_code, spark) -> dict` (row counts) and `run_model(lang_code, spark) -> dict` (metrics).
+- Runner: `python -m app.pipeline run --lang-code yopowi [--layers bronze,silver,gold,model]`.
+- Never hard-code the language name; take `lang_code`.
+
+**Spark decisions (don't relitigate):**
+- **Runs in Docker**, so it works the same on Windows, macOS and Linux. The `spark` service in `docker-compose.yml` has `profiles: ["pipeline"]`, so plain `docker compose up` doesn't start it.
+  - Run the pipeline: `docker compose --profile pipeline run --rm spark python -m app.pipeline run --lang-code yopowi`
+  - Run its tests: `docker compose --profile pipeline run --rm spark pytest -m spark`
+- **Versions, inside that image only:** Java 17, PySpark 3.5.x, Python 3.11.
+  - Not Java 8. Not Java 21 or newer: Java 24+ breaks Spark/Hadoop.
+  - The app keeps Python 3.14.
+  - Spark packages go in `requirements-spark.txt`, not `requirements.txt`.
+  - Don't write Python 3.12+-only syntax in `app/pipeline/` or in the modules it imports.
+- **Local mode only** (`local[*]`). No cluster, no streaming, no Delta.
+- **Output goes under `data/spark/`** (git-ignored), never `data/gold/` (it holds the committed `baseline_context.txt`). Results go in `evaluation/results/sprint4/`.
+- **The pipeline doesn't read from or write to Postgres.** `run_ingestion.py` stays the Postgres loader.
+  - If your upstream layer isn't merged yet, build a temporary input from the `app.ingestion` parse functions on `data/conlang/`, or from a small hand-made DataFrame.
+- **Imports:** `app/pipeline/` may import the `app.ingestion` parse modules and `app.models.schemas` (they need `pydantic`; `load_conventions.py` also imports `psycopg2` at module level). It must not import FastAPI, spaCy, LangChain or the services.
+- **Tests:** mark Spark tests `@pytest.mark.spark` and skip them when pyspark or Java is missing, so the normal host `pytest` stays green.
+
+**Data gotchas:**
+- The dictionary CSVs start with a UTF-8 BOM, so the first column can come out as `﻿Yopowi`.
+- `Yopowi.vulgar` is one JSON settings blob.
+  - The words are a single text field, `words.value`, one line per entry, e.g. `abandon, desert : v = jaʧ`. `derivedWords.value` has the same layout.
+  - The grammar rules and derivational affixes also come from this file, not from `YopowiGrammar.html`.
+- The parse functions take file paths, not DataFrames: `parse_dictionary_source`, `parse_derivations` and `prepare_supplement` in `parse_dictionary.py`; `parse_grammar_source` in `parse_grammar.py`; `read_conventions` in `load_conventions.py`. `app/ingestion/run_ingestion.py` shows how they're called. Reuse them; don't rewrite them.
+- Part-of-speech values look like `n.`, `v.`, `adj.` in the CSV. The model keeps only n / v / adj, and nouns are about 60% of those.
+
+**Deferred to Sprint 5, don't build now:** SCRUM-108 (scalability write-up, Spark at 10×/100×), SCRUM-112 (Yopowi → English morphology + round-trip evaluation), SCRUM-133 (vector search returns candidates below the threshold), SCRUM-127 (full-context vs. RAG benchmark), wiring `grammar_concepts.select_rules` into the router.
