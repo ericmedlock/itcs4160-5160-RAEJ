@@ -121,6 +121,14 @@ is missing.
 Services, ports, storage and configuration are documented in
 [DEPLOYMENT.md](DEPLOYMENT.md).
 
+## Spark pipeline (Sprint 4)
+
+A PySpark Bronze/Silver/Gold pipeline that runs in its own `spark` Docker
+container (Java 11 Temurin, Spark 3.5.0, Python 3.11: the course HDFS
+playground's Java and Spark versions). Docker is the only requirement. Setup,
+commands, output and troubleshooting are in
+[DEV-README-SPRINT4.md](DEV-README-SPRINT4.md).
+
 ## Architecture
 
 ![RAEJ architecture](docs/architecture.png)

@@ -211,7 +211,10 @@ model, being built in `app/pipeline/`: SCRUM-107 (setup, Bronze, runner),
 SCRUM-109 (Silver), SCRUM-110 (Gold + Spark SQL) and SCRUM-134 (model). Not
 built yet.
 - It runs in its own Docker service, `spark` (Compose profile `pipeline`):
-  Java 17, PySpark 3.5.x, Python 3.11, `local[*]`.
+  Java 11 (Temurin) and Spark 3.5.0, matching the course HDFS playground,
+  with Python 3.11. It runs `local[*]` by default; `SPARK_MASTER`,
+  `SPARK_INPUT_ROOT` and `SPARK_OUTPUT_ROOT` in `.env` override that
+  (only local mode is tested).
 - It writes Parquet under `data/spark/bronze|silver|gold/` (git-ignored; not
   `data/gold/`) and results under `evaluation/results/sprint4/`.
 - It doesn't replace `run_ingestion.py` as the Postgres loader, and doesn't
