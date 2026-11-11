@@ -227,3 +227,6 @@ LangChain_Example/*.sqlite3
 
 # Spark pipeline output (SCRUM-107; regenerate with python -m app.pipeline run)
 data/spark/
+
+# Personal, machine-specific assistant notes (see CLAUDE.md)
+CLAUDE.local.md

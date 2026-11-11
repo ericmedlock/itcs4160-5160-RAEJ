@@ -1,12 +1,13 @@
 {
   "lang_code": "yopowi",
-  "run_at": "2026-11-07T16:23:55.155180+00:00",
+  "run_at": "2026-11-09T12:01:41.114501+00:00",
   "layers": {
     "bronze": {
       "dictionary": 3015,
       "supplement": 22,
       "vulgar_lines": 3000,
       "conventions": 4
-    }
+    },
+    "gold": {}
   }
 }
