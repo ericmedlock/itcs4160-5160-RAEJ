@@ -232,11 +232,13 @@ def semantic_search(
         ]
         return exact + fill[: top_k - len(exact)]
 
-    # A weak best match returns [] so the caller can use its fallback.
-    if not candidates or candidates[0].score < threshold:
-        return []
-
-    return candidates
+    # Keep only candidates at or above the threshold, same as the fill path.
+    # None passing returns [] so the caller can use its fallback.
+    return [
+        candidate
+        for candidate in candidates
+        if candidate.score >= threshold
+    ]
 
 
 def embed_text(text, *, embedder=None):

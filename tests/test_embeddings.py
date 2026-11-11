@@ -605,6 +605,25 @@ def test_k_1_returns_single_best_word(monkeypatch):
     assert [candidate.lexeme_id for candidate in result] == [20]
 
 
+# --- SCRUM-133: no exact match, every candidate must clear the threshold -----
+
+def test_vector_path_drops_candidates_below_the_threshold(monkeypatch):
+    # The "automobile" case from the SCRUM-126 smoke test.
+    result, _, _ = fill_search(monkeypatch, [], [
+        row(1, 10, 1, 0.738), row(2, 20, 1, 0.721), row(3, 30, 1, 0.671),
+    ], threshold=0.68)
+
+    assert [c.lexeme_id for c in result] == [10, 20]
+
+
+def test_vector_path_best_only_passes(monkeypatch):
+    result, _, _ = fill_search(monkeypatch, [], [
+        row(1, 10, 1, 0.75), row(2, 20, 1, 0.60), row(3, 30, 1, 0.50),
+    ], threshold=0.68)
+
+    assert [c.lexeme_id for c in result] == [10]
+
+
 def test_exact_matches_carry_qualifier_and_respect_k(monkeypatch):
     def exact(lexeme_id, spelling, count, qualifier=None):
         word = SimpleNamespace(
