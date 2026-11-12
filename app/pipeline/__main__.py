@@ -56,6 +56,9 @@ def main(argv=None) -> None:
         spark.stop()
 
     print_table(counts)
+    # Should we always write to the record counts file? 
+    # Should it get overwritten with each run, no matter which layers are run?
+    # - Alec
     RECORD_COUNTS.parent.mkdir(parents=True, exist_ok=True)
     RECORD_COUNTS.write_text(
         json.dumps({"lang_code": args.lang_code, "run_at": run_at, "layers": counts}, indent=2) + "\n",
