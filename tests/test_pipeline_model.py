@@ -20,6 +20,7 @@ from app.pipeline.gold import run_gold  # noqa: E402
 from app.pipeline.model import run_model  # noqa: E402
 from app.pipeline.silver import run_silver  # noqa: E402
 from app.pipeline.spark import spark_session  # noqa: E402
+from app.services import language_detect  # noqa: E402
 
 METRIC_KEYS = {
     "lang_code", "train_rows", "test_rows", "accuracy", "weighted_f1", "majority_baseline",
@@ -48,7 +49,7 @@ def spark():
 def test_run_model_on_small_dataframe(spark, tmp_path):
     rows = [(w, "english") for w in ENGLISH] + [(w, "yopowi") for w in YOPOWI_LIKE]
     df = spark.createDataFrame(rows, ["word", "label"])
-    metrics = run_model("yopowi", spark, df=df, results_dir=tmp_path)
+    metrics = run_model("yopowi", spark, df=df, results_dir=tmp_path, model_dir=tmp_path)
 
     assert METRIC_KEYS <= set(metrics)
     saved = json.loads((tmp_path / "model_metrics.json").read_text(encoding="utf-8"))
@@ -59,6 +60,7 @@ def test_run_model_on_small_dataframe(spark, tmp_path):
     report = (tmp_path / "model_results.md").read_text(encoding="utf-8")
     assert "Word-Language Classifier" in report
     assert "## Limitations" in report
+    assert (tmp_path / "word_language_yopowi.json").is_file()
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +69,7 @@ def pipeline(spark, tmp_path_factory):
     results_dir = tmp_path_factory.mktemp("results")
     run_silver("yopowi", spark, out_root=str(out_root))
     counts = run_gold("yopowi", spark, out_root=str(out_root))
-    metrics = run_model("yopowi", spark, results_dir=results_dir, out_root=str(out_root))
+    metrics = run_model("yopowi", spark, results_dir=results_dir, out_root=str(out_root), model_dir=results_dir)
     return out_root, results_dir, counts, metrics
 
 
@@ -91,5 +93,15 @@ def test_model_beats_baseline(pipeline):
 
 def test_rerun_gives_same_metrics(spark, pipeline, tmp_path):
     out_root, _, _, metrics = pipeline
-    again = run_model("yopowi", spark, results_dir=tmp_path, out_root=str(out_root))
+    again = run_model("yopowi", spark, results_dir=tmp_path, out_root=str(out_root), model_dir=tmp_path)
     assert again == metrics
+
+
+def test_exported_weights_match_spark_probabilities(pipeline):
+    _, results_dir, _, metrics = pipeline
+    model = language_detect.load_model("yopowi", results_dir)
+    assert len(metrics["sample_predictions"]) == 10
+    for sample in metrics["sample_predictions"]:
+        p = language_detect.word_probabilities(sample["word"], model)
+        for label, spark_p in sample["probabilities"].items():
+            assert p[label] == pytest.approx(spark_p, abs=1e-4), (sample["word"], label)

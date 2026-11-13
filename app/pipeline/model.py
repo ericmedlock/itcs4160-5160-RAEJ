@@ -6,6 +6,7 @@ from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
 from pyspark.ml.feature import (
     CountVectorizer,
+    CountVectorizerModel,
     IndexToString,
     NGram,
     RegexTokenizer,
@@ -19,6 +20,8 @@ from pyspark.sql import functions as F
 from app.pipeline.spark import REPO_ROOT, output_root
 
 RESULTS_DIR = REPO_ROOT / "evaluation" / "results" / "sprint4"
+# The web app scores words with these exported weights (app/services/language_detect.py).
+MODEL_DIR = REPO_ROOT / "app" / "services"
 
 
 def load_word_language(lang_code: str, spark: SparkSession, out_root=None) -> DataFrame:
@@ -81,6 +84,7 @@ def run_model(
     df: DataFrame | None = None,
     results_dir: str | Path | None = None,
     out_root=None,
+    model_dir: str | Path | None = None,
 ) -> dict:
     """Train, evaluate, and write Sprint 4 word-language (Yopowi vs English) artifacts."""
     data = df if df is not None else load_word_language(lang_code, spark, out_root)
@@ -102,6 +106,7 @@ def run_model(
         labels=indexer_model.labels,
     )
     predictions = idx_to_label.transform(model.transform(test_df))
+    export_weights(model, lang_code, Path(model_dir) if model_dir is not None else MODEL_DIR)
 
     acc_eval = MulticlassClassificationEvaluator(
         labelCol="label_idx", predictionCol="prediction", metricName="accuracy"
@@ -182,6 +187,31 @@ def run_model(
     _write_markdown_report(out_dir / "model_results.md", metrics)
 
     return metrics
+
+
+def export_weights(model, lang_code: str, model_dir: Path) -> Path:
+    """Write the fitted weights to <model_dir>/word_language_<lang_code>.json so the web
+    app can score words without Spark. Feature i of the assembled vector is the i-th
+    n-gram of the bigram vocabulary, then the trigram vocabulary (n-grams are the
+    characters of ^word$ joined by spaces, e.g. "^ a", "a b $")."""
+    vocab = [gram for stage in model.stages if isinstance(stage, CountVectorizerModel)
+             for gram in stage.vocabulary]
+    indexer = next(stage for stage in model.stages if isinstance(stage, StringIndexerModel))
+    lr = model.stages[-1]
+    coefficients = lr.coefficientMatrix.toArray()
+    # StringIndexer(handleInvalid="keep") adds a class for unseen labels; keep it so the
+    # probabilities match Spark's exactly.
+    labels = indexer.labels + ["__unknown"] * (lr.numClasses - len(indexer.labels))
+    payload = {
+        "lang_code": lang_code,
+        "labels": labels,
+        "intercepts": [float(b) for b in lr.interceptVector],
+        "weights": {gram: [float(row[i]) for row in coefficients] for i, gram in enumerate(vocab)},
+    }
+    model_dir.mkdir(parents=True, exist_ok=True)
+    path = model_dir / f"word_language_{lang_code}.json"
+    path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    return path
 
 
 def _write_markdown_report(path: Path, metrics: dict) -> None:
