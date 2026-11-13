@@ -30,6 +30,14 @@ def parse_layers(text: str) -> list[str]:
     return [name for name in LAYERS if name in chosen]
 
 
+def recorded_counts(counts: dict[str, dict]) -> dict[str, dict[str, int]]:
+    """Row counts per layer; the model layer returns metrics, so keep only its train/test rows."""
+    return {
+        layer: {k: result[k] for k in ("train_rows", "test_rows")} if layer == "model" else result
+        for layer, result in counts.items()
+    }
+
+
 def print_table(counts: dict[str, dict[str, int]]) -> None:
     rows = []
     for layer, datasets in counts.items():
@@ -51,14 +59,11 @@ def main(argv=None) -> None:
     run_at = datetime.now(timezone.utc).isoformat()
     spark = spark_session(f"raej-pipeline-{args.lang_code}")
     try:
-        counts = {layer: LAYERS[layer](args.lang_code, spark) for layer in args.layers}
+        counts = recorded_counts({layer: LAYERS[layer](args.lang_code, spark) for layer in args.layers})
     finally:
         spark.stop()
 
     print_table(counts)
-    # Should we always write to the record counts file? 
-    # Should it get overwritten with each run, no matter which layers are run?
-    # - Alec
     RECORD_COUNTS.parent.mkdir(parents=True, exist_ok=True)
     RECORD_COUNTS.write_text(
         json.dumps({"lang_code": args.lang_code, "run_at": run_at, "layers": counts}, indent=2) + "\n",
