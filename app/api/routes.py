@@ -5,6 +5,9 @@ JSON API for translation (SCRUM-115). RAG only; no mode or prompt_version.
                           target language -> English (target_to_en,
                           preliminary: whole-word lookup, SCRUM-130)
     GET  /api/languages   languages with their lexeme counts
+    POST /api/detect-language  is the text English or the target language?
+                          (word-language classifier from the Spark
+                          pipeline's model layer, SCRUM-134 experiment)
 
 Status codes for /api/translate:
     200  a translation, or a fallback that isn't an outage or a setup
@@ -27,7 +30,7 @@ from app import db
 from app.controller import router as pipeline
 from app.llm.client import get_llm_client
 from app.models.schemas import TranslationRequest, TranslationResult
-from app.services import dictionary_service
+from app.services import dictionary_service, language_detect
 
 router = APIRouter(prefix="/api", tags=["api"])
 
@@ -40,6 +43,13 @@ class TranslateBody(BaseModel):
         description="en_to_target: English -> lang. target_to_en: lang -> English "
                     "(preliminary: words matched by whole spelling; the model works out affixes)")
     lang: str = Field(min_length=1, description="The non-English lang.code, e.g. yopowi")
+
+
+class DetectBody(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    text: str = Field(min_length=1, max_length=500, description="Text to classify")
+    lang: str = Field(pattern="^[a-z0-9_]+$", description="The non-English lang.code, e.g. yopowi")
 
 
 class Language(BaseModel):
@@ -90,3 +100,12 @@ def languages() -> list[Language]:
     except db.DatabaseUnavailable:
         raise HTTPException(503, "Database unavailable") from None
     return [Language(code=code, name=name, lexeme_count=count) for code, name, count in rows]
+
+
+@router.post("/detect-language")
+def detect_language(body: DetectBody) -> dict:
+    """Label each a-z word English or `lang` and the text by the average P(english)."""
+    try:
+        return language_detect.detect(body.text, body.lang)
+    except FileNotFoundError as exc:
+        raise HTTPException(503, str(exc)) from None
