@@ -21,31 +21,31 @@ from app.pipeline.spark import REPO_ROOT, output_root
 RESULTS_DIR = REPO_ROOT / "evaluation" / "results" / "sprint4"
 
 
-def load_pos_features(lang_code: str, spark: SparkSession) -> DataFrame:
-    """Load Gold pos_features Parquet written by SCRUM-110."""
-    gold_path = output_root() / "gold" / lang_code / "pos_features"
+def load_word_language(lang_code: str, spark: SparkSession, out_root=None) -> DataFrame:
+    """Load Gold word_language Parquet (word, label)."""
+    gold_path = output_root(out_root) / "gold" / lang_code / "word_language"
     if not gold_path.exists():
         raise FileNotFoundError(
-            f"Gold pos_features not found at {gold_path}. "
+            f"Gold word_language not found at {gold_path}. "
             "Run the gold layer first, e.g. "
             f"python -m app.pipeline run --lang-code {lang_code} --layers gold"
         )
     return spark.read.parquet(str(gold_path))
 
 
-def build_pos_pipeline() -> Pipeline:
-    """Build the Spark ML feature + multiclass LogisticRegression pipeline."""
+def build_word_language_pipeline() -> Pipeline:
+    """Character 2/3-gram features + LogisticRegression on column `w` (^word$)."""
     char_tokenizer = RegexTokenizer(
-        inputCol="spelling", outputCol="chars", pattern=""
+        inputCol="w", outputCol="chars", pattern="", toLowercase=False
     )
     bigrams = NGram(n=2, inputCol="chars", outputCol="bigrams")
     trigrams = NGram(n=3, inputCol="chars", outputCol="trigrams")
 
-    bigram_vec = CountVectorizer(inputCol="bigrams", outputCol="bigram_features")
-    trigram_vec = CountVectorizer(inputCol="trigrams", outputCol="trigram_features")
+    bigram_vec = CountVectorizer(inputCol="bigrams", outputCol="bigram_features", minDF=2)
+    trigram_vec = CountVectorizer(inputCol="trigrams", outputCol="trigram_features", minDF=2)
 
     assembler = VectorAssembler(
-        inputCols=["bigram_features", "trigram_features", "spelling_length"],
+        inputCols=["bigram_features", "trigram_features"],
         outputCol="features",
     )
     label_indexer = StringIndexer(
@@ -55,6 +55,8 @@ def build_pos_pipeline() -> Pipeline:
         featuresCol="features",
         labelCol="label_idx",
         family="multinomial",
+        regParam=0.05,
+        maxIter=300,
     )
 
     return Pipeline(
@@ -71,23 +73,24 @@ def build_pos_pipeline() -> Pipeline:
     )
 
 
-# Optional df / results_dir let tests/test_pipeline_model.py pass a small
-# DataFrame and a tmp_path without Gold parquet on disk.
+# Optional df / results_dir / out_root let tests/test_pipeline_model.py pass a
+# small DataFrame or a tmp Gold root and a tmp results dir.
 def run_model(
     lang_code: str,
     spark: SparkSession,
     df: DataFrame | None = None,
     results_dir: str | Path | None = None,
+    out_root=None,
 ) -> dict:
-    """Train, evaluate, and write Sprint 4 POS classification artifacts."""
-    data = df if df is not None else load_pos_features(lang_code, spark)
-    data = data.filter(F.col("label").isin("n", "v", "adj"))
+    """Train, evaluate, and write Sprint 4 word-language (Yopowi vs English) artifacts."""
+    data = df if df is not None else load_word_language(lang_code, spark, out_root)
+    data = data.withColumn("w", F.concat(F.lit("^"), F.col("word"), F.lit("$")))
 
     train_df, test_df = data.randomSplit([0.8, 0.2], seed=42)
     train_count = train_df.count()
     test_count = test_df.count()
 
-    pipeline = build_pos_pipeline()
+    pipeline = build_word_language_pipeline()
     model = pipeline.fit(train_df)
 
     indexer_model = next(
@@ -109,8 +112,9 @@ def run_model(
     accuracy = float(acc_eval.evaluate(predictions))
     weighted_f1 = float(f1_eval.evaluate(predictions))
 
-    noun_count = test_df.filter(F.col("label") == "n").count()
-    baseline_accuracy = float(noun_count / test_count) if test_count else 0.0
+    label_counts = test_df.groupBy("label").count().collect()
+    majority_count = max((r["count"] for r in label_counts), default=0)
+    baseline_accuracy = float(majority_count / test_count) if test_count else 0.0
 
     cm_rows = (
         predictions.groupBy("label", "predicted_label")
@@ -124,13 +128,14 @@ def run_model(
     ]
 
     sample_rows = (
-        predictions.select("spelling", "label", "predicted_label", "probability")
+        predictions.select("word", "label", "predicted_label", "probability")
+        .orderBy("word")
         .limit(10)
         .collect()
     )
     samples = [
         {
-            "spelling": r["spelling"],
+            "word": r["word"],
             "true_label": r["label"],
             "predicted_label": r["predicted_label"],
             "probabilities": {
@@ -141,15 +146,28 @@ def run_model(
         for r in sample_rows
     ]
 
+    error_rows = (
+        predictions.where(F.col("label") != F.col("predicted_label"))
+        .select("word", "label", "predicted_label")
+        .orderBy("word")
+        .limit(10)
+        .collect()
+    )
+    misclassified = [
+        {"word": r["word"], "true": r["label"], "predicted": r["predicted_label"]}
+        for r in error_rows
+    ]
+
     metrics = {
         "lang_code": lang_code,
         "train_rows": train_count,
         "test_rows": test_count,
         "accuracy": round(accuracy, 4),
         "weighted_f1": round(weighted_f1, 4),
-        "majority_baseline_noun_share": round(baseline_accuracy, 4),
+        "majority_baseline": round(baseline_accuracy, 4),
         "confusion_matrix": confusion_matrix,
         "sample_predictions": samples,
+        "misclassified": misclassified,
     }
 
     out_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
@@ -164,14 +182,17 @@ def run_model(
 
 def _write_markdown_report(path: Path, metrics: dict) -> None:
     lines = [
-        f"# Sprint 4 POS Classifier Results ({metrics['lang_code']})",
+        f"# Sprint 4 Word-Language Classifier Results ({metrics['lang_code']})",
+        "",
+        "Predicts whether a single word is Yopowi or English from its letters",
+        "(character 2- and 3-grams of `^word$`, multinomial logistic regression).",
         "",
         "## Dataset & Metrics",
         f"- **Train rows:** {metrics['train_rows']}",
         f"- **Test rows:** {metrics['test_rows']}",
         f"- **Accuracy:** {metrics['accuracy']:.4f}",
         f"- **Weighted F1:** {metrics['weighted_f1']:.4f}",
-        f"- **Majority-class baseline (nouns):** {metrics['majority_baseline_noun_share']:.4f}",
+        f"- **Majority-class baseline:** {metrics['majority_baseline']:.4f}",
         "",
         "## Confusion Matrix",
         "| True | Predicted | Count |",
@@ -184,21 +205,37 @@ def _write_markdown_report(path: Path, metrics: dict) -> None:
         [
             "",
             "## Sample Predictions (10 Test Words)",
-            "| Spelling | True | Predicted | Probabilities |",
+            "| Word | True | Predicted | Probabilities |",
             "| :--- | :--- | :--- | :--- |",
         ]
     )
     for s in metrics["sample_predictions"]:
         lines.append(
-            f"| {s['spelling']} | {s['true_label']} | {s['predicted_label']} | `{s['probabilities']}` |"
+            f"| {s['word']} | {s['true_label']} | {s['predicted_label']} | `{s['probabilities']}` |"
         )
 
     lines.extend(
         [
             "",
+            "## Misclassified Test Words (up to 10)",
+            "| Word | True | Predicted |",
+            "| :--- | :--- | :--- |",
+        ]
+    )
+    for m in metrics["misclassified"]:
+        lines.append(f"| {m['word']} | {m['true']} | {m['predicted']} |")
+
+    lines.extend(
+        [
+            "",
+            "## Project Relevance",
+            "1. **Input-language detection:** tells whether input is Yopowi or English, which could choose the translation direction.",
+            "2. **Output check:** flags English words left untranslated in the LLM's Yopowi output.",
+            "",
             "## Limitations",
-            "1. **Class imbalance:** Nouns make up roughly 60% of the dictionary, biasing predictions toward the majority class.",
-            "2. **Uninflected training data:** The model trains on dictionary lemmas rather than inflected surface forms, so it cannot yet leverage Yopowi's verbal or nominal inflectional prefixes.",
+            "1. **Single words only:** no sentence context is used.",
+            "2. **Shared spellings dropped:** words spelled the same in both languages (e.g. hand, will, chest) were removed from the data, so the model never learns them.",
+            "3. **Typical errors:** English words that look Yopowi are the most common mistakes.",
         ]
     )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
