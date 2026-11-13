@@ -3,11 +3,15 @@ Gold layer (SCRUM-110): model-ready and summary tables built from Silver.
 
     <out_root>/gold/<lang_code>/pos_features/    one row per noun, verb or adjective
     <out_root>/gold/<lang_code>/lexicon_stats/   one row per part of speech
+    <out_root>/gold/<lang_code>/word_language/   one row per single word, Yopowi or English
 
-pos_features (input to the Spark ML POS classifier, SCRUM-134):
+pos_features (Gold summary dataset, used by the Gold tests):
   lexeme_id, spelling, ipa, spelling_length, sense_count (counted from sense),
   source, label (= pos_code; only n, v, adj, the classes with enough words).
 lexicon_stats: pos_code, words, meanings, avg_meanings_per_word, over all lexemes.
+word_language (input to the Spark ML word-language classifier, SCRUM-134):
+  word, label ('yopowi' from lexeme spellings, 'english' from sense glosses).
+  Words found in both lists are dropped, so no word has two labels.
 
 Silver is read from <out_root>/silver/<lang_code>/<table>/ (SCRUM-109). Until
 that exists, read_silver() builds the same tables from the app.ingestion
@@ -140,8 +144,26 @@ def build_lexicon_stats(lexeme: DataFrame, sense: DataFrame) -> DataFrame:
     )
 
 
+def build_word_language(lexeme: DataFrame, sense: DataFrame) -> DataFrame:
+    yopowi = (
+        lexeme.select(F.lower("spelling").alias("word"))
+        .where(F.col("word").rlike("^[a-z]+$"))
+        .distinct()
+    )
+    english = (
+        sense.select(F.explode(F.split(F.lower("gloss_norm"), "[^a-z]+")).alias("word"))
+        .where(F.length("word") >= 2)
+        .distinct()
+    )
+    shared = yopowi.join(english, "word")
+    return (
+        yopowi.join(shared, "word", "left_anti").withColumn("label", F.lit("yopowi"))
+        .unionByName(english.join(shared, "word", "left_anti").withColumn("label", F.lit("english")))
+    )
+
+
 def run_gold(lang_code, spark, out_root=None, in_root=None) -> dict[str, int]:
-    """Write pos_features and lexicon_stats for `lang_code`; returns table name -> rows written.
+    """Write pos_features, lexicon_stats and word_language for `lang_code`; returns table name -> rows written.
 
     out_root / in_root default to SPARK_OUTPUT_ROOT / SPARK_INPUT_ROOT, else
     data/spark and data/conlang.
@@ -151,6 +173,7 @@ def run_gold(lang_code, spark, out_root=None, in_root=None) -> dict[str, int]:
     tables = {
         "pos_features": build_pos_features(silver["lexeme"], silver["sense"]),
         "lexicon_stats": build_lexicon_stats(silver["lexeme"], silver["sense"]),
+        "word_language": build_word_language(silver["lexeme"], silver["sense"]),
     }
     counts = {}
     for name, df in tables.items():

@@ -1,39 +1,56 @@
-# Sprint 4 POS Classifier Results (yopowi)
+# Sprint 4 Word-Language Classifier Results (yopowi)
+
+Predicts whether a single word is Yopowi or English from its letters
+(character 2- and 3-grams of `^word$`, multinomial logistic regression).
 
 ## Dataset & Metrics
-- **Train rows:** 2289
-- **Test rows:** 513
-- **Accuracy:** 0.4269
-- **Weighted F1:** 0.4331
-- **Majority-class baseline (nouns):** 0.5867
+- **Train rows:** 5240
+- **Test rows:** 1225
+- **Accuracy:** 0.9780
+- **Weighted F1:** 0.9780
+- **Majority-class baseline:** 0.5478
 
 ## Confusion Matrix
 | True | Predicted | Count |
 | :--- | :--- | ---: |
-| adj | adj | 12 |
-| adj | n | 34 |
-| adj | v | 24 |
-| n | adj | 46 |
-| n | n | 166 |
-| n | v | 89 |
-| v | adj | 19 |
-| v | n | 82 |
-| v | v | 41 |
+| english | english | 652 |
+| english | yopowi | 19 |
+| yopowi | english | 8 |
+| yopowi | yopowi | 546 |
 
 ## Sample Predictions (10 Test Words)
-| Spelling | True | Predicted | Probabilities |
+| Word | True | Predicted | Probabilities |
 | :--- | :--- | :--- | :--- |
-| ach | v | adj | `{'n': 0.0, 'v': 0.0, 'adj': 1.0}` |
-| adn | n | n | `{'n': 1.0, 'v': 0.0, 'adj': 0.0}` |
-| agu | n | adj | `{'n': 0.0, 'v': 0.0005, 'adj': 0.9995}` |
-| ahoumb | adj | v | `{'n': 0.4945, 'v': 0.5055, 'adj': 0.0}` |
-| akhu | n | v | `{'n': 0.1476, 'v': 0.8524, 'adj': 0.0}` |
-| alkh | n | v | `{'n': 0.332, 'v': 0.668, 'adj': 0.0}` |
-| and | v | v | `{'n': 0.3006, 'v': 0.6994, 'adj': 0.0}` |
-| ans | n | v | `{'n': 0.1771, 'v': 0.8229, 'adj': 0.0}` |
-| atn | adj | n | `{'n': 1.0, 'v': 0.0, 'adj': 0.0}` |
-| atna | n | n | `{'n': 1.0, 'v': 0.0, 'adj': 0.0}` |
+| ability | english | english | `{'english': 0.9271, 'yopowi': 0.0729}` |
+| about | english | english | `{'english': 0.9734, 'yopowi': 0.0266}` |
+| abrupt | english | english | `{'english': 0.9738, 'yopowi': 0.0262}` |
+| abundant | english | english | `{'english': 0.9333, 'yopowi': 0.0667}` |
+| access | english | english | `{'english': 0.9858, 'yopowi': 0.0142}` |
+| ab | yopowi | yopowi | `{'english': 0.4884, 'yopowi': 0.5116}` |
+| achowpu | yopowi | yopowi | `{'english': 0.0509, 'yopowi': 0.9491}` |
+| achtik | yopowi | yopowi | `{'english': 0.0626, 'yopowi': 0.9374}` |
+| aho | yopowi | yopowi | `{'english': 0.0347, 'yopowi': 0.9653}` |
+| ak | yopowi | yopowi | `{'english': 0.1714, 'yopowi': 0.8286}` |
+
+## Misclassified Test Words (up to 10)
+| Word | True | Predicted |
+| :--- | :--- | :--- |
+| ache | english | yopowi |
+| angel | english | yopowi |
+| chapter | english | yopowi |
+| chidest | yopowi | english |
+| gang | english | yopowi |
+| gend | yopowi | english |
+| gitest | yopowi | english |
+| halt | english | yopowi |
+| hane | yopowi | english |
+| host | english | yopowi |
+
+## Project Relevance
+1. **Input-language detection:** tells whether input is Yopowi or English, which could choose the translation direction.
+2. **Output check:** flags English words left untranslated in the LLM's Yopowi output.
 
 ## Limitations
-1. **Class imbalance:** Nouns make up roughly 60% of the dictionary, biasing predictions toward the majority class.
-2. **Uninflected training data:** The model trains on dictionary lemmas rather than inflected surface forms, so it cannot yet leverage Yopowi's verbal or nominal inflectional prefixes.
+1. **Single words only:** no sentence context is used.
+2. **Shared spellings dropped:** words spelled the same in both languages (e.g. hand, will, chest) were removed from the data, so the model never learns them.
+3. **Typical errors:** English words that look Yopowi are the most common mistakes.

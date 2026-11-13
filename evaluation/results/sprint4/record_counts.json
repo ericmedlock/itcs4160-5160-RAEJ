@@ -1,12 +1,28 @@
 {
   "lang_code": "yopowi",
-  "run_at": "2026-11-11T23:16:44.360032+00:00",
+  "run_at": "2026-11-13T19:44:34.070710+00:00",
   "layers": {
     "bronze": {
       "dictionary": 3015,
       "supplement": 22,
       "vulgar_lines": 3000,
       "conventions": 4
+    },
+    "silver": {
+      "lexeme": 3037,
+      "sense": 4424,
+      "derivation": 347,
+      "derivation_part": 654,
+      "grammar_rule": 72
+    },
+    "gold": {
+      "pos_features": 2802,
+      "lexicon_stats": 11,
+      "word_language": 6465
+    },
+    "model": {
+      "train_rows": 5240,
+      "test_rows": 1225
     }
   }
 }

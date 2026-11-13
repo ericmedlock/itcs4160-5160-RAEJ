@@ -1,157 +1,174 @@
 {
   "lang_code": "yopowi",
-  "train_rows": 2289,
-  "test_rows": 513,
-  "accuracy": 0.4269,
-  "weighted_f1": 0.4331,
-  "majority_baseline_noun_share": 0.5867,
+  "train_rows": 5240,
+  "test_rows": 1225,
+  "accuracy": 0.978,
+  "weighted_f1": 0.978,
+  "majority_baseline": 0.5478,
   "confusion_matrix": [
     {
-      "true": "adj",
-      "predicted": "adj",
-      "count": 12
+      "true": "english",
+      "predicted": "english",
+      "count": 652
     },
     {
-      "true": "adj",
-      "predicted": "n",
-      "count": 34
-    },
-    {
-      "true": "adj",
-      "predicted": "v",
-      "count": 24
-    },
-    {
-      "true": "n",
-      "predicted": "adj",
-      "count": 46
-    },
-    {
-      "true": "n",
-      "predicted": "n",
-      "count": 166
-    },
-    {
-      "true": "n",
-      "predicted": "v",
-      "count": 89
-    },
-    {
-      "true": "v",
-      "predicted": "adj",
+      "true": "english",
+      "predicted": "yopowi",
       "count": 19
     },
     {
-      "true": "v",
-      "predicted": "n",
-      "count": 82
+      "true": "yopowi",
+      "predicted": "english",
+      "count": 8
     },
     {
-      "true": "v",
-      "predicted": "v",
-      "count": 41
+      "true": "yopowi",
+      "predicted": "yopowi",
+      "count": 546
     }
   ],
   "sample_predictions": [
     {
-      "spelling": "ach",
-      "true_label": "v",
-      "predicted_label": "adj",
+      "word": "ability",
+      "true_label": "english",
+      "predicted_label": "english",
       "probabilities": {
-        "n": 0.0,
-        "v": 0.0,
-        "adj": 1.0
+        "english": 0.9271,
+        "yopowi": 0.0729
       }
     },
     {
-      "spelling": "adn",
-      "true_label": "n",
-      "predicted_label": "n",
+      "word": "about",
+      "true_label": "english",
+      "predicted_label": "english",
       "probabilities": {
-        "n": 1.0,
-        "v": 0.0,
-        "adj": 0.0
+        "english": 0.9734,
+        "yopowi": 0.0266
       }
     },
     {
-      "spelling": "agu",
-      "true_label": "n",
-      "predicted_label": "adj",
+      "word": "abrupt",
+      "true_label": "english",
+      "predicted_label": "english",
       "probabilities": {
-        "n": 0.0,
-        "v": 0.0005,
-        "adj": 0.9995
+        "english": 0.9738,
+        "yopowi": 0.0262
       }
     },
     {
-      "spelling": "ahoumb",
-      "true_label": "adj",
-      "predicted_label": "v",
+      "word": "abundant",
+      "true_label": "english",
+      "predicted_label": "english",
       "probabilities": {
-        "n": 0.4945,
-        "v": 0.5055,
-        "adj": 0.0
+        "english": 0.9333,
+        "yopowi": 0.0667
       }
     },
     {
-      "spelling": "akhu",
-      "true_label": "n",
-      "predicted_label": "v",
+      "word": "access",
+      "true_label": "english",
+      "predicted_label": "english",
       "probabilities": {
-        "n": 0.1476,
-        "v": 0.8524,
-        "adj": 0.0
+        "english": 0.9858,
+        "yopowi": 0.0142
       }
     },
     {
-      "spelling": "alkh",
-      "true_label": "n",
-      "predicted_label": "v",
+      "word": "ab",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
       "probabilities": {
-        "n": 0.332,
-        "v": 0.668,
-        "adj": 0.0
+        "english": 0.4884,
+        "yopowi": 0.5116
       }
     },
     {
-      "spelling": "and",
-      "true_label": "v",
-      "predicted_label": "v",
+      "word": "achowpu",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
       "probabilities": {
-        "n": 0.3006,
-        "v": 0.6994,
-        "adj": 0.0
+        "english": 0.0509,
+        "yopowi": 0.9491
       }
     },
     {
-      "spelling": "ans",
-      "true_label": "n",
-      "predicted_label": "v",
+      "word": "achtik",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
       "probabilities": {
-        "n": 0.1771,
-        "v": 0.8229,
-        "adj": 0.0
+        "english": 0.0626,
+        "yopowi": 0.9374
       }
     },
     {
-      "spelling": "atn",
-      "true_label": "adj",
-      "predicted_label": "n",
+      "word": "aho",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
       "probabilities": {
-        "n": 1.0,
-        "v": 0.0,
-        "adj": 0.0
+        "english": 0.0347,
+        "yopowi": 0.9653
       }
     },
     {
-      "spelling": "atna",
-      "true_label": "n",
-      "predicted_label": "n",
+      "word": "ak",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
       "probabilities": {
-        "n": 1.0,
-        "v": 0.0,
-        "adj": 0.0
+        "english": 0.1714,
+        "yopowi": 0.8286
       }
+    }
+  ],
+  "misclassified": [
+    {
+      "word": "ache",
+      "true": "english",
+      "predicted": "yopowi"
+    },
+    {
+      "word": "angel",
+      "true": "english",
+      "predicted": "yopowi"
+    },
+    {
+      "word": "chapter",
+      "true": "english",
+      "predicted": "yopowi"
+    },
+    {
+      "word": "chidest",
+      "true": "yopowi",
+      "predicted": "english"
+    },
+    {
+      "word": "gang",
+      "true": "english",
+      "predicted": "yopowi"
+    },
+    {
+      "word": "gend",
+      "true": "yopowi",
+      "predicted": "english"
+    },
+    {
+      "word": "gitest",
+      "true": "yopowi",
+      "predicted": "english"
+    },
+    {
+      "word": "halt",
+      "true": "english",
+      "predicted": "yopowi"
+    },
+    {
+      "word": "hane",
+      "true": "yopowi",
+      "predicted": "english"
+    },
+    {
+      "word": "host",
+      "true": "english",
+      "predicted": "yopowi"
     }
   ]
 }

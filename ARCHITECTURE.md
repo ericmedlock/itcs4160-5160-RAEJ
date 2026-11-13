@@ -19,8 +19,10 @@ The core experiment compares two ways of giving the LLM the language:
 The app and the evaluation run RAG only for now. Full-context mode is
 deferred (SCRUM-127); see §2.
 
-The user picks the source and target language explicitly. There is no
-language auto-detection.
+The user picks the source and target language with a toggle. On the
+translate page, the toggle is set automatically from the letters of the
+input (English or Yopowi); the user can still change it before translating.
+This uses the Spark ML word-language classifier (SCRUM-134 experiment, §7).
 
 ## 2. Implementation status
 
@@ -39,11 +41,13 @@ language auto-detection.
 | Prompt builder | `app/prompting/builder.py`, `render.py`, `few_shot_v2.json` | **Done**: prompt v1 (zero-shot) and v2 (few-shot); `mode="rag"` or `"full"`; grammar as text or JSON (`PROMPT_GRAMMAR_FORMAT`) |
 | Controller | `app/controller/` | **Done**: router, English parser, Yopowi parser, translator, fallback (§3) |
 | Grammar rule selection | `app/controller/grammar_concepts.py` | **Done**, tested (SCRUM-86), but **not wired into the router yet**: only `evaluation/selected_rules.py` calls `select_rules` |
-| JSON API | `app/api/routes.py` | **Done**: `POST /api/translate`, `GET /api/languages` |
+| JSON API | `app/api/routes.py` | **Done**: `POST /api/translate`, `GET /api/languages`; `POST /api/detect-language` (SCRUM-134 experiment) |
+| Language detection | `app/services/language_detect.py`, `word_language_<lang>.json` | **Experiment** (SCRUM-134), tested: labels each word English or Yopowi with the weights exported by the Spark model; no Spark at runtime (§7) |
 | Health checks | `app/main.py`, `app/db.py` | **Done**, tested: `/health` (Postgres, LLM reachable, active provider and model), `/health/db` (runs `SELECT version()`, 503 if Postgres is down) |
-| Web UI | `app/web/` | **Done**: `/` sentence page (calls `POST /api/translate`); `/lookup` is the Sprint 2 single-word SQL demo (no LLM) |
+| Web UI | `app/web/` | **Done**: `/` sentence page (calls `POST /api/translate`; sets the direction toggle from `POST /api/detect-language`); `/lookup` is the Sprint 2 single-word SQL demo (no LLM) |
 | Ingestion | `app/ingestion/` | **Done**: dictionary, supplement, derivations and grammar (`run_ingestion.py`), conventions, embeddings (§7) |
 | Evaluation | `evaluation/` | **Done**: `run_eval.py` and its reports (§8). E1 `retrieval_toggle.py` and E3 `round_trip.py` are still stubs |
+| Spark pipeline | `app/pipeline/` | **Done**, tested (`pytest -m spark`): Bronze, Silver, Gold, Spark SQL, Spark ML model (§7) |
 | Gold-set draft builder | `build_gold.py` | Standalone script (plain Python, reads `YopowiDictionary.csv`) |
 
 "Stub" means the signature and docstring are in place and the body raises
@@ -91,8 +95,8 @@ TranslationResult  (translation, unknown_words, or a fallback with fallback_code
 
 | Step | Module | Notes |
 | --- | --- | --- |
-| Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate` only; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
-| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only |
+| Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate`, and `POST /api/detect-language` while the user types to set the direction toggle; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
+| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing) |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult`; `retrieve` (English) and `retrieve_foreign` (Yopowi) |
 | English parser | `app/controller/english_parser.py` | `app/nlp/lemmatizer.LemmaNormalizer` |
 | Yopowi parser | `app/controller/foreign_parser.py` | Splits into words, strips punctuation, lower-cases. No DB, no LLM. Affix stripping comes in SCRUM-112 |
@@ -207,9 +211,33 @@ sense rows ── run_embeddings.py (embed_and_index, embedder) ──► sense_
 - **Input:** ingestion reads from `data/conlang/`. The `data/raw/` and `data/processed/` folders are empty placeholders.
 
 **Spark (Sprint 4):** a PySpark Bronze/Silver/Gold pipeline plus one Spark ML
-model, being built in `app/pipeline/`: SCRUM-107 (setup, Bronze, runner),
-SCRUM-109 (Silver), SCRUM-110 (Gold + Spark SQL) and SCRUM-134 (model). Not
-built yet.
+model in `app/pipeline/`: SCRUM-107 (setup, Bronze, runner), SCRUM-109
+(Silver), SCRUM-110 (Gold + Spark SQL) and SCRUM-134 (model).
+
+```text
+data/conlang/ ── bronze.py ──► bronze/<lang>/  dictionary, supplement, vulgar_lines, conventions
+              ── silver.py ──► silver/<lang>/  lexeme, sense, derivation, derivation_part, grammar_rule
+              ── gold.py ────► gold/<lang>/    pos_features, lexicon_stats (summaries, Spark SQL),
+                                               word_language (model input: word, label)
+gold/word_language ── model.py ──► evaluation/results/sprint4/model_results.md, model_metrics.json
+                               └─► app/services/word_language_<lang>.json (weights for the app)
+```
+
+- **Model (SCRUM-134 experiment):** predicts whether a single word is Yopowi
+  or English from its letters. `word_language` holds the dictionary spellings
+  (label `yopowi`) and the words of the English glosses (label `english`);
+  words in both lists are dropped. Features are character 2- and 3-grams of
+  `^word$`; multinomial logistic regression; 80/20 split, seed 42. Accuracy
+  0.978 against a 0.548 majority baseline. It has no outside English data:
+  "English" means "spelled like the dictionary's glosses". It replaced a
+  part-of-speech classifier that scored below its majority baseline.
+- **Weights for the app:** the model layer exports the n-gram vocabulary,
+  weights and intercepts to `app/services/word_language_<lang>.json`
+  (committed, about 255 KB; every model run rewrites it).
+  `language_detect.py` scores words with them in plain Python, so the app
+  needs no Spark; a test checks it matches Spark's probabilities. A sentence
+  is labelled by the average P(english) of its words, which hasn't been
+  evaluated (the model was tested on single words only).
 - It runs in its own Docker service, `spark` (Compose profile `pipeline`):
   Java 11 (Temurin) and Spark 3.5.0, matching the course HDFS playground,
   with Python 3.11. It runs `local[*]` by default; `SPARK_MASTER`,
@@ -293,14 +321,16 @@ pytest                                    # DB tests need RAEJ_TEST_DSN;
 app/
   main.py          FastAPI app, /health and /health/db
   db.py            Postgres connection helper
-  api/             JSON API: /api/translate, /api/languages
+  api/             JSON API: /api/translate, /api/languages, /api/detect-language
   web/             sentence page (static/) + /lookup form (templates/)
   controller/      router, English/Yopowi parsers, grammar_concepts, translator, fallback
-  services/        dictionary, vector, grammar queries; analytics logging
+  services/        dictionary, vector, grammar queries; analytics logging;
+                   language_detect + exported word_language_<lang>.json weights
   prompting/       prompt builder, shared renderers, few-shot examples
   nlp/             spaCy lemmatizer
   llm/             LLMClient interface, OpenAI-compatible client, LM Studio CLI
   ingestion/       parse + load + embed pipeline
+  pipeline/        Spark Bronze/Silver/Gold, Spark SQL, Spark ML model (spark container)
   models/          shared pydantic schemas
 db/                schema SQL, init_db.py, load_db.sh, demo seed
 data/conlang/      source dictionary, grammar and conventions files

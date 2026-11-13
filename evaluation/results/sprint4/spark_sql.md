@@ -1,6 +1,6 @@
 # Spark SQL queries (SCRUM-110)
 
-Language `yopowi`, run 2026-11-08T16:06:29+00:00, with `python -m app.pipeline.sql_queries --lang-code yopowi`.
+Language `yopowi`, run 2026-11-13T19:01:19+00:00, with `python -m app.pipeline.sql_queries --lang-code yopowi`.
 Views: `lexeme`, `sense`, `derivation`, `derivation_part` (Silver); `pos_features`, `lexicon_stats` (Gold).
 
 ## 1. Which parts of speech have the most meanings per word (polysemy by POS)?
