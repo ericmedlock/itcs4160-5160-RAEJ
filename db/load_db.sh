@@ -69,11 +69,8 @@ python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' \
 
 # --- 2. Minimal Python environment (only what the DB steps import) ----------
 VENV=.venv-db
-if [ ! -x "$VENV/bin/python" ]; then
-  echo "Creating $VENV ..."
-  python3 -m venv "$VENV" || die "python3 -m venv failed (on Ubuntu: sudo apt install python3-venv)."
-fi
-PY="$VENV/bin/python"
+case "$OSTYPE" in msys*|cygwin*|win*) PY="$VENV/Scripts/python.exe" ;; *) PY="$VENV/bin/python" ;; esac
+[ -x "$PY" ] || { echo "Creating $VENV ..."; python3 -m venv "$VENV" || die "python3 -m venv failed (on Ubuntu: sudo apt install python3-venv)."; }
 "$PY" -m pip install -q --upgrade pip
 "$PY" -m pip install -q psycopg2-binary pydantic python-dotenv requests
 

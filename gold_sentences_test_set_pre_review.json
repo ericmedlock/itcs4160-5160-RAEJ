@@ -2519,10 +2519,10 @@
       {
         "id":"gs-025",
         "en":"I will convince my brother to visit the museum with me.",
-        "yo":"Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
-        "ipa":"kid ᵐba ʧaaⁿd ʦows kigʧ xist nilx ⁿdik kinx",
-        "en_4comp":"I   will convince brother my    visit museum me   with   ",
-        "yo_4comp":"Kid mba  chaand   tsows   kigch khist nilkh  ndik kinkh. ",
+        "yo":"Kid mba chaand tsows kigch khist nilkh ndik kinkh mbil.",
+        "ipa":"kid ᵐba ʧaaⁿd ʦows kigʧ xist nilx ⁿdik kinx ᵐbil",
+        "en_4comp":"I   will convince brother my    visit museum me   with  to    ",
+        "yo_4comp":"Kid mba  chaand   tsows   kigch khist nilkh  ndik kinkh mbil. ",
         "words":[
           {
             "en":"I",
