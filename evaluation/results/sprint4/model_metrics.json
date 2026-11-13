@@ -29,15 +29,6 @@
   ],
   "sample_predictions": [
     {
-      "word": "ab",
-      "true_label": "yopowi",
-      "predicted_label": "yopowi",
-      "probabilities": {
-        "english": 0.4884,
-        "yopowi": 0.5116
-      }
-    },
-    {
       "word": "ability",
       "true_label": "english",
       "predicted_label": "english",
@@ -83,21 +74,12 @@
       }
     },
     {
-      "word": "accomplish",
-      "true_label": "english",
-      "predicted_label": "english",
-      "probabilities": {
-        "english": 0.998,
-        "yopowi": 0.002
-      }
-    },
-    {
-      "word": "ache",
-      "true_label": "english",
+      "word": "ab",
+      "true_label": "yopowi",
       "predicted_label": "yopowi",
       "probabilities": {
-        "english": 0.3181,
-        "yopowi": 0.6819
+        "english": 0.4884,
+        "yopowi": 0.5116
       }
     },
     {
@@ -116,6 +98,24 @@
       "probabilities": {
         "english": 0.0626,
         "yopowi": 0.9374
+      }
+    },
+    {
+      "word": "aho",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
+      "probabilities": {
+        "english": 0.0347,
+        "yopowi": 0.9653
+      }
+    },
+    {
+      "word": "ak",
+      "true_label": "yopowi",
+      "predicted_label": "yopowi",
+      "probabilities": {
+        "english": 0.1714,
+        "yopowi": 0.8286
       }
     }
   ],

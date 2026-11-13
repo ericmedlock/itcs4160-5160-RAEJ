@@ -5,7 +5,7 @@ Gold layer (SCRUM-110): model-ready and summary tables built from Silver.
     <out_root>/gold/<lang_code>/lexicon_stats/   one row per part of speech
     <out_root>/gold/<lang_code>/word_language/   one row per single word, Yopowi or English
 
-pos_features (input to the Spark ML POS classifier, SCRUM-134):
+pos_features (Gold summary dataset, used by the Gold tests):
   lexeme_id, spelling, ipa, spelling_length, sense_count (counted from sense),
   source, label (= pos_code; only n, v, adj, the classes with enough words).
 lexicon_stats: pos_code, words, meanings, avg_meanings_per_word, over all lexemes.

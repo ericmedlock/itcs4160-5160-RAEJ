@@ -21,16 +21,16 @@ Predicts whether a single word is Yopowi or English from its letters
 ## Sample Predictions (10 Test Words)
 | Word | True | Predicted | Probabilities |
 | :--- | :--- | :--- | :--- |
-| ab | yopowi | yopowi | `{'english': 0.4884, 'yopowi': 0.5116}` |
 | ability | english | english | `{'english': 0.9271, 'yopowi': 0.0729}` |
 | about | english | english | `{'english': 0.9734, 'yopowi': 0.0266}` |
 | abrupt | english | english | `{'english': 0.9738, 'yopowi': 0.0262}` |
 | abundant | english | english | `{'english': 0.9333, 'yopowi': 0.0667}` |
 | access | english | english | `{'english': 0.9858, 'yopowi': 0.0142}` |
-| accomplish | english | english | `{'english': 0.998, 'yopowi': 0.002}` |
-| ache | english | yopowi | `{'english': 0.3181, 'yopowi': 0.6819}` |
+| ab | yopowi | yopowi | `{'english': 0.4884, 'yopowi': 0.5116}` |
 | achowpu | yopowi | yopowi | `{'english': 0.0509, 'yopowi': 0.9491}` |
 | achtik | yopowi | yopowi | `{'english': 0.0626, 'yopowi': 0.9374}` |
+| aho | yopowi | yopowi | `{'english': 0.0347, 'yopowi': 0.9653}` |
+| ak | yopowi | yopowi | `{'english': 0.1714, 'yopowi': 0.8286}` |
 
 ## Misclassified Test Words (up to 10)
 | Word | True | Predicted |

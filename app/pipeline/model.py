@@ -127,12 +127,16 @@ def run_model(
         for r in cm_rows
     ]
 
-    sample_rows = (
-        predictions.select("word", "label", "predicted_label", "probability")
+    # 5 test words per label, each set sorted by word so reruns are identical.
+    sample_rows = [
+        row
+        for lbl in sorted(indexer_model.labels)
+        for row in predictions.where(F.col("label") == lbl)
+        .select("word", "label", "predicted_label", "probability")
         .orderBy("word")
-        .limit(10)
+        .limit(5)
         .collect()
-    )
+    ]
     samples = [
         {
             "word": r["word"],
