@@ -39,7 +39,7 @@ def read_gold(spark, out_root, table):
 
 def test_counts_returned_for_both_tables(gold):
     _, counts = gold
-    assert set(counts) == {"pos_features", "lexicon_stats"}
+    assert set(counts) == {"pos_features", "lexicon_stats", "word_language"}
     assert 2500 < counts["pos_features"] < 3100  # about 2,800 nouns, verbs and adjectives
 
 
@@ -91,3 +91,8 @@ def test_each_sql_query_returns_rows(spark, gold, tmp_path):
 def test_sql_queries_need_gold(spark, tmp_path):
     with pytest.raises(FileNotFoundError, match="gold"):
         run_sql_queries("yopowi", spark, out_root=str(tmp_path), md_path=tmp_path / "x.md")
+
+
+def test_run_gold_returns_word_language_count(gold):
+    _, counts = gold
+    assert counts["word_language"] > 0
