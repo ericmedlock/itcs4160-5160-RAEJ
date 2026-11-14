@@ -179,7 +179,7 @@ Outside Docker the app talks to Ollama at `http://localhost:11434/v1`
 
 | Symptom | Fix |
 |---|---|
-| Translation shows "LLM unavailable" or `/health` has `"llm": false` (Docker) | Ollama isn't reachable from the container. Check `ollama list` works on the host. Linux: set `OLLAMA_HOST=0.0.0.0` (step 4) and restart Ollama. If Ollama runs on another machine, set `DOCKER_LLM_BASE_URL` / `DOCKER_EMBED_BASE_URL` in `.env`, then `docker compose up -d`. |
+| Translation shows "LLM unavailable" or `/health` has `"llm": false` (Docker) | Ollama isn't reachable from the container. Check `ollama list` works on the host. Linux: set `OLLAMA_HOST=0.0.0.0` (step 4) and restart Ollama. If Ollama runs on another machine, or you use LM Studio (`http://host.docker.internal:1234/v1`), set `DOCKER_LLM_BASE_URL` / `DOCKER_EMBED_BASE_URL` in `.env`, then `docker compose up -d`. |
 | Translations are cut off, empty, nonsense, or the request errors after a long wait | Context too small: set `OLLAMA_CONTEXT_LENGTH=8192` (step 4), restart Ollama, check `ollama ps`. |
 | "Configuration error: ... LLM_MODEL ..." | `LLM_MODEL` missing in `.env`: set it (step 5), then `docker compose up -d`. |
 | `docker compose up` says port 5432 or 8000 is already allocated | Another Postgres or app is using it. Stop it, or change the left-hand port in `docker-compose.yml` (e.g. `"5433:5432"`, and `POSTGRES_PORT=5433` in `.env`). |

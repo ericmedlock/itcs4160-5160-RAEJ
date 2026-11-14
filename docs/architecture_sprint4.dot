@@ -1,0 +1,82 @@
+// RAEJ system architecture after Sprint 4 (Spark processing + Spark ML).
+// Render: dot -Tsvg docs/architecture_sprint4.dot -o docs/architecture_sprint4.svg
+//         dot -Tpng -Gdpi=200 docs/architecture_sprint4.dot -o docs/architecture_sprint4.png
+digraph RAEJ {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=20, labelloc=t, labeljust=l,
+         label="RAEJ system architecture (Sprint 4)\n ", nodesep=0.3, ranksep=0.45,
+         newrank=true, pad=0.3];
+  node  [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#5B6770",
+         fontname="Helvetica", fontsize=12, margin="0.18,0.08"];
+  edge  [color="#5B6770", fontname="Helvetica", fontsize=10, arrowsize=0.7];
+
+  subgraph cluster_sources {
+    label="Data sources"; style="rounded,filled"; fillcolor="#F3F4F6"; color="#C9CED3"; fontsize=14;
+    src [label="data/conlang/\nYopowiDictionary.csv\nYopowi.vulgar (JSON)\nYopowiSupplement.csv\nyopowi_conventions.json"];
+  }
+
+  subgraph cluster_ingest {
+    label="Ingestion (app container)"; style="rounded,filled"; fillcolor="#EAF2FB"; color="#AFC8E6"; fontsize=14;
+    ingest [label="run_ingestion.py\nparse + load\n(db/load_db.sh)"];
+    embedder [label="embed_and_index.py\none vector per sense"];
+  }
+
+  subgraph cluster_storage {
+    label="Storage"; style="rounded,filled"; fillcolor="#EAF2FB"; color="#AFC8E6"; fontsize=14;
+    pg [label="PostgreSQL 16 + pgvector\nlexeme 3,037 · sense 4,424\ngrammar_rule 72 · sense_embedding 768-d", shape=cylinder, margin="0.2,0.12"];
+  }
+
+  subgraph cluster_spark {
+    label="Processing layer: Spark 3.5 (spark container, local[*], offline)"; style="rounded,filled"; fillcolor="#FFF4E5"; color="#F2C48D"; fontsize=14;
+    bronze [label="Bronze\nraw rows as strings\n+ manifest.json"];
+    silver [label="Silver\nclean, dedupe, join\n(5 tables, 8 checks)"];
+    gold   [label="Gold\npos_features 2,802\nlexicon_stats 11\nword_language 6,465"];
+    sparksql [label="Spark SQL\n3 queries\nspark_sql.md"];
+    sparkml [label="Spark ML\nword-language classifier\nacc 0.978 (baseline 0.548)"];
+    parquet [label="data/spark/ Parquet\n+ record_counts.json", shape=folder, fillcolor="#FFFFFF"];
+    bronze -> silver -> gold;
+    gold -> sparksql;
+    gold -> sparkml;
+  }
+
+  subgraph cluster_ai {
+    label="AI & ML layer (runtime)"; style="rounded,filled"; fillcolor="#EEF7EE"; color="#A9D3A9"; fontsize=14;
+    detect [label="Language detector\nexported weights\n(no Spark at runtime)"];
+    parser [label="English parser\nspaCy lemmas + POS"];
+    retrieve [label="Retrieval\nexact gloss match →\npgvector semantic search"];
+    llm [label="LLM translator\nprompt with retrieved\nwords + grammar rules"];
+    parser -> retrieve -> llm;
+  }
+
+  subgraph cluster_ext {
+    label="External model servers"; style="rounded,dashed"; color="#9AA3AB"; fontsize=14;
+    embsrv [label="Nomic Embed v1.5"];
+    llmsrv [label="LM Studio / Ollama / OpenAI"];
+  }
+
+  subgraph cluster_app {
+    label="User application (FastAPI)"; style="rounded,filled"; fillcolor="#F3EEFA"; color="#C9B7E6"; fontsize=14;
+    web [label="Web page /\nauto-detect + direction toggle"];
+    api [label="POST /api/translate\nPOST /api/detect-language\nGET /api/languages"];
+    web -> api;
+  }
+
+  user [label="Learner /\nevaluator", shape=ellipse, fillcolor="#F3F4F6"];
+
+  // data flow
+  src -> ingest;
+  ingest -> pg [label="tables"];
+  pg -> embedder [label="senses"];
+  embedder -> pg [label="vectors"];
+  embedder -> embsrv [style=dashed, arrowhead=none];
+  src -> bronze [label="same source files"];
+  {silver gold} -> parquet [style=dotted, arrowhead=none];
+  sparkml -> detect [label="weights JSON", style=dashed];
+
+  // runtime
+  user -> web;
+  api -> detect;
+  api -> parser;
+  retrieve -> pg [label="SQL + vector"];
+  llm -> llmsrv [style=dashed, arrowhead=none];
+  retrieve -> embsrv [style=dashed, arrowhead=none];
+}

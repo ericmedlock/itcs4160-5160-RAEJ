@@ -201,8 +201,8 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 |---|---|---|---|
 | SCRUM-107 Spark setup, Bronze, runner | Eric | `app/pipeline/spark.py`, `bronze.py`, `__main__.py`, Spark Docker service | `data/conlang/` → `data/spark/bronze/<lang>/` + `evaluation/results/sprint4/record_counts.json` |
 | SCRUM-109 Silver (clean + join) | Ryan | `app/pipeline/silver.py` | Bronze / `data/conlang/` → `data/spark/silver/<lang>/<table>/` (lexeme, sense, derivation, derivation_part, grammar_rule; columns as in `db/postgres_schema.sql`) |
-| SCRUM-110 Gold + Spark SQL | Justin | `app/pipeline/gold.py`, `sql_queries.py` | Silver → `data/spark/gold/<lang>/pos_features/`, `lexicon_stats/`; `evaluation/results/sprint4/spark_sql.md` |
-| SCRUM-134 Spark ML POS classifier | Alec | `app/pipeline/model.py` | `pos_features` → `evaluation/results/sprint4/model_results.md`, `model_metrics.json` |
+| SCRUM-110 Gold + Spark SQL | Justin | `app/pipeline/gold.py`, `sql_queries.py` | Silver → `data/spark/gold/<lang>/pos_features/`, `lexicon_stats/`, `word_language/` (added for SCRUM-134); `evaluation/results/sprint4/spark_sql.md` |
+| SCRUM-134 Spark ML word-language classifier (Yopowi vs English; replaced the POS classifier, which scored below its baseline) | Alec | `app/pipeline/model.py` | `word_language` → `evaluation/results/sprint4/model_results.md`, `model_metrics.json`; weights → `app/services/word_language_<lang>.json` (used by `/api/detect-language`) |
 | SCRUM-114 Sprint 4 report, SCRUM-132 ARCHITECTURE.md | Eric | docs | — |
 
 **Interfaces:**
@@ -239,4 +239,4 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - The parse functions take file paths, not DataFrames: `parse_dictionary_source`, `parse_derivations` and `prepare_supplement` in `parse_dictionary.py`; `parse_grammar_source` in `parse_grammar.py`; `read_conventions` in `load_conventions.py`. `app/ingestion/run_ingestion.py` shows how they're called. Reuse them; don't rewrite them.
 - Part-of-speech values look like `n.`, `v.`, `adj.` in the CSV. The model keeps only n / v / adj, and nouns are about 60% of those.
 
-**Deferred to Sprint 5, don't build now:** SCRUM-108 (scalability write-up, Spark at 10×/100×), SCRUM-112 (Yopowi → English morphology + round-trip evaluation), SCRUM-133 (vector search returns candidates below the threshold), SCRUM-127 (full-context vs. RAG benchmark), wiring `grammar_concepts.select_rules` into the router.
+**Deferred to Sprint 5, don't build now:** SCRUM-108 (scalability write-up, Spark at 10×/100×), SCRUM-112 (Yopowi → English morphology + round-trip evaluation), SCRUM-127 (full-context vs. RAG benchmark), wiring `grammar_concepts.select_rules` into the router.
