@@ -1,0 +1,35 @@
+ Container itcs4160-5160-raej-spark-run-1ce3376d4cd9 Creating 
+ Container itcs4160-5160-raej-spark-run-1ce3376d4cd9 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 25 items / 1 deselected / 24 selected
+
+tests/test_pipeline_bronze.py::test_csv_row_counts PASSED                [  4%]
+tests/test_pipeline_bronze.py::test_no_bom_in_column_names PASSED        [  8%]
+tests/test_pipeline_bronze.py::test_vulgar_lines_has_both_sections PASSED [ 12%]
+tests/test_pipeline_bronze.py::test_conventions PASSED                   [ 16%]
+tests/test_pipeline_bronze.py::test_manifest_written PASSED              [ 20%]
+tests/test_pipeline_bronze.py::test_rerun_gives_same_counts PASSED       [ 25%]
+tests/test_pipeline_bronze.py::test_output_root_from_env PASSED          [ 29%]
+tests/test_pipeline_bronze.py::test_url_roots_not_supported PASSED       [ 33%]
+tests/test_pipeline_gold.py::test_counts_returned_for_both_tables PASSED [ 37%]
+tests/test_pipeline_gold.py::test_pos_features_only_n_v_adj_and_no_null_labels PASSED [ 41%]
+tests/test_pipeline_gold.py::test_lexicon_stats_totals_equal_silver_counts PASSED [ 45%]
+tests/test_pipeline_gold.py::test_pos_features_matches_lexicon_stats PASSED [ 50%]
+tests/test_pipeline_gold.py::test_rerun_gives_same_counts PASSED         [ 54%]
+tests/test_pipeline_gold.py::test_each_sql_query_returns_rows PASSED     [ 58%]
+tests/test_pipeline_gold.py::test_sql_queries_need_gold PASSED           [ 62%]
+tests/test_pipeline_gold.py::test_run_gold_returns_word_language_count PASSED [ 66%]
+tests/test_pipeline_model.py::test_run_model_on_small_dataframe PASSED   [ 70%]
+tests/test_pipeline_model.py::test_word_language_table PASSED            [ 75%]
+tests/test_pipeline_model.py::test_model_beats_baseline PASSED           [ 79%]
+tests/test_pipeline_model.py::test_rerun_gives_same_metrics PASSED       [ 83%]
+tests/test_pipeline_model.py::test_exported_weights_match_spark_probabilities PASSED [ 87%]
+tests/test_pipeline_silver.py::test_row_counts PASSED                    [ 91%]
+tests/test_pipeline_silver.py::test_rerun_gives_same_counts PASSED       [ 95%]
+tests/test_pipeline_silver.py::test_empty_gloss_dropped PASSED           [100%]
+
+================= 24 passed, 1 deselected in 123.77s (0:02:03) =================

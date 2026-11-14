@@ -1,0 +1,213 @@
+# Spark execution evidence (Sprint 4)
+Spark version:                 3.5.0
+master:                        local[*]
+defaultParallelism:            18
+spark.sql.shuffle.partitions:  4
+spark.sql.adaptive.enabled:    true
+Input: Silver Parquet under data/spark/silver/yopowi/
+Input partitions: lexeme=1, sense=1, derivation=1, derivation_part=1
+
+==============================================================================
+1. Gold aggregation: build_lexicon_stats(lexeme, sense)
+The real function from app/pipeline/gold.py, run on the Silver Parquet.
+==============================================================================
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- Sort (15)
+   +- Exchange (14)
+      +- Project (13)
+         +- HashAggregate (12)
+            +- Exchange (11)
+               +- HashAggregate (10)
+                  +- Project (9)
+                     +- BroadcastHashJoin LeftOuter BuildRight (8)
+                        :- Scan parquet  (1)
+                        +- BroadcastExchange (7)
+                           +- HashAggregate (6)
+                              +- Exchange (5)
+                                 +- HashAggregate (4)
+                                    +- Filter (3)
+                                       +- Scan parquet  (2)
+
+
+(1) Scan parquet 
+Output [2]: [lexeme_id#0L, pos_code#3]
+Batched: true
+Location: InMemoryFileIndex [file:/repo/data/spark/silver/yopowi/lexeme]
+ReadSchema: struct<lexeme_id:bigint,pos_code:string>
+
+(2) Scan parquet 
+Output [1]: [lexeme_id#21L]
+Batched: true
+Location: InMemoryFileIndex [file:/repo/data/spark/silver/yopowi/sense]
+PushedFilters: [IsNotNull(lexeme_id)]
+ReadSchema: struct<lexeme_id:bigint>
+
+(3) Filter
+Input [1]: [lexeme_id#21L]
+Condition : isnotnull(lexeme_id#21L)
+
+(4) HashAggregate
+Input [1]: [lexeme_id#21L]
+Keys [1]: [lexeme_id#21L]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#86L]
+Results [2]: [lexeme_id#21L, count#87L]
+
+(5) Exchange
+Input [2]: [lexeme_id#21L, count#87L]
+Arguments: hashpartitioning(lexeme_id#21L, 4), ENSURE_REQUIREMENTS, [plan_id=78]
+
+(6) HashAggregate
+Input [2]: [lexeme_id#21L, count#87L]
+Keys [1]: [lexeme_id#21L]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#59L]
+Results [2]: [lexeme_id#21L, count(1)#59L AS sense_count#60L]
+
+(7) BroadcastExchange
+Input [2]: [lexeme_id#21L, sense_count#60L]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=81]
+
+(8) BroadcastHashJoin
+Left keys [1]: [lexeme_id#0L]
+Right keys [1]: [lexeme_id#21L]
+Join type: LeftOuter
+Join condition: None
+
+(9) Project
+Output [2]: [pos_code#3, sense_count#60L]
+Input [4]: [lexeme_id#0L, pos_code#3, lexeme_id#21L, sense_count#60L]
+
+(10) HashAggregate
+Input [2]: [pos_code#3, sense_count#60L]
+Keys [1]: [pos_code#3]
+Functions [2]: [partial_count(1), partial_sum(coalesce(sense_count#60L, 0))]
+Aggregate Attributes [2]: [count#82L, sum#83L]
+Results [3]: [pos_code#3, count#84L, sum#85L]
+
+(11) Exchange
+Input [3]: [pos_code#3, count#84L, sum#85L]
+Arguments: hashpartitioning(pos_code#3, 4), ENSURE_REQUIREMENTS, [plan_id=86]
+
+(12) HashAggregate
+Input [3]: [pos_code#3, count#84L, sum#85L]
+Keys [1]: [pos_code#3]
+Functions [2]: [count(1), sum(coalesce(sense_count#60L, 0))]
+Aggregate Attributes [2]: [count(1)#70L, sum(coalesce(sense_count#60L, 0))#72L]
+Results [3]: [pos_code#3, count(1)#70L AS words#71L, sum(coalesce(sense_count#60L, 0))#72L AS meanings#73L]
+
+(13) Project
+Output [4]: [pos_code#3, words#71L, meanings#73L, round((cast(meanings#73L as double) / cast(words#71L as double)), 3) AS avg_meanings_per_word#77]
+Input [3]: [pos_code#3, words#71L, meanings#73L]
+
+(14) Exchange
+Input [4]: [pos_code#3, words#71L, meanings#73L, avg_meanings_per_word#77]
+Arguments: rangepartitioning(words#71L DESC NULLS LAST, pos_code#3 ASC NULLS FIRST, 4), ENSURE_REQUIREMENTS, [plan_id=90]
+
+(15) Sort
+Input [4]: [pos_code#3, words#71L, meanings#73L, avg_meanings_per_word#77]
+Arguments: [words#71L DESC NULLS LAST, pos_code#3 ASC NULLS FIRST], true, 0
+
+(16) AdaptiveSparkPlan
+Output [4]: [pos_code#3, words#71L, meanings#73L, avg_meanings_per_word#77]
+Arguments: isFinalPlan=false
+
+
+Partitions (df.rdd.getNumPartitions()): 1
+Rows (df.count()):                      11
+
+==============================================================================
+2. Silver join: derivation parts -> derivation -> base lexemes
+Rebuilt on the Silver Parquet with the same keys as silver.py build_silver
+(no function exposes this join alone): derivation_id, then base_lexeme_id = lexeme_id (left).
+==============================================================================
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Project (13)
+   +- BroadcastHashJoin LeftOuter BuildRight (12)
+      :- Project (7)
+      :  +- BroadcastHashJoin Inner BuildRight (6)
+      :     :- Filter (2)
+      :     :  +- Scan parquet  (1)
+      :     +- BroadcastExchange (5)
+      :        +- Filter (4)
+      :           +- Scan parquet  (3)
+      +- BroadcastExchange (11)
+         +- Project (10)
+            +- Filter (9)
+               +- Scan parquet  (8)
+
+
+(1) Scan parquet 
+Output [5]: [derivation_id#40L, part_order#41, part_kind#42, base_lexeme_id#43L, ref_text#44]
+Batched: true
+Location: InMemoryFileIndex [file:/repo/data/spark/silver/yopowi/derivation_part]
+PushedFilters: [IsNotNull(derivation_id)]
+ReadSchema: struct<derivation_id:bigint,part_order:int,part_kind:string,base_lexeme_id:bigint,ref_text:string>
+
+(2) Filter
+Input [5]: [derivation_id#40L, part_order#41, part_kind#42, base_lexeme_id#43L, ref_text#44]
+Condition : isnotnull(derivation_id#40L)
+
+(3) Scan parquet 
+Output [2]: [derivation_id#32L, derived_lexeme_id#33L]
+Batched: true
+Location: InMemoryFileIndex [file:/repo/data/spark/silver/yopowi/derivation]
+PushedFilters: [IsNotNull(derivation_id)]
+ReadSchema: struct<derivation_id:bigint,derived_lexeme_id:bigint>
+
+(4) Filter
+Input [2]: [derivation_id#32L, derived_lexeme_id#33L]
+Condition : isnotnull(derivation_id#32L)
+
+(5) BroadcastExchange
+Input [2]: [derivation_id#32L, derived_lexeme_id#33L]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=467]
+
+(6) BroadcastHashJoin
+Left keys [1]: [derivation_id#40L]
+Right keys [1]: [derivation_id#32L]
+Join type: Inner
+Join condition: None
+
+(7) Project
+Output [6]: [derivation_id#40L, part_order#41, part_kind#42, base_lexeme_id#43L, ref_text#44, derived_lexeme_id#33L]
+Input [7]: [derivation_id#40L, part_order#41, part_kind#42, base_lexeme_id#43L, ref_text#44, derivation_id#32L, derived_lexeme_id#33L]
+
+(8) Scan parquet 
+Output [2]: [lexeme_id#0L, spelling#1]
+Batched: true
+Location: InMemoryFileIndex [file:/repo/data/spark/silver/yopowi/lexeme]
+PushedFilters: [IsNotNull(lexeme_id)]
+ReadSchema: struct<lexeme_id:bigint,spelling:string>
+
+(9) Filter
+Input [2]: [lexeme_id#0L, spelling#1]
+Condition : isnotnull(lexeme_id#0L)
+
+(10) Project
+Output [2]: [lexeme_id#0L AS base_lexeme_id#113L, spelling#1 AS base_spelling#114]
+Input [2]: [lexeme_id#0L, spelling#1]
+
+(11) BroadcastExchange
+Input [2]: [base_lexeme_id#113L, base_spelling#114]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=471]
+
+(12) BroadcastHashJoin
+Left keys [1]: [base_lexeme_id#43L]
+Right keys [1]: [base_lexeme_id#113L]
+Join type: LeftOuter
+Join condition: None
+
+(13) Project
+Output [7]: [base_lexeme_id#43L, derivation_id#40L, part_order#41, part_kind#42, ref_text#44, derived_lexeme_id#33L, base_spelling#114]
+Input [8]: [derivation_id#40L, part_order#41, part_kind#42, base_lexeme_id#43L, ref_text#44, derived_lexeme_id#33L, base_lexeme_id#113L, base_spelling#114]
+
+(14) AdaptiveSparkPlan
+Output [7]: [base_lexeme_id#43L, derivation_id#40L, part_order#41, part_kind#42, ref_text#44, derived_lexeme_id#33L, base_spelling#114]
+Arguments: isFinalPlan=false
+
+
+Partitions (df.rdd.getNumPartitions()): 1
+Rows (df.count()):                      654
