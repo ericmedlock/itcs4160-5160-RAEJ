@@ -1,5 +1,7 @@
 # RAEJ: Sprint 4 developer setup (Spark pipeline)
 
+Instructor guide (full run: pipeline, Spark SQL, ML model, live detection in the app): [README-SPRINT4.md](README-SPRINT4.md).
+
 Follow the steps in order, from the repo root. About 10 minutes.
 
 ## 1. Requirements
@@ -15,8 +17,6 @@ PySpark are installed inside the `spark` image.
 ```bash
 git fetch && git checkout main && git pull
 ```
-
-Until SCRUM-107 is merged: `git checkout SCRUM-107-spark-bronze`.
 
 ## 3. Settings
 
@@ -90,7 +90,7 @@ docker compose --profile pipeline run --rm spark pytest -m spark
 pytest
 ```
 
-Expected: `8 passed` in the container. The host `pytest` (venv active) passes
+Expected: `24 passed, 1 deselected` in the container. The host `pytest` (venv active) passes
 and skips the Spark tests.
 
 ## 9. Pointing at your own Spark / storage

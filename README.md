@@ -125,13 +125,17 @@ Services, ports, storage and configuration are documented in
 
 A PySpark Bronze/Silver/Gold pipeline that runs in its own `spark` Docker
 container (Java 11 Temurin, Spark 3.5.0, Python 3.11: the course HDFS
-playground's Java and Spark versions). Docker is the only requirement. Setup,
-commands, output and troubleshooting are in
-[DEV-README-SPRINT4.md](DEV-README-SPRINT4.md).
+playground's Java and Spark versions). Docker is the only requirement. It
+loads, cleans and aggregates the data, runs three Spark SQL queries and trains a
+Spark ML model that labels words as English or Yopowi; the web page at `/` uses
+that model live, as you type, to set the translation direction.
+
+- **Run it (instructor guide):** [README-SPRINT4.md](README-SPRINT4.md)
+- Team developer setup: [DEV-README-SPRINT4.md](DEV-README-SPRINT4.md)
 
 ## Architecture
 
-![RAEJ architecture](docs/architecture.png)
+![RAEJ architecture](docs/architecture_sprint4.png)
 
 **Running today (Sprint 2).** Docker Compose starts two services on the
 `app_net` network:

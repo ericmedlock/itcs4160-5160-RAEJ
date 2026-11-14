@@ -3,6 +3,11 @@
 How the RAEJ Sprint 2 framework is built, configured and run. For the code
 layout and design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
+Later sprints: [README-SPRINT3.md](README-SPRINT3.md) (translation, Ollama) and
+[README-SPRINT4.md](README-SPRINT4.md) (the `spark` service: Spark pipeline,
+Spark SQL, Spark ML). The current architecture diagram is
+[docs/architecture_sprint4.png](docs/architecture_sprint4.png).
+
 ## 1. Architecture overview
 
 RAEJ translates between English and a constructed language (Yopowi) using
@@ -45,6 +50,7 @@ so one container serves both.
 | --- | --- | --- | --- | --- |
 | `python-app` | Built from `app/Dockerfile`: Python 3.14 (`python:3.14-slim`), FastAPI + Uvicorn | 8000 | 8000 | **Exposed.** Serves the web page and the API |
 | `postgres` | `pgvector/pgvector:pg16` (PostgreSQL 16 with pgvector 0.8) | 5432 | 5432 | **Exposed** for local development tools. Only `python-app` needs it, over the internal `app_net` network |
+| `spark` (Sprint 4) | Built from `app/Dockerfile.spark`: Python 3.11, Java 11 (Temurin), PySpark 3.5.0 | none | none | **Internal, run on demand** (profile `pipeline`): `docker compose --profile pipeline run --rm spark ...`; mounts the repo at `/repo`. See [README-SPRINT4.md](README-SPRINT4.md) |
 
 Both services are on one bridge network, `app_net`. The app reaches the
 database at host name `postgres`, port 5432.
