@@ -52,6 +52,7 @@ def test_run_model_on_small_dataframe(spark, tmp_path):
     metrics = run_model("yopowi", spark, df=df, results_dir=tmp_path, model_dir=tmp_path)
 
     assert METRIC_KEYS <= set(metrics)
+    assert 0.0 <= metrics["accuracy"] <= 1.0
     saved = json.loads((tmp_path / "model_metrics.json").read_text(encoding="utf-8"))
     assert METRIC_KEYS <= set(saved)
     assert sum(row["count"] for row in metrics["confusion_matrix"]) == metrics["test_rows"]

@@ -10,7 +10,7 @@ pos_features (Gold summary dataset, used by the Gold tests):
   source, label (= pos_code; only n, v, adj, the classes with enough words).
 lexicon_stats: pos_code, words, meanings, avg_meanings_per_word, over all lexemes.
 word_language (input to the Spark ML word-language classifier, SCRUM-134):
-  word, label ('yopowi' from lexeme spellings, 'english' from sense glosses).
+  word, label (`lang_code` from lexeme spellings, 'english' from sense glosses).
   Words found in both lists are dropped, so no word has two labels.
 
 Silver is read from <out_root>/silver/<lang_code>/<table>/ (SCRUM-109). Until
@@ -144,7 +144,7 @@ def build_lexicon_stats(lexeme: DataFrame, sense: DataFrame) -> DataFrame:
     )
 
 
-def build_word_language(lexeme: DataFrame, sense: DataFrame) -> DataFrame:
+def build_word_language(lexeme: DataFrame, sense: DataFrame, lang_code: str) -> DataFrame:
     yopowi = (
         lexeme.select(F.lower("spelling").alias("word"))
         .where(F.col("word").rlike("^[a-z]+$"))
@@ -157,7 +157,7 @@ def build_word_language(lexeme: DataFrame, sense: DataFrame) -> DataFrame:
     )
     shared = yopowi.join(english, "word")
     return (
-        yopowi.join(shared, "word", "left_anti").withColumn("label", F.lit("yopowi"))
+        yopowi.join(shared, "word", "left_anti").withColumn("label", F.lit(lang_code))
         .unionByName(english.join(shared, "word", "left_anti").withColumn("label", F.lit("english")))
     )
 
@@ -173,7 +173,7 @@ def run_gold(lang_code, spark, out_root=None, in_root=None) -> dict[str, int]:
     tables = {
         "pos_features": build_pos_features(silver["lexeme"], silver["sense"]),
         "lexicon_stats": build_lexicon_stats(silver["lexeme"], silver["sense"]),
-        "word_language": build_word_language(silver["lexeme"], silver["sense"]),
+        "word_language": build_word_language(silver["lexeme"], silver["sense"], lang_code),
     }
     counts = {}
     for name, df in tables.items():
