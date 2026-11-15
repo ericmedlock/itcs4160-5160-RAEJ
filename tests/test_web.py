@@ -51,6 +51,39 @@ def test_sentence_page_has_no_mode_selector_and_no_unescaped_output() -> None:
     assert "innerHTML" not in page  # LLM output goes in with textContent only
 
 
+
+def test_sentence_page_has_the_evidence_panel() -> None:
+    """SCRUM-138: summary box, lookup table, rules given to the model, gold comparison."""
+    page = client.get("/").text
+
+    # Summary box: the translation next to four numbers, plus the unknown-words warning badge.
+    assert 'id="summary"' in page and 'id="translation"' in page
+    for label in ("words retrieved", "grammar rules given to the model", "unknown words", "time"):
+        assert f"<dt>{label}</dt>" in page
+    assert '<span class="badge warn" id="unknown-badge" hidden>' in page
+    assert "unknown word${unknown === 1 ? \"\" : \"s\"}" in page
+    # How each English word was found: hidden when lookups is empty.
+    assert "How each English word was found" in page and 'id="lookup-table"' in page
+    assert '$("lookups-block").hidden = lookups.length === 0' in page
+    assert "Skipped by design: function words the target language marks with grammar instead of separate words." in page
+    # Rules: new heading with the count, collapsed by default, a badge per source.
+    assert "Grammar rules used" not in page
+    assert "`Grammar rules given to the model (${rules.length})`" in page
+    assert '<details id="rules-details">' in page and '$("rules-details").open = false' in page
+    assert '"badge team" : "badge vulgar"' in page
+    # Gold comparison: the button shows only when gold is set.
+    assert 'id="gold-toggle"' in page and "Compare with the gold reference" in page
+    assert '$("gold-block").hidden = !gold' in page and 'id="gold-words"' in page
+
+
+def test_evidence_panel_keeps_the_fallback_path_and_honest_labels() -> None:
+    page = client.get("/").text.lower()
+
+    # Fallbacks still go to the error box, unchanged; no fallback badge.
+    assert 'else if (body.fallback_code) showerror("no translation: " + body.fallback_reason);' in page
+    # Rules are "given to the model", never "verified" or "applied".
+    assert "verified" not in page and "applied" not in page
+
 def test_lookup_serves_the_word_page_and_posts_to_translate() -> None:
     response = client.get("/lookup")
 

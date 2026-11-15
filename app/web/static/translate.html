@@ -11,11 +11,15 @@
     :root {
       --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
       --panel: #ffffff; --accent: #1d4ed8; --error-bg: #fef2f2; --error-fg: #991b1b;
+      --warn-bg: #fef9c3; --warn-fg: #854d0e; --warn-line: #eab308;
+      --vulgar-bg: #e0e7ff; --vulgar-fg: #3730a3; --team-bg: #dcfce7; --team-fg: #166534;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
         --panel: #292524; --accent: #93c5fd; --error-bg: #450a0a; --error-fg: #fecaca;
+        --warn-bg: #422006; --warn-fg: #fde68a; --warn-line: #a16207;
+        --vulgar-bg: #1e1b4b; --vulgar-fg: #c7d2fe; --team-bg: #052e16; --team-fg: #bbf7d0;
       }
     }
     body { margin: 0; background: var(--bg); color: var(--fg);
@@ -42,7 +46,6 @@
     .error { background: var(--error-bg); color: var(--error-fg); border-color: var(--error-fg); }
     .meta { color: var(--muted); font-size: .9rem; margin-top: 14px; }
     details summary { cursor: pointer; color: var(--muted); }
-    .rules { font-size: .85rem; color: var(--muted); }
     a { color: var(--accent); }
     .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px;
                  overflow: hidden; margin: 0 0 14px; padding: 0; }
@@ -55,6 +58,37 @@
     .direction input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
     .note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
     [hidden] { display: none !important; }
+    /* Evidence panel (SCRUM-138) */
+    .summary { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+    .summary-main { flex: 1 1 260px; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 10px 16px;
+             margin: 0; flex: 0 1 320px; }
+    .stats div { border-left: 3px solid var(--line); padding-left: 8px; }
+    .stats dt { font-size: .75rem; color: var(--muted); }
+    .stats dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .75rem;
+             font-weight: 600; white-space: nowrap; }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line);
+                  margin-top: 8px; }
+    .badge.vulgar { background: var(--vulgar-bg); color: var(--vulgar-fg); }
+    .badge.team { background: var(--team-bg); color: var(--team-fg); }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    .h-skip { color: var(--muted); }
+    .h-miss { color: var(--error-fg); font-weight: 600; }
+    .rule-card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+    .rule-card header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .rule-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: .85rem; }
+    .rule-text { margin: 4px 0 0; font-size: .85rem; white-space: pre-wrap; }
+    button.secondary { margin-top: 18px; background: transparent; color: var(--accent);
+                       border: 1px solid var(--accent); }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    .compare > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+    .compare .label { font-size: .75rem; color: var(--muted); }
+    .compare p { margin: 2px 0 0; font-weight: 600; }
+    @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -82,20 +116,61 @@
   <section id="error" class="error" hidden role="alert"></section>
 
   <section id="result" hidden>
-    <p class="translation" id="translation"></p>
+    <div class="summary" id="summary">
+      <div class="summary-main">
+        <p class="translation" id="translation"></p>
+        <span class="badge warn" id="unknown-badge" hidden></span>
+      </div>
+      <dl class="stats">
+        <div><dt>words retrieved</dt><dd id="stat-words"></dd></div>
+        <div><dt>grammar rules given to the model</dt><dd id="stat-rules"></dd></div>
+        <div><dt>unknown words</dt><dd id="stat-unknown"></dd></div>
+        <div><dt>time</dt><dd id="stat-time"></dd></div>
+      </dl>
+    </div>
     <p class="note" id="preliminary" hidden>Preliminary: words are matched by whole spelling; the model works out
       prefixes and suffixes from the grammar rules.</p>
+
+    <div id="lookups-block" hidden>
+      <h2>How each English word was found</h2>
+      <div class="scroll">
+        <table id="lookup-table">
+          <thead><tr><th>Word</th><th>Part of speech</th><th>How it was handled</th><th>Yopowi words found</th></tr></thead>
+          <tbody id="lookups"></tbody>
+        </table>
+      </div>
+      <p class="note">Skipped by design: function words the target language marks with grammar instead of separate words.</p>
+    </div>
+
     <h2>Words used (Yopowi → English)</h2>
     <ul id="words"></ul>
     <div id="unknown-block">
       <h2>Unknown words</h2>
       <ul id="unknown"></ul>
     </div>
-    <h2>Grammar rules used</h2>
-    <details>
+
+    <h2 id="rules-heading">Grammar rules given to the model</h2>
+    <details id="rules-details">
       <summary id="rules-summary"></summary>
-      <p class="rules" id="rules"></p>
+      <div id="rules"></div>
     </details>
+
+    <div id="gold-block" hidden>
+      <button type="button" class="secondary" id="gold-toggle" aria-expanded="false"
+              aria-controls="gold">Compare with the gold reference</button>
+      <div id="gold" hidden>
+        <div class="compare">
+          <div><span class="label">Our translation</span><p id="gold-ours"></p></div>
+          <div><span class="label" id="gold-label">Gold reference</span><p id="gold-ref"></p></div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>English</th><th>Yopowi</th><th>Gloss</th><th>Rule</th></tr></thead>
+            <tbody id="gold-words"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     <p class="meta" id="latency"></p>
   </section>
 
@@ -187,15 +262,88 @@
     $("error").hidden = false;
   }
 
+  // Evidence panel (SCRUM-138): elements built with textContent only.
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function tableRow(cells) {
+    const tr = el("tr");
+    for (const cell of cells) {
+      tr.append(typeof cell === "string" ? el("td", cell) : el("td", cell.text, cell.className));
+    }
+    return tr;
+  }
+
+  function seconds(ms) {
+    return ms == null ? "—" : `${(ms / 1000).toFixed(1)} s`;
+  }
+
+  function showLookups(lookups) {
+    $("lookups").replaceChildren(...lookups.map(l => {
+      const how = l.handling === "vector match" && l.score != null
+        ? `vector match (similarity ${l.score.toFixed(2)})` : l.handling;
+      const className = l.handling === "no match" ? "h-miss"
+        : ["skipped (by design)", "repeat", "not looked up"].includes(l.handling) ? "h-skip" : "";
+      return tableRow([l.word, l.pos || "", {text: how, className}, l.found.join(", ") || "—"]);
+    }));
+    $("lookups-block").hidden = lookups.length === 0;
+  }
+
+  function showRules(rules) {
+    $("rules-heading").textContent = `Grammar rules given to the model (${rules.length})`;
+    $("rules-summary").textContent = `Show the ${rules.length} rules`;
+    $("rules-details").open = false;
+    $("rules").replaceChildren(...rules.map(rule => {
+      const card = el("article", null, "rule-card");
+      const header = el("header");
+      const team = rule.source === "Team convention";
+      header.append(el("span", rule.rule_key, "rule-key"), el("span", rule.source, team ? "badge team" : "badge vulgar"));
+      card.append(header, el("p", rule.text, "rule-text"));
+      return card;
+    }));
+  }
+
+  function showGold(gold, ours, sent) {
+    $("gold-block").hidden = !gold;
+    $("gold").hidden = true;
+    $("gold-toggle").setAttribute("aria-expanded", "false");
+    $("gold-toggle").textContent = "Compare with the gold reference";
+    if (!gold) return;
+    $("gold-ours").textContent = ours;
+    $("gold-label").textContent = `Gold reference (${gold.id})`;
+    $("gold-ref").textContent = sent === "target_to_en" ? gold.en : gold.yo;
+    $("gold-words").replaceChildren(...gold.words.map(w => tableRow([w.en, w.yo, w.gloss, w.rule.join(", ") || "—"])));
+  }
+
+  $("gold-toggle").addEventListener("click", () => {
+    const open = $("gold").hidden;
+    $("gold").hidden = !open;
+    $("gold-toggle").setAttribute("aria-expanded", String(open));
+    $("gold-toggle").textContent = open ? "Hide the gold reference" : "Compare with the gold reference";
+  });
+
   function showResult(r, sent) {
     $("error").hidden = true;
     $("preliminary").hidden = sent !== "target_to_en";
     $("translation").textContent = r.translated_text;
+    const rules = r.rules || [];
+    const unknown = r.unknown_words.length;
+    $("stat-words").textContent = r.words.length;
+    $("stat-rules").textContent = rules.length;
+    $("stat-unknown").textContent = unknown;
+    $("stat-time").textContent = seconds(r.latency_ms);
+    $("unknown-badge").textContent = `${unknown} unknown word${unknown === 1 ? "" : "s"}`;
+    $("unknown-badge").hidden = unknown === 0;
+    showLookups(r.lookups || []);
     list("words", r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
     list("unknown", r.unknown_words);
     $("unknown-block").hidden = r.unknown_words.length === 0;
-    $("rules-summary").textContent = `${r.rules_used.length} rules`;
-    $("rules").textContent = r.rules_used.join(", ");
+    showRules(rules);
+    showGold(r.gold, r.translated_text, sent);
     $("latency").textContent = r.latency_ms == null ? "" : `Latency: ${(r.latency_ms / 1000).toFixed(1)} s`;
     $("result").hidden = false;
   }
