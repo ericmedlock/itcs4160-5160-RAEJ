@@ -31,6 +31,9 @@
     textarea { box-sizing: border-box; width: 100%; min-height: 80px; padding: 10px;
                font: inherit; color: inherit; background: var(--panel);
                border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+    #gold-sentence { box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 6px 8px;
+                     font: inherit; color: inherit; background: var(--panel);
+                     border: 1px solid var(--line); border-radius: 6px; }
     .row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
     button { padding: 8px 18px; font: inherit; font-weight: 600; color: #fff;
              background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
@@ -104,6 +107,9 @@
       <label><input type="radio" name="direction" value="target_to_en"><span>Yopowi → English</span></label>
     </fieldset>
     <p class="meta" id="detected" hidden></p>
+    <select id="gold-sentence" aria-label="Try a gold sentence" hidden>
+      <option value="">Try a gold sentence…</option>
+    </select>
     <label for="text" id="text-label">English sentence</label>
     <textarea id="text" name="text" maxlength="500" required
               placeholder="e.g. My mother will buy a blue umbrella."></textarea>
@@ -247,6 +253,36 @@
       // Detection is a convenience; the toggle still works without it.
     }
   }
+
+  // Gold sentences (SCRUM-154): pick one to fill the box with its English or Yopowi side,
+  // then run the same input handling as typing (live detection). No automatic translate.
+  let goldSentences = [];
+  async function loadGoldSentences() {
+    try {
+      const res = await fetch("/api/gold-sentences");
+      if (!res.ok) return;
+      goldSentences = await res.json();
+    } catch (err) {
+      return;
+    }
+    if (!goldSentences.length) return;
+    $("gold-sentence").append(...goldSentences.map((s, i) => {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = `${s.id} · ${s.en}`;
+      return option;
+    }));
+    $("gold-sentence").hidden = false;
+  }
+
+  $("gold-sentence").addEventListener("change", event => {
+    const s = goldSentences[event.target.value];
+    if (!s) return;
+    $("text").value = direction() === "target_to_en" ? s.yo : s.en;
+    $("text").dispatchEvent(new Event("input"));
+  });
+
+  loadGoldSentences();
 
   function list(id, items) {
     $(id).replaceChildren(...items.map(text => {

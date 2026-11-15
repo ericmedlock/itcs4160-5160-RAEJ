@@ -31,3 +31,12 @@ def find(text: str, path: Path | None = None) -> GoldReference | None:
         if key in (normalize(sentence["en"]), normalize(sentence["yo"])):
             return GoldReference(**{k: sentence[k] for k in ("id", "en", "yo", "words")})
     return None
+
+
+def list_sentences(path: Path | None = None) -> list[dict]:
+    """Every gold sentence as {"id", "en", "yo"}, in file order (SCRUM-154). No file: []."""
+    path = path or GOLD_SET
+    if not path.is_file():
+        return []
+    return [{k: s[k] for k in ("id", "en", "yo")}
+            for s in json.loads(path.read_text(encoding="utf-8"))["sentences"]]

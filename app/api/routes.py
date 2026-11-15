@@ -8,6 +8,8 @@ JSON API for translation (SCRUM-115). RAG only; no mode or prompt_version.
     POST /api/detect-language  is the text English or the target language?
                           (word-language classifier from the Spark
                           pipeline's model layer, SCRUM-134 experiment)
+    GET  /api/gold-sentences  the gold-set sentences [{id, en, yo}], file
+                          order; [] when data/gold_set.json is missing
 
 Status codes for /api/translate:
     200  a translation, or a fallback that isn't an outage or a setup
@@ -30,7 +32,7 @@ from app import db
 from app.controller import router as pipeline
 from app.llm.client import get_llm_client
 from app.models.schemas import TranslationRequest, TranslationResult
-from app.services import dictionary_service, language_detect
+from app.services import dictionary_service, gold_reference, language_detect
 
 router = APIRouter(prefix="/api", tags=["api"])
 
@@ -109,3 +111,9 @@ def detect_language(body: DetectBody) -> dict:
         return language_detect.detect(body.text, body.lang)
     except FileNotFoundError as exc:
         raise HTTPException(503, str(exc)) from None
+
+
+@router.get("/gold-sentences")
+def gold_sentences() -> list[dict]:
+    """The gold-set sentences for the page's "Try a gold sentence" list; [] if the file is missing."""
+    return gold_reference.list_sentences()

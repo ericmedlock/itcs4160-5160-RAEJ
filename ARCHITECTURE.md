@@ -41,7 +41,7 @@ This uses the Spark ML word-language classifier (SCRUM-134 experiment, §7).
 | Prompt builder | `app/prompting/builder.py`, `render.py`, `few_shot_v2.json` | **Done**: prompt v1 (zero-shot) and v2 (few-shot); `mode="rag"` or `"full"`; grammar as text or JSON (`PROMPT_GRAMMAR_FORMAT`) |
 | Controller | `app/controller/` | **Done**: router, English parser, Yopowi parser, translator, fallback (§3) |
 | Grammar rule selection | `app/controller/grammar_concepts.py` | **Done**, tested (SCRUM-86); the router calls `select_rules` for English → Yopowi (SCRUM-136); `evaluation/selected_rules.py` lists its picks per test sentence |
-| JSON API | `app/api/routes.py` | **Done**: `POST /api/translate`, `GET /api/languages`; `POST /api/detect-language` (SCRUM-134 experiment) |
+| JSON API | `app/api/routes.py` | **Done**: `POST /api/translate`, `GET /api/languages`; `POST /api/detect-language` (SCRUM-134 experiment); `GET /api/gold-sentences` (SCRUM-154) |
 | Language detection | `app/services/language_detect.py`, `word_language_<lang>.json` | **Experiment** (SCRUM-134), tested: labels each word English or Yopowi with the weights exported by the Spark model; no Spark at runtime (§7) |
 | Health checks | `app/main.py`, `app/db.py` | **Done**, tested: `/health` (Postgres, LLM reachable, active provider and model), `/health/db` (runs `SELECT version()`, 503 if Postgres is down) |
 | Web UI | `app/web/` | **Done**: `/` sentence page (calls `POST /api/translate`; sets the direction toggle from `POST /api/detect-language`); `/lookup` is the Sprint 2 single-word SQL demo (no LLM) |
@@ -96,7 +96,7 @@ TranslationResult  (translation, unknown_words, or a fallback with fallback_code
 | Step | Module | Notes |
 | --- | --- | --- |
 | Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate`, and `POST /api/detect-language` while the user types to set the direction toggle; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
-| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing). The translate response also carries `lookups` (how each English word was found), `rules` (each rule given to the model, as text, with its source) and `gold` (the matching gold-set sentence, or null) (SCRUM-137) |
+| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing). The translate response also carries `lookups` (how each English word was found), `rules` (each rule given to the model, as text, with its source) and `gold` (the matching gold-set sentence, or null) (SCRUM-137). `GET /api/gold-sentences` → `[{id, en, yo}]` in file order, `[]` if `data/gold_set.json` is missing; the page's *Try a gold sentence* list (SCRUM-154) |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult`; `retrieve` (English) and `retrieve_foreign` (Yopowi) |
 | English parser | `app/controller/english_parser.py` | `app/nlp/lemmatizer.LemmaNormalizer` |
 | Yopowi parser | `app/controller/foreign_parser.py` | Splits into words, strips punctuation, lower-cases. No DB, no LLM. Unmatched words get crude stem candidates from `router.stem_candidates` (hyphen split + affix strip, §2); a real affix parser comes in SCRUM-112 |
@@ -321,7 +321,7 @@ pytest                                    # DB tests need RAEJ_TEST_DSN;
 app/
   main.py          FastAPI app, /health and /health/db
   db.py            Postgres connection helper
-  api/             JSON API: /api/translate, /api/languages, /api/detect-language
+  api/             JSON API: /api/translate, /api/languages, /api/detect-language, /api/gold-sentences
   web/             sentence page (static/) + /lookup form (templates/)
   controller/      router, English/Yopowi parsers, grammar_concepts, translator, fallback
   services/        dictionary, vector, grammar queries; analytics logging;

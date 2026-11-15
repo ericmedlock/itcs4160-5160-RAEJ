@@ -350,3 +350,24 @@ def test_is_reachable_false_on_error_status_or_no_connection(monkeypatch) -> Non
 
     monkeypatch.setattr(llm_client.requests, "get", refused)
     assert llm.is_reachable() is False
+
+
+def test_gold_sentences_lists_the_25_gold_sentences_in_file_order() -> None:
+    """SCRUM-154: GET /api/gold-sentences."""
+    response = client.get("/api/gold-sentences")
+
+    assert response.status_code == 200
+    sentences = response.json()
+    assert len(sentences) == 25
+    assert all(set(s) == {"id", "en", "yo"} for s in sentences)
+    assert sentences[0]["id"] == "gs-001"
+    assert sentences[0]["en"] == "My mother will buy a blue umbrella at the market."
+
+
+def test_gold_sentences_is_empty_when_the_file_is_missing(monkeypatch, tmp_path) -> None:
+    from app.services import gold_reference
+    monkeypatch.setattr(gold_reference, "GOLD_SET", tmp_path / "missing.json")
+    response = client.get("/api/gold-sentences")
+
+    assert response.status_code == 200 and response.json() == []
+    assert gold_reference.list_sentences(path=tmp_path / "missing.json") == []

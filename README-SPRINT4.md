@@ -169,6 +169,7 @@ match. Clicking the toggle yourself still works. Translating (the Translate
 button) uses the LLM as in Sprint 3.
 
 After a translation, the evidence panel shows a summary (the translation, words retrieved, grammar rules given to the model, unknown words, time), how each English word was found, the rules given to the model (collapsed), and, for a gold-set sentence, a button to compare with the gold reference.
+Use the *Try a gold sentence* list to see the gold comparison.
 
 The same detection is available as an API:
 

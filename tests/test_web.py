@@ -46,7 +46,9 @@ def test_sentence_page_has_a_direction_toggle_for_both_directions() -> None:
 def test_sentence_page_has_no_mode_selector_and_no_unescaped_output() -> None:
     page = client.get("/").text
 
-    assert "<select" not in page and 'name="mode"' not in page and "mode:" not in page
+    # The only <select> is the SCRUM-154 gold-sentence list, not a mode selector.
+    assert page.count("<select") == 1 and '<select id="gold-sentence"' in page
+    assert 'name="mode"' not in page and "mode:" not in page
     assert "prompt_version" not in page
     assert "innerHTML" not in page  # LLM output goes in with textContent only
 
@@ -84,6 +86,18 @@ def test_evidence_panel_keeps_the_fallback_path_and_honest_labels() -> None:
     assert 'else if (body.fallback_code) showerror("no translation: " + body.fallback_reason);' in page
     # Rules are "given to the model", never "verified" or "applied".
     assert "verified" not in page and "applied" not in page
+
+def test_sentence_page_has_the_gold_sentence_dropdown() -> None:
+    """SCRUM-154: a list that fills the box with a gold sentence, filled from /api/gold-sentences."""
+    page = client.get("/").text
+
+    assert '<select id="gold-sentence" aria-label="Try a gold sentence" hidden>' in page
+    assert '<option value="">Try a gold sentence…</option>' in page
+    assert 'fetch("/api/gold-sentences")' in page
+    assert "option.textContent = `${s.id} · ${s.en}`" in page
+    assert '$("text").value = direction() === "target_to_en" ? s.yo : s.en;' in page
+    assert '$("text").dispatchEvent(new Event("input"));' in page
+
 
 def test_lookup_serves_the_word_page_and_posts_to_translate() -> None:
     response = client.get("/lookup")
