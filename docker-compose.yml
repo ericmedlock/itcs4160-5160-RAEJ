@@ -81,6 +81,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./app:/srv/app
+      - ./data/gold_set.json:/srv/data/gold_set.json:ro  # SCRUM-137: gold reference in the evidence panel
     networks:
       - app_net
 

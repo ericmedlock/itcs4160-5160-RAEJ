@@ -14,8 +14,9 @@ from dataclasses import dataclass
 from app.controller import fallback
 from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
-from app.models.schemas import GrammarRule, Lexeme, TranslationResult, WordUsed
+from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
 from app.prompting.builder import build_prompt
+from app.prompting.render import render_rule_text
 
 # One retry on a reply that isn't the JSON the prompt asks for.
 MAX_ATTEMPTS = 2
@@ -49,6 +50,17 @@ def parse_reply(text: str) -> dict | None:
     if not isinstance(reply, dict) or not isinstance(reply.get("translation"), str):
         return None
     return reply
+
+
+def rules_given(rules: list[GrammarRule]) -> list[RuleGiven]:
+    """The rules as readable text with their source (SCRUM-137); the same rules as rules_used.
+
+    The spelling table is the ORTHOGRAPHY rule's, as in render_grammar.
+    """
+    table = next((r.doc.get("ipa_to_spelling") for r in rules if r.kind == "orthography"), None) or []
+    return [RuleGiven(rule_key=r.rule_key, kind=r.kind,
+                      source="Team convention" if r.kind == "convention" else "Vulgar Lang grammar",
+                      text=render_rule_text(r, table)) for r in rules]
 
 
 def _add_tokens(total: int | None, count: int | None) -> int | None:
@@ -90,6 +102,7 @@ def translate(
         "words_used": [w.spelling for w in words],
         "words": [WordUsed(spelling=w.spelling, gloss=w.raw_english) for w in words],
         "rules_used": [r.rule_key for r in grammar_rules],
+        "rules": rules_given(grammar_rules),
         "unknown_words": list(unknown_words),
     }
     model, tokens_in, tokens_out = llm.model, None, None

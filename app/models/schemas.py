@@ -58,6 +58,42 @@ class WordUsed(BaseModel):
     gloss: str
 
 
+class WordLookup(BaseModel):
+    """How retrieval handled one English source word (SCRUM-137 evidence)."""
+
+    word: str
+    lemma: str
+    pos: str | None = None
+    handling: str  # skipped (by design), repeat, exact match, vector match, no match, not looked up
+    score: float | None = None  # best similarity, vector matches only
+    found: list[str] = []  # spellings of the dictionary words found
+
+
+class RuleGiven(BaseModel):
+    """A grammar rule put in the prompt, as readable text (SCRUM-137 evidence)."""
+
+    rule_key: str
+    kind: str
+    source: str  # "Team convention" or "Vulgar Lang grammar"
+    text: str
+
+
+class GoldWord(BaseModel):
+    en: str
+    yo: str
+    gloss: str
+    rule: list[str] = []
+
+
+class GoldReference(BaseModel):
+    """The gold-set sentence whose English or Yopowi side matches the source text."""
+
+    id: str
+    en: str
+    yo: str
+    words: list[GoldWord] = []
+
+
 class TranslationResult(BaseModel):
     """Final translation output, or a fallback/error result."""
 
@@ -71,6 +107,9 @@ class TranslationResult(BaseModel):
     rules_used: list[str] = []  # rule_keys of the grammar rules put in the prompt
     unknown_words: list[str] = []  # no dictionary or vector match, or flagged by the LLM
     latency_ms: int | None = None
+    lookups: list[WordLookup] = []  # en_to_target: one row per English source word, in order
+    rules: list[RuleGiven] = []  # the rules in rules_used, as readable text with their source
+    gold: GoldReference | None = None  # the matching gold-set sentence, if any
 
 class Lexeme(BaseModel):
     lexeme_id: int | None = None

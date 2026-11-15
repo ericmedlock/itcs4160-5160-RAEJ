@@ -41,8 +41,8 @@ from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
 from app.prompting.builder import grammar_format
 from app.prompting.render import apply_orthography
-from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult
-from app.services import analytics_service, dictionary_service, grammar_service
+from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult, WordLookup
+from app.services import analytics_service, dictionary_service, gold_reference, grammar_service
 from app.services.vector_service import semantic_search
 
 logger = logging.getLogger(__name__)
@@ -58,25 +58,44 @@ MAX_CANDIDATES = 3  # dictionary words per English lemma
 MIN_STEM = 2  # shortest stem accepted after stripping an affix
 
 
-def retrieve(segments: list[ParsedSegment], lang: str, conn) -> tuple[list[int], list[OOVWord]]:
-    """Lexeme ids to put in the prompt, and the words with no match. See the module docstring."""
-    ids, oov, seen = [], [], set()
+def retrieve(segments: list[ParsedSegment], lang: str,
+             conn) -> tuple[list[int], list[OOVWord], list[WordLookup]]:
+    """Lexeme ids to put in the prompt, the words with no match, and how each word was handled.
+
+    See the module docstring. The third value (SCRUM-137) only records the
+    decisions made here: one WordLookup per segment, in sentence order.
+    """
+    ids, oov, seen, lookups = [], [], set(), []
     for segment in segments:
         lemma = (segment.lemma or segment.text).lower()
+        pos = segment.part_of_speech
+        row = {"word": segment.text, "lemma": lemma, "pos": pos}
         if lemma in SKIP_LEMMAS or lemma in seen:
+            lookups.append(WordLookup(**row, handling="skipped (by design)" if lemma in SKIP_LEMMAS else "repeat"))
             continue
         seen.add(lemma)
-        pos = segment.part_of_speech
         if pos in OPEN_CLASS_POS:
             # No vector fill: it changes prompt contents and needs its own before/after eval (Sprint 4).
             hits = semantic_search(lemma, lang=lang, conn=conn, top_k=MAX_CANDIDATES, fill_with_vectors=False)
             if not hits:
                 oov.append(fallback.handle_no_match(segment.text, "vector"))
             ids += [hit.lexeme_id for hit in hits]
+            # Without vector fill, the hits are all exact gloss matches (score 1.0) or all vector matches.
+            if not hits:
+                lookups.append(WordLookup(**row, handling="no match"))
+            elif all(hit.score == 1.0 for hit in hits):
+                lookups.append(WordLookup(**row, handling="exact match", found=[hit.spelling for hit in hits]))
+            else:
+                lookups.append(WordLookup(**row, handling="vector match", score=max(hit.score for hit in hits),
+                                          found=[hit.spelling for hit in hits]))
         elif pos in EXACT_ONLY_POS or (pos == "DET" and lemma in POSSESSIVE_DETERMINERS):
             matches = dictionary_service.lookup_by_gloss(lemma, lang=lang, conn=conn)
             ids += [word.lexeme_id for word, _ in matches[:MAX_CANDIDATES]]
-    return list(dict.fromkeys(ids)), oov
+            found = [word.spelling for word, _ in matches[:MAX_CANDIDATES]]
+            lookups.append(WordLookup(**row, handling="exact match" if found else "no match", found=found))
+        else:
+            lookups.append(WordLookup(**row, handling="not looked up"))
+    return list(dict.fromkeys(ids)), oov, lookups
 
 
 def affix_spellings(rules: list[GrammarRule]) -> tuple[list[str], list[str]]:
@@ -163,19 +182,23 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
 RETRIEVAL_UNAVAILABLE = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError)
 
 
-def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord]]:
-    """The dictionary words and grammar rules for the prompt, and the words with no match."""
+def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
+    """The dictionary words and grammar rules for the prompt, the words with no match, and the lookups."""
     with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve(english_parser.parse(source_text), lang, conn)
+        ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
     # Until grammar concept selection (SCRUM-86) exists, send every rule
     # except the collision notes.
     rules = grammar_service.get_rules_except_kind("collision", lang)
-    return words, rules, oov
+    return words, rules, oov, lookups
 
 
-def gather_foreign(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord]]:
-    """target_to_en: the dictionary words and grammar rules for the prompt, and the words with no match."""
+def gather_foreign(source_text: str,
+                   lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
+    """target_to_en: the dictionary words and grammar rules for the prompt, and the words with no match.
+
+    No per-word lookup rows in this direction (the fourth value is empty).
+    """
     # Every rule, collision notes included: they matter when reading the
     # language (a form that is both an affix and a word). Fetched once; the
     # stem finder reads the affix spellings from them.
@@ -183,7 +206,7 @@ def gather_foreign(source_text: str, lang: str) -> tuple[list[Lexeme], list[Gram
     with closing(db.connect()) as conn, conn:
         ids, oov = retrieve_foreign(foreign_parser.parse(source_text), lang, conn, rules)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    return words, rules, oov
+    return words, rules, oov, []
 
 
 def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) -> TranslationResult:
@@ -216,7 +239,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
     try:
         llm = llm or get_llm_client()
         grammar_format()  # fail fast on a bad PROMPT_GRAMMAR_FORMAT
-        words, rules, oov = collect(request.source_text, lang)
+        words, rules, oov, lookups = collect(request.source_text, lang)
     except ValueError as exc:
         # The messages name the setting, never its value.
         return fallback.error_result(direction, f"Configuration error: {exc}", code="config_error",
@@ -229,7 +252,8 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
     run = translator.translate(request.source_text, direction, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
                                prompt_version=prompt_version, llm=llm)
-    result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000)})
+    result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000),
+                                           "lookups": lookups, "gold": gold_reference.find(request.source_text)})
     try:
         with closing(db.connect()) as conn, conn:
             analytics_service.log_translation(

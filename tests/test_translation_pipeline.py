@@ -475,3 +475,75 @@ def test_bad_grammar_format_is_a_config_error_before_retrieval(pipeline, monkeyp
     assert result.fallback_code == "config_error"
     assert result.fallback_reason == "Configuration error: PROMPT_GRAMMAR_FORMAT must be text or json"
     assert pipeline["vector"] == []
+
+
+# SCRUM-137: evidence fields (lookups, rules, gold).
+
+def test_lookups_record_how_each_word_was_handled(pipeline) -> None:
+    result = _route(FakeLLM('{"translation": "x", "unknown_words": [], "notes": ""}'), text="today was great")
+
+    rows = {row.word: row for row in result.lookups}
+    assert [row.word for row in result.lookups] == ["today", "was", "great"]
+    assert rows["was"].lemma == "be" and rows["was"].handling == "skipped (by design)"
+    assert rows["great"].handling == "no match" and rows["great"].found == []
+
+
+def test_lookups_cover_exact_vector_repeat_and_not_looked_up(pipeline, monkeypatch) -> None:
+    def search(query_text, *, lang, conn, top_k, fill_with_vectors):
+        if query_text == "mother":  # exact gloss match: score 1.0
+            return [Candidate(0, 2, "al", "n", "mother", 1, "vulgar", 1.0)]
+        if query_text == "umbrella":  # vector matches: cosine scores
+            return [Candidate(0, 4, "akhu", "n", "parasol", 1, "vulgar", 0.81),
+                    Candidate(0, 3, "gelub", "n", "shade", 1, "vulgar", 0.72)]
+        return []
+    monkeypatch.setattr(router, "semantic_search", search)
+
+    result = _route(FakeLLM(GOOD_REPLY), text="My mother saw an umbrella and two cats; my mother left.")
+
+    handled = [(row.word, row.handling) for row in result.lookups]
+    assert handled[:5] == [("My", "exact match"), ("mother", "exact match"), ("saw", "no match"),
+                           ("an", "skipped (by design)"), ("umbrella", "vector match")]
+    assert ("two", "not looked up") in handled and ("mother", "repeat") in handled[5:]
+    umbrella = result.lookups[4]
+    assert umbrella.score == 0.81 and umbrella.found == ["akhu", "gelub"]
+    assert result.lookups[1].score is None and result.lookups[1].found == ["al"]
+
+
+def test_lookups_do_not_change_the_ids_or_unknown_words(pipeline) -> None:
+    result = _route(FakeLLM(GOOD_REPLY))
+
+    assert result.words_used == ["kigch", "al", "gelub", "akhu"]
+    assert result.unknown_words == ["blue"]
+    assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE"]
+    assert result.translated_text == "Kigch al mba gelub akhu."
+
+
+def test_rules_carry_readable_text_and_their_source(pipeline, monkeypatch) -> None:
+    convention = GrammarRule(rule_key="CONV.POSS.ORDER", kind="convention", concept_tags=[],
+                             doc={"rule": "The possessive word comes first"}, source_hash="h")
+    monkeypatch.setattr(router.grammar_service, "get_rules_except_kind", lambda kind, lang: [*RULES, convention])
+
+    result = _route(FakeLLM(GOOD_REPLY))
+
+    assert [r.rule_key for r in result.rules] == result.rules_used
+    by_key = {r.rule_key: r for r in result.rules}
+    assert by_key["CONV.POSS.ORDER"].source == "Team convention"
+    assert by_key["CONV.POSS.ORDER"].text == "CONV.POSS.ORDER: The possessive word comes first."
+    assert by_key["VERB.FUTURE"].source == "Vulgar Lang grammar"
+    assert by_key["VERB.FUTURE"].text.startswith("VERB.FUTURE:")
+
+
+def test_gold_sentence_returns_its_gold_entry_and_others_none(pipeline) -> None:
+    gold = _route(FakeLLM(GOOD_REPLY), text="  my mother will buy a blue umbrella at the market ").gold
+    other = _route(FakeLLM(GOOD_REPLY)).gold
+
+    assert gold.id == "gs-001" and gold.yo == "Al kigch mba gelub akhu ngolt khablodi chu."
+    assert gold.words[0].model_dump() == {"en": "my", "yo": "kigch", "gloss": "my", "rule": ["DET.POSS.1SG"]}
+    assert other is None
+
+
+def test_rules_are_on_llm_fallbacks_too(pipeline) -> None:
+    result = _route(FakeLLM("not json", "still not json"))
+
+    assert result.fallback_code == "llm_bad_reply"
+    assert [r.rule_key for r in result.rules] == ["TYPOLOGY", "VERB.FUTURE"]
