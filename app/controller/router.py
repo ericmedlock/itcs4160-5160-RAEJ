@@ -36,7 +36,7 @@ from contextlib import closing
 import psycopg2
 
 from app import db
-from app.controller import english_parser, fallback, foreign_parser, translator
+from app.controller import english_parser, fallback, foreign_parser, grammar_concepts, translator
 from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
 from app.prompting.builder import grammar_format
@@ -183,22 +183,27 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
 RETRIEVAL_UNAVAILABLE = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError)
 
 
-def gather(source_text: str, lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
-    """The dictionary words and grammar rules for the prompt, the words with no match, and the lookups."""
+def gather(source_text: str, lang: str,
+           llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
+    """The dictionary words and grammar rules for the prompt, the words with no match, and the lookups.
+
+    `llm` is the request's chat client, for select_rules' fallback on an ambiguous verb.
+    """
     with closing(db.connect()) as conn, conn:
         ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    # Until grammar concept selection (SCRUM-86) exists, send every rule
-    # except the collision notes.
-    rules = grammar_service.get_rules_except_kind("collision", lang)
+    # Only the rules this sentence needs (SCRUM-136): TYPOLOGY, ORTHOGRAPHY, the
+    # derivation rules, and the rules whose concept tags match the sentence (SQL).
+    rules = grammar_concepts.select_rules(source_text, lang, llm)
     return words, rules, oov, lookups
 
 
-def gather_foreign(source_text: str,
-                   lang: str) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
+def gather_foreign(source_text: str, lang: str,
+                   llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
     """target_to_en: the dictionary words and grammar rules for the prompt, and the words with no match.
 
-    No per-word lookup rows in this direction (the fourth value is empty).
+    No per-word lookup rows in this direction (the fourth value is empty). `llm` is
+    accepted so both gather functions take the same call; it isn't used.
     """
     # Every rule, collision notes included: they matter when reading the
     # language (a form that is both an affix and a word). Fetched once; the
@@ -240,7 +245,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
     try:
         llm = llm or get_llm_client()
         grammar_format()  # fail fast on a bad PROMPT_GRAMMAR_FORMAT
-        words, rules, oov, lookups = collect(request.source_text, lang)
+        words, rules, oov, lookups = collect(request.source_text, lang, llm)
     except ValueError as exc:
         # The messages name the setting, never its value.
         return fallback.error_result(direction, f"Configuration error: {exc}", code="config_error",

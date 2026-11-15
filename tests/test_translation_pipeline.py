@@ -95,8 +95,7 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(router.dictionary_service, "lookup_by_gloss", fake_lookup_by_gloss)
     monkeypatch.setattr(router.dictionary_service, "get_lexemes_by_ids",
                         lambda ids, lang: [LEXEMES[i] for i in sorted(ids)])
-    monkeypatch.setattr(router.grammar_service, "get_rules_except_kind",
-                        lambda kind, lang: [r for r in RULES if r.kind != kind])
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", lambda text, lang, llm=None: list(RULES))
     monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
     monkeypatch.setattr(router.analytics_service, "log_translation", fake_log)
@@ -521,7 +520,7 @@ def test_lookups_do_not_change_the_ids_or_unknown_words(pipeline) -> None:
 def test_rules_carry_readable_text_and_their_source(pipeline, monkeypatch) -> None:
     convention = GrammarRule(rule_key="CONV.POSS.ORDER", kind="convention", concept_tags=[],
                              doc={"rule": "The possessive word comes first"}, source_hash="h")
-    monkeypatch.setattr(router.grammar_service, "get_rules_except_kind", lambda kind, lang: [*RULES, convention])
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", lambda text, lang, llm=None: [*RULES, convention])
 
     result = _route(FakeLLM(GOOD_REPLY))
 
@@ -547,3 +546,66 @@ def test_rules_are_on_llm_fallbacks_too(pipeline) -> None:
 
     assert result.fallback_code == "llm_bad_reply"
     assert [r.rule_key for r in result.rules] == ["TYPOLOGY", "VERB.FUTURE"]
+
+
+# SCRUM-136: English -> Yopowi sends only the rules select_rules picks for the sentence.
+
+from app.controller import grammar_concepts  # noqa: E402
+
+REAL_SELECT_RULES = grammar_concepts.select_rules  # before the pipeline fixture stubs it
+
+def _rule(key, kind, tags):
+    return GrammarRule(rule_key=key, kind=kind, concept_tags=tags, doc={}, source_hash="h")
+
+
+# A small grammar shaped like the real one: always-on kinds, derivations, tagged rules, conventions, collisions.
+GRAMMAR = [
+    _rule("TYPOLOGY", "typology", []),
+    _rule("ORTHOGRAPHY", "orthography", []),
+    _rule("DER.DOER", "derivation", ["derivation"]),
+    _rule("VERB.PAST.3SG", "affix", ["verb", "past", "3sg"]),
+    _rule("VERB.PRESENT.1SG", "affix", ["verb", "present", "1sg"]),
+    _rule("VERB.FUTURE", "particle", ["verb", "future"]),
+    _rule("NOUN.PLURAL", "affix", ["noun", "plural"]),
+    _rule("PRON.SET", "pronoun_set", ["pronoun"]),
+    _rule("POSS.DET.SET", "possessive_set", ["possessive", "determiner"]),
+    _rule("CONV.BE.PREDICATIVE_ADJ", "convention", ["verb", "be", "adj", "convention"]),
+    _rule("CONV.POSS.ORDER", "convention", ["possessive", "word_order", "convention"]),
+    _rule("COLLISION.ji", "collision", ["collision"]),
+]
+
+
+def test_english_sends_exactly_the_selected_rules(pipeline, monkeypatch) -> None:
+    service = grammar_concepts.grammar_service
+    monkeypatch.setattr(service, "get_rules_by_kind", lambda kind, lang: [r for r in GRAMMAR if r.kind == kind])
+    monkeypatch.setattr(service, "get_grammar_rules",
+                        lambda tags, lang: [r for r in GRAMMAR if set(tags) <= set(r.concept_tags)])
+    monkeypatch.setattr(service, "get_all_rules", lambda lang: GRAMMAR)
+    selected = []
+
+    def spy(text, lang, llm=None):  # the real selector, recording what it returned
+        rules = REAL_SELECT_RULES(text, lang, llm)
+        selected.append((text, llm, rules))
+        return rules
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", spy)
+    llm = FakeLLM('{"translation": "Ndik u kha", "unknown_words": [], "notes": ""}')
+
+    result = _route(llm, text="today was great")
+
+    text, passed_llm, rules = selected[0]
+    assert text == "today was great" and passed_llm is llm  # the request's client, not a new one
+    assert result.rules_used == [r.rule_key for r in rules]
+    assert [r.rule_key for r in result.rules] == result.rules_used  # the evidence panel follows the same list
+    assert set(result.rules_used) == {"TYPOLOGY", "ORTHOGRAPHY", "DER.DOER", "VERB.PAST.3SG", "CONV.BE.PREDICATIVE_ADJ"}
+    every_non_collision = [r for r in GRAMMAR if r.kind != "collision"]
+    assert len(result.rules_used) < len(every_non_collision)
+
+
+def test_rule_selection_database_error_is_a_retrieval_fallback(pipeline, monkeypatch) -> None:
+    def db_down(text, lang, llm=None):
+        raise router.db.DatabaseUnavailable("down")
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", db_down)
+
+    result = _route(FakeLLM())
+
+    assert result.is_fallback and result.fallback_code == "retrieval_unavailable"

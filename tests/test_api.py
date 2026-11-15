@@ -144,7 +144,7 @@ def test_target_to_en_returns_a_translation_through_the_pipeline(monkeypatch) ->
     monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
     monkeypatch.setattr(api, "get_llm_client", ReverseLLM)
-    monkeypatch.setattr(api.pipeline, "gather_foreign", lambda text, lang: ([], [], [], []))
+    monkeypatch.setattr(api.pipeline, "gather_foreign", lambda text, lang, llm=None: ([], [], [], []))
     monkeypatch.setattr(api.pipeline.db, "connect", Conn)
     monkeypatch.setattr(api.pipeline.analytics_service, "log_translation", lambda conn, **row: 1)
 
@@ -238,7 +238,7 @@ def test_unreachable_llm_url_is_in_neither_response_nor_logs(monkeypatch, caplog
     monkeypatch.setattr(api.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
-    monkeypatch.setattr(router, "gather", lambda text, lang: ([], [], [], []))
+    monkeypatch.setattr(router, "gather", lambda text, lang, llm=None: ([], [], [], []))
 
     def failing_log(conn, **row):
         raise ValueError("Unknown language: 'yopowi'")
