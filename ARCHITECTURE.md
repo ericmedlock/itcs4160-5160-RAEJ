@@ -96,7 +96,7 @@ TranslationResult  (translation, unknown_words, or a fallback with fallback_code
 | Step | Module | Notes |
 | --- | --- | --- |
 | Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate`, and `POST /api/detect-language` while the user types to set the direction toggle; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
-| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing) |
+| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing). The translate response also carries `lookups` (how each English word was found), `rules` (each rule given to the model, as text, with its source) and `gold` (the matching gold-set sentence, or null) (SCRUM-137) |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult`; `retrieve` (English) and `retrieve_foreign` (Yopowi) |
 | English parser | `app/controller/english_parser.py` | `app/nlp/lemmatizer.LemmaNormalizer` |
 | Yopowi parser | `app/controller/foreign_parser.py` | Splits into words, strips punctuation, lower-cases. No DB, no LLM. Unmatched words get crude stem candidates from `router.stem_candidates` (hyphen split + affix strip, §2); a real affix parser comes in SCRUM-112 |
