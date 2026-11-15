@@ -80,7 +80,8 @@ def retrieve(segments: list[ParsedSegment], lang: str,
             if not hits:
                 oov.append(fallback.handle_no_match(segment.text, "vector"))
             ids += [hit.lexeme_id for hit in hits]
-            # Without vector fill, the hits are all exact gloss matches (score 1.0) or all vector matches.
+            # "Every hit scores 1.0" means exact: with fill_with_vectors=False, semantic_search returns
+            # the exact gloss matches alone (score 1.0) or, if there are none, vector matches alone.
             if not hits:
                 lookups.append(WordLookup(**row, handling="no match"))
             elif all(hit.score == 1.0 for hit in hits):
