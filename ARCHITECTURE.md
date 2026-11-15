@@ -40,7 +40,7 @@ This uses the Spark ML word-language classifier (SCRUM-134 experiment, §7).
 | Analytics logging | `app/services/analytics_service.py` | **Done**: one `fact_translation` row per translation |
 | Prompt builder | `app/prompting/builder.py`, `render.py`, `few_shot_v2.json` | **Done**: prompt v1 (zero-shot) and v2 (few-shot); `mode="rag"` or `"full"`; grammar as text or JSON (`PROMPT_GRAMMAR_FORMAT`) |
 | Controller | `app/controller/` | **Done**: router, English parser, Yopowi parser, translator, fallback (§3) |
-| Grammar rule selection | `app/controller/grammar_concepts.py` | **Done**, tested (SCRUM-86), but **not wired into the router yet**: only `evaluation/selected_rules.py` calls `select_rules` |
+| Grammar rule selection | `app/controller/grammar_concepts.py` | **Done**, tested (SCRUM-86); the router calls `select_rules` for English → Yopowi (SCRUM-136); `evaluation/selected_rules.py` lists its picks per test sentence |
 | JSON API | `app/api/routes.py` | **Done**: `POST /api/translate`, `GET /api/languages`; `POST /api/detect-language` (SCRUM-134 experiment) |
 | Language detection | `app/services/language_detect.py`, `word_language_<lang>.json` | **Experiment** (SCRUM-134), tested: labels each word English or Yopowi with the weights exported by the Spark model; no Spark at runtime (§7) |
 | Health checks | `app/main.py`, `app/db.py` | **Done**, tested: `/health` (Postgres, LLM reachable, active provider and model), `/health/db` (runs `SELECT version()`, 503 if Postgres is down) |
@@ -76,7 +76,7 @@ Router  (app/controller/router.py)     plain if/else on direction, no LLM
    │                       │    pronoun/preposition/conjunction/possessive det: exact gloss only
    │                       │    auxiliaries, articles, everything else: no lookup
    │                       ▼
-   │                    grammar: every rule except kind 'collision'
+   │                    grammar: select_rules: TYPOLOGY, ORTHOGRAPHY, derivations + rules matching the sentence's concepts (SCRUM-136)
    │
    └── target_to_en ──► Yopowi parser (whole words, preliminary)
                            │  two-word spelling ──► whole spelling ──miss──► stem candidates ──miss──► unknown word
@@ -159,7 +159,7 @@ and others) are the shapes passed between layers. `DictionaryEntry` mirrors a
 
 | Function | Used by | Query |
 | --- | --- | --- |
-| `get_rules_except_kind(kind, lang)` | Router, English → Yopowi | Every rule except kind `collision` |
+| `get_rules_except_kind(kind, lang)` | Not used by the router since SCRUM-136 (English → Yopowi uses `grammar_concepts.select_rules`) | Every rule except kind `collision` |
 | `get_all_rules(lang)` | Router, Yopowi → English; full-context render; `run_eval`, `order_check` | All rules of the language |
 | `get_rules_by_kind(kind, lang)` | Prompt builder (ORTHOGRAPHY spelling table); `grammar_concepts` | One kind |
 | `get_grammar_rules(tags, lang)` | `grammar_concepts` | `concept_tags @> tags` (GIN) |

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="300" font-family="sans-serif" font-size="12"><rect width="100%" height="100%" fill="white"/>
+<text x="60" y="22" font-size="14" font-weight="bold">Latency (ms)</text>
+<line x1="60" y1="240" x2="240" y2="240" stroke="#888"/>
+<rect x="80.0" y="122.4" width="46.0" height="117.6" fill="#4269d0"/>
+<text x="103.0" y="118.4" text-anchor="middle">11,394</text>
+<rect x="130.0" y="58.2" width="46.0" height="181.8" fill="#efb118"/>
+<text x="153.0" y="54.2" text-anchor="middle">17,621</text>
+<text x="130" y="258" text-anchor="middle">v1</text>
+<rect x="140" y="12" width="10" height="10" fill="#4269d0"/><text x="155" y="21">median</text>
+<rect x="140" y="28" width="10" height="10" fill="#efb118"/><text x="155" y="37">p95</text>
+</svg>

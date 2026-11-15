@@ -239,4 +239,4 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - The parse functions take file paths, not DataFrames: `parse_dictionary_source`, `parse_derivations` and `prepare_supplement` in `parse_dictionary.py`; `parse_grammar_source` in `parse_grammar.py`; `read_conventions` in `load_conventions.py`. `app/ingestion/run_ingestion.py` shows how they're called. Reuse them; don't rewrite them.
 - Part-of-speech values look like `n.`, `v.`, `adj.` in the CSV. The model keeps only n / v / adj, and nouns are about 60% of those.
 
-**Deferred to Sprint 5, don't build now:** SCRUM-108 (scalability write-up, Spark at 10×/100×), SCRUM-112 (Yopowi → English morphology + round-trip evaluation), SCRUM-127 (full-context vs. RAG benchmark), wiring `grammar_concepts.select_rules` into the router.
+**Deferred to Sprint 5, don't build now:** SCRUM-108 (scalability write-up, Spark at 10×/100×), SCRUM-112 (Yopowi → English morphology + round-trip evaluation), SCRUM-127 (full-context vs. RAG benchmark).
