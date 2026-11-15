@@ -62,6 +62,7 @@ def test_sentence_page_has_the_evidence_panel() -> None:
         assert f"<dt>{label}</dt>" in page
     assert '<span class="badge warn" id="unknown-badge" hidden>' in page
     assert "unknown word${unknown === 1 ? \"\" : \"s\"}" in page
+    assert "(from lookup or flagged by the model)" in page  # unknown_words mixes both
     # How each English word was found: hidden when lookups is empty.
     assert "How each English word was found" in page and 'id="lookup-table"' in page
     assert '$("lookups-block").hidden = lookups.length === 0' in page

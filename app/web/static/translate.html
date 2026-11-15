@@ -336,7 +336,7 @@
     $("stat-rules").textContent = rules.length;
     $("stat-unknown").textContent = unknown;
     $("stat-time").textContent = seconds(r.latency_ms);
-    $("unknown-badge").textContent = `${unknown} unknown word${unknown === 1 ? "" : "s"}`;
+    $("unknown-badge").textContent = `${unknown} unknown word${unknown === 1 ? "" : "s"} (from lookup or flagged by the model)`;
     $("unknown-badge").hidden = unknown === 0;
     showLookups(r.lookups || []);
     list("words", r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
