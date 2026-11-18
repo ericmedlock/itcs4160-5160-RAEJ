@@ -189,7 +189,8 @@ def test_run_metadata_records_temperature_format_and_prompt(gold_file, tmp_path)
 def test_reports_written_with_word_f1_first(gold_file, tmp_path):
     run(gold_file, tmp_path)
     out = tmp_path / "results"
-    assert {p.name for p in out.iterdir()} == {"t.md", "t.csv", "t.json", "t_word_f1.svg", "t_latency.svg"}
+    assert {p.name for p in out.iterdir()} == {"t.md", "t.csv", "t.json", "t_word_f1.svg", "t_latency.svg",
+                                              "t_sentences.csv"}
 
     md = (out / "t.md").read_text(encoding="utf-8")
     table = [line for line in md.splitlines() if line.startswith("| ")]
@@ -204,6 +205,31 @@ def test_reports_written_with_word_f1_first(gold_file, tmp_path):
     assert list(rows[0])[6] == "word_f1"
     assert rows[0]["temperature"] == "0" and rows[0]["grammar_format"] == "text"
     assert (out / "t_word_f1.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_reports_include_chrf_without_moving_existing_columns(gold_file, tmp_path):
+    """SCRUM-157: chrF++ row in the report, columns after the existing ones in the CSV, a score per call."""
+    run(gold_file, tmp_path)
+    out = tmp_path / "results"
+
+    md = (out / "t.md").read_text(encoding="utf-8")
+    table = [line for line in md.splitlines() if line.startswith("| ")]
+    assert table[3].startswith("| chrF++ mean (min–max across runs), preliminary: n=2, one constructed language, "
+                               "one model | ")
+    assert table[3].endswith("| 100.00 (identical across 2 runs, temperature 0) |")  # v2 is exact in both runs
+
+    rows = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")))
+    assert list(rows[0])[-4:] == ["round_trip", "chrf_mean", "chrf_min", "chrf_max"]
+    assert 0 < float(rows[0]["chrf_mean"]) < 100 and float(rows[1]["chrf_mean"]) == 100
+
+    sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
+    assert list(sentences[0]) == ["id", "run", "provider", "model", "prompt_version", "output", "gold", "word_f1",
+                                  "exact", "chrf"]
+    assert [r["prompt_version"] for r in sentences] == ["v1"] * 4 + ["v2"] * 4
+    assert {(r["provider"], r["model"]) for r in sentences} == {("lmstudio", "fake-model")}
+    assert len(sentences) == 8  # 2 sentences x 2 runs x 2 prompt versions
+    calls = json.loads((out / "t.json").read_text(encoding="utf-8"))["groups"][1]["calls"]
+    assert all(c["chrf"] == 100 for c in calls)
 
 
 def test_rerun_on_fresh_tables_works_first_time(gold_file, tmp_path):
