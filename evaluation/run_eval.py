@@ -36,7 +36,7 @@ from dotenv import load_dotenv
 
 from app.llm.base import LLMClient, LLMError
 from app.models.schemas import TranslationRequest
-from evaluation import metrics
+from evaluation import chrf, metrics
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GOLD = REPO_ROOT / "data" / "gold_set.json"
@@ -226,6 +226,8 @@ class Call:
     person_missing: int
     person_marked: int
     unknown_words: list[str] = field(default_factory=list)
+    chrf: float | None = None  # SCRUM-157
+    order_only: bool | None = None  # SCRUM-158
 
 
 def load_gold(path: Path, limit: int = DEFAULT_LIMIT) -> list[dict]:
@@ -257,6 +259,7 @@ def score_call(sentence: dict, run: int, result, llm: RecordingLLM, vocab: metri
         word_f1=metrics.word_f1(output, sentence["yo"]), exact=metrics.exact_match(output, sentence["yo"]),
         ipa=metrics.has_ipa(output), unk=metrics.unk_count(output), valid_words=valid, total_words=total,
         person_missing=missing, person_marked=marked, unknown_words=list(result.unknown_words),
+        chrf=chrf.sentence(output, sentence["yo"]), order_only=metrics.order_only_match(output, sentence["yo"]),
     )
 
 
@@ -292,6 +295,8 @@ def summarize(calls: list[Call], fact: dict | None) -> dict:
         "fallbacks": sum(c.output is None for c in calls),
         "calls": n,
         "fact_rows": fact.get("n", 0),
+        **chrf.summary([(c.run, c.output, c.gold) for c in calls]),
+        **metrics.order_only_summary([(c.id, c.order_only) for c in calls]),
     }
 
 
@@ -315,6 +320,10 @@ METRIC_LABELS = [
     ("fallbacks", "Fallback results", "int"),
     ("round_trip", "Round trip", "text"),
 ]
+CHRF_COLUMNS = ["chrf_mean", "chrf_min", "chrf_max"]  # SCRUM-157, after the existing CSV columns
+ORDER_ONLY_COLUMNS = ["order_only_count", "order_only_rate", "order_only_sentences"]  # SCRUM-158, after chrF
+SENTENCE_COLUMNS = ["id", "run", "provider", "model", "prompt_version", "output", "gold", "word_f1", "exact",
+                    "order_only", "chrf"]
 
 
 def fmt(value, kind: str) -> str:
@@ -435,10 +444,19 @@ def write_reports(results: dict, out_dir: Path) -> None:
 
         w = csv.writer(f)
         w.writerow(["provider", "model", "temperature", "grammar_format", "prompt_version", "template_hash",
-                    *[key for key, _, _ in METRIC_LABELS]])
+                    *[key for key, _, _ in METRIC_LABELS], *CHRF_COLUMNS,
+                    *ORDER_ONLY_COLUMNS])
         for g in groups:
             w.writerow([g["provider"], g["model"], _temp(g["temperature"]), results["grammar_format"],
-                        g["prompt_version"], g["template_hash"], *[g["summary"].get(k) for k, _, _ in METRIC_LABELS]])
+                        g["prompt_version"], g["template_hash"], *[g["summary"].get(k) for k, _, _ in METRIC_LABELS],
+                        *[g["summary"].get(k) for k in CHRF_COLUMNS + ORDER_ONLY_COLUMNS]])
+
+    with open(out_dir / f"{tag}_sentences.csv", "w", encoding="utf-8", newline="") as f:  # SCRUM-157
+        import csv
+
+        w = csv.writer(f)
+        w.writerow(SENTENCE_COLUMNS)
+        w.writerows([{**g, **c}.get(k) for k in SENTENCE_COLUMNS] for g in groups for c in g["calls"])
 
     charts = [_bar_chart(out_dir / f"{tag}_word_f1.svg", "Word F1 (mean)", labels,
                          [[g["summary"]["word_f1"] or 0 for g in groups]], ["word F1"], 1.0),
@@ -474,6 +492,11 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
     ]
     for key, label, kind in METRIC_LABELS:
         lines.append(f"| {label} | " + " | ".join(fmt(g["summary"].get(key), kind) for g in groups) + " |")
+        if key == "exact_match":
+            lines.append(chrf.table_row(groups, results["sentences"], len(results["models"])))
+            lines.append("| Correct words, order differs (not a validity judgement), preliminary | " + " | ".join(
+                f"{g['summary']['order_only_count']} / {len(g['calls'])} ({g['summary']['order_only_sentences']} "
+                f"of {results['sentences']} sentences)" for g in groups) + " |")
     lines += [
         "",
         "Word F1: F1 over normalized word multisets (lowercase, `.,?!` stripped) vs. gold `yo`, mean over "
