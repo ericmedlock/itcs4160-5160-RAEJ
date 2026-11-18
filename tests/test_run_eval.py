@@ -69,6 +69,31 @@ def test_consistency():
     assert metrics.consistency([["only one run"]]) == (None, None)
 
 
+GOLD_YO = "Kid chakhipkhe ngahki ngahki."
+
+
+@pytest.mark.parametrize("output, expected", [
+    ("ngahki kid ngahki chakhipkhe", True),     # swapped order
+    ("Kid chakhipkhe ngahki ngahki.", False),   # identical: that is exact, not order-only
+    ("ngahki kid chakhipkhe", False),           # a word missing
+    ("ngahki kid ngahki chakhipkhe yald", False),  # an extra word
+    ("ngahki kid chakhipkhe chakhipkhe", False),   # same words, different duplicate counts
+    (None, False),
+    ("", False),
+])
+def test_order_only_match(output, expected):
+    """SCRUM-158: same normalized word multiset, not exact."""
+    assert metrics.order_only_match(output, GOLD_YO) is expected
+
+
+def test_order_only_summary_counts_calls_and_sentences_in_at_least_one_run():
+    calls = [("gs-001", True), ("gs-001", True), ("gs-001", True),    # all 3 runs
+             ("gs-002", False), ("gs-002", True), ("gs-002", False),  # 1 of 3 runs
+             ("gs-003", False), ("gs-003", False), ("gs-003", None)]  # never (None: not scored)
+    assert metrics.order_only_summary(calls) == {"order_only_count": 4, "order_only_rate": 4 / 9,
+                                                 "order_only_sentences": 2}
+
+
 # --- runner -----------------------------------------------------------------
 
 GOLD = {"version": 1, "lang": "yopowi", "sentences": [
@@ -219,17 +244,36 @@ def test_reports_include_chrf_without_moving_existing_columns(gold_file, tmp_pat
     assert table[3].endswith("| 100.00 (identical across 2 runs, temperature 0) |")  # v2 is exact in both runs
 
     rows = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")))
-    assert list(rows[0])[-4:] == ["round_trip", "chrf_mean", "chrf_min", "chrf_max"]
+    columns = list(rows[0])
+    i = columns.index("round_trip")
+    assert columns[i:i + 4] == ["round_trip", "chrf_mean", "chrf_min", "chrf_max"]
     assert 0 < float(rows[0]["chrf_mean"]) < 100 and float(rows[1]["chrf_mean"]) == 100
 
     sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
     assert list(sentences[0]) == ["id", "run", "provider", "model", "prompt_version", "output", "gold", "word_f1",
-                                  "exact", "chrf"]
+                                  "exact", "order_only", "chrf"]
     assert [r["prompt_version"] for r in sentences] == ["v1"] * 4 + ["v2"] * 4
     assert {(r["provider"], r["model"]) for r in sentences} == {("lmstudio", "fake-model")}
     assert len(sentences) == 8  # 2 sentences x 2 runs x 2 prompt versions
     calls = json.loads((out / "t.json").read_text(encoding="utf-8"))["groups"][1]["calls"]
     assert all(c["chrf"] == 100 for c in calls)
+
+
+def test_reports_include_order_only(gold_file, tmp_path):
+    """SCRUM-158: a row after chrF++, three columns after the chrF ones, a column after `exact`."""
+    run(gold_file, tmp_path)
+    out = tmp_path / "results"
+
+    table = [line for line in (out / "t.md").read_text(encoding="utf-8").splitlines() if line.startswith("| ")]
+    assert table[4] == ("| Correct words, order differs (not a validity judgement), preliminary "
+                        "| 0 / 4 (0 of 2 sentences) | 0 / 4 (0 of 2 sentences) |")
+
+    columns = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")).fieldnames)
+    assert columns[-6:] == ["chrf_mean", "chrf_min", "chrf_max", "order_only_count", "order_only_rate",
+                            "order_only_sentences"]
+    sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
+    assert list(sentences[0]).index("order_only") == list(sentences[0]).index("exact") + 1
+    assert {r["order_only"] for r in sentences} == {"False"}
 
 
 def test_rerun_on_fresh_tables_works_first_time(gold_file, tmp_path):

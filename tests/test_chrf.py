@@ -81,3 +81,18 @@ def test_report_cell_shows_the_range_or_identical_runs():
     row = chrf.table_row([differ, same], 25, 1)
     assert row == ("| chrF++ mean (min–max across runs), preliminary: n=25, one constructed language, one model "
                    "| 55.00 (50.00–60.00) | 55.83 (identical across 3 runs, temperature 0) |")
+
+
+def test_rescore_adds_order_only(tmp_path):
+    """SCRUM-158: the rescore tool scores order_only with the same metrics functions as run_eval."""
+    path = _saved(tmp_path, word_f1=0.5)
+    results = json.loads(path.read_text(encoding="utf-8"))
+    results["groups"][0]["calls"][1]["output"] = "khablodi chu Al kigch mba gelub akhu ngolt"  # reordered gold
+    results["groups"][0]["summary"].update(word_f1=1.0, fallbacks=0)
+    path.write_text(json.dumps(results), encoding="utf-8")
+
+    results = rescore_chrf.rescore(path, "new", tmp_path)
+    assert [c["order_only"] for c in results["groups"][0]["calls"]] == [False, True]
+    md = (tmp_path / "new.md").read_text(encoding="utf-8")
+    assert ("| Correct words, order differs (not a validity judgement), preliminary | 1 / 2 (1 of 1 sentences) |"
+            in md)

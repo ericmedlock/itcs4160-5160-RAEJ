@@ -3,7 +3,8 @@ SCRUM-157: add chrF++ to a saved run_eval results file, without the LLM or the d
 
     python -m evaluation.rescore_chrf evaluation/results/<tag>.json --tag <new tag> [--out DIR]
 
-Scores each stored call's output against its stored gold string and writes
+Adds chrF++ (SCRUM-157) and order_only (SCRUM-158, "correct words, order
+differs") to each stored call, scored against its stored gold string, and writes
 a NEW set of reports under <new tag> (same layout as run_eval). The input
 file is only read. Before adding chrF++, word F1, exact match and the
 fallback count are recomputed from the stored outputs; if any differs from
@@ -46,14 +47,16 @@ def rescore(path: Path, tag: str, out_dir: Path) -> dict:
                              f"{g['prompt_version']} (stored, rescored): {diffs}")
         for c in g["calls"]:
             c["chrf"] = chrf.sentence(c["output"], c["gold"])
+            c["order_only"] = metrics.order_only_match(c["output"], c["gold"])
         g["summary"].update(chrf.summary([(c["run"], c["output"], c["gold"]) for c in g["calls"]]))
-    results.update(tag=tag, rescored_from=Path(path).name, rescored_by="SCRUM-157")
+        g["summary"].update(metrics.order_only_summary([(c["id"], c["order_only"]) for c in g["calls"]]))
+    results.update(tag=tag, rescored_from=Path(path).name, rescored_by="evaluation.rescore_chrf (SCRUM-157 chrF++, SCRUM-158 order_only)")
     run_eval.write_reports(results, out_dir)
     return results
 
 
 def main(argv: list[str] | None = None) -> dict:
-    parser = argparse.ArgumentParser(description="SCRUM-157: add chrF++ to a saved run_eval results file.")
+    parser = argparse.ArgumentParser(description="SCRUM-157/158: add chrF++ and order_only to a saved run_eval results file.")
     parser.add_argument("results", type=Path, help="a <tag>.json written by evaluation.run_eval")
     parser.add_argument("--tag", required=True, help="output file name stem for the new reports")
     parser.add_argument("--out", type=Path, default=None, help="output directory (default: the input's directory)")

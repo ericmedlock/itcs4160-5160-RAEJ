@@ -41,6 +41,23 @@ def exact_match(output: str | None, gold: str) -> bool:
     return bool(normalize(output)) and normalize(output) == normalize(gold)
 
 
+def order_only_match(output: str | None, gold: str) -> bool:
+    """SCRUM-158: the same normalized words as gold (duplicates count) in a different order.
+
+    Not a validity judgement: whether the reordered sentence is grammatical needs a human.
+    """
+    out = tokens(output)
+    return bool(out) and not exact_match(output, gold) and Counter(out) == Counter(tokens(gold))
+
+
+def order_only_summary(calls: list[tuple[str, bool | None]]) -> dict:
+    """From (sentence id, order_only) per call: the count and rate per call, and the
+    number of sentences that are order-only in at least one run."""
+    count = sum(bool(flag) for _, flag in calls)
+    return {"order_only_count": count, "order_only_rate": count / len(calls) if calls else None,
+            "order_only_sentences": len({sid for sid, flag in calls if flag})}
+
+
 def has_ipa(text: str | None) -> bool:
     return any(ch in IPA_CHARS for ch in text or "")
 
