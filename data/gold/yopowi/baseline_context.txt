@@ -1,72 +1,82 @@
 ## Grammar
-ADJ.COMPARATIVE [affix] {"pos":"adj","features":{"category":"comparative"},"allomorphs":[{"if":"#V","ipa":"h","spelling":"h","position":"prefix"},{"ipa":"hi","spelling":"hi","else":true,"position":"prefix"}],"source_section":"Adjectives"}
-ADJ.SUPERLATIVE [affix] {"pos":"adj","features":{"category":"superlative"},"allomorphs":[{"if":"#V","ipa":"n","spelling":"n","position":"prefix"},{"ipa":"ni","spelling":"ni","else":true,"position":"prefix"}],"source_section":"Adjectives"}
-DER.ACT.OF [affix] {"features":{"derivation":"ACT.OF"},"allomorphs":[{"if":"#V","ipa":"j","spelling":"y","position":"prefix"},{"ipa":"ju","spelling":"yu","else":true,"position":"prefix"}]}
-DER.ADVERB [affix] {"features":{"derivation":"ADVERB"},"allomorphs":[{"if":"V#","ipa":"sk","spelling":"sk","position":"suffix"},{"ipa":"isk","spelling":"isk","else":true,"position":"suffix"}]}
-DER.AUG [affix] {"features":{"derivation":"AUG"},"allomorphs":[{"if":"V#","ipa":"dja","spelling":"dya","position":"suffix"},{"ipa":"edja","spelling":"edya","else":true,"position":"suffix"}]}
-DER.DIM [affix] {"features":{"derivation":"DIM"},"allomorphs":[{"ipa":"no","spelling":"no","position":"prefix"}]}
-DER.DOER [affix] {"features":{"derivation":"DOER"},"allomorphs":[{"if":"V#","ipa":"lʧ","spelling":"lch","position":"suffix"},{"ipa":"ulʧ","spelling":"ulch","else":true,"position":"suffix"}]}
-DER.HAVING.QUALITY.OF [affix] {"features":{"derivation":"HAVING.QUALITY.OF"},"allomorphs":[{"ipa":"i","spelling":"i","position":"prefix"}]}
-DER.NOUN.TO.VERB [affix] {"features":{"derivation":"NOUN.TO.VERB"},"allomorphs":[{"ipa":"oʦ","spelling":"ots","position":"suffix"}]}
-DER.PLACE.OF [affix] {"features":{"derivation":"PLACE.OF"},"allomorphs":[{"if":"V#","ipa":"k","spelling":"k","position":"suffix"},{"ipa":"uk","spelling":"uk","else":true,"position":"suffix"}]}
-DER.PRODUCT.OF [affix] {"features":{"derivation":"PRODUCT.OF"},"allomorphs":[{"if":"V#","ipa":"k","spelling":"k","position":"suffix"},{"ipa":"ik","spelling":"ik","else":true,"position":"suffix"}]}
-DER.QUALITY.OF.BEING [affix] {"features":{"derivation":"QUALITY.OF.BEING"},"allomorphs":[{"ipa":"hu","spelling":"hu","position":"prefix"}]}
-DER.RELATING.TO [affix] {"features":{"derivation":"RELATING.TO"},"allomorphs":[{"ipa":"ujt","spelling":"uyt","position":"suffix"}]}
-DER.RESULT.OF.DOING [affix] {"features":{"derivation":"RESULT.OF.DOING"},"allomorphs":[{"ipa":"ilp","spelling":"ilp","position":"suffix"}]}
-DER.TENDING.TO [affix] {"features":{"derivation":"TENDING.TO"},"allomorphs":[{"ipa":"i","spelling":"i","position":"suffix"}]}
-DER.TO.MAKE [affix] {"features":{"derivation":"TO.MAKE"},"allomorphs":[{"ipa":"esk","spelling":"esk","position":"suffix"}]}
-NOUN.PLURAL [affix] {"pos":"noun","features":{"category":"plural"},"allomorphs":[{"if":"#V","ipa":"otn","spelling":"otn","position":"prefix"},{"ipa":"otna","spelling":"otna","else":true,"position":"prefix"}],"source_section":"Nouns"}
-NOUN.POSSESSIVE [affix] {"pos":"noun","features":{"category":"possessive"},"allomorphs":[{"ipa":"we","spelling":"we","position":"prefix"}],"source_section":"Possession"}
-VERB.IMPERATIVE [affix] {"pos":"verb","features":{"category":"imperative"},"allomorphs":[{"ipa":"e","spelling":"e","position":"prefix"}],"source_section":"Verbs"}
-VERB.PASSIVE [affix] {"pos":"verb","features":{"category":"passive"},"allomorphs":[{"if":"#V","ipa":"j","spelling":"y","position":"prefix"},{"ipa":"ji","spelling":"yi","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.1PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"1PL"},"allomorphs":[{"ipa":"ᵑge","spelling":"nge","position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.1SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"1SG"},"allomorphs":[{"if":"#V","ipa":"ⁿd","spelling":"nd","position":"prefix"},{"ipa":"ⁿdi","spelling":"ndi","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.2PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"2PL"},"allomorphs":[{"if":"#V","ipa":"itk","spelling":"itk","position":"prefix"},{"ipa":"itki","spelling":"itki","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.2SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"2SG"},"allomorphs":[{"ipa":"ʦu","spelling":"tsu","position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.3PL [affix] {"pos":"verb","features":{"tense":"past","person_number":"3PL"},"allomorphs":[{"if":"#V","ipa":"w","spelling":"w","position":"prefix"},{"ipa":"wu","spelling":"wu","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PAST.3SG [affix] {"pos":"verb","features":{"tense":"past","person_number":"3SG"},"allomorphs":[{"if":"#V","ipa":"h","spelling":"h","position":"prefix"},{"ipa":"he","spelling":"he","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PERFECT [affix] {"pos":"verb","features":{"category":"perfect"},"allomorphs":[{"ipa":"ju","spelling":"yu","position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.1PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"1PL"},"allomorphs":[{"ipa":"i","spelling":"i","position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.1SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"1SG"},"allomorphs":[{"ipa":"ʧa","spelling":"cha","position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.2PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"2PL"},"allomorphs":[{"if":"#V","ipa":"ʧ","spelling":"ch","position":"prefix"},{"ipa":"ʧe","spelling":"che","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.2SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"2SG"},"allomorphs":[{"if":"#V","ipa":"ʦ","spelling":"ts","position":"prefix"},{"ipa":"ʦe","spelling":"tse","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.3PL [affix] {"pos":"verb","features":{"tense":"present","person_number":"3PL"},"allomorphs":[{"if":"#V","ipa":"n","spelling":"n","position":"prefix"},{"ipa":"na","spelling":"na","else":true,"position":"prefix"}],"source_section":"Verbs"}
-VERB.PRESENT.3SG [affix] {"pos":"verb","features":{"tense":"present","person_number":"3SG"},"allomorphs":[{"ipa":"ge","spelling":"ge","position":"prefix"}],"source_section":"Verbs"}
-VERB.QUESTION [affix] {"pos":"verb","features":{"category":"question"},"allomorphs":[{"ipa":"ⁿda","spelling":"nda","position":"prefix"}],"source_section":"Verbs"}
-COLLISION.e [collision] {"ipa":"e","spelling":"e","lexemes":["e 'something'"],"affix_rules":["VERB.IMPERATIVE"]}
-COLLISION.esk [collision] {"ipa":"esk","spelling":"esk","lexemes":["esk 'brown'","esk 'orange'","esk 'yellow'"],"affix_rules":["DER.TO.MAKE"]}
-COLLISION.ge [collision] {"ipa":"ge","spelling":"ge","lexemes":["ge 'either'","ge 'or'"],"affix_rules":["VERB.PRESENT.3SG"]}
-COLLISION.hi [collision] {"ipa":"hi","spelling":"hi","lexemes":["hi 'feel (perceive; sense)'","hi 'feel (sense by touch)'"],"affix_rules":["ADJ.COMPARATIVE"]}
-COLLISION.hu [collision] {"ipa":"hu","spelling":"hu","lexemes":["hu 'test'","hu 'try (test out)'"],"affix_rules":["DER.QUALITY.OF.BEING"]}
-COLLISION.i [collision] {"ipa":"i","spelling":"i","lexemes":["i 'them'","i 'which'"],"affix_rules":["DER.HAVING.QUALITY.OF","DER.TENDING.TO","VERB.PRESENT.1PL"]}
-COLLISION.ik [collision] {"ipa":"ik","spelling":"ik","lexemes":["ik 'brace'","ik 'build'","ik 'construct'","ik 'establish'","ik 'evoke'","ik 'induce'","ik 'make'","ik 'prepare'","ik 'rehearse'","ik 'train'"],"affix_rules":["DER.PRODUCT.OF"]}
-COLLISION.ilp [collision] {"ipa":"ilp","spelling":"ilp","lexemes":["ilp 'exist'"],"affix_rules":["DER.RESULT.OF.DOING"]}
-COLLISION.isk [collision] {"ipa":"isk","spelling":"isk","lexemes":["isk 'below'","isk 'under'"],"affix_rules":["DER.ADVERB"]}
-COLLISION.ji [collision] {"ipa":"ji","spelling":"yi","lexemes":["yi 'us'","yi 'who'","yi 'whom'"],"affix_rules":["VERB.PASSIVE"]}
-COLLISION.ju [collision] {"ipa":"ju","spelling":"yu","lexemes":["yu 'ask (invite)'"],"affix_rules":["DER.ACT.OF","VERB.PERFECT"]}
-COLLISION.na [collision] {"ipa":"na","spelling":"na","lexemes":["na 'many'"],"affix_rules":["VERB.PRESENT.3PL"]}
-COLLISION.ni [collision] {"ipa":"ni","spelling":"ni","lexemes":["ni 'put (place)'","ni 'put on'","ni 'we'"],"affix_rules":["ADJ.SUPERLATIVE"]}
-COLLISION.no [collision] {"ipa":"no","spelling":"no","lexemes":["no 'social'","no 'their'"],"affix_rules":["DER.DIM"]}
-COLLISION.otn [collision] {"ipa":"otn","spelling":"otn","lexemes":["otn 'screw'"],"affix_rules":["NOUN.PLURAL"]}
-COLLISION.oʦ [collision] {"ipa":"oʦ","spelling":"ots","lexemes":["ots 'persist'","ots 'remain'","ots 'stay'"],"affix_rules":["DER.NOUN.TO.VERB"]}
-COLLISION.uk [collision] {"ipa":"uk","spelling":"uk","lexemes":["uk 'inside'"],"affix_rules":["DER.PLACE.OF"]}
-COLLISION.ulʧ [collision] {"ipa":"ulʧ","spelling":"ulch","lexemes":["ulch 'crime'","ulch 'felony'"],"affix_rules":["DER.DOER"]}
-COLLISION.we [collision] {"ipa":"we","spelling":"we","lexemes":["we 'most'"],"affix_rules":["NOUN.POSSESSIVE"]}
-COLLISION.wu [collision] {"ipa":"wu","spelling":"wu","lexemes":["wu 'he'","wu 'hundred'","wu 'it (m.)'"],"affix_rules":["VERB.PAST.3PL"]}
-COLLISION.ʦe [collision] {"ipa":"ʦe","spelling":"tse","lexemes":["tse 'against'"],"affix_rules":["VERB.PRESENT.2SG"]}
-COLLISION.ʦu [collision] {"ipa":"ʦu","spelling":"tsu","lexemes":["tsu 'demonstrate'","tsu 'show'"],"affix_rules":["VERB.PAST.2SG"]}
-COLLISION.ʧa [collision] {"ipa":"ʧa","spelling":"cha","lexemes":["cha 'nine'"],"affix_rules":["VERB.PRESENT.1SG"]}
-COLLISION.ʧe [collision] {"ipa":"ʧe","spelling":"che","lexemes":["che 'academy'","che 'school'"],"affix_rules":["VERB.PRESENT.2PL"]}
-COLLISION.ᵐba [collision] {"ipa":"ᵐba","spelling":"mba","lexemes":["mba 'shall'","mba 'should'"],"affix_rules":["VERB.FUTURE"]}
-COLLISION.ᵑge [collision] {"ipa":"ᵑge","spelling":"nge","lexemes":["nge 'ill'","nge 'sick'","nge 'unwell'"],"affix_rules":["VERB.PAST.1PL"]}
-COLLISION.ⁿda [collision] {"ipa":"ⁿda","spelling":"nda","lexemes":["nda 'call (request the attendance of)'"],"affix_rules":["VERB.QUESTION"]}
-COLLISION.ⁿdi [collision] {"ipa":"ⁿdi","spelling":"ndi","lexemes":["ndi 'his'","ndi 'item'","ndi 'matter (substance; material)'","ndi 'object'","ndi 'stuff'","ndi 'thing'"],"affix_rules":["VERB.PAST.1SG"]}
-ORTHOGRAPHY [orthography] {"conditions":{"#V":"stem begins with a vowel","V#":"stem ends with a vowel"},"ipa_to_spelling":[["j","y"],["ⁿd","nd"],["ᵑg","ng"],["ᵐb","mb"],["ʧ","ch"],["ʦ","ts"],["x","kh"]]}
-VERB.FUTURE [particle] {"pos":"verb","features":{"category":"future"},"allomorphs":[{"ipa":"ᵐba","spelling":"mba","position":"before_verb"}],"source_section":"Verbs"}
-VERB.PROGRESSIVE [particle] {"pos":"verb","features":{"category":"progressive"},"allomorphs":[{"ipa":"ᵐbils","spelling":"mbils","position":"before_verb"}],"source_section":"Verbs"}
-POSS.DET.SET [possessive_set] {"1PL":{"ipa":"lo","spelling":"lo"},"1SG":{"ipa":"kigʧ","spelling":"kigch"},"2PL":{"ipa":"xug","spelling":"khug"},"2SG":{"ipa":"o","spelling":"o"},"3PL":{"ipa":"no","spelling":"no"},"3SG.F":{"ipa":"ka","spelling":"ka"},"3SG.M":{"ipa":"ⁿdi","spelling":"ndi"}}
-PRON.SET [pronoun_set] {"1PL":{"acc":{"ipa":"ji","spelling":"yi"},"nom":{"ipa":"ni","spelling":"ni"}},"1SG":{"acc":{"ipa":"ⁿdik","spelling":"ndik"},"nom":{"ipa":"kid","spelling":"kid"}},"2PL":{"acc":{"ipa":"eᵑg","spelling":"eng"},"nom":{"ipa":"ʦi","spelling":"tsi"}},"2SG":{"acc":{"ipa":"waᵐb","spelling":"wamb"},"nom":{"ipa":"lus","spelling":"lus"}},"3PL":{"acc":{"ipa":"i","spelling":"i"},"nom":{"ipa":"ho","spelling":"ho"}},"3SG.F":{"acc":{"ipa":"higʧ","spelling":"higch"},"nom":{"ipa":"kanx","spelling":"kankh"}},"3SG.M":{"acc":{"ipa":"ka","spelling":"ka"},"nom":{"ipa":"wu","spelling":"wu"}}}
-TYPOLOGY [typology] {"notes":{"Verbs":["Yopowi uses a standalone particle word for future tense:","Progressive aspect","The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.","Yopowi uses a standalone particle word for progressive:","Perfect aspect","The perfect aspect in English is exemplified in ‘I have learned the lesson’,","which expresses an event that took place before the time spoken","but which has an effect on or is in some way still relevant to the present.","Yopowi uses an affix for the perfect aspect:","Passive voice","The passive voice refers allows speakers to omit who is doing the verb.","For example, the sentence ‘The lesson was learned’ does not say who learned the lesson,","which contrasts with active voice: ‘He learned the lesson’.","Yopowi uses an affix for the passive voice:","Imperative mood","The imperative mood is used for commands or requests.","English has no affix for commands and requests, we simply say the verb, e.g. \"learn!\"","Yopowi uses an affix for the imperative mood:","Questions","Yopowi uses an affix on the verb to form questions:"],"Articles":["Yopowi has no definite article ‘the’, or indefinite article ‘a’."],"Possession":["Yopowi marks the the possessor of the noun with an affix.","E.g. dogʼs bone."]},"articles":"none","adjective":"after_noun","adposition":"postposition","word_order":"S-V-IO-O","number_base":10}
+ADJ.COMPARATIVE: adjective comparative: prefix h- /h-/ if the stem starts with a vowel; otherwise hi- /hi-/
+ADJ.SUPERLATIVE: adjective superlative: prefix n- /n-/ if the stem starts with a vowel; otherwise ni- /ni-/
+DER.ACT.OF: derivation, act of: prefix y- /j-/ if the stem starts with a vowel; otherwise yu- /ju-/
+DER.ADVERB: derivation, adverb: suffix -sk /-sk/ if the stem ends with a vowel; otherwise -isk /-isk/
+DER.AUG: derivation, augmentative: suffix -dya /-dja/ if the stem ends with a vowel; otherwise -edya /-edja/
+DER.DIM: derivation, diminutive: prefix no- /no-/
+DER.DOER: derivation, doer: suffix -lch /-lʧ/ if the stem ends with a vowel; otherwise -ulch /-ulʧ/
+DER.HAVING.QUALITY.OF: derivation, having quality of: prefix i- /i-/
+DER.NOUN.TO.VERB: derivation, noun to verb: suffix -ots /-oʦ/
+DER.PLACE.OF: derivation, place of: suffix -k /-k/ if the stem ends with a vowel; otherwise -uk /-uk/
+DER.PRODUCT.OF: derivation, product of: suffix -k /-k/ if the stem ends with a vowel; otherwise -ik /-ik/
+DER.QUALITY.OF.BEING: derivation, quality of being: prefix hu- /hu-/
+DER.RELATING.TO: derivation, relating to: suffix -uyt /-ujt/
+DER.RESULT.OF.DOING: derivation, result of doing: suffix -ilp /-ilp/
+DER.TENDING.TO: derivation, tending to: suffix -i /-i/
+DER.TO.MAKE: derivation, to make: suffix -esk /-esk/
+NOUN.PLURAL: noun plural: prefix otn- /otn-/ if the stem starts with a vowel; otherwise otna- /otna-/
+NOUN.POSSESSIVE: noun possessive: prefix we- /we-/
+VERB.IMPERATIVE: verb imperative: prefix e- /e-/
+VERB.PASSIVE: verb passive: prefix y- /j-/ if the stem starts with a vowel; otherwise yi- /ji-/
+VERB.PAST.1PL: verb, past tense, 1PL (we): prefix nge- /ᵑge-/
+VERB.PAST.1SG: verb, past tense, 1SG (I): prefix nd- /ⁿd-/ if the stem starts with a vowel; otherwise ndi- /ⁿdi-/
+VERB.PAST.2PL: verb, past tense, 2PL (you all): prefix itk- /itk-/ if the stem starts with a vowel; otherwise itki- /itki-/
+VERB.PAST.2SG: verb, past tense, 2SG (you, one person): prefix tsu- /ʦu-/
+VERB.PAST.3PL: verb, past tense, 3PL (they): prefix w- /w-/ if the stem starts with a vowel; otherwise wu- /wu-/
+VERB.PAST.3SG: verb, past tense, 3SG (he/she/it): prefix h- /h-/ if the stem starts with a vowel; otherwise he- /he-/
+VERB.PERFECT: verb perfect: prefix yu- /ju-/
+VERB.PRESENT.1PL: verb, present tense, 1PL (we): prefix i- /i-/
+VERB.PRESENT.1SG: verb, present tense, 1SG (I): prefix cha- /ʧa-/
+VERB.PRESENT.2PL: verb, present tense, 2PL (you all): prefix ch- /ʧ-/ if the stem starts with a vowel; otherwise che- /ʧe-/
+VERB.PRESENT.2SG: verb, present tense, 2SG (you, one person): prefix ts- /ʦ-/ if the stem starts with a vowel; otherwise tse- /ʦe-/
+VERB.PRESENT.3PL: verb, present tense, 3PL (they): prefix n- /n-/ if the stem starts with a vowel; otherwise na- /na-/
+VERB.PRESENT.3SG: verb, present tense, 3SG (he/she/it): prefix ge- /ge-/
+VERB.QUESTION: verb question: prefix nda- /ⁿda-/
+COLLISION.e: e /e/ is both the affix VERB.IMPERATIVE and the word e 'something'.
+COLLISION.esk: esk /esk/ is both the affix DER.TO.MAKE and the words esk 'brown', esk 'orange', esk 'yellow'.
+COLLISION.ge: ge /ge/ is both the affix VERB.PRESENT.3SG and the words ge 'either', ge 'or'.
+COLLISION.hi: hi /hi/ is both the affix ADJ.COMPARATIVE and the words hi 'feel (perceive; sense)', hi 'feel (sense by touch)'.
+COLLISION.hu: hu /hu/ is both the affix DER.QUALITY.OF.BEING and the words hu 'test', hu 'try (test out)'.
+COLLISION.i: i /i/ is both the affixes DER.HAVING.QUALITY.OF, DER.TENDING.TO, VERB.PRESENT.1PL and the words i 'them', i 'which'.
+COLLISION.ik: ik /ik/ is both the affix DER.PRODUCT.OF and the words ik 'brace', ik 'build', ik 'construct', ik 'establish', ik 'evoke', ik 'induce', ik 'make', ik 'prepare', ik 'rehearse', ik 'train'.
+COLLISION.ilp: ilp /ilp/ is both the affix DER.RESULT.OF.DOING and the word ilp 'exist'.
+COLLISION.isk: isk /isk/ is both the affix DER.ADVERB and the words isk 'below', isk 'under'.
+COLLISION.ji: yi /ji/ is both the affix VERB.PASSIVE and the words yi 'us', yi 'who', yi 'whom'.
+COLLISION.ju: yu /ju/ is both the affixes DER.ACT.OF, VERB.PERFECT and the word yu 'ask (invite)'.
+COLLISION.na: na /na/ is both the affix VERB.PRESENT.3PL and the word na 'many'.
+COLLISION.ni: ni /ni/ is both the affix ADJ.SUPERLATIVE and the words ni 'put (place)', ni 'put on', ni 'we'.
+COLLISION.no: no /no/ is both the affix DER.DIM and the words no 'social', no 'their'.
+COLLISION.otn: otn /otn/ is both the affix NOUN.PLURAL and the word otn 'screw'.
+COLLISION.oʦ: ots /oʦ/ is both the affix DER.NOUN.TO.VERB and the words ots 'persist', ots 'remain', ots 'stay'.
+COLLISION.uk: uk /uk/ is both the affix DER.PLACE.OF and the word uk 'inside'.
+COLLISION.ulʧ: ulch /ulʧ/ is both the affix DER.DOER and the words ulch 'crime', ulch 'felony'.
+COLLISION.we: we /we/ is both the affix NOUN.POSSESSIVE and the word we 'most'.
+COLLISION.wu: wu /wu/ is both the affix VERB.PAST.3PL and the words wu 'he', wu 'hundred', wu 'it (m.)'.
+COLLISION.ʦe: tse /ʦe/ is both the affix VERB.PRESENT.2SG and the word tse 'against'.
+COLLISION.ʦu: tsu /ʦu/ is both the affix VERB.PAST.2SG and the words tsu 'demonstrate', tsu 'show'.
+COLLISION.ʧa: cha /ʧa/ is both the affix VERB.PRESENT.1SG and the word cha 'nine'.
+COLLISION.ʧe: che /ʧe/ is both the affix VERB.PRESENT.2PL and the words che 'academy', che 'school'.
+COLLISION.ᵐba: mba /ᵐba/ is both the affix VERB.FUTURE and the words mba 'shall', mba 'should'.
+COLLISION.ᵑge: nge /ᵑge/ is both the affix VERB.PAST.1PL and the words nge 'ill', nge 'sick', nge 'unwell'.
+COLLISION.ⁿda: nda /ⁿda/ is both the affix VERB.QUESTION and the word nda 'call (request the attendance of)'.
+COLLISION.ⁿdi: ndi /ⁿdi/ is both the affix VERB.PAST.1SG and the words ndi 'his', ndi 'item', ndi 'matter (substance; material)', ndi 'object', ndi 'stuff', ndi 'thing'.
+CONV.BE.PREDICATIVE_ADJ: To say "be" + adjective, use u "be (permanent state)" with the subject's person prefix, placed before the adjective. Examples: The dogs are big. → Otnanohisu nu mbani..
+CONV.FUTURE.PERSON: For the future, put mba before the verb; the verb keeps its present-tense person prefix. Examples: I will drink water. → Kid mba chagakhku yald.; A thousand people will walk to the city. → Tsahe otnakehiwch mba naliws ngol mbil..
+CONV.POSS.ORDER: The possessive word goes after the noun it belongs to. Examples: my dog → nohisu kigch; our house → khiknawch lo.
+CONV.VERB.PREFIX_ORDER: When a verb has both prefixes, the question prefix nda- /ⁿda-/ comes first, then the person prefix, then the verb stem. Examples: Will you eat the bread? → Lus mba ndatsekhipkhe ngahki?.
+ORTHOGRAPHY: forms are shown as spelling /IPA/; spelling replaces, in order: j→y, ⁿd→nd, ᵑg→ng, ᵐb→mb, ʧ→ch, ʦ→ts, x→kh.
+VERB.FUTURE: future: word mba /ᵐba/ before the verb
+VERB.PROGRESSIVE: progressive: word mbils /ᵐbils/ before the verb
+POSS.DET.SET: possessive words: my = kigch /kigʧ/, your = o /o/, his = ndi /ⁿdi/, her = ka /ka/, our = lo /lo/, your (you all) = khug /xug/, their = no /no/.
+PRON.SET: subject pronouns: I = kid /kid/, you = lus /lus/, he = wu /wu/, she = kankh /kanx/, we = ni /ni/, you all = tsi /ʦi/, they = ho /ho/. Object pronouns: me = ndik /ⁿdik/, you = wamb /waᵐb/, him = ka /ka/, her = higch /higʧ/, us = yi /ji/, you all = eng /eᵑg/, them = i /i/.
+TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go after the noun; postpositions (after the noun); no articles (no 'the' or 'a'); number base 10.
+TYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.
+TYPOLOGY note (Verbs): The perfect aspect in English is exemplified in ‘I have learned the lesson’, which expresses an event that took place before the time spoken but which has an effect on or is in some way still relevant to the present.
+TYPOLOGY note (Verbs): The passive voice refers allows speakers to omit who is doing the verb. For example, the sentence ‘The lesson was learned’ does not say who learned the lesson, which contrasts with active voice: ‘He learned the lesson’.
+TYPOLOGY note (Verbs): The imperative mood is used for commands or requests. English has no affix for commands and requests, we simply say the verb, e.g. "learn!"
+TYPOLOGY note (Articles): Yopowi has no definite article ‘the’, or indefinite article ‘a’.
+TYPOLOGY note (Possession): Yopowi marks the the possessor of the noun with an affix. E.g. dogʼs bone.
 ## Dictionary
 ab,v,affect; influence; persuade
 abbig,n,button (pushbutton); knob

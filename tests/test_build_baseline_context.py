@@ -26,10 +26,11 @@ class WordEncoder:
 def fake_render(monkeypatch):
     calls = []
 
-    def render(lang):
-        calls.append(lang)
+    def render(lang, fmt="json"):
+        calls.append((lang, fmt))
         return FAKE_CONTEXT
 
+    monkeypatch.delenv("PROMPT_GRAMMAR_FORMAT", raising=False)
     monkeypatch.setattr(bbc, "render_full_context", render)
     monkeypatch.setattr(bbc, "_encoding", WordEncoder)
     return calls
@@ -39,8 +40,9 @@ def test_writes_rendered_context_byte_identical(fake_render, tmp_path):
     out = tmp_path / "gold" / "yopowi" / "baseline_context.txt"
     report = bbc.build_baseline_context("yopowi", out)
 
-    assert fake_render == ["yopowi"]
+    assert fake_render == [("yopowi", "text")]
     assert report.path == out
+    assert report.grammar_format == "text"
     assert out.read_bytes() == FAKE_CONTEXT.encode("utf-8")
 
 
@@ -79,7 +81,23 @@ def test_default_path_is_data_gold_lang(fake_render, monkeypatch, tmp_path):
 
 
 def test_missing_dictionary_section_raises(monkeypatch, tmp_path):
-    monkeypatch.setattr(bbc, "render_full_context", lambda lang: "## Grammar\nrule\n")
+    monkeypatch.setattr(bbc, "render_full_context", lambda lang, fmt="json": "## Grammar\nrule\n")
     monkeypatch.setattr(bbc, "_encoding", WordEncoder)
     with pytest.raises(ValueError):
         bbc.build_baseline_context("yopowi", tmp_path / "ctx.txt")
+
+
+def test_uses_the_prompt_builders_grammar_format(fake_render, monkeypatch, tmp_path):
+    # Full mode renders with PROMPT_GRAMMAR_FORMAT (SCRUM-129), so the file must too.
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "json")
+    report = bbc.build_baseline_context("yopowi", tmp_path / "ctx.txt")
+
+    assert fake_render == [("yopowi", "json")]
+    assert report.grammar_format == "json"
+
+
+def test_invalid_grammar_format_raises(fake_render, monkeypatch, tmp_path):
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", "yaml")
+    with pytest.raises(ValueError, match="PROMPT_GRAMMAR_FORMAT"):
+        bbc.build_baseline_context("yopowi", tmp_path / "ctx.txt")
+    assert fake_render == []
