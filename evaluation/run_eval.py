@@ -1,5 +1,7 @@
 """
 SCRUM-113: evaluate the RAG translator on the gold set, per prompt version (and model).
+SCRUM-127: --modes full,rag also runs the full-context baseline (the whole
+dictionary and grammar in every prompt) and compares the two.
 
     python -m evaluation.run_eval --prompts v1,v2 --runs 3 [--models lmstudio,ollama=gpt-oss:20b]
 
@@ -49,7 +51,7 @@ ROUND_TRIP_NOTE = "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)"
 FATAL_CODES = {"config_error", "retrieval_unavailable", "llm_unavailable"}
 
 FACT_STATS_SQL = """
-SELECT m.provider, m.model_name, p.version, p.template_hash,
+SELECT m.provider, m.model_name, p.version, p.template_hash, f.retrieval_enabled,
        count(*) AS n,
        percentile_cont(0.5) WITHIN GROUP (ORDER BY f.latency_ms) AS latency_p50,
        percentile_cont(0.95) WITHIN GROUP (ORDER BY f.latency_ms) AS latency_p95,
@@ -64,8 +66,13 @@ JOIN dim_prompt AS p ON p.prompt_id = f.prompt_id
 JOIN lang AS l ON l.lang_id = f.lang_id
 WHERE f.translation_id > %s AND f.translation_id <= %s
   AND l.code = %s AND f.source_text = ANY(%s)
-GROUP BY m.provider, m.model_name, p.version, p.template_hash
+GROUP BY m.provider, m.model_name, p.version, p.template_hash, f.retrieval_enabled
 """
+MODES = ("rag", "full")
+PROMPT_CACHE = ("on", "off", "unknown")
+# A server that reports far fewer prompt tokens than were sent cut the prompt off
+# (context length too small). o200k is the estimate; a model's own tokenizer differs a little.
+TRUNCATION_RATIO = 0.75
 MAX_ID_SQL = "SELECT coalesce(max(translation_id), 0) FROM fact_translation"
 TABLES_SQL = "SELECT to_regclass('fact_translation'), to_regclass('dim_model'), to_regclass('dim_prompt')"
 VERBS_SQL = """
@@ -84,8 +91,12 @@ class RecordingLLM(LLMClient):
         self.temperature = getattr(inner, "temperature", None)
         self.replies: list[str | None] = []
         self.reported_model: str | None = None
+        self.prompt_tokens_estimate: int | None = None  # o200k count of the first prompt sent (SCRUM-127)
+        self.tokens_in_reported: int | None = None  # what the server says it read, first reply
 
     def generate(self, messages):
+        if self.prompt_tokens_estimate is None:
+            self.prompt_tokens_estimate = _estimate_tokens(messages)
         try:
             reply = self.inner.generate(messages)
         except LLMError:
@@ -93,7 +104,16 @@ class RecordingLLM(LLMClient):
             raise
         self.replies.append(reply.text)
         self.reported_model = reply.model
+        if self.tokens_in_reported is None:
+            self.tokens_in_reported = reply.tokens_in
         return reply
+
+
+def _estimate_tokens(messages) -> int:
+    import tiktoken
+
+    enc = tiktoken.get_encoding("o200k_base")
+    return sum(len(enc.encode(str(m.content))) for m in messages)
 
 
 class Backend:
@@ -105,11 +125,11 @@ class Backend:
         with _env(LLM_MODEL=model):
             return get_llm_client(provider)
 
-    def translate(self, text: str, prompt_version: str, llm: LLMClient):
+    def translate(self, text: str, prompt_version: str, llm: LLMClient, mode: str = "rag"):
         from app.controller.router import route
 
         return route(TranslationRequest(source_text=text, source_lang="en", target_lang=LANG),
-                     prompt_version=prompt_version, llm=llm)
+                     prompt_version=prompt_version, mode=mode, llm=llm)
 
     def template_hash(self, prompt_version: str) -> str:
         from app.prompting.builder import template_hash
@@ -137,7 +157,8 @@ class Backend:
     def fact_stats(self, start_id: int, end_id: int, lang: str, sources: list[str]) -> list[dict]:
         from app import db
 
-        names = ["provider", "model_name", "version", "template_hash", "n", "latency_p50", "latency_p95",
+        names = ["provider", "model_name", "version", "template_hash", "retrieval_enabled", "n",
+                 "latency_p50", "latency_p95",
                  "tokens_in_mean", "tokens_out_mean", "tokens_in_total", "tokens_out_total", "oov_total"]
         rows = db.fetch_all(FACT_STATS_SQL, (start_id, end_id, lang, sources))
         return [dict(zip(names, row)) for row in rows]
@@ -228,6 +249,8 @@ class Call:
     unknown_words: list[str] = field(default_factory=list)
     chrf: float | None = None  # SCRUM-157
     order_only: bool | None = None  # SCRUM-158
+    prompt_tokens_estimate: int | None = None  # SCRUM-127: o200k count of the prompt sent
+    tokens_in_reported: int | None = None  # SCRUM-127: prompt tokens the server reported
 
 
 def load_gold(path: Path, limit: int = DEFAULT_LIMIT) -> list[dict]:
@@ -260,7 +283,14 @@ def score_call(sentence: dict, run: int, result, llm: RecordingLLM, vocab: metri
         ipa=metrics.has_ipa(output), unk=metrics.unk_count(output), valid_words=valid, total_words=total,
         person_missing=missing, person_marked=marked, unknown_words=list(result.unknown_words),
         chrf=chrf.sentence(output, sentence["yo"]), order_only=metrics.order_only_match(output, sentence["yo"]),
+        prompt_tokens_estimate=llm.prompt_tokens_estimate, tokens_in_reported=llm.tokens_in_reported,
     )
+
+
+def truncated(call: Call) -> bool:
+    """The server reported far fewer prompt tokens than were sent: the prompt was cut off."""
+    est, got = call.prompt_tokens_estimate, call.tokens_in_reported
+    return bool(est and got is not None and got < TRUNCATION_RATIO * est)
 
 
 def summarize(calls: list[Call], fact: dict | None) -> dict:
@@ -297,6 +327,9 @@ def summarize(calls: list[Call], fact: dict | None) -> dict:
         "fact_rows": fact.get("n", 0),
         **chrf.summary([(c.run, c.output, c.gold) for c in calls]),
         **metrics.order_only_summary([(c.id, c.order_only) for c in calls]),
+        "prompt_tokens_estimate_mean": metrics.mean(c.prompt_tokens_estimate for c in calls),
+        "tokens_in_reported_mean": metrics.mean(c.tokens_in_reported for c in calls),
+        "possibly_truncated": sum(truncated(c) for c in calls),
     }
 
 
@@ -322,8 +355,11 @@ METRIC_LABELS = [
 ]
 CHRF_COLUMNS = ["chrf_mean", "chrf_min", "chrf_max"]  # SCRUM-157, after the existing CSV columns
 ORDER_ONLY_COLUMNS = ["order_only_count", "order_only_rate", "order_only_sentences"]  # SCRUM-158, after chrF
+# SCRUM-127, after the order-only columns
+MODE_COLUMNS = ["mode", "prompt_cache", "prompt_tokens_estimate_mean", "tokens_in_reported_mean",
+                "possibly_truncated"]
 SENTENCE_COLUMNS = ["id", "run", "provider", "model", "prompt_version", "output", "gold", "word_f1", "exact",
-                    "order_only", "chrf"]
+                    "order_only", "chrf", "mode"]
 
 
 def fmt(value, kind: str) -> str:
@@ -333,6 +369,8 @@ def fmt(value, kind: str) -> str:
         return f"{value:.1%}"
     if kind == "f3":
         return f"{value:.3f}"
+    if kind == "f2":
+        return f"{value:.2f}"
     if kind == "int":
         return f"{round(float(value)):,}"
     return str(value)
@@ -340,7 +378,8 @@ def fmt(value, kind: str) -> str:
 
 def evaluate(*, prompts: list[str], runs: int, models: list[tuple[str, str | None]], gold_path: Path,
              probes_path: Path | None, out_dir: Path, tag: str | None = None, limit: int = DEFAULT_LIMIT,
-             backend: Backend | None = None, log=print) -> dict:
+             backend: Backend | None = None, log=print, modes: list[str] = ("rag",),
+             prompt_cache: str = "unknown") -> dict:
     """Run the evaluation and write the reports. Returns the results dict (also saved as <tag>.json)."""
     backend = backend or Backend()
     sentences = load_gold(gold_path, limit)
@@ -359,31 +398,36 @@ def evaluate(*, prompts: list[str], runs: int, models: list[tuple[str, str | Non
             log(f"warning: LLM_TEMPERATURE is not set for {provider}; the server default is used (recorded).")
         model_info = {"provider": provider, "model": base.model, "temperature": temperature}
         meta_models.append(model_info)
-        for version in prompts:
+        for mode, version in [(m, v) for m in modes for v in prompts]:
             calls: list[Call] = []
             reported = None
             for run in range(1, runs + 1):
                 for i, sentence in enumerate(sentences, 1):
                     llm = RecordingLLM(base)
-                    result = backend.translate(sentence["en"], version, llm)
+                    result = backend.translate(sentence["en"], version, llm, mode=mode)
                     if not calls and result.is_fallback and result.fallback_code in FATAL_CODES:
-                        raise SystemExit(f"First call failed for {provider} {model or base.model} "
+                        raise SystemExit(f"First call failed for {provider} {model or base.model} {mode} "
                                          f"({result.fallback_code}): {result.fallback_reason}")
                     reported = llm.reported_model or reported
                     calls.append(score_call(sentence, run, result, llm, vocab, verbs))
                     c = calls[-1]
-                    log(f"[{provider} {version} run {run}/{runs} {i}/{len(sentences)}] {sentence['id']} "
+                    if truncated(c):
+                        log(f"warning: {mode} prompt was about {c.prompt_tokens_estimate} tokens but the server "
+                            f"read {c.tokens_in_reported}: the model's context length is too small.")
+                    log(f"[{provider} {mode} {version} run {run}/{runs} {i}/{len(sentences)}] {sentence['id']} "
                         f"F1 {c.word_f1:.2f} {c.output or c.fallback_code!r}")
             groups.append({"provider": provider, "model": reported or base.model, "temperature": temperature,
-                           "prompt_version": version, "template_hash": backend.template_hash(version),
-                           "calls": calls})
+                           "mode": mode, "prompt_version": version,
+                           "template_hash": backend.template_hash(version), "calls": calls})
     end_id = backend.max_translation_id()
 
     fact_rows = backend.fact_stats(start_id, end_id, LANG, sorted({s["en"] for s in sentences}))
     recall = _recall(backend, probes_path, log)
     for g in groups:
-        fact = next((r for r in fact_rows if (r["provider"], r["model_name"], r["version"], r["template_hash"])
-                     == (g["provider"], g["model"], g["prompt_version"], g["template_hash"])), None)
+        fact = next((r for r in fact_rows if (r["provider"], r["model_name"], r["version"], r["template_hash"],
+                                               r.get("retrieval_enabled", True))
+                     == (g["provider"], g["model"], g["prompt_version"], g["template_hash"],
+                         g["mode"] == "rag")), None)
         g["summary"] = summarize(g["calls"], fact)
         g["summary"]["recall_at_1"] = recall.get("recall_at_1")
         g["summary"]["recall_at_5"] = recall.get("recall_at_k")
@@ -400,6 +444,8 @@ def evaluate(*, prompts: list[str], runs: int, models: list[tuple[str, str | Non
         "sentences": len(sentences),
         "runs": runs,
         "prompt_versions": prompts,
+        "modes": list(modes),
+        "prompt_cache": prompt_cache,
         "grammar_format": grammar_fmt,
         "models": meta_models,
         "similarity_threshold": os.environ.get("SIMILARITY_THRESHOLD"),
@@ -426,15 +472,22 @@ def _recall(backend: Backend, probes_path: Path | None, log) -> dict:
         return {"skipped": f"{type(exc).__name__}: {exc}"}
 
 
-def _group_label(g: dict, many_models: bool) -> str:
-    return f"{g['provider']} {g['model']} · {g['prompt_version']}" if many_models else g["prompt_version"]
+def _group_label(g: dict, many_models: bool, many_modes: bool = False) -> str:
+    label = f"{g['mode']} · {g['prompt_version']}" if many_modes else g["prompt_version"]
+    return f"{g['provider']} {g['model']} · {label}" if many_models else label
 
 
 def write_reports(results: dict, out_dir: Path) -> None:
+    # Results saved before SCRUM-127 (e.g. rescored by rescore_chrf) have no modes: they were all RAG.
+    results.setdefault("modes", ["rag"])
+    results.setdefault("prompt_cache", "unknown")
+    for g in results["groups"]:
+        g.setdefault("mode", "rag")
     out_dir.mkdir(parents=True, exist_ok=True)
     tag, groups = results["tag"], results["groups"]
     many = len({(g["provider"], g["model"]) for g in groups}) > 1
-    labels = [_group_label(g, many) for g in groups]
+    many_modes = len({g["mode"] for g in groups}) > 1
+    labels = [_group_label(g, many, many_modes) for g in groups]
 
     (out_dir / f"{tag}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str),
                                          encoding="utf-8")
@@ -445,11 +498,13 @@ def write_reports(results: dict, out_dir: Path) -> None:
         w = csv.writer(f)
         w.writerow(["provider", "model", "temperature", "grammar_format", "prompt_version", "template_hash",
                     *[key for key, _, _ in METRIC_LABELS], *CHRF_COLUMNS,
-                    *ORDER_ONLY_COLUMNS])
+                    *ORDER_ONLY_COLUMNS, *MODE_COLUMNS])
         for g in groups:
+            extra = {"mode": g["mode"], "prompt_cache": results["prompt_cache"], **g["summary"]}
             w.writerow([g["provider"], g["model"], _temp(g["temperature"]), results["grammar_format"],
                         g["prompt_version"], g["template_hash"], *[g["summary"].get(k) for k, _, _ in METRIC_LABELS],
-                        *[g["summary"].get(k) for k in CHRF_COLUMNS + ORDER_ONLY_COLUMNS]])
+                        *[g["summary"].get(k) for k in CHRF_COLUMNS + ORDER_ONLY_COLUMNS],
+                        *[extra.get(k) for k in MODE_COLUMNS]])
 
     with open(out_dir / f"{tag}_sentences.csv", "w", encoding="utf-8", newline="") as f:  # SCRUM-157
         import csv
@@ -474,8 +529,9 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
     groups = results["groups"]
     models = "; ".join(f"{m['provider']} `{m['model']}` (temperature {_temp(m['temperature'])})"
                        for m in results["models"])
+    title = "Full-context vs. RAG evaluation" if "full" in results["modes"] else "RAG translator evaluation"
     lines = [
-        f"# RAG translator evaluation · {results['tag']}",
+        f"# {title} · {results['tag']}",
         "",
         f"- Story: SCRUM-113 · started {results['started_at']} · lang `{results['lang']}`",
         f"- Gold set: `{results['gold_set']}`, {results['sentences']} sentences × {results['runs']} run(s)",
@@ -484,6 +540,9 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
         + ", ".join(f"`{g['prompt_version']}` (template_hash `{g['template_hash'][:12]}`)" for g in groups),
         f"- SIMILARITY_THRESHOLD: {results['similarity_threshold'] or 'unset'} · fact_translation ids "
         f"{results['fact_translation_ids'][0]}–{results['fact_translation_ids'][1]}",
+        f"- Modes: {', '.join(f'`{m}`' for m in results['modes'])} · prompt caching: {results['prompt_cache']} "
+        "(as configured on the server; recorded, not measured)",
+        *_truncation_warnings(groups),
         "",
         "## Results",
         "",
@@ -509,6 +568,7 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
         "",
         *[f"![{f}]({f})" for f in chart_files],
         "",
+        *_mode_comparison(groups),
         "## Comparison of prompt strategies",
         "",
         *_comparison(groups),
@@ -539,15 +599,51 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _truncation_warnings(groups: list[dict]) -> list[str]:
+    """Header lines for groups where the server read far fewer prompt tokens than were sent."""
+    return [f"- **Warning:** {g['mode']} {g['prompt_version']}: {g['summary']['possibly_truncated']} of "
+            f"{len(g['calls'])} prompts were cut off (sent about {fmt(g['summary']['prompt_tokens_estimate_mean'], 'int')} "
+            f"tokens, the server read {fmt(g['summary']['tokens_in_reported_mean'], 'int')}). Load the model with a "
+            "longer context; these results are not valid." for g in groups if g["summary"].get("possibly_truncated")]
+
+
+MODE_ROWS = [("word_f1", "Word F1 (mean)", "f3", False), ("exact_match", "Exact match", "pct", False),
+             ("chrf_mean", "chrF++ (mean across runs)", "f2", False),
+             ("latency_p50_ms", "Latency median (ms)", "int", True), ("latency_p95_ms", "Latency p95 (ms)", "int", True),
+             ("tokens_in_mean", "Tokens in (mean)", "int", True), ("tokens_out_mean", "Tokens out (mean)", "int", True)]
+
+
+def _mode_comparison(groups: list[dict]) -> list[str]:
+    """SCRUM-127: full context vs. RAG side by side, per model and prompt version, with full / RAG ratios."""
+    pairs: dict[tuple, dict] = {}
+    for g in groups:
+        pairs.setdefault((g["provider"], g["model"], g["prompt_version"]), {})[g["mode"]] = g
+    out = []
+    for (provider, model, version), by_mode in pairs.items():
+        if not {"rag", "full"} <= by_mode.keys():
+            continue
+        rag, full = by_mode["rag"]["summary"], by_mode["full"]["summary"]
+        out += [f"## Full context vs. RAG: {provider} `{model}`, prompt {version}", "",
+                "| Metric | RAG | Full context | Full ÷ RAG |", "|---|---|---|---|"]
+        for key, label, kind, ratio in MODE_ROWS:
+            r, f = rag.get(key), full.get(key)
+            times = f"{float(f) / float(r):.1f}×" if ratio and r and f is not None else ""
+            out.append(f"| {label} | {fmt(r, kind)} | {fmt(f, kind)} | {times} |")
+        out.append("")
+    return out
+
+
 def _comparison(groups: list[dict]) -> list[str]:
     """One factual line per metric that differs between prompt versions of the same model."""
     out = []
     by_model: dict[tuple, list] = {}
     for g in groups:
-        by_model.setdefault((g["provider"], g["model"]), []).append(g)
-    for (provider, model), gs in by_model.items():
+        by_model.setdefault((g["provider"], g["model"], g["mode"]), []).append(g)
+    many_modes = len({g["mode"] for g in groups}) > 1
+    for (provider, model, mode), gs in by_model.items():
         if len(gs) < 2:
-            out.append(f"- {provider} `{model}`: one prompt version only; run with `--prompts v1,v2` to compare.")
+            where = f"{provider} `{model}`" + (f" ({mode})" if many_modes else "")
+            out.append(f"- {where}: one prompt version only; run with `--prompts v1,v2` to compare.")
             continue
         for key, label, kind in [("word_f1", "Quality (word F1)", "f3"),
                                  ("consistency_identical", "Consistency (identical across runs)", "pct"),
@@ -605,18 +701,28 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--probes", type=Path, default=DEFAULT_PROBES, help="Recall@k probe file")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--tag", default=None, help="output file name stem (default eval_<UTC time>)")
+    parser.add_argument("--modes", default="rag",
+                        help="comma-separated: rag, full (SCRUM-127 full-context baseline; needs a model loaded "
+                             "with at least 40960 tokens of context). Default rag")
+    parser.add_argument("--prompt-cache", choices=PROMPT_CACHE, default="unknown",
+                        help="how the server's prompt caching was set for this run; recorded in the report, "
+                             "not controlled from here (default unknown)")
     args = parser.parse_args(argv)
     if args.runs < 1:
         parser.error("--runs must be at least 1")
+    modes = [m.strip() for m in args.modes.split(",") if m.strip()]
+    if not modes or set(modes) - set(MODES):
+        parser.error("--modes takes rag and/or full")
 
     t0 = time.perf_counter()
     results = evaluate(prompts=[p.strip() for p in args.prompts.split(",") if p.strip()], runs=args.runs,
                        models=parse_models(args.models), gold_path=args.gold, probes_path=args.probes,
-                       out_dir=args.out, tag=args.tag, limit=args.limit)
+                       out_dir=args.out, tag=args.tag, limit=args.limit, modes=modes,
+                       prompt_cache=args.prompt_cache)
     print(f"\nWrote {args.out / results['tag']}.md (+ .csv, .json, .svg) in {time.perf_counter() - t0:.0f}s")
     for g in results["groups"]:
         s = g["summary"]
-        print(f"{g['provider']} {g['model']} {g['prompt_version']}: word F1 {fmt(s['word_f1'], 'f3')}, "
+        print(f"{g['provider']} {g['model']} {g['mode']} {g['prompt_version']}: word F1 {fmt(s['word_f1'], 'f3')}, "
               f"exact {fmt(s['exact_match'], 'pct')}, fallbacks {s['fallbacks']}")
     return results
 
