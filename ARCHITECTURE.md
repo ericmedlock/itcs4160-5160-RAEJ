@@ -16,8 +16,9 @@ The core experiment compares two ways of giving the LLM the language:
 - **Full-context baseline:** every grammar rule and the whole dictionary go in the prompt.
 - **RAG:** only the retrieved dictionary words and the relevant grammar rules go in the prompt.
 
-The app and the evaluation run RAG only for now. Full-context mode is
-deferred (SCRUM-127); see §2.
+The app runs RAG by default. Full-context mode (SCRUM-127) is available as
+`mode: "full"` on `POST /api/translate` and as the page's context toggle; it
+needs a model loaded with at least 40,960 tokens of context (§6).
 
 The user picks the source and target language with a toggle. On the
 translate page, the toggle is set automatically from the letters of the
@@ -55,9 +56,9 @@ This uses the Spark ML word-language classifier (SCRUM-134 experiment, §7).
 
 **Not finished yet:**
 
-- **Full-context mode is deferred (SCRUM-127).** `build_prompt(mode="full")`
-  and `app/ingestion/build_baseline_context.py` exist, but the router, the
-  API and `run_eval` only run RAG.
+- **Full-context vs. RAG comparison (SCRUM-127).** Full mode runs through the
+  router, the API and the page; the eval runner's `--modes full,rag` and the
+  final comparison run are still to come.
 - **Yopowi → English is preliminary until SCRUM-112.** Words are matched by
   whole spelling, with a crude stem finder (SCRUM-131); the LLM works out the
   affixes from the grammar rules. Prompt v1 only.
@@ -96,7 +97,7 @@ TranslationResult  (translation, unknown_words, or a fallback with fallback_code
 | Step | Module | Notes |
 | --- | --- | --- |
 | Web pages | `app/web/routes.py`, `static/translate.html`, `templates/index.html` | `GET /`: sentence page, calls `POST /api/translate`, and `POST /api/detect-language` while the user types to set the direction toggle; `GET /lookup` + `POST /translate`: single-word SQL lookup, bypasses the router |
-| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. RAG only. `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing). The translate response also carries `lookups` (how each English word was found), `rules` (each rule given to the model, as text, with its source) and `gold` (the matching gold-set sentence, or null) (SCRUM-137). `GET /api/gold-sentences` → `[{id, en, yo}]` in file order, `[]` if `data/gold_set.json` is missing; the page's *Try a gold sentence* list (SCRUM-154) |
+| API | `app/api/routes.py` | `POST /api/translate` (422 bad input, 503 a server is down, 500 misconfiguration), `GET /api/languages`. Optional `mode`: `rag` (default) or `full` (SCRUM-127). `POST /api/detect-language` `{text, lang}` → `language`, average `p_english`, a label per word (503 if the weights file is missing). The translate response also carries `lookups` (how each English word was found), `rules` (each rule given to the model, as text, with its source) and `gold` (the matching gold-set sentence, or null) (SCRUM-137). `GET /api/gold-sentences` → `[{id, en, yo}]` in file order, `[]` if `data/gold_set.json` is missing; the page's *Try a gold sentence* list (SCRUM-154) |
 | Router | `app/controller/router.py` | `route(TranslationRequest) -> TranslationResult`; `retrieve` (English) and `retrieve_foreign` (Yopowi) |
 | English parser | `app/controller/english_parser.py` | `app/nlp/lemmatizer.LemmaNormalizer` |
 | Yopowi parser | `app/controller/foreign_parser.py` | Splits into words, strips punctuation, lower-cases. No DB, no LLM. Unmatched words get crude stem candidates from `router.stem_candidates` (hyphen split + affix strip, §2); a real affix parser comes in SCRUM-112 |
@@ -104,8 +105,8 @@ TranslationResult  (translation, unknown_words, or a fallback with fallback_code
 | Vector search | `app/services/vector_service.py` | pgvector over `sense_embedding`; the router calls it with `fill_with_vectors=False` (exact matches are not topped up with vector hits) |
 | Grammar | `app/services/grammar_service.py` | SQL at call time, see §5 |
 | Fallback | `app/controller/fallback.py` | A word miss becomes an `OOVWord` (listed in `unknown_words`); a request that can't be translated becomes a flagged `TranslationResult` with a `fallback_code` (`llm_unavailable`, `llm_bad_reply`, `retrieval_unavailable`, `config_error`, `unsupported_direction`). Never silent |
-| Translator | `app/controller/translator.py` | `build_prompt(mode="rag")` + `LLMClient`; parses the JSON reply, one retry |
-| Logging | `app/services/analytics_service.py` | `log_translation`: dimension rows upserted, then one `fact_translation` row |
+| Translator | `app/controller/translator.py` | `build_prompt(mode="rag")`, or `mode="full"` (whole dictionary and grammar, no retrieval; `words` left empty) + `LLMClient`; parses the JSON reply, one retry |
+| Logging | `app/services/analytics_service.py` | `log_translation`: dimension rows upserted, then one `fact_translation` row; `retrieval_enabled` is FALSE for full mode (both modes share the template, so this column tells them apart) |
 
 ## 4. Data model (Postgres 16 + pgvector)
 
