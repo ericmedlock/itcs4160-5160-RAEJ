@@ -43,12 +43,15 @@ def test_sentence_page_has_a_direction_toggle_for_both_directions() -> None:
     assert '$("preliminary").hidden = sent !== "target_to_en"' in page
 
 
-def test_sentence_page_has_no_mode_selector_and_no_unescaped_output() -> None:
+def test_sentence_page_has_a_rag_full_toggle_and_no_unescaped_output() -> None:
     page = client.get("/").text
 
-    # The only <select> is the SCRUM-154 gold-sentence list, not a mode selector.
+    # SCRUM-127 reverses the earlier "RAG only, no mode selector" rule: a RAG / Full
+    # toggle, RAG checked, sent as `mode`. The only <select> is still the gold-sentence list.
     assert page.count("<select") == 1 and '<select id="gold-sentence"' in page
-    assert 'name="mode"' not in page and "mode:" not in page
+    assert '<input type="radio" name="mode" value="rag" checked>' in page
+    assert '<input type="radio" name="mode" value="full">' in page
+    assert "mode: sentMode" in page
     assert "prompt_version" not in page
     assert "innerHTML" not in page  # LLM output goes in with textContent only
 
@@ -132,7 +135,7 @@ def test_api_response_carries_words(monkeypatch) -> None:
                                words=[WordUsed(spelling="yald", gloss="water; rain; shower")])
     monkeypatch.setattr(api.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
     monkeypatch.setattr(api, "get_llm_client", lambda: FakeLLM())
-    monkeypatch.setattr(api.pipeline, "route", lambda request, *, llm: result)
+    monkeypatch.setattr(api.pipeline, "route", lambda request, *, mode="rag", llm: result)
     response = client.post("/api/translate", json={"text": "Water.", "direction": "en_to_target", "lang": "yopowi"})
 
     assert response.status_code == 200

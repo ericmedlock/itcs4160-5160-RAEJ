@@ -15,6 +15,11 @@ languages:
   - Neither side English -> an "unsupported_direction" fallback.
 Every translation is logged to fact_translation with its direction.
 
+mode="full" (SCRUM-127, the full-context baseline), either direction: no
+parsing and no word retrieval; the prompt holds the whole dictionary and
+every grammar rule (app.prompting.render.render_full_context), with the same
+template and instructions as RAG. Logged with retrieval_enabled = FALSE.
+
 English retrieval, per distinct lemma:
   - nouns, verbs, adjectives, adverbs: exact gloss match, else vector
     lookup (vector_service.semantic_search), else unknown word (fallback);
@@ -215,13 +220,24 @@ def gather_foreign(source_text: str, lang: str,
     return words, rules, oov, []
 
 
-def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) -> TranslationResult:
+def gather_full(source_text: str, lang: str,
+                llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
+    """mode="full": no retrieval. Every rule (for rules_used; the prompt renders them itself), no words."""
+    return [], grammar_service.get_all_rules(lang), [], []
+
+
+MODES = ("rag", "full")
+
+
+def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str = "rag",
+          llm=None) -> TranslationResult:
     """Translate a request and log it.
 
     Args:
         request: source text, source language and target language: English
             ("en") on one side and a lang.code on the other.
         prompt_version: "v1" (zero-shot) or "v2" (few-shot); target_to_en: v1 only.
+        mode: "rag" (default) or "full" (whole dictionary and grammar in the prompt).
         llm: chat client; defaults to app.llm.client.get_llm_client().
 
     Returns:
@@ -238,6 +254,11 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
                                      code="unsupported_direction")
 
     start = time.perf_counter()
+    if mode not in MODES:
+        return fallback.error_result(direction, "Configuration error: mode must be rag or full",
+                                     code="config_error", latency_ms=0)
+    if mode == "full":
+        collect = gather_full
     if direction == REVERSE and prompt_version != "v1":
         return fallback.error_result(
             direction, "Configuration error: target_to_en supports prompt v1 only "
@@ -257,7 +278,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
                                      latency_ms=round((time.perf_counter() - start) * 1000))
     run = translator.translate(request.source_text, direction, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
-                               prompt_version=prompt_version, llm=llm)
+                               prompt_version=prompt_version, mode=mode, llm=llm)
     result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000),
                                            "lookups": lookups, "gold": gold_reference.find(request.source_text)})
     try:
@@ -268,6 +289,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", llm=None) 
                 direction=direction, source_text=request.source_text,
                 output_text=result.translated_text or None, latency_ms=result.latency_ms,
                 tokens_in=run.tokens_in, tokens_out=run.tokens_out, oov_count=len(oov),
+                retrieval_enabled=mode == "rag",
             )
     except (psycopg2.Error, ValueError) as exc:
         logger.warning("fact_translation not written: %s", type(exc).__name__)

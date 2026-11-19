@@ -1,8 +1,9 @@
 """
 Main Translator (LLM).
 
-Builds the RAG prompt (app.prompting.builder, mode="rag") from the
-retrieved dictionary words and grammar rules, calls the configured LLM
+Builds the prompt (app.prompting.builder): mode="rag" from the retrieved
+dictionary words and grammar rules, or mode="full" (SCRUM-127) from the
+whole dictionary and grammar of the language. Calls the configured LLM
 backend (app.llm.client) and parses its JSON answer
 {"translation", "unknown_words", "notes"}. This is the final step in the
 runtime pipeline, after parsing and retrieval.
@@ -76,6 +77,7 @@ def translate(
     lang: str,
     unknown_words: list[str] = (),
     prompt_version: str = "v1",
+    mode: str = "rag",
     llm: LLMClient | None = None,
 ) -> TranslationRun:
     """Generate a translation using the main LLM.
@@ -88,6 +90,9 @@ def translate(
         lang: target lang.code, e.g. "yopowi".
         unknown_words: source words retrieval couldn't match.
         prompt_version: "v1" (zero-shot) or "v2" (few-shot).
+        mode: "rag" (the prompt holds `words` and `grammar_rules`) or "full"
+            (it holds the whole dictionary and grammar; `words` is ignored
+            and `grammar_rules` only fills rules_used / rules).
         llm: chat client; defaults to get_llm_client().
 
     Returns:
@@ -96,14 +101,17 @@ def translate(
         valid JSON after one retry.
     """
     llm = llm or get_llm_client()
-    bundle = build_prompt(source_text, direction, "rag", lang,
+    bundle = build_prompt(source_text, direction, mode, lang,
                           words=words, rules=grammar_rules, prompt_version=prompt_version)
+    if mode == "full":
+        words = []  # the whole dictionary is in the prompt; not listed word by word
     used = {
         "words_used": [w.spelling for w in words],
         "words": [WordUsed(spelling=w.spelling, gloss=w.raw_english) for w in words],
         "rules_used": [r.rule_key for r in grammar_rules],
         "rules": rules_given(grammar_rules),
         "unknown_words": list(unknown_words),
+        "mode": mode,
     }
     model, tokens_in, tokens_out = llm.model, None, None
 

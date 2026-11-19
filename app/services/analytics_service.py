@@ -16,13 +16,14 @@ DIM_DATE_SQL = (
 DIM_MODEL_SQL = "INSERT INTO dim_model (provider, model_name) VALUES (%s, %s) ON CONFLICT DO NOTHING"
 DIM_PROMPT_SQL = "INSERT INTO dim_prompt (version, template_hash) VALUES (%s, %s) ON CONFLICT DO NOTHING"
 
-# RAG is the only mode this sprint, so retrieval_enabled is always TRUE.
+# retrieval_enabled: TRUE for RAG, FALSE for the full-context baseline (SCRUM-127).
+# Both modes use the same template, so this column is what tells them apart.
 FACT_SQL = """
 INSERT INTO fact_translation (
     date_key, lang_id, model_id, prompt_id, direction, retrieval_enabled,
     source_text, output_text, latency_ms, tokens_in, tokens_out, oov_count
 )
-SELECT %s, l.lang_id, m.model_id, p.prompt_id, %s, TRUE, %s, %s, %s, %s, %s, %s
+SELECT %s, l.lang_id, m.model_id, p.prompt_id, %s, %s, %s, %s, %s, %s, %s, %s
 FROM lang AS l, dim_model AS m, dim_prompt AS p
 WHERE l.code = %s
   AND m.provider = %s AND m.model_name = %s
@@ -46,10 +47,12 @@ def log_translation(
     tokens_in: int | None,
     tokens_out: int | None,
     oov_count: int,
+    retrieval_enabled: bool = True,
     day: date | None = None,
 ) -> int:
     """Insert one fact_translation row (and any missing dim rows); return its translation_id.
 
+    `retrieval_enabled` is False for a full-context (SCRUM-127) call.
     The caller commits (e.g. `with conn:`). Raises ValueError for an
     unknown lang, psycopg2.Error if the analytics tables are missing.
     """
@@ -60,7 +63,8 @@ def log_translation(
         cur.execute(DIM_MODEL_SQL, (provider, model_name))
         cur.execute(DIM_PROMPT_SQL, (prompt_version, template_hash))
         cur.execute(FACT_SQL, (
-            date_key, direction, source_text, output_text, latency_ms, tokens_in, tokens_out, oov_count,
+            date_key, direction, retrieval_enabled, source_text, output_text, latency_ms,
+            tokens_in, tokens_out, oov_count,
             lang, provider, model_name, prompt_version, template_hash,
         ))
         row = cur.fetchone()

@@ -110,6 +110,7 @@ class TranslationResult(BaseModel):
     lookups: list[WordLookup] = []  # en_to_target: one row per English source word, in order
     rules: list[RuleGiven] = []  # the rules in rules_used, as readable text with their source
     gold: GoldReference | None = None  # the matching gold-set sentence, if any
+    mode: str = "rag"  # "rag" or "full" (SCRUM-127): full sends the whole dictionary, so words is empty
 
 class Lexeme(BaseModel):
     lexeme_id: int | None = None

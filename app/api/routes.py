@@ -1,5 +1,6 @@
 """
-JSON API for translation (SCRUM-115). RAG only; no mode or prompt_version.
+JSON API for translation (SCRUM-115). RAG by default; optional mode "full"
+(SCRUM-127, the full-context baseline). No prompt_version (always v1).
 
     POST /api/translate   English -> target language (en_to_target), or
                           target language -> English (target_to_en,
@@ -45,6 +46,10 @@ class TranslateBody(BaseModel):
         description="en_to_target: English -> lang. target_to_en: lang -> English "
                     "(preliminary: words matched by whole spelling; the model works out affixes)")
     lang: str = Field(min_length=1, description="The non-English lang.code, e.g. yopowi")
+    mode: Literal["rag", "full"] = Field(
+        "rag", description="rag: only the retrieved words and selected rules in the prompt (default). "
+                           "full: the whole dictionary and grammar (SCRUM-127 baseline; needs a model "
+                           "loaded with at least 40,960 tokens of context)")
 
 
 class DetectBody(BaseModel):
@@ -83,7 +88,7 @@ def translate(body: TranslateBody) -> TranslationResult:
         request = TranslationRequest(source_text=body.text, source_lang=body.lang, target_lang="en")
     else:
         request = TranslationRequest(source_text=body.text, source_lang="en", target_lang=body.lang)
-    result = pipeline.route(request, llm=llm)
+    result = pipeline.route(request, mode=body.mode, llm=llm)
 
     if result.fallback_code == "llm_unavailable":
         raise HTTPException(503, f"LLM server unreachable ({llm.provider})")

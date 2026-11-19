@@ -1,6 +1,7 @@
-<!-- Sentence translation page (SCRUM-125; direction toggle SCRUM-130). Plain
-     HTML + JS, no framework, no build step. Calls POST /api/translate only
-     (English -> Yopowi, or the preliminary Yopowi -> English; RAG). -->
+<!-- Sentence translation page (SCRUM-125; direction toggle SCRUM-130; context
+     toggle SCRUM-127). Plain HTML + JS, no framework, no build step. Calls
+     POST /api/translate (English -> Yopowi, or the preliminary Yopowi -> English;
+     RAG, or the full-context baseline). -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -106,6 +107,11 @@
       <label><input type="radio" name="direction" value="en_to_target" checked><span>English → Yopowi</span></label>
       <label><input type="radio" name="direction" value="target_to_en"><span>Yopowi → English</span></label>
     </fieldset>
+    <fieldset class="direction" id="mode">
+      <legend>Context given to the model</legend>
+      <label><input type="radio" name="mode" value="rag" checked><span>RAG: retrieved words</span></label>
+      <label><input type="radio" name="mode" value="full"><span>Full: whole dictionary</span></label>
+    </fieldset>
     <p class="meta" id="detected" hidden></p>
     <select id="gold-sentence" aria-label="Try a gold sentence" hidden>
       <option value="">Try a gold sentence…</option>
@@ -148,7 +154,7 @@
       <p class="note">Skipped by design: function words the target language marks with grammar instead of separate words.</p>
     </div>
 
-    <h2>Words used (Yopowi → English)</h2>
+    <h2 id="words-heading">Words used (Yopowi → English)</h2>
     <ul id="words"></ul>
     <div id="unknown-block">
       <h2>Unknown words</h2>
@@ -207,6 +213,16 @@
   function direction() {
     return document.querySelector('input[name="direction"]:checked').value;
   }
+
+  // SCRUM-127: "rag" (default) or "full", the full-context baseline.
+  function mode() {
+    return document.querySelector('input[name="mode"]:checked').value;
+  }
+
+  const BUSY = {
+    rag: "Translating… local models can take 30–60 s.",
+    full: "Translating with the whole dictionary (about 29,000 tokens)… this can take several minutes.",
+  };
 
   function applyDirection() {
     const d = DIRECTIONS[direction()];
@@ -368,14 +384,18 @@
     $("translation").textContent = r.translated_text;
     const rules = r.rules || [];
     const unknown = r.unknown_words.length;
-    $("stat-words").textContent = r.words.length;
+    const full = r.mode === "full";
+    $("stat-words").previousElementSibling.textContent = full ? "words in the prompt" : "words retrieved";
+    $("stat-words").textContent = full ? "whole dictionary" : r.words.length;
+    $("words-heading").textContent = full ? "Words used: the whole dictionary was in the prompt"
+      : "Words used (Yopowi → English)";
     $("stat-rules").textContent = rules.length;
     $("stat-unknown").textContent = unknown;
     $("stat-time").textContent = seconds(r.latency_ms);
     $("unknown-badge").textContent = `${unknown} unknown word${unknown === 1 ? "" : "s"} (from lookup or flagged by the model)`;
     $("unknown-badge").hidden = unknown === 0;
     showLookups(r.lookups || []);
-    list("words", r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
+    list("words", full ? [] : r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
     list("unknown", r.unknown_words);
     $("unknown-block").hidden = r.unknown_words.length === 0;
     showRules(rules);
@@ -400,11 +420,13 @@
     $("go").disabled = true;
     $("busy").hidden = false;
     const sent = direction();
+    const sentMode = mode();
+    $("busy").textContent = BUSY[sentMode];
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({text: $("text").value, direction: sent, lang: "yopowi"}),
+        body: JSON.stringify({text: $("text").value, direction: sent, lang: "yopowi", mode: sentMode}),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok) showError(errorMessage(res.status, body));

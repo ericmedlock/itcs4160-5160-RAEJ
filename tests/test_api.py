@@ -33,19 +33,27 @@ class FakeLLM:
         return self.reachable
 
 
+class Calls(list):
+    """The (request, llm) pairs route() got; .modes holds the mode of each call."""
+
+
 @pytest.fixture
 def api_calls(monkeypatch):
     """Mock the lang check, the LLM client and route(); returns the requests route() got."""
-    requests = []
+    requests = Calls()
 
     def fake_lang_name(lang):
         if lang != "yopowi":
             raise ValueError(f"Unknown language: {lang!r}")
         return "Yopowi"
 
-    def fake_route(request, *, llm):
+    def fake_route(request, *, mode="rag", llm):
         requests.append((request, llm))
+        modes.append(mode)
         return RESULT
+
+    modes = []
+    requests.modes = modes
 
     monkeypatch.setattr(api.dictionary_service, "get_lang_name", fake_lang_name)
     monkeypatch.setattr(api, "get_llm_client", FakeLLM)
@@ -55,7 +63,7 @@ def api_calls(monkeypatch):
 
 def _fallback(monkeypatch, code, reason):
     result = fallback.error_result("en_to_target", reason, code=code)
-    monkeypatch.setattr(api.pipeline, "route", lambda request, *, llm: result)
+    monkeypatch.setattr(api.pipeline, "route", lambda request, *, mode="rag", llm: result)
 
 
 def _detail(response):
@@ -155,6 +163,24 @@ def test_target_to_en_returns_a_translation_through_the_pipeline(monkeypatch) ->
     body = response.json()
     assert body["translated_text"] == "I will drink water."
     assert body["direction"] == "target_to_en" and not body["is_fallback"]
+
+
+def test_mode_defaults_to_rag(api_calls) -> None:
+    assert client.post("/api/translate", json=BODY).status_code == 200
+    assert api_calls.modes == ["rag"]
+
+
+@pytest.mark.parametrize("mode", ["rag", "full"])
+def test_mode_is_passed_to_the_pipeline(api_calls, mode) -> None:
+    assert client.post("/api/translate", json={**BODY, "mode": mode}).status_code == 200
+    assert api_calls.modes == [mode]
+
+
+def test_unknown_mode_is_422(api_calls) -> None:
+    response = client.post("/api/translate", json={**BODY, "mode": "hybrid"})
+
+    assert response.status_code == 422
+    assert api_calls == []
 
 
 def test_unknown_direction_is_422(api_calls) -> None:

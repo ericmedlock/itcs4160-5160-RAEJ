@@ -609,3 +609,149 @@ def test_rule_selection_database_error_is_a_retrieval_fallback(pipeline, monkeyp
     result = _route(FakeLLM())
 
     assert result.is_fallback and result.fallback_code == "retrieval_unavailable"
+
+
+# --- SCRUM-127: mode="full", the full-context baseline -------------------------
+FULL_CONTEXT = "## Grammar\nEVERY RULE\n## Dictionary\nEVERY WORD\n"
+CONVENTION = GrammarRule(rule_key="CONV.POSS.ORDER", kind="convention", concept_tags=[],
+                         doc={"rule": "The possessive word goes after the noun"}, source_hash="h")
+
+
+@pytest.fixture
+def full(pipeline, monkeypatch):
+    """Full mode: every rule from the database and the whole context rendered (RAG still works too)."""
+    rendered = []
+
+    def fake_render_full_context(lang, fmt="json"):
+        rendered.append((lang, fmt))
+        return FULL_CONTEXT
+
+    monkeypatch.setattr(router.grammar_service, "get_all_rules", lambda lang: [*RULES, CONVENTION])
+    monkeypatch.setattr(builder.render, "render_full_context", fake_render_full_context)
+    pipeline["rendered"] = rendered
+    return pipeline
+
+
+@pytest.fixture
+def no_retrieval(monkeypatch):
+    """Fail the test if anything parses the sentence, looks words up or selects rules."""
+    def fail(*args, **kw):
+        raise AssertionError("full mode must not retrieve")
+
+    for target, name in [(router.english_parser, "parse"), (router.foreign_parser, "parse"),
+                         (router.grammar_concepts, "select_rules"), (router, "retrieve"),
+                         (router, "retrieve_foreign")]:
+        monkeypatch.setattr(target, name, fail)
+
+
+def test_full_mode_sends_the_whole_context_without_retrieval(full, no_retrieval) -> None:
+    llm = FakeLLM(GOOD_REPLY)
+    result = _route(llm, mode="full")
+
+    assert not result.is_fallback and result.mode == "full"
+    assert result.translated_text == "Kigch al mba gelub akhu."
+    user = llm.calls[0][1].content
+    assert user.startswith(FULL_CONTEXT) and user.endswith(SENTENCE)
+    assert full["rendered"] == [("yopowi", "text")]
+    assert full["vector"] == [] and full["exact"] == []
+    # The whole dictionary is in the prompt, so no word list; every rule is listed.
+    assert result.words_used == [] and result.words == [] and result.lookups == []
+    assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE", "CONV.POSS.ORDER"]
+
+
+def test_full_mode_uses_the_same_instructions_and_template_hash_as_rag(full) -> None:
+    rag_llm, full_llm = FakeLLM(GOOD_REPLY), FakeLLM(GOOD_REPLY)
+    _route(rag_llm)
+    _route(full_llm, mode="full")
+
+    assert rag_llm.calls[0][0].content == full_llm.calls[0][0].content
+    rag_row, full_row = full["logged"]
+    assert rag_row["template_hash"] == full_row["template_hash"]
+
+
+def test_retrieval_enabled_is_logged_true_for_rag_and_false_for_full(full) -> None:
+    _route(FakeLLM(GOOD_REPLY))
+    _route(FakeLLM(GOOD_REPLY), mode="full")
+
+    assert [row["retrieval_enabled"] for row in full["logged"]] == [True, False]
+    assert full["logged"][1]["oov_count"] == 0
+
+
+def test_full_mode_works_target_to_en_with_the_reverse_template(full, no_retrieval) -> None:
+    llm = FakeLLM('{"translation": "My mother will buy an umbrella.", "unknown_words": [], "notes": ""}')
+    result = router.route(TranslationRequest(source_text="Al kigch gelub akhu.", source_lang="yopowi",
+                                             target_lang="en"), mode="full", llm=llm)
+
+    assert not result.is_fallback and result.direction == "target_to_en" and result.mode == "full"
+    assert llm.calls[0][0].content.startswith("You translate from Yopowi")
+    assert llm.calls[0][1].content.startswith(FULL_CONTEXT)
+    assert full["logged"][0]["direction"] == "target_to_en" and full["logged"][0]["retrieval_enabled"] is False
+
+
+def test_full_mode_target_to_en_still_allows_only_v1(full) -> None:
+    llm = FakeLLM()
+    result = router.route(TranslationRequest(source_text="Al kigch.", source_lang="yopowi", target_lang="en"),
+                          mode="full", prompt_version="v2", llm=llm)
+
+    assert result.fallback_code == "config_error" and llm.calls == []
+
+
+def test_unknown_mode_is_a_config_error_before_any_work(full) -> None:
+    llm = FakeLLM()
+    result = _route(llm, mode="hybrid")
+
+    assert result.is_fallback and result.fallback_code == "config_error"
+    assert "mode must be rag or full" in result.fallback_reason
+    assert llm.calls == [] and full["logged"] == []
+
+
+def test_full_mode_database_down_is_a_retrieval_fallback(full, monkeypatch) -> None:
+    def down(lang):
+        raise router.db.DatabaseUnavailable("down")
+
+    monkeypatch.setattr(router.grammar_service, "get_all_rules", down)
+    result = _route(FakeLLM(), mode="full")
+
+    assert result.fallback_code == "retrieval_unavailable"
+
+
+def test_rag_results_say_rag(pipeline) -> None:
+    assert _route(FakeLLM(GOOD_REPLY)).mode == "rag"
+
+
+def test_log_translation_passes_retrieval_enabled_to_the_fact_row() -> None:
+    """No database: a fake cursor records the parameters of the fact INSERT."""
+    class Cursor:
+        def __init__(self):
+            self.calls = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def execute(self, sql, params):
+            self.calls.append((sql, params))
+
+        def fetchone(self):
+            return (7,)
+
+    class Conn:
+        def __init__(self):
+            self.cur = Cursor()
+
+        def cursor(self):
+            return self.cur
+
+    rows = {}
+    for enabled in (True, False):
+        conn = Conn()
+        analytics_service.log_translation(
+            conn, lang="yopowi", provider="lmstudio", model_name="m", prompt_version="v1", template_hash="h",
+            direction="en_to_target", source_text="s", output_text="o", latency_ms=1, tokens_in=2,
+            tokens_out=3, oov_count=0, retrieval_enabled=enabled, day=date(2026, 11, 19))
+        sql, params = conn.cur.calls[-1]
+        assert "retrieval_enabled" in sql and "TRUE" not in sql
+        rows[enabled] = params
+    assert rows[True][2] is True and rows[False][2] is False

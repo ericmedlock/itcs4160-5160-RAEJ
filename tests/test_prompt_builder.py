@@ -233,3 +233,19 @@ def test_forward_still_uses_the_forward_system_template() -> None:
     system = _build("rag").messages[0].content
 
     assert system.startswith("You translate between English and Yopowi") and "into English" not in system
+
+
+# --- SCRUM-127: the full-context baseline carries the team conventions ---------
+CONVENTION = _rule("CONV.POSS.ORDER", "convention",
+                   {"rule": "The possessive word goes after the noun it belongs to",
+                    "examples": [{"en": "my dog", "yo": "nohisu kigch"}]})
+
+
+@pytest.mark.parametrize("fmt", ["text", "json"])
+def test_full_context_includes_the_team_convention_rules(monkeypatch, fmt) -> None:
+    monkeypatch.setenv("PROMPT_GRAMMAR_FORMAT", fmt)
+    monkeypatch.setattr(render.grammar_service, "get_all_rules", lambda lang: [*RULES, CONVENTION])
+    grammar = _build("full").messages[1].content.split("## Dictionary\n", 1)[0]
+
+    assert "CONV.POSS.ORDER" in grammar
+    assert "The possessive word goes after the noun it belongs to" in grammar

@@ -98,6 +98,11 @@ output tokens. In LM Studio set it when loading the model. For Ollama, start
 the server with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`, or use a Modelfile
 with `PARAMETER num_ctx 8192`.
 
+**Full-context mode** (SCRUM-127, `mode: "full"`) puts the whole dictionary and
+grammar in every prompt, about 29,000 tokens, so load the model with at least
+**40,960** tokens of context (`OLLAMA_CONTEXT_LENGTH=40960` for Ollama) and set
+`LLM_TIMEOUT_SECONDS=300`. A smaller context silently cuts the prompt off.
+
 Check the connection first: `python -m app.llm.lmstudio_cli --check` (for
 Ollama add `--url http://localhost:11434/v1`).
 
@@ -111,7 +116,8 @@ curl -s -X POST http://localhost:8000/api/translate \
   -d '{"text": "My mother will buy a blue umbrella.", "direction": "en_to_target", "lang": "yopowi"}'
 ```
 
-`text` is 1–500 characters; `direction` and `lang` are required. Both
+`text` is 1–500 characters; `direction` and `lang` are required; `mode` is optional:
+`rag` (default) or `full`, the full-context baseline (see Context length). Both
 directions work: `en_to_target`, and `target_to_en`, which is preliminary
 (Yopowi words are matched by whole spelling). Responses: 200 with the translation (or
 `is_fallback: true` and a `fallback_reason`), 422 for bad input, 503 when
