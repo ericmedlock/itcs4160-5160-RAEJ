@@ -36,7 +36,8 @@ never an exception.
 
 import logging
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
+from contextvars import ContextVar
 
 import psycopg2
 
@@ -61,6 +62,22 @@ POSSESSIVE_DETERMINERS = {"my", "your", "his", "her", "its", "our", "their"}
 SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
 MAX_CANDIDATES = 3  # dictionary words per English lemma
 MIN_STEM = 2  # shortest stem accepted after stripping an affix
+
+# SCRUM-117: milliseconds per stage for the request route() is handling. The
+# gather functions add "parse" and "retrieval" here, so their signatures stay the same.
+_stage_ms: ContextVar[dict | None] = ContextVar("stage_ms", default=None)
+
+
+@contextmanager
+def _timed(stage: str):
+    """Add the time spent in the block to `stage` of the current request, if route() is timing one."""
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        timings = _stage_ms.get()
+        if timings is not None:
+            timings[stage] = timings.get(stage, 0.0) + (time.perf_counter() - start) * 1000
 
 
 def retrieve(segments: list[ParsedSegment], lang: str,
@@ -194,12 +211,15 @@ def gather(source_text: str, lang: str,
 
     `llm` is the request's chat client, for select_rules' fallback on an ambiguous verb.
     """
-    with closing(db.connect()) as conn, conn:
-        ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    # Only the rules this sentence needs (SCRUM-136): TYPOLOGY, ORTHOGRAPHY, the
-    # derivation rules, and the rules whose concept tags match the sentence (SQL).
-    rules = grammar_concepts.select_rules(source_text, lang, llm)
+    with _timed("parse"):
+        segments = english_parser.parse(source_text)
+    with _timed("retrieval"):
+        with closing(db.connect()) as conn, conn:
+            ids, oov, lookups = retrieve(segments, lang, conn)
+        words = dictionary_service.get_lexemes_by_ids(ids, lang)
+        # Only the rules this sentence needs (SCRUM-136): TYPOLOGY, ORTHOGRAPHY, the
+        # derivation rules, and the rules whose concept tags match the sentence (SQL).
+        rules = grammar_concepts.select_rules(source_text, lang, llm)
     return words, rules, oov, lookups
 
 
@@ -213,10 +233,13 @@ def gather_foreign(source_text: str, lang: str,
     # Every rule, collision notes included: they matter when reading the
     # language (a form that is both an affix and a word). Fetched once; the
     # stem finder reads the affix spellings from them.
-    rules = grammar_service.get_all_rules(lang)
-    with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve_foreign(foreign_parser.parse(source_text), lang, conn, rules)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
+    with _timed("parse"):
+        segments = foreign_parser.parse(source_text)
+    with _timed("retrieval"):
+        rules = grammar_service.get_all_rules(lang)
+        with closing(db.connect()) as conn, conn:
+            ids, oov = retrieve_foreign(segments, lang, conn, rules)
+        words = dictionary_service.get_lexemes_by_ids(ids, lang)
     return words, rules, oov, []
 
 
@@ -263,6 +286,8 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
         return fallback.error_result(
             direction, "Configuration error: target_to_en supports prompt v1 only "
                        "(the v2 examples are English -> target)", code="config_error", latency_ms=0)
+    stage_ms = {}
+    token = _stage_ms.set(stage_ms)
     try:
         llm = llm or get_llm_client()
         grammar_format()  # fail fast on a bad PROMPT_GRAMMAR_FORMAT
@@ -276,11 +301,16 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
         return fallback.error_result(direction, f"Retrieval unavailable: {type(exc).__name__}",
                                      code="retrieval_unavailable",
                                      latency_ms=round((time.perf_counter() - start) * 1000))
+    finally:
+        _stage_ms.reset(token)
     run = translator.translate(request.source_text, direction, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
                                prompt_version=prompt_version, mode=mode, llm=llm)
+    timings = {stage: round(stage_ms.get(stage, 0.0), 1) for stage in ("parse", "retrieval")}
+    timings.update(prompt=round(run.prompt_ms, 1), llm=round(run.llm_ms, 1))
     result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000),
-                                           "lookups": lookups, "gold": gold_reference.find(request.source_text)})
+                                           "lookups": lookups, "gold": gold_reference.find(request.source_text),
+                                           "timings_ms": timings})
     try:
         with closing(db.connect()) as conn, conn:
             analytics_service.log_translation(

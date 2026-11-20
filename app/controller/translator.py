@@ -10,6 +10,7 @@ runtime pipeline, after parsing and retrieval.
 """
 
 import json
+import time
 from dataclasses import dataclass
 
 from app.controller import fallback
@@ -34,6 +35,8 @@ class TranslationRun:
     model: str
     tokens_in: int | None
     tokens_out: int | None
+    prompt_ms: float = 0.0  # building the prompt (SCRUM-117 timing breakdown)
+    llm_ms: float = 0.0  # the LLM calls, retries included
 
 
 def parse_reply(text: str) -> dict | None:
@@ -101,8 +104,11 @@ def translate(
         valid JSON after one retry.
     """
     llm = llm or get_llm_client()
+    start = time.perf_counter()
     bundle = build_prompt(source_text, direction, mode, lang,
                           words=words, rules=grammar_rules, prompt_version=prompt_version)
+    prompt_ms = (time.perf_counter() - start) * 1000
+    llm_ms = 0.0
     if mode == "full":
         words = []  # the whole dictionary is in the prompt; not listed word by word
     used = {
@@ -117,13 +123,16 @@ def translate(
 
     def run(result: TranslationResult) -> TranslationRun:
         return TranslationRun(result, prompt_version, bundle.template_hash,
-                              llm.provider, model, tokens_in, tokens_out)
+                              llm.provider, model, tokens_in, tokens_out, prompt_ms, llm_ms)
 
     for _ in range(MAX_ATTEMPTS):
+        start = time.perf_counter()
         try:
             reply = llm.generate(bundle.messages)
         except LLMError as exc:
+            llm_ms += (time.perf_counter() - start) * 1000
             return run(fallback.error_result(direction, f"LLM unavailable: {exc}", code="llm_unavailable", **used))
+        llm_ms += (time.perf_counter() - start) * 1000
         model = reply.model
         tokens_in = _add_tokens(tokens_in, reply.tokens_in)
         tokens_out = _add_tokens(tokens_out, reply.tokens_out)
