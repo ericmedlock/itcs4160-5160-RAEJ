@@ -171,6 +171,19 @@ class FakeBackend(run_eval.Backend):
         return {"k": k, "n": len(probes), "recall_at_1": 0.5, "recall_at_k": 1.0, "rows": []}
 
 
+class WordEncoder:
+    """Stand-in for tiktoken: one token per whitespace-separated word."""
+
+    def encode(self, text):
+        return text.split()
+
+
+@pytest.fixture(autouse=True)
+def offline_token_estimate(monkeypatch):
+    # RecordingLLM estimates prompt tokens with tiktoken's o200k_base, which downloads on first use.
+    monkeypatch.setattr(run_eval, "_encoding", WordEncoder)
+
+
 @pytest.fixture
 def gold_file(tmp_path):
     path = tmp_path / "gold_set.json"
@@ -407,6 +420,32 @@ def test_mode_columns_in_both_csvs(gold_file, tmp_path):
     assert [(r["mode"], r["prompt_cache"]) for r in rows] == [("rag", "off"), ("full", "off")]
     sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
     assert [r["mode"] for r in sentences] == ["rag"] * 4 + ["full"] * 4
+
+
+def test_recall_is_n_a_for_full_mode(gold_file, tmp_path):
+    # Full mode does no retrieval, so only the RAG group gets the synonym-probe recall.
+    results = run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["full", "rag"])
+    by_mode = {g["mode"]: g["summary"] for g in results["groups"]}
+    out = tmp_path / "results"
+
+    assert (by_mode["rag"]["recall_at_1"], by_mode["rag"]["recall_at_5"]) == (0.5, 1.0)
+    assert (by_mode["full"]["recall_at_1"], by_mode["full"]["recall_at_5"]) == (None, None)
+    saved = {g["mode"]: g["summary"] for g in json.loads((out / "t.json").read_text(encoding="utf-8"))["groups"]}
+    assert (saved["rag"]["recall_at_5"], saved["full"]["recall_at_5"]) == (1.0, None)
+    rows = {r["mode"]: r for r in csv.DictReader(open(out / "t.csv", encoding="utf-8"))}
+    assert (rows["rag"]["recall_at_1"], rows["rag"]["recall_at_5"]) == ("0.5", "1.0")
+    assert (rows["full"]["recall_at_1"], rows["full"]["recall_at_5"]) == ("", "")
+    md = (out / "t.md").read_text(encoding="utf-8")
+    assert "| Metric | full · v1 | rag · v1 |" in md
+    assert "| Recall@1 (synonym probes) | n/a | 50.0% |" in md
+    assert "| Recall@5 (synonym probes) | n/a | 100.0% |" in md
+
+
+def test_report_header_names_scrum127_for_full_mode(gold_file, tmp_path):
+    run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["rag", "full"])
+    assert "- Story: SCRUM-113, SCRUM-127 · started" in (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+    run(gold_file, tmp_path, prompts=["v1"], runs=1)
+    assert "- Story: SCRUM-113 · started" in (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
 
 
 class TokenBackend(FakeBackend):

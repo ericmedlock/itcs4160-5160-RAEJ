@@ -109,10 +109,14 @@ class RecordingLLM(LLMClient):
         return reply
 
 
-def _estimate_tokens(messages) -> int:
+def _encoding():
     import tiktoken
 
-    enc = tiktoken.get_encoding("o200k_base")
+    return tiktoken.get_encoding("o200k_base")
+
+
+def _estimate_tokens(messages) -> int:
+    enc = _encoding()
     return sum(len(enc.encode(str(m.content))) for m in messages)
 
 
@@ -429,8 +433,9 @@ def evaluate(*, prompts: list[str], runs: int, models: list[tuple[str, str | Non
                      == (g["provider"], g["model"], g["prompt_version"], g["template_hash"],
                          g["mode"] == "rag")), None)
         g["summary"] = summarize(g["calls"], fact)
-        g["summary"]["recall_at_1"] = recall.get("recall_at_1")
-        g["summary"]["recall_at_5"] = recall.get("recall_at_k")
+        rag = g["mode"] == "rag"  # full mode does no retrieval, so recall@k does not apply (n/a)
+        g["summary"]["recall_at_1"] = recall.get("recall_at_1") if rag else None
+        g["summary"]["recall_at_5"] = recall.get("recall_at_k") if rag else None
         g["summary"]["round_trip"] = ROUND_TRIP_NOTE
 
     tag = tag or "eval_" + started.strftime("%Y%m%d_%H%M%S")
@@ -533,7 +538,7 @@ def markdown(results: dict, labels: list[str], chart_files: list[str]) -> str:
     lines = [
         f"# {title} · {results['tag']}",
         "",
-        f"- Story: SCRUM-113 · started {results['started_at']} · lang `{results['lang']}`",
+        f"- Story: {'SCRUM-113, SCRUM-127' if 'full' in results['modes'] else 'SCRUM-113'} · started {results['started_at']} · lang `{results['lang']}`",
         f"- Gold set: `{results['gold_set']}`, {results['sentences']} sentences × {results['runs']} run(s)",
         f"- Model(s): {models}",
         f"- Grammar format: `{results['grammar_format']}` · prompt versions: "
