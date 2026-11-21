@@ -40,6 +40,7 @@ class ParsedSegment(BaseModel):
     text: str
     lemma: str | None = None
     part_of_speech: str | None = None
+    tag: str | None = None  # English source only: spaCy fine-grained (Penn) tag, e.g. MD for a modal
 
 
 class TranslationRequest(BaseModel):

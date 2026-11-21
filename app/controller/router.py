@@ -26,9 +26,17 @@ English retrieval, per distinct lemma:
   - pronouns, determiners, interjections, prepositions and conjunctions:
     exact gloss match only (Yopowi prepositions are postpositions); no
     match is an unknown word, like the open classes;
-  - auxiliaries and articles (SKIP_LEMMAS) and all other words: no lookup,
-    the grammar rules cover them. An exact match on "will", for example,
-    finds the noun 'volition', which would put a wrong word in the prompt.
+  - function words (SCRUM-159: auxiliaries, particles, and the SKIP_LEMMAS
+    words other than main verbs), dictionary first: a modal (tag MD), a
+    particle adverb such as "not" (RB) or an article (DT) gets an exact gloss
+    match restricted to the matching dictionary POS (FUNCTION_ENTRY_POS), so
+    "can" finds the verb khol but "will" does not find the noun 'volition'.
+    A future modal is never looked up when the grammar has a future rule
+    (it is the future particle). Tense, aspect and voice auxiliaries and the
+    copula (be/have/do as AUX), "to" and possessive 's are not looked up:
+    the verb rules and conventions express them. A function word with no
+    entry is grammar-handled ("skipped (by design)"), never unknown;
+  - all other words: no lookup.
 
 If a setting is missing, retrieval fails (database or embedding server
 down) or the LLM does, the result is a fallback with a fallback_code,
@@ -46,7 +54,7 @@ from app.controller import english_parser, fallback, foreign_parser, grammar_con
 from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
 from app.prompting.builder import grammar_format
-from app.prompting.render import affix_spellings
+from app.prompting.render import FUNCTION_POS, affix_spellings
 from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult, WordLookup
 from app.services import analytics_service, dictionary_service, gold_reference, grammar_service
 from app.services.vector_service import semantic_search
@@ -59,12 +67,25 @@ REVERSE = "target_to_en"
 OPEN_CLASS_POS = {"NOUN", "VERB", "ADJ", "ADV"}
 EXACT_ONLY_POS = {"PRON", "ADP", "CCONJ", "SCONJ", "DET", "INTJ"}
 SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
+# English fine tag of a function word that is looked up -> the dictionary POS codes its entry may have.
+FUNCTION_ENTRY_POS = {"MD": {"v"}, "RB": {"adv"}, "DT": {"det"}}
 MAX_CANDIDATES = 3  # dictionary words per English lemma
 MIN_STEM = 2  # shortest stem accepted after stripping an affix
 
 
+def _function_entries(segment: ParsedSegment, lemma: str, lang: str, conn, rules) -> list:
+    """Dictionary entries for a function word (see the module docstring); [] means grammar-handled."""
+    allowed = FUNCTION_ENTRY_POS.get(segment.tag)
+    if not allowed or segment.part_of_speech == "AUX" and segment.tag != "MD":
+        return []
+    if lemma in grammar_concepts.FUTURE_AUX and any("future" in rule.concept_tags for rule in rules):
+        return []
+    matches = dictionary_service.lookup_by_gloss(lemma, lang=lang, conn=conn)
+    return [word for word, _ in matches if word.pos_code in allowed][:MAX_CANDIDATES]
+
+
 def retrieve(segments: list[ParsedSegment], lang: str,
-             conn) -> tuple[list[int], list[OOVWord], list[WordLookup]]:
+             conn, rules=()) -> tuple[list[int], list[OOVWord], list[WordLookup]]:
     """Lexeme ids to put in the prompt, the words with no match, and how each word was handled.
 
     See the module docstring. The third value (SCRUM-137) only records the
@@ -75,10 +96,17 @@ def retrieve(segments: list[ParsedSegment], lang: str,
         lemma = (segment.lemma or segment.text).lower()
         pos = segment.part_of_speech
         row = {"word": segment.text, "lemma": lemma, "pos": pos}
-        if lemma in SKIP_LEMMAS or lemma in seen:
-            lookups.append(WordLookup(**row, handling="skipped (by design)" if lemma in SKIP_LEMMAS else "repeat"))
+        if lemma in seen:
+            lookups.append(WordLookup(**row, handling="repeat"))
             continue
         seen.add(lemma)
+        if pos in FUNCTION_POS or (lemma in SKIP_LEMMAS and pos != "VERB"):
+            entries = _function_entries(segment, lemma, lang, conn, rules)
+            ids += [word.lexeme_id for word in entries]
+            lookups.append(WordLookup(**row, handling="exact match" if entries else "skipped (by design)",
+                                      found=[word.spelling for word in entries],
+                                      lexeme_ids=[word.lexeme_id for word in entries]))
+            continue
         if pos in OPEN_CLASS_POS:
             # No vector fill: it changes prompt contents and needs its own before/after eval (Sprint 4).
             hits = semantic_search(lemma, lang=lang, conn=conn, top_k=MAX_CANDIDATES, fill_with_vectors=False)
@@ -192,12 +220,13 @@ def gather(source_text: str, lang: str,
 
     `llm` is the request's chat client, for select_rules' fallback on an ambiguous verb.
     """
-    with closing(db.connect()) as conn, conn:
-        ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
     # Only the rules this sentence needs (SCRUM-136): TYPOLOGY, ORTHOGRAPHY, the
     # derivation rules, and the rules whose concept tags match the sentence (SQL).
+    # Selected first: the function-word lookup reads them (a future rule means "will" is not looked up).
     rules = grammar_concepts.select_rules(source_text, lang, llm)
+    with closing(db.connect()) as conn, conn:
+        ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn, rules)
+    words = dictionary_service.get_lexemes_by_ids(ids, lang)
     return words, rules, oov, lookups
 
 

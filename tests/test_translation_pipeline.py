@@ -34,7 +34,7 @@ LEXEMES = {
 }
 RULES = [
     GrammarRule(rule_key="TYPOLOGY", kind="typology", concept_tags=[], doc={"word_order": "S-V-IO-O"}, source_hash="h"),
-    GrammarRule(rule_key="VERB.FUTURE", kind="particle", concept_tags=[], doc={"allomorphs": [{"ipa": "ᵐba"}]}, source_hash="h"),
+    GrammarRule(rule_key="VERB.FUTURE", kind="particle", concept_tags=["verb", "future"], doc={"allomorphs": [{"ipa": "ᵐba"}]}, source_hash="h"),
 ]
 # English lemma -> lexeme id. "blue" has no match, so it is an unknown word.
 VECTOR_HITS = {"mother": 2, "buy": 3, "umbrella": 4}
@@ -121,11 +121,14 @@ def test_full_flow_returns_translation_words_and_rules(pipeline) -> None:
     assert "buy → gelub [v: buy]" in user and user.endswith(SENTENCE)
 
 
-def test_retrieval_skips_aux_and_articles_and_exact_matches_pronouns_only(pipeline) -> None:
-    _route(FakeLLM(GOOD_REPLY))
+def test_retrieval_exact_matches_articles_but_not_the_future_modal(pipeline) -> None:
+    result = _route(FakeLLM(GOOD_REPLY))
 
     assert pipeline["vector"] == ["mother", "buy", "blue", "umbrella"]
-    assert pipeline["exact"] == ["my"]  # "will" and "a" are never looked up
+    # SCRUM-159: function words are looked up first; "will" is not, the grammar has a future rule.
+    assert pipeline["exact"] == ["my", "a"]
+    handled = {row.word: row.handling for row in result.lookups}
+    assert handled["will"] == handled["a"] == "skipped (by design)"  # no entry: grammar-handled, not unknown
 
 
 def test_router_vector_lookup_does_not_fill_with_vectors(pipeline) -> None:
@@ -135,19 +138,19 @@ def test_router_vector_lookup_does_not_fill_with_vectors(pipeline) -> None:
     assert pipeline["vector_fill"] and set(pipeline["vector_fill"]) == {False}
 
 
-def test_be_have_do_are_skipped_but_open_class_misses_are_unknown(pipeline) -> None:
+def test_auxiliary_be_have_are_skipped_but_open_class_misses_are_unknown(pipeline) -> None:
     result = _route(FakeLLM('{"translation": "x", "unknown_words": [], "notes": ""}'),
                     text="The dogs have been big.")
 
     assert pipeline["vector"] == ["dog", "big"]
-    assert pipeline["exact"] == []
+    assert pipeline["exact"] == ["the"]  # the article is looked up; the auxiliaries are not
     assert result.unknown_words == ["dogs", "big"]
 
 
 def test_prepositions_and_conjunctions_are_exact_matched_only(pipeline) -> None:
     _route(FakeLLM(GOOD_REPLY), text="We sleep in the house and eat because we can.")
 
-    assert pipeline["exact"] == ["we", "in", "and", "because"]
+    assert pipeline["exact"] == ["we", "in", "the", "and", "because", "can"]
     assert pipeline["vector"] == ["sleep", "house", "eat"]
 
 
@@ -859,3 +862,23 @@ def test_entry_labels_merge_duplicates_and_label_homographs():
     homographs = [("gakhku", "v", "drink"), ("gakhku", "n", "a drink"), ("gakhku", "v", "drink")]
     assert entry_labels(homographs) == ["gakhku (v: drink)", "gakhku (n: a drink)"]
     assert entry_labels(homographs, gloss_arrow=True) == ["gakhku (v: drink)", "gakhku (n: a drink)"]
+
+
+def test_function_words_use_entries_of_the_matching_pos_only(pipeline, monkeypatch) -> None:
+    can = Lexeme(lexeme_id=90, spelling="khol", ipa="x", pos_code="v", raw_english="can", sense_count=1,
+                 source_row_hash="h")
+    will = Lexeme(lexeme_id=91, spelling="kiepyo", ipa="x", pos_code="n", raw_english="will", sense_count=1,
+                  source_row_hash="h")
+    entries = {"can": can, "will": will}
+    monkeypatch.setattr(router.dictionary_service, "lookup_by_gloss",
+                        lambda english, *, lang, conn: [(entries[english], None)] if english in entries else [])
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", lambda text, lang, llm=None: [RULES[0]])
+
+    ids, oov, lookups = router.retrieve(router.english_parser.parse("They can and will not go."), "yopowi",
+                                        None, [RULES[0]])
+
+    handled = {row.word: (row.handling, row.found) for row in lookups}
+    assert handled["can"] == ("exact match", ["khol"])  # modal -> a verb entry
+    assert handled["will"] == ("skipped (by design)", [])  # only a noun entry: wrong POS, grammar-handled
+    assert handled["not"] == ("skipped (by design)", [])  # no entry: grammar-handled, not unknown
+    assert ids == [90] and not {"can", "will", "not"} & {word.term for word in oov}

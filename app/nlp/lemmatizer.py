@@ -12,7 +12,7 @@ class LemmaNormalizer:
     def segment(self, text: str) -> list[ParsedSegment]:
         doc = self.nlp(text)
         return [
-            ParsedSegment(text=token.text, lemma=token.lemma_, part_of_speech = token.pos_)
+            ParsedSegment(text=token.text, lemma=token.lemma_, part_of_speech = token.pos_, tag=token.tag_)
             for token in doc 
             if not token.is_punct and not token.is_space
         ]
