@@ -1,4 +1,4 @@
-# SCRUM-117: System evaluation (performance, robustness, usability)
+# SCRUM-117: System evaluation (performance, robustness)
 
 Raw results: [system_eval.json](system_eval.json), produced by
 [evaluation/system_eval.py](../../system_eval.py) (commands below).
@@ -60,42 +60,12 @@ Each case run once against the running stack. "Crash" means no response, or a
 | Wrong API key | second app container with a wrong `LLM_API_KEY` | 503 | `"LLM server unreachable (lmstudio)"`; `/health` `degraded`, `llm: false` | No (misleading message, see below) |
 | Postgres down | `docker compose stop postgres` | 503 | `"Database unavailable"`, in 3.1 s; `/health` `degraded`, `postgres: false`. After `docker compose start postgres`, translations worked again with no app restart | No |
 | Empty input | `"text": ""` | 422 | Validation error: "String should have at least 1 character" | No |
-| 2,000-character input | 2,000 chars of English | 422 | Validation error: "String should have at most 500 characters" (the API's limit) | No |
+| 2,000-character input | 2,000 chars of English | 422 | Validation error: "String should have at most 500 characters" (the API's limit), in 4 ms: long input is rejected before the translator runs, so it never reaches retrieval or the LLM. The web page's text box also stops at 500 characters | No |
 | Only unknown words | "Blorf snazzles the quimbly frotz." | 200 | `[UNK:Blorf] [UNK:snazzles] [UNK:quimbly] [UNK:frotz]`; all four listed in `unknown_words`; no invented words; 9.5 s | No |
 
 **No crashes found, so no bugs filed.** One finding that isn't a crash:
 **a wrong API key reports "LLM server unreachable"**, the same message as a
 server that is down, so the user is sent looking for the wrong problem.
-
-## 3. Usability
-
-**To be run:** 3–5 people outside the team, at <http://localhost:8000/>, one at
-a time, with no help beyond the task sheet.
-
-**Task sheet**
-
-1. Translate *I never eat salad for breakfast.* into Yopowi.
-2. Translate *We will cook fish and rice for dinner tonight.* into Yopowi.
-3. Translate *I love the smell of rain at night.* into Yopowi.
-4. For sentence 3, write down which English words the app couldn't translate
-   (in our run: *smell* and *of*).
-5. Rate the page from 1 (poor) to 5 (excellent) for **clarity** (could you tell
-   what to do and what the result means?) and **usefulness** (would you use it
-   to translate into Yopowi?).
-
-Record the time from opening the page to finishing step 4, and anything the
-person hesitated over or asked about.
-
-| # | Time (min:s) | Found the unknown words? | Confusion points | Clarity (1–5) | Usefulness (1–5) |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-
-**Summary:** to be written after the sessions (median time, mean ratings,
-most common confusion points).
 
 ## How to rerun
 
