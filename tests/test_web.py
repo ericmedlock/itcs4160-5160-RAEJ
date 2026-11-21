@@ -148,7 +148,7 @@ def test_sentence_page_has_working_example_buttons() -> None:
     page = client.get("/").text
 
     assert 'id="examples"' in page and "Working examples" in page
-    for sentence in ("We sleep in the house.", "Ni ioche khiknawch ko.",
-                     "He is singing a song.", "Wu mbils geuchteots uchte."):
+    for sentence in ("You all ran to the tree.", "Tsi itkimbikhsa ughotte mbil.",
+                     "I eat bread.", "Kid chakhipkhe ngahki."):
         assert sentence in page
     assert "useExample(text, dir)" in page
