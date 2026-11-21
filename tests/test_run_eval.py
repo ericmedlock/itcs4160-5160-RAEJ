@@ -124,12 +124,14 @@ class FakeBackend(run_eval.Backend):
     def __init__(self, fail_first=None):
         self.next_id = 100
         self.logged = []
+        self.modes = []
         self.fail_first = fail_first
 
     def make_llm(self, provider, model):
         return FakeLLM()
 
-    def translate(self, text, prompt_version, llm):
+    def translate(self, text, prompt_version, llm, mode="rag"):
+        self.modes.append(mode)
         if self.fail_first:
             return TranslationResult(translated_text="", direction="en_to_target", is_fallback=True,
                                      fallback_code=self.fail_first, fallback_reason="down")
@@ -167,6 +169,19 @@ class FakeBackend(run_eval.Backend):
 
     def recall(self, lang, probes, k=5):
         return {"k": k, "n": len(probes), "recall_at_1": 0.5, "recall_at_k": 1.0, "rows": []}
+
+
+class WordEncoder:
+    """Stand-in for tiktoken: one token per whitespace-separated word."""
+
+    def encode(self, text):
+        return text.split()
+
+
+@pytest.fixture(autouse=True)
+def offline_token_estimate(monkeypatch):
+    # RecordingLLM estimates prompt tokens with tiktoken's o200k_base, which downloads on first use.
+    monkeypatch.setattr(run_eval, "_encoding", WordEncoder)
 
 
 @pytest.fixture
@@ -251,7 +266,7 @@ def test_reports_include_chrf_without_moving_existing_columns(gold_file, tmp_pat
 
     sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
     assert list(sentences[0]) == ["id", "run", "provider", "model", "prompt_version", "output", "gold", "word_f1",
-                                  "exact", "order_only", "chrf"]
+                                  "exact", "order_only", "chrf", "mode"]  # mode: SCRUM-127
     assert [r["prompt_version"] for r in sentences] == ["v1"] * 4 + ["v2"] * 4
     assert {(r["provider"], r["model"]) for r in sentences} == {("lmstudio", "fake-model")}
     assert len(sentences) == 8  # 2 sentences x 2 runs x 2 prompt versions
@@ -269,8 +284,9 @@ def test_reports_include_order_only(gold_file, tmp_path):
                         "| 0 / 4 (0 of 2 sentences) | 0 / 4 (0 of 2 sentences) |")
 
     columns = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")).fieldnames)
-    assert columns[-6:] == ["chrf_mean", "chrf_min", "chrf_max", "order_only_count", "order_only_rate",
-                            "order_only_sentences"]
+    i = columns.index("chrf_mean")  # SCRUM-127 appends its mode columns after these six
+    assert columns[i:i + 6] == ["chrf_mean", "chrf_min", "chrf_max", "order_only_count", "order_only_rate",
+                                "order_only_sentences"]
     sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
     assert list(sentences[0]).index("order_only") == list(sentences[0]).index("exact") + 1
     assert {r["order_only"] for r in sentences} == {"False"}
@@ -334,3 +350,188 @@ def test_parse_models():
 def test_cli_rejects_zero_runs():
     with pytest.raises(SystemExit):
         run_eval.main(["--runs", "0"])
+
+
+# --- SCRUM-127: --modes full,rag and --prompt-cache ------------------------------
+class ModesBackend(FakeBackend):
+    """Full mode answers like v2 (right), RAG like the REPLIES table; fact rows per mode."""
+
+    def translate(self, text, prompt_version, llm, mode="rag"):
+        return super().translate(text, "v2" if mode == "full" else prompt_version, llm, mode=mode)
+
+    def fact_stats(self, start_id, end_id, lang, sources):
+        rows = []
+        for enabled, latency, tokens in ((True, 1000.0, 600), (False, 6000.0, 29000)):
+            for v in ("v1", "v2"):
+                rows.append({"provider": "lmstudio", "model_name": "fake-model", "version": v,
+                             "template_hash": f"hash-{v}", "retrieval_enabled": enabled, "n": 4,
+                             "latency_p50": latency, "latency_p95": latency * 1.2, "tokens_in_mean": tokens,
+                             "tokens_out_mean": 100, "tokens_in_total": tokens * 4, "tokens_out_total": 400,
+                             "oov_total": 1 if enabled else 0})
+        return rows
+
+
+def test_modes_run_every_mode_and_prompt_version(gold_file, tmp_path):
+    backend = ModesBackend()
+    results = run(gold_file, tmp_path, backend=backend, prompts=["v1"], modes=["rag", "full"])
+
+    assert [(g["mode"], g["prompt_version"]) for g in results["groups"]] == [("rag", "v1"), ("full", "v1")]
+    assert backend.modes == ["rag"] * 4 + ["full"] * 4
+    rag, full = (g["summary"] for g in results["groups"])
+    # The SQL rows are matched by retrieval_enabled: RAG gets the RAG row, full the full row.
+    assert rag["tokens_in_mean"] == 600 and full["tokens_in_mean"] == 29000
+    assert rag["latency_p50_ms"] == 1000.0 and full["latency_p50_ms"] == 6000.0
+    assert full["word_f1"] == 1.0 and rag["word_f1"] < 1.0
+    assert results["modes"] == ["rag", "full"] and results["prompt_cache"] == "unknown"
+
+
+def test_default_mode_is_rag_only(gold_file, tmp_path):
+    backend = FakeBackend()
+    results = run(gold_file, tmp_path, backend=backend, prompts=["v1"], runs=1)
+
+    assert {g["mode"] for g in results["groups"]} == {"rag"} and set(backend.modes) == {"rag"}
+    md = (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+    assert md.startswith("# RAG translator evaluation") and "Full context vs. RAG" not in md
+
+
+def test_mode_report_has_a_side_by_side_table_with_ratios(gold_file, tmp_path):
+    run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["rag", "full"], prompt_cache="on")
+    out = tmp_path / "results"
+    md = (out / "t.md").read_text(encoding="utf-8")
+
+    assert md.startswith("# Full-context vs. RAG evaluation · t")
+    assert "- Modes: `rag`, `full` · prompt caching: on (as configured on the server; recorded, not measured)" in md
+    assert "| Metric | rag · v1 | full · v1 |" in md
+    assert "## Full context vs. RAG: lmstudio `fake-model`, prompt v1" in md
+    assert "| Latency median (ms) | 1,000 | 6,000 | 6.0× |" in md
+    assert "| Tokens in (mean) | 600 | 29,000 | 48.3× |" in md
+    assert "| Word F1 (mean) | 0.833 | 1.000 |  |" in md
+    assert "chrF++ (mean across runs)" in md
+
+
+def test_mode_columns_in_both_csvs(gold_file, tmp_path):
+    run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["rag", "full"], prompt_cache="off")
+    out = tmp_path / "results"
+
+    rows = list(csv.DictReader(open(out / "t.csv", encoding="utf-8")))
+    assert list(rows[0])[6] == "word_f1"  # existing columns stay put
+    assert list(rows[0])[-5:] == ["mode", "prompt_cache", "prompt_tokens_estimate_mean", "tokens_in_reported_mean",
+                                  "possibly_truncated"]
+    assert [(r["mode"], r["prompt_cache"]) for r in rows] == [("rag", "off"), ("full", "off")]
+    sentences = list(csv.DictReader(open(out / "t_sentences.csv", encoding="utf-8")))
+    assert [r["mode"] for r in sentences] == ["rag"] * 4 + ["full"] * 4
+
+
+def test_recall_is_n_a_for_full_mode(gold_file, tmp_path):
+    # Full mode does no retrieval, so only the RAG group gets the synonym-probe recall.
+    results = run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["full", "rag"])
+    by_mode = {g["mode"]: g["summary"] for g in results["groups"]}
+    out = tmp_path / "results"
+
+    assert (by_mode["rag"]["recall_at_1"], by_mode["rag"]["recall_at_5"]) == (0.5, 1.0)
+    assert (by_mode["full"]["recall_at_1"], by_mode["full"]["recall_at_5"]) == (None, None)
+    saved = {g["mode"]: g["summary"] for g in json.loads((out / "t.json").read_text(encoding="utf-8"))["groups"]}
+    assert (saved["rag"]["recall_at_5"], saved["full"]["recall_at_5"]) == (1.0, None)
+    rows = {r["mode"]: r for r in csv.DictReader(open(out / "t.csv", encoding="utf-8"))}
+    assert (rows["rag"]["recall_at_1"], rows["rag"]["recall_at_5"]) == ("0.5", "1.0")
+    assert (rows["full"]["recall_at_1"], rows["full"]["recall_at_5"]) == ("", "")
+    md = (out / "t.md").read_text(encoding="utf-8")
+    assert "| Metric | full · v1 | rag · v1 |" in md
+    assert "| Recall@1 (synonym probes) | n/a | 50.0% |" in md
+    assert "| Recall@5 (synonym probes) | n/a | 100.0% |" in md
+
+
+def test_report_header_names_scrum127_for_full_mode(gold_file, tmp_path):
+    run(gold_file, tmp_path, backend=ModesBackend(), prompts=["v1"], modes=["rag", "full"])
+    assert "- Story: SCRUM-113, SCRUM-127 · started" in (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+    run(gold_file, tmp_path, prompts=["v1"], runs=1)
+    assert "- Story: SCRUM-113 · started" in (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+
+
+class TokenBackend(FakeBackend):
+    """Calls the LLM for real, so RecordingLLM sees the prompt and the server's token count."""
+
+    def __init__(self, tokens_in):
+        super().__init__()
+        self.tokens_in = tokens_in
+
+    def make_llm(self, provider, model):
+        backend = self
+
+        class Server(LLMClient):
+            provider, model, temperature = "lmstudio", "fake-model", 0.0
+
+            def generate(self, messages):
+                return LLMReply(text='{"translation": "Kid chakhipkhe ngahki."}', model="fake-model",
+                                tokens_in=backend.tokens_in, tokens_out=5)
+
+        return Server()
+
+    def translate(self, text, prompt_version, llm, mode="rag"):
+        from langchain_core.messages import HumanMessage
+
+        self.next_id += 1
+        prompt = "word " * (1000 if mode == "full" else 100)
+        reply = llm.generate([HumanMessage(content=prompt)])
+        return TranslationResult(translated_text=json.loads(reply.text)["translation"], direction="en_to_target",
+                                 latency_ms=10, mode=mode)
+
+
+def test_truncated_prompts_are_flagged(gold_file, tmp_path):
+    logs = []
+    # The server says it read 300 tokens: fine for the 100-word RAG prompt, far short of the full one.
+    results = run(gold_file, tmp_path, backend=TokenBackend(tokens_in=300), prompts=["v1"], runs=1,
+                  modes=["rag", "full"], log=logs.append)
+    rag, full = (g["summary"] for g in results["groups"])
+
+    assert rag["possibly_truncated"] == 0 and full["possibly_truncated"] == 2
+    assert full["prompt_tokens_estimate_mean"] > rag["prompt_tokens_estimate_mean"]
+    assert full["tokens_in_reported_mean"] == 300
+    assert any("context length is too small" in line for line in logs)
+    md = (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+    assert "**Warning:** full v1: 2 of 2 prompts were cut off" in md and "these results are not valid" in md
+
+
+def test_no_warning_when_the_server_reads_the_whole_prompt(gold_file, tmp_path):
+    results = run(gold_file, tmp_path, backend=TokenBackend(tokens_in=5000), prompts=["v1"], runs=1,
+                  modes=["rag", "full"])
+
+    assert all(g["summary"]["possibly_truncated"] == 0 for g in results["groups"])
+    assert "**Warning:**" not in (tmp_path / "results" / "t.md").read_text(encoding="utf-8")
+
+
+def test_recording_llm_records_the_prompt_estimate_and_the_first_reply_tokens():
+    from langchain_core.messages import HumanMessage
+
+    class Inner(LLMClient):
+        provider, model, temperature = "ollama", "m", 0.0
+        counts = [40, 99]
+
+        def generate(self, messages):
+            return LLMReply(text="x", model="m", tokens_in=self.counts.pop(0))
+
+    llm = run_eval.RecordingLLM(Inner())
+    llm.generate([HumanMessage(content="one two three")])
+    llm.generate([HumanMessage(content="a much longer retry prompt " * 10)])
+    assert llm.prompt_tokens_estimate > 0 and llm.tokens_in_reported == 40  # first attempt only
+
+
+@pytest.mark.parametrize("argv", [["--modes", "hybrid"], ["--modes", ""], ["--prompt-cache", "maybe"]])
+def test_cli_rejects_bad_modes_and_prompt_cache(argv):
+    with pytest.raises(SystemExit):
+        run_eval.main(argv)
+
+
+def test_results_saved_before_scrum127_still_write_reports(gold_file, tmp_path):
+    """rescore_chrf re-writes old results files: no modes, no prompt_cache, no mode per group."""
+    results = run(gold_file, tmp_path, prompts=["v1"], runs=1)
+    for key in ("modes", "prompt_cache"):
+        del results[key]
+    for g in results["groups"]:
+        del g["mode"]
+
+    run_eval.write_reports(results, tmp_path / "old")
+    md = (tmp_path / "old" / "t.md").read_text(encoding="utf-8")
+    assert md.startswith("# RAG translator evaluation") and "prompt caching: unknown" in md
+    rows = list(csv.DictReader(open(tmp_path / "old" / "t.csv", encoding="utf-8")))
+    assert rows[0]["mode"] == "rag"

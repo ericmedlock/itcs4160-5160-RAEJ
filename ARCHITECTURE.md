@@ -57,8 +57,8 @@ This uses the Spark ML word-language classifier (SCRUM-134 experiment, §7).
 **Not finished yet:**
 
 - **Full-context vs. RAG comparison (SCRUM-127).** Full mode runs through the
-  router, the API and the page; the eval runner's `--modes full,rag` and the
-  final comparison run are still to come.
+  router, the API, the page and `run_eval --modes full,rag`; the final
+  comparison run and its write-up are still to come.
 - **Yopowi → English is preliminary until SCRUM-112.** Words are matched by
   whole spelling, with a crude stem finder (SCRUM-131); the LLM works out the
   affixes from the grammar rules. Prompt v1 only.
@@ -264,7 +264,7 @@ Yopowi output against the gold Yopowi sentence.
 
 | File | Does |
 | --- | --- |
-| `evaluation/run_eval.py` | RAG on the gold set, per prompt version and model (SCRUM-113). Every sentence goes through `router.route()`; writes `<tag>.md`, `.csv`, `.json` and charts to `evaluation/results/` |
+| `evaluation/run_eval.py` | RAG on the gold set, per prompt version and model (SCRUM-113); with `--modes full,rag` also the full-context baseline, plus a side-by-side table with full ÷ RAG ratios (SCRUM-127). Every sentence goes through `router.route()`; writes `<tag>.md`, `.csv`, `.json` and charts to `evaluation/results/`. `--prompt-cache on\|off\|unknown` is recorded, not controlled. A prompt the server read less than 75% of is flagged as cut off |
 | `evaluation/metrics.py` | The metric functions `run_eval` uses (no DB, no LLM) |
 | `evaluation/detail_report.py` | Per-sentence report for a `run_eval` results file (SCRUM-114) |
 | `evaluation/order_check.py` | Possessive and future word-order checks on results files |
@@ -312,6 +312,7 @@ pip install -r requirements.txt
 python -m spacy download en_core_web_sm   # needed by app/nlp and its tests
 uvicorn app.main:app --env-file .env --reload   # /, /lookup, /api/translate, /health
 python -m evaluation.run_eval --prompts v1,v2 --runs 3
+python -m evaluation.run_eval --modes full,rag --prompts v1 --runs 3   # SCRUM-127; full needs 40960 context
 pytest                                    # DB tests need RAEJ_TEST_DSN;
                                           # live tests: RAEJ_LIVE_LMSTUDIO=1, RAEJ_LIVE_DB=1
 ```

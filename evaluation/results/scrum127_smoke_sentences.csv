@@ -1,0 +1,2 @@
+id,run,provider,model,prompt_version,output,gold,word_f1,exact,order_only,chrf,mode
+gs-001,1,lmstudio,openai/gpt-oss-20b,v1,al kigch mba cha [UNK:buy] akhu [UNK:at] [UNK:market],Al kigch mba gelub akhu ngolt khablodi chu.,0.5,False,False,33.02663441264541,full

@@ -1,0 +1,151 @@
+id,run,provider,model,prompt_version,output,gold,word_f1,exact,order_only,chrf,mode
+gs-001,1,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gegamb akhu [UNK:blue] [UNK:at] [UNK:market],Al kigch mba gelub akhu ngolt khablodi chu.,0.5,False,False,38.144322972978436,full
+gs-002,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:old] [UNK:man] le dog his na[UNK:walk] [UNK:to] [UNK:river] [UNK:every] [UNK:morning],Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.09523809523809525,False,False,9.814930267105664,full
+gs-003,1,lmstudio,openai/gpt-oss-20b,v1,ni mba [UNK:drink] yald after [UNK:long] run in [UNK:sun].,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.2222222222222222,False,False,14.128089488569568,full
+gs-004,1,lmstudio,openai/gpt-oss-20b,v1,kid cha-[UNK:eat] agu for [UNK:breakfast],Kid ndins chakhipkhe agu yust li.,0.3636363636363636,False,False,16.78259334705217,full
+gs-005,1,lmstudio,openai/gpt-oss-20b,v1,children o [UNK:can] [UNK:sing] a [UNK:song] before ho [UNK:go] to [UNK:bed].,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.1904761904761905,False,False,12.714650871593774,full
+gs-006,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:bee] mba [UNK:land] [UNK:on] [UNK:red] [UNK:flower] [UNK:in] [UNK:our] [UNK:garden].,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.1111111111111111,False,False,9.18940166132581,full
+gs-007,1,lmstudio,openai/gpt-oss-20b,v1,ho [UNK:sail] a [UNK:small] achowpu near alkh,Ho hublolch nambews achowpu yo alkh yeld.,0.42857142857142855,False,False,23.624892243436253,full
+gs-008,1,lmstudio,openai/gpt-oss-20b,v1,kankh mbagechag [UNK:discount] on [UNK:that] awch,Kankh gendets mbo akhuch tsedn awch hid.,0.30769230769230765,False,False,20.176957108473413,full
+gs-009,1,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] [UNK:see] the moon from the top of the hill.,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.1111111111111111,False,False,11.098182450574654,full
+gs-010,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:young] [UNK:girl] mba chag a [UNK:pictures] of a anwe,Natyi iyatse mba getsendots ngilu anwe hill.,0.25,False,False,14.656563200837585,full
+gs-011,1,lmstudio,openai/gpt-oss-20b,v1,kid [UNK:love] [UNK:smell] [UNK:of] [UNK:rain] [UNK:at] ye,Kid chainbudn wistilp yald hill ye chu.,0.2857142857142857,False,False,11.907161855163354,full
+gs-012,1,lmstudio,openai/gpt-oss-20b,v1,ni mbaichayl [UNK:fish] [UNK:and] [UNK:rice] for [UNK:dinner] [UNK:tonight].,Ni mba iheb golch le wong gisk li tsimb.,0.11764705882352941,False,False,14.697935900786666,full
+gs-013,1,lmstudio,openai/gpt-oss-20b,v1,wu [UNK:could] [UNK:not] [UNK:find] key ndi isk bed,Wu nde helest hach yewtsig ndi ngahomb isk.,0.375,False,False,14.669952289408354,full
+gs-014,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:politician] [UNK:will] [UNK:speak] to the [UNK:crowd] [UNK:tomorrow].,Atilch mba gekog kunas mbil khutn.,0.0,False,False,8.410088619020268,full
+gs-015,1,lmstudio,openai/gpt-oss-20b,v1,kigch [UNK:father] mba akh [UNK:old] [UNK:engine] [UNK:before] [UNK:winter],Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.23529411764705882,False,False,18.55568413212074,full
+gs-016,1,lmstudio,openai/gpt-oss-20b,v1,ho nagakhku [UNK:never] ahe [UNK:on] che ye,Ho ndins nagakhku ahe ye che hid.,0.7142857142857143,False,False,36.13178923255374,full
+gs-017,1,lmstudio,openai/gpt-oss-20b,v1,albi [UNK:student] mba gebl [UNK:new] [UNK:equipment] [UNK:in] [UNK:laboratory],Albi kak mba gealb adn tsemb gulp ko.,0.25,False,False,17.806199510873537,full
+gs-018,1,lmstudio,openai/gpt-oss-20b,v1,kid ahkatn [UNK:at] [UNK:clock] [UNK:during] a long class.,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.125,False,False,15.362401073548435,full
+gs-019,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:doll] [UNK:and] [UNK:puppet] [UNK:sit] [UNK:on] [UNK:shelf] [UNK:in] [UNK:room] kigch.,Ad le ad nalaws nossi hid khelka kigch ko.,0.1111111111111111,False,False,12.771720782520706,full
+gs-020,1,lmstudio,openai/gpt-oss-20b,v1,lus mba [UNK:soak] in water for an hour.,Lus tsemba ahweb wong yald ko kug ndoll.,0.125,False,False,12.176739888414208,full
+gs-021,1,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach [UNK:if] lus [UNK:open] [UNK:gate].,Nohisu lo mba geach chi lus tselowalots mbesk.,0.625,False,False,43.382323525559194,full
+gs-022,1,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda [UNK:early] [UNK:and] kankh mba ge-[walk] to [UNK:beach],Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.3,False,False,26.30373256220268,full
+gs-023,1,lmstudio,openai/gpt-oss-20b,v1,ni mba ab anw apa [UNK:poor],Ni ikhol akak anw le apa otnakehiwch kik kud.,0.4,False,False,12.71431563526962,full
+gs-024,1,lmstudio,openai/gpt-oss-20b,v1,[UNK:cat] mba ge-agi paw higch [UNK:after] [UNK:meal].,Ngats mba geagi als ka wopu wokhi.,0.14285714285714285,False,False,18.194087145161856,full
+gs-025,1,lmstudio,openai/gpt-oss-20b,v1,kid mba chaand [UNK:visit] [UNK:museum] [UNK:brother] kigch [UNK:with] ndik,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.5555555555555556,False,False,37.56038532516443,full
+gs-001,2,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gegamb akhu [UNK:blue] [UNK:at] [UNK:market],Al kigch mba gelub akhu ngolt khablodi chu.,0.5,False,False,38.144322972978436,full
+gs-002,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:old] [UNK:man] le dog his na[UNK:walk] [UNK:to] [UNK:river] [UNK:every] [UNK:morning],Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.09523809523809525,False,False,9.814930267105664,full
+gs-003,2,lmstudio,openai/gpt-oss-20b,v1,ni mba [UNK:drink] yald after [UNK:long] run in [UNK:sun].,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.2222222222222222,False,False,14.128089488569568,full
+gs-004,2,lmstudio,openai/gpt-oss-20b,v1,kid cha-[UNK:eat] agu for [UNK:breakfast],Kid ndins chakhipkhe agu yust li.,0.3636363636363636,False,False,16.78259334705217,full
+gs-005,2,lmstudio,openai/gpt-oss-20b,v1,children o [UNK:can] [UNK:sing] a [UNK:song] before ho [UNK:go] to [UNK:bed].,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.1904761904761905,False,False,12.714650871593774,full
+gs-006,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:bee] mba [UNK:land] [UNK:on] [UNK:red] [UNK:flower] [UNK:in] [UNK:our] [UNK:garden].,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.1111111111111111,False,False,9.18940166132581,full
+gs-007,2,lmstudio,openai/gpt-oss-20b,v1,ho [UNK:sail] a [UNK:small] achowpu near alkh,Ho hublolch nambews achowpu yo alkh yeld.,0.42857142857142855,False,False,23.624892243436253,full
+gs-008,2,lmstudio,openai/gpt-oss-20b,v1,kankh mbagechag [UNK:discount] on [UNK:that] awch,Kankh gendets mbo akhuch tsedn awch hid.,0.30769230769230765,False,False,20.176957108473413,full
+gs-009,2,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] [UNK:see] the moon from the top of the hill.,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.1111111111111111,False,False,11.098182450574654,full
+gs-010,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:young] [UNK:girl] mba chag a [UNK:pictures] of a anwe,Natyi iyatse mba getsendots ngilu anwe hill.,0.25,False,False,14.656563200837585,full
+gs-011,2,lmstudio,openai/gpt-oss-20b,v1,kid [UNK:love] [UNK:smell] [UNK:of] [UNK:rain] [UNK:at] ye,Kid chainbudn wistilp yald hill ye chu.,0.2857142857142857,False,False,11.907161855163354,full
+gs-012,2,lmstudio,openai/gpt-oss-20b,v1,ni mbaichayl [UNK:fish] [UNK:and] [UNK:rice] for [UNK:dinner] [UNK:tonight].,Ni mba iheb golch le wong gisk li tsimb.,0.11764705882352941,False,False,14.697935900786666,full
+gs-013,2,lmstudio,openai/gpt-oss-20b,v1,wu [UNK:could] [UNK:not] [UNK:find] key ndi isk bed,Wu nde helest hach yewtsig ndi ngahomb isk.,0.375,False,False,14.669952289408354,full
+gs-014,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:politician] [UNK:will] [UNK:speak] to the [UNK:crowd] [UNK:tomorrow].,Atilch mba gekog kunas mbil khutn.,0.0,False,False,8.410088619020268,full
+gs-015,2,lmstudio,openai/gpt-oss-20b,v1,kigch [UNK:father] mba akh [UNK:old] [UNK:engine] [UNK:before] [UNK:winter],Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.23529411764705882,False,False,18.55568413212074,full
+gs-016,2,lmstudio,openai/gpt-oss-20b,v1,ho nagakhku [UNK:never] ahe [UNK:on] che ye,Ho ndins nagakhku ahe ye che hid.,0.7142857142857143,False,False,36.13178923255374,full
+gs-017,2,lmstudio,openai/gpt-oss-20b,v1,albi [UNK:student] mba gebl [UNK:new] [UNK:equipment] [UNK:in] [UNK:laboratory],Albi kak mba gealb adn tsemb gulp ko.,0.25,False,False,17.806199510873537,full
+gs-018,2,lmstudio,openai/gpt-oss-20b,v1,kid ahkatn [UNK:at] [UNK:clock] [UNK:during] a long class.,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.125,False,False,15.362401073548435,full
+gs-019,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:doll] [UNK:and] [UNK:puppet] [UNK:sit] [UNK:on] [UNK:shelf] [UNK:in] [UNK:room] kigch.,Ad le ad nalaws nossi hid khelka kigch ko.,0.1111111111111111,False,False,12.771720782520706,full
+gs-020,2,lmstudio,openai/gpt-oss-20b,v1,lus mba [UNK:soak] in water for an hour.,Lus tsemba ahweb wong yald ko kug ndoll.,0.125,False,False,12.176739888414208,full
+gs-021,2,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach [UNK:if] lus [UNK:open] [UNK:gate].,Nohisu lo mba geach chi lus tselowalots mbesk.,0.625,False,False,43.382323525559194,full
+gs-022,2,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda [UNK:early] [UNK:and] kankh mba ge-[walk] to [UNK:beach],Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.3,False,False,26.30373256220268,full
+gs-023,2,lmstudio,openai/gpt-oss-20b,v1,ni mba ab anw apa [UNK:poor],Ni ikhol akak anw le apa otnakehiwch kik kud.,0.4,False,False,12.71431563526962,full
+gs-024,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:cat] mba ge-agi paw higch [UNK:after] [UNK:meal].,Ngats mba geagi als ka wopu wokhi.,0.14285714285714285,False,False,18.194087145161856,full
+gs-025,2,lmstudio,openai/gpt-oss-20b,v1,kid mba chaand [UNK:visit] [UNK:museum] [UNK:brother] kigch [UNK:with] ndik,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.5555555555555556,False,False,37.56038532516443,full
+gs-001,3,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gegamb akhu [UNK:blue] [UNK:at] [UNK:market],Al kigch mba gelub akhu ngolt khablodi chu.,0.5,False,False,38.144322972978436,full
+gs-002,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:old] [UNK:man] le dog his na[UNK:walk] [UNK:to] [UNK:river] [UNK:every] [UNK:morning],Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.09523809523809525,False,False,9.814930267105664,full
+gs-003,3,lmstudio,openai/gpt-oss-20b,v1,ni mba [UNK:drink] yald after [UNK:long] run in [UNK:sun].,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.2222222222222222,False,False,14.128089488569568,full
+gs-004,3,lmstudio,openai/gpt-oss-20b,v1,kid cha-[UNK:eat] agu for [UNK:breakfast],Kid ndins chakhipkhe agu yust li.,0.3636363636363636,False,False,16.78259334705217,full
+gs-005,3,lmstudio,openai/gpt-oss-20b,v1,children o [UNK:can] [UNK:sing] a [UNK:song] before ho [UNK:go] to [UNK:bed].,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.1904761904761905,False,False,12.714650871593774,full
+gs-006,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:bee] mba [UNK:land] [UNK:on] [UNK:red] [UNK:flower] [UNK:in] [UNK:our] [UNK:garden].,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.1111111111111111,False,False,9.18940166132581,full
+gs-007,3,lmstudio,openai/gpt-oss-20b,v1,ho [UNK:sail] a [UNK:small] achowpu near alkh,Ho hublolch nambews achowpu yo alkh yeld.,0.42857142857142855,False,False,23.624892243436253,full
+gs-008,3,lmstudio,openai/gpt-oss-20b,v1,kankh mbagechag [UNK:discount] on [UNK:that] awch,Kankh gendets mbo akhuch tsedn awch hid.,0.30769230769230765,False,False,20.176957108473413,full
+gs-009,3,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] [UNK:see] the moon from the top of the hill.,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.1111111111111111,False,False,11.098182450574654,full
+gs-010,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:young] [UNK:girl] mba chag a [UNK:pictures] of a anwe,Natyi iyatse mba getsendots ngilu anwe hill.,0.25,False,False,14.656563200837585,full
+gs-011,3,lmstudio,openai/gpt-oss-20b,v1,kid [UNK:love] [UNK:smell] [UNK:of] [UNK:rain] [UNK:at] ye,Kid chainbudn wistilp yald hill ye chu.,0.2857142857142857,False,False,11.907161855163354,full
+gs-012,3,lmstudio,openai/gpt-oss-20b,v1,ni mbaichayl [UNK:fish] [UNK:and] [UNK:rice] for [UNK:dinner] [UNK:tonight].,Ni mba iheb golch le wong gisk li tsimb.,0.11764705882352941,False,False,14.697935900786666,full
+gs-013,3,lmstudio,openai/gpt-oss-20b,v1,wu [UNK:could] [UNK:not] [UNK:find] key ndi isk bed,Wu nde helest hach yewtsig ndi ngahomb isk.,0.375,False,False,14.669952289408354,full
+gs-014,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:politician] [UNK:will] [UNK:speak] to the [UNK:crowd] [UNK:tomorrow].,Atilch mba gekog kunas mbil khutn.,0.0,False,False,8.410088619020268,full
+gs-015,3,lmstudio,openai/gpt-oss-20b,v1,kigch [UNK:father] mba akh [UNK:old] [UNK:engine] [UNK:before] [UNK:winter],Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.23529411764705882,False,False,18.55568413212074,full
+gs-016,3,lmstudio,openai/gpt-oss-20b,v1,ho nagakhku [UNK:never] ahe [UNK:on] che ye,Ho ndins nagakhku ahe ye che hid.,0.7142857142857143,False,False,36.13178923255374,full
+gs-017,3,lmstudio,openai/gpt-oss-20b,v1,albi [UNK:student] mba gebl [UNK:new] [UNK:equipment] [UNK:in] [UNK:laboratory],Albi kak mba gealb adn tsemb gulp ko.,0.25,False,False,17.806199510873537,full
+gs-018,3,lmstudio,openai/gpt-oss-20b,v1,kid ahkatn [UNK:at] [UNK:clock] [UNK:during] a long class.,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.125,False,False,15.362401073548435,full
+gs-019,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:doll] [UNK:and] [UNK:puppet] [UNK:sit] [UNK:on] [UNK:shelf] [UNK:in] [UNK:room] kigch.,Ad le ad nalaws nossi hid khelka kigch ko.,0.1111111111111111,False,False,12.771720782520706,full
+gs-020,3,lmstudio,openai/gpt-oss-20b,v1,lus mba [UNK:soak] in water for an hour.,Lus tsemba ahweb wong yald ko kug ndoll.,0.125,False,False,12.176739888414208,full
+gs-021,3,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach [UNK:if] lus [UNK:open] [UNK:gate].,Nohisu lo mba geach chi lus tselowalots mbesk.,0.625,False,False,43.382323525559194,full
+gs-022,3,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda [UNK:early] [UNK:and] kankh mba ge-[walk] to [UNK:beach],Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.3,False,False,26.30373256220268,full
+gs-023,3,lmstudio,openai/gpt-oss-20b,v1,ni mba ab anw apa [UNK:poor],Ni ikhol akak anw le apa otnakehiwch kik kud.,0.4,False,False,12.71431563526962,full
+gs-024,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:cat] mba ge-agi paw higch [UNK:after] [UNK:meal].,Ngats mba geagi als ka wopu wokhi.,0.14285714285714285,False,False,18.194087145161856,full
+gs-025,3,lmstudio,openai/gpt-oss-20b,v1,kid mba chaand [UNK:visit] [UNK:museum] [UNK:brother] kigch [UNK:with] ndik,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.5555555555555556,False,False,37.56038532516443,full
+gs-001,1,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gelub akhu ngolt chu khablodi,Al kigch mba gelub akhu ngolt khablodi chu.,1.0,False,True,85.67846181727823,rag
+gs-002,1,lmstudio,openai/gpt-oss-20b,v1,chitn yolkh le nohisu ndi liws mbil khalcho tsewch tsunw [UNK:every],Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.8181818181818182,False,False,66.79883195492388,rag
+gs-003,1,lmstudio,openai/gpt-oss-20b,v1,ni gakhku yald wokhi chul mbikhsa ko numb,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.823529411764706,False,False,49.64325301878129,rag
+gs-004,1,lmstudio,openai/gpt-oss-20b,v1,kid ndins khipkhe agu kud yust,Kid ndins chakhipkhe agu yust li.,0.6666666666666666,False,False,55.63498161595044,rag
+gs-005,1,lmstudio,openai/gpt-oss-20b,v1,otna-ne khug [UNK:can] uchteots uchte tsunw ho wo ngahomb,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.5263157894736842,False,False,45.414228337594494,rag
+gs-006,1,lmstudio,openai/gpt-oss-20b,v1,amb mba ge-[UNK:land] hid chiba ndikhu ko ngepkha lo,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.8888888888888888,False,False,63.261088360087655,rag
+gs-007,1,lmstudio,openai/gpt-oss-20b,v1,ho nabews achowpu yo yeld alkh,Ho hublolch nambews achowpu yo alkh yeld.,0.7692307692307692,False,False,48.11152114251508,rag
+gs-008,1,lmstudio,openai/gpt-oss-20b,v1,kankh inbudn akhuch hid awch,Kankh gendets mbo akhuch tsedn awch hid.,0.6666666666666666,False,False,34.853857763440985,rag
+gs-009,1,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] gegch ndebsa kis tsos tsodyo,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.7142857142857143,False,False,46.15992598284603,rag
+gs-010,1,lmstudio,openai/gpt-oss-20b,v1,natyi iyatse mba ge-tsuyoots ngilu hill anw e,Natyi iyatse mba getsendots ngilu anwe hill.,0.6666666666666666,False,False,61.46390417271201,rag
+gs-011,1,lmstudio,openai/gpt-oss-20b,v1,kid nogyi [UNK:smell] hill yal d chu ye,Kid chainbudn wistilp yald hill ye chu.,0.5333333333333333,False,False,26.12116681663225,rag
+gs-012,1,lmstudio,openai/gpt-oss-20b,v1,ni mba iheb golch le wong kud gisk tsimb,Ni mba iheb golch le wong gisk li tsimb.,0.8888888888888888,False,False,74.9866525489949,rag
+gs-013,1,lmstudio,openai/gpt-oss-20b,v1,wu hach ndi yewtsig isk ngahomb,Wu nde helest hach yewtsig ndi ngahomb isk.,0.8571428571428571,False,False,41.09920199640139,rag
+gs-014,1,lmstudio,openai/gpt-oss-20b,v1,atilch mba ge-ech mbil kunas khutn,Atilch mba gekog kunas mbil khutn.,0.8333333333333334,False,False,58.04116299381538,rag
+gs-015,1,lmstudio,openai/gpt-oss-20b,v1,kulka kigch geakh yilb yolkh tsunw lils mbok,Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.823529411764706,False,False,69.1049750777004,rag
+gs-016,1,lmstudio,openai/gpt-oss-20b,v1,ho ndins nagakhku ahe hid che ye,Ho ndins nagakhku ahe ye che hid.,1.0,False,True,80.75176453980801,rag
+gs-017,1,lmstudio,openai/gpt-oss-20b,v1,kak mba ge-yalb-ots adn tsemb ko gulp.,Albi kak mba gealb adn tsemb gulp ko.,0.7999999999999999,False,False,51.857163414050554,rag
+gs-018,1,lmstudio,openai/gpt-oss-20b,v1,kid chahkatn chu tsib yuytul hitsi chul,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.7999999999999999,False,False,50.539512561375,rag
+gs-019,1,lmstudio,openai/gpt-oss-20b,v1,ad le ad laws hid nossi ko gotn kigch,Ad le ad nalaws nossi hid khelka kigch ko.,0.7777777777777778,False,False,42.01607661122726,rag
+gs-020,1,lmstudio,openai/gpt-oss-20b,v1,lus ahweb wong ko yald kud kug,Lus tsemba ahweb wong yald ko kug ndoll.,0.7999999999999999,False,False,41.502554869969465,rag
+gs-021,1,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach chi lus tse-lowalots mbesk,Nohisu lo mba geach chi lus tselowalots mbesk.,0.875,False,False,89.01039744139464,rag
+gs-022,1,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda khins le liws mbil tsowso khotn.,Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.631578947368421,False,False,55.91304967437062,rag
+gs-023,1,lmstudio,openai/gpt-oss-20b,v1,ni [UNK:can] lus anw apa li kik,Ni ikhol akak anw le apa otnakehiwch kik kud.,0.5,False,False,16.968776448444483,rag
+gs-024,1,lmstudio,openai/gpt-oss-20b,v1,ngats mba geagi als ka wopu wokhi,Ngats mba geagi als ka wopu wokhi.,1.0,True,False,100.0,rag
+gs-025,1,lmstudio,openai/gpt-oss-20b,v1,kid mba chand tsows kigch elik nilkh kinkh kid,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.6666666666666666,False,False,56.35260914525077,rag
+gs-001,2,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gelub akhu ngolt chu khablodi,Al kigch mba gelub akhu ngolt khablodi chu.,1.0,False,True,85.67846181727823,rag
+gs-002,2,lmstudio,openai/gpt-oss-20b,v1,chitn yolkh le nohisu ndi liws mbil khalcho tsewch tsunw,Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.8571428571428572,False,False,69.42691462238315,rag
+gs-003,2,lmstudio,openai/gpt-oss-20b,v1,ni [UNK:should] gakhku yald wokhi mbikhsa chul ko numb,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.7777777777777778,False,False,52.401124163870136,rag
+gs-004,2,lmstudio,openai/gpt-oss-20b,v1,kid ndins khipkhe agu kud yust,Kid ndins chakhipkhe agu yust li.,0.6666666666666666,False,False,55.63498161595044,rag
+gs-005,2,lmstudio,openai/gpt-oss-20b,v1,khug ne [UNK:can] uchteots uchte tsunw ho wo mbil ngahomb,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.6,False,False,44.14657149473516,rag
+gs-006,2,lmstudio,openai/gpt-oss-20b,v1,amb mba ge-[UNK:land] hid chiba ndikhu ko ngepkha lo,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.8888888888888888,False,False,63.261088360087655,rag
+gs-007,2,lmstudio,openai/gpt-oss-20b,v1,ho nabews hublolch achowpu yo yeld alkhuk,Ho hublolch nambews achowpu yo alkh yeld.,0.7142857142857143,False,False,52.57029303781934,rag
+gs-008,2,lmstudio,openai/gpt-oss-20b,v1,kankh [UNK:would] inbudn akhuch hid awch [UNK:that],Kankh gendets mbo akhuch tsedn awch hid.,0.5714285714285714,False,False,32.07578171050018,rag
+gs-009,2,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] gegch ndebsa kis tsos tsodyo,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.7142857142857143,False,False,46.15992598284603,rag
+gs-010,2,lmstudio,openai/gpt-oss-20b,v1,natyi iyatse mba ge-tsuyots ngilu hill anw e,Natyi iyatse mba getsendots ngilu anwe hill.,0.6666666666666666,False,False,61.754917999318856,rag
+gs-011,2,lmstudio,openai/gpt-oss-20b,v1,kid nogyi [UNK:smell] hill yal d chu ye,Kid chainbudn wistilp yald hill ye chu.,0.5333333333333333,False,False,26.12116681663225,rag
+gs-012,2,lmstudio,openai/gpt-oss-20b,v1,Ni mba iheb golch le wong kud gisk tsimb.,Ni mba iheb golch le wong gisk li tsimb.,0.8888888888888888,False,False,74.9866525489949,rag
+gs-013,2,lmstudio,openai/gpt-oss-20b,v1,wu hach [UNK:could] [UNK:not] ndi yewtsig isk ngahomb,Wu nde helest hach yewtsig ndi ngahomb isk.,0.75,False,False,38.33898031766288,rag
+gs-014,2,lmstudio,openai/gpt-oss-20b,v1,atilch mba geech mbil kunas khutn,Atilch mba gekog kunas mbil khutn.,0.8333333333333334,False,False,58.38561518996301,rag
+gs-015,2,lmstudio,openai/gpt-oss-20b,v1,kulka kigch [UNK:should] akh engine yolkh tsunw lils mbok,Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.7777777777777778,False,False,49.44593611126421,rag
+gs-016,2,lmstudio,openai/gpt-oss-20b,v1,ho ndins nagakhku ahe hid che ye,Ho ndins nagakhku ahe ye che hid.,1.0,False,True,80.75176453980801,rag
+gs-017,2,lmstudio,openai/gpt-oss-20b,v1,[UNK:Each] kak mba gealb eng tsemb ko gulp,Albi kak mba gealb adn tsemb gulp ko.,0.75,False,False,48.32258832759342,rag
+gs-018,2,lmstudio,openai/gpt-oss-20b,v1,kid chahkatn chu tsib yuytul hitsi chul,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.7999999999999999,False,False,50.539512561375,rag
+gs-019,2,lmstudio,openai/gpt-oss-20b,v1,ad le ad na-laws hid ad ko gotn kigch,Ad le ad nalaws nossi hid khelka kigch ko.,0.6666666666666666,False,False,40.38451735092685,rag
+gs-020,2,lmstudio,openai/gpt-oss-20b,v1,lus ahweb ko yald kud kug,Lus tsemba ahweb wong yald ko kug ndoll.,0.7142857142857143,False,False,28.017408958614382,rag
+gs-021,2,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach chi lus tse-lowalots mbesk,Nohisu lo mba geach chi lus tselowalots mbesk.,0.875,False,False,89.01039744139464,rag
+gs-022,2,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda khins le mba ge-liws mbil tsowso khotn,Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.7,False,False,62.600043641372864,rag
+gs-023,2,lmstudio,openai/gpt-oss-20b,v1,ni akak anw le apa kud kik,Ni ikhol akak anw le apa otnakehiwch kik kud.,0.8750000000000001,False,False,44.84447552892331,rag
+gs-024,2,lmstudio,openai/gpt-oss-20b,v1,ngats mba geagi als ka wopu wokhi,Ngats mba geagi als ka wopu wokhi.,1.0,True,False,100.0,rag
+gs-025,2,lmstudio,openai/gpt-oss-20b,v1,kid mba cha-and tsows kigch khist nilkh lu ndik,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.7777777777777778,False,False,72.09069461197011,rag
+gs-001,3,lmstudio,openai/gpt-oss-20b,v1,al kigch mba gelub akhu ngolt chu khablodi,Al kigch mba gelub akhu ngolt khablodi chu.,1.0,False,True,85.67846181727823,rag
+gs-002,3,lmstudio,openai/gpt-oss-20b,v1,chitn yolkh le nohisu ndi liws mbil khalcho tsewch tsunw,Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.,0.8571428571428572,False,False,69.42691462238315,rag
+gs-003,3,lmstudio,openai/gpt-oss-20b,v1,ni [UNK:should] gakhku yald wokhi mbikhsa chul ko numb,Ni imba gakhku yald yumbikhsa chul numb ko wokhi.,0.7777777777777778,False,False,52.401124163870136,rag
+gs-004,3,lmstudio,openai/gpt-oss-20b,v1,kid ndins khipkhe agu kud yust,Kid ndins chakhipkhe agu yust li.,0.6666666666666666,False,False,55.63498161595044,rag
+gs-005,3,lmstudio,openai/gpt-oss-20b,v1,khug ne [UNK:can] uchteots uchte tsunw ho wo mbil ngahomb,Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.,0.6,False,False,44.14657149473516,rag
+gs-006,3,lmstudio,openai/gpt-oss-20b,v1,amb mba ge-[UNK:land] hid chiba ndikhu ko ngepkha lo,Amb mba getsad chiba ndikhu hid ngepkha lo ko.,0.8888888888888888,False,False,63.261088360087655,rag
+gs-007,3,lmstudio,openai/gpt-oss-20b,v1,ho nabews hublolch achowpu yo yeld alkhuk,Ho hublolch nambews achowpu yo alkh yeld.,0.7142857142857143,False,False,52.57029303781934,rag
+gs-008,3,lmstudio,openai/gpt-oss-20b,v1,kankh [UNK:would] inbudn akhuch hid awch [UNK:that],Kankh gendets mbo akhuch tsedn awch hid.,0.5714285714285714,False,False,32.07578171050018,rag
+gs-009,3,lmstudio,openai/gpt-oss-20b,v1,lus [UNK:can] gegch ndebsa kis tsos tsodyo,Lus tsekhol gegch ndebsa tsos wetsodyo kis.,0.7142857142857143,False,False,46.15992598284603,rag
+gs-010,3,lmstudio,openai/gpt-oss-20b,v1,natyi iyatse mba ge-tsuyots ngilu hill anw e,Natyi iyatse mba getsendots ngilu anwe hill.,0.6666666666666666,False,False,61.754917999318856,rag
+gs-011,3,lmstudio,openai/gpt-oss-20b,v1,kid nogyi [UNK:smell] hill yal d chu ye,Kid chainbudn wistilp yald hill ye chu.,0.5333333333333333,False,False,26.12116681663225,rag
+gs-012,3,lmstudio,openai/gpt-oss-20b,v1,Ni mba iheb golch le wong kud gisk tsimb.,Ni mba iheb golch le wong gisk li tsimb.,0.8888888888888888,False,False,74.9866525489949,rag
+gs-013,3,lmstudio,openai/gpt-oss-20b,v1,wu hach [UNK:could] [UNK:not] ndi yewtsig isk ngahomb,Wu nde helest hach yewtsig ndi ngahomb isk.,0.75,False,False,38.33898031766288,rag
+gs-014,3,lmstudio,openai/gpt-oss-20b,v1,atilch mba geech mbil kunas khutn,Atilch mba gekog kunas mbil khutn.,0.8333333333333334,False,False,58.38561518996301,rag
+gs-015,3,lmstudio,openai/gpt-oss-20b,v1,kulka kigch [UNK:should] akh engine yolkh tsunw lils mbok,Kulka kigch gemba akh yilb yolkh lils mbok tsunw.,0.7777777777777778,False,False,49.44593611126421,rag
+gs-016,3,lmstudio,openai/gpt-oss-20b,v1,ho ndins nagakhku ahe hid che ye,Ho ndins nagakhku ahe ye che hid.,1.0,False,True,80.75176453980801,rag
+gs-017,3,lmstudio,openai/gpt-oss-20b,v1,[UNK:Each] kak mba gealb eng tsemb ko gulp,Albi kak mba gealb adn tsemb gulp ko.,0.75,False,False,48.32258832759342,rag
+gs-018,3,lmstudio,openai/gpt-oss-20b,v1,kid chahkatn chu tsib yuytul hitsi chul,Kid yak chaahkatn tsib chu hitsi chul yuytul.,0.7999999999999999,False,False,50.539512561375,rag
+gs-019,3,lmstudio,openai/gpt-oss-20b,v1,ad le ad na-laws hid ad ko gotn kigch,Ad le ad nalaws nossi hid khelka kigch ko.,0.6666666666666666,False,False,40.38451735092685,rag
+gs-020,3,lmstudio,openai/gpt-oss-20b,v1,lus ahweb ko yald kud kug,Lus tsemba ahweb wong yald ko kug ndoll.,0.7142857142857143,False,False,28.017408958614382,rag
+gs-021,3,lmstudio,openai/gpt-oss-20b,v1,nohisu lo mba geach chi lus tse-lowalots mbesk,Nohisu lo mba geach chi lus tselowalots mbesk.,0.875,False,False,89.01039744139464,rag
+gs-022,3,lmstudio,openai/gpt-oss-20b,v1,kankh mba ge-anda khins le mba ge-liws mbil tsowso khotn,Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.,0.7,False,False,62.600043641372864,rag
+gs-023,3,lmstudio,openai/gpt-oss-20b,v1,ni akak anw le apa kud kik,Ni ikhol akak anw le apa otnakehiwch kik kud.,0.8750000000000001,False,False,44.84447552892331,rag
+gs-024,3,lmstudio,openai/gpt-oss-20b,v1,ngats mba geagi als ka wopu wokhi,Ngats mba geagi als ka wopu wokhi.,1.0,True,False,100.0,rag
+gs-025,3,lmstudio,openai/gpt-oss-20b,v1,kid mba cha-and tsows kigch khist nilkh lu ndik,Kid mba chaand tsows kigch khist nilkh ndik kinkh.,0.7777777777777778,False,False,72.09069461197011,rag
