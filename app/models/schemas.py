@@ -67,6 +67,7 @@ class WordLookup(BaseModel):
     handling: str  # skipped (by design), repeat, exact match, vector match, no match, not looked up
     score: float | None = None  # best similarity, vector matches only
     found: list[str] = []  # spellings of the dictionary words found
+    found_display: list[str] = []  # `found` for display: same spelling+POS+gloss merged, homographs labelled
     lexeme_ids: list[int] = Field(default=[], exclude=True)  # the same words by id; for the prompt, not the API
 
 
@@ -105,6 +106,7 @@ class TranslationResult(BaseModel):
     fallback_code: str | None = None  # why it's a fallback; values in app.controller.fallback
     words_used: list[str] = []  # spellings of the dictionary words put in the prompt
     words: list[WordUsed] = []  # the same words with their English glosses
+    words_display: list[str] = []  # `words` for display: same spelling+POS+gloss merged, homographs labelled
     rules_used: list[str] = []  # rule_keys of the grammar rules put in the prompt
     unknown_words: list[str] = []  # lookup_misses + model_flagged, de-duplicated ignoring case
     lookup_misses: list[str] = []  # source words the dictionary/vector lookup found nothing for

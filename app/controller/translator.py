@@ -21,7 +21,7 @@ from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
 from app.prompting.builder import build_prompt
-from app.prompting.render import render_rule_text
+from app.prompting.render import entry_labels, render_rule_text
 
 # One retry on a reply that isn't the JSON the prompt asks for.
 MAX_ATTEMPTS = 2
@@ -137,9 +137,14 @@ def translate(
                           words=words, rules=grammar_rules, prompt_version=prompt_version, lookups=lookups)
     if mode == "full":
         words = []  # the whole dictionary is in the prompt; not listed word by word
+    by_id = {w.lexeme_id: w for w in words}
+    for lookup in lookups or []:
+        lookup.found_display = entry_labels([(w.spelling, w.pos_code, w.raw_english)
+                                             for w in (by_id[i] for i in lookup.lexeme_ids if i in by_id)])
     used = {
         "words_used": [w.spelling for w in words],
         "words": [WordUsed(spelling=w.spelling, gloss=w.raw_english) for w in words],
+        "words_display": entry_labels([(w.spelling, w.pos_code, w.raw_english) for w in words], gloss_arrow=True),
         "rules_used": [r.rule_key for r in grammar_rules],
         "rules": rules_given(grammar_rules),
         "unknown_words": _merge_unique(unknown_words),

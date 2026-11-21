@@ -407,7 +407,7 @@
         ? `vector match (similarity ${l.score.toFixed(2)})` : l.handling;
       const className = l.handling === "no match" ? "h-miss"
         : ["skipped (by design)", "repeat", "not looked up"].includes(l.handling) ? "h-skip" : "";
-      return tableRow([l.word, l.pos || "", {text: how, className}, l.found.join(", ") || "—"]);
+      return tableRow([l.word, l.pos || "", {text: how, className}, (l.found_display?.length ? l.found_display : l.found).join(", ") || "—"]);
     }));
     $("lookups-block").hidden = lookups.length === 0;
   }
@@ -472,7 +472,7 @@
     $("unknown-badge").textContent = `${unknown} unknown word${unknown === 1 ? "" : "s"} (from lookup or flagged by the model)`;
     $("unknown-badge").hidden = unknown === 0;
     showLookups(r.lookups || []);
-    list("words", full ? [] : r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
+    list("words", full ? [] : r.words.length ? (r.words_display?.length ? r.words_display : r.words.map(w => `${w.spelling} → ${w.gloss}`)) : ["(none)"]);
     list("misses", r.lookup_misses || []);
     $("misses-block").hidden = !(r.lookup_misses || []).length;
     list("flagged", r.model_flagged || []);

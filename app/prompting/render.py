@@ -295,6 +295,26 @@ def render_context(rules, rows, spelling_table=None, fmt="json") -> str:
 FUNCTION_POS = {"AUX", "PART"}
 
 
+def entry_labels(entries, gloss_arrow=False) -> list[str]:
+    """Display lines for dictionary entries 
+
+    `entries` are (spelling, pos, gloss) tuples. Entries with the same spelling, POS and gloss are one line.
+    A spelling with several different entries shows each as "spelling (pos: gloss)"; a spelling with one
+    entry is "spelling", or "spelling → gloss" when gloss_arrow is set.
+    """
+    distinct = list(dict.fromkeys(entries))
+    count = {}
+    for spelling, _, _ in distinct:
+        count[spelling] = count.get(spelling, 0) + 1
+    labels = []
+    for spelling, pos, gloss in distinct:
+        if count[spelling] > 1:
+            labels.append(f"{spelling} ({pos}: {gloss})" if pos else f"{spelling} ({gloss})")
+        else:
+            labels.append(f"{spelling} → {gloss}" if gloss_arrow else spelling)
+    return labels
+
+
 def _candidates(lookup, by_id) -> str:
     return ", ".join(f"{word.spelling} [{word.pos_code}: {word.raw_english}]"
                      for word in (by_id[i] for i in lookup.lexeme_ids if i in by_id))

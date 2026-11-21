@@ -848,3 +848,14 @@ def test_output_check_is_skipped_in_full_mode_and_reverse(full) -> None:
     result = _route(FakeLLM('{"translation": "anything at all", "unknown_words": [], "notes": ""}'), mode="full")
 
     assert result.unverified_words == [] and result.missing_words == []
+
+
+def test_entry_labels_merge_duplicates_and_label_homographs():
+    from app.prompting.render import entry_labels
+
+    same = [("gakhku", "v", "drink"), ("gakhku", "v", "drink"), ("yald", "n", "water")]
+    assert entry_labels(same) == ["gakhku", "yald"]
+    assert entry_labels(same, gloss_arrow=True) == ["gakhku → drink", "yald → water"]
+    homographs = [("gakhku", "v", "drink"), ("gakhku", "n", "a drink"), ("gakhku", "v", "drink")]
+    assert entry_labels(homographs) == ["gakhku (v: drink)", "gakhku (n: a drink)"]
+    assert entry_labels(homographs, gloss_arrow=True) == ["gakhku (v: drink)", "gakhku (n: a drink)"]
