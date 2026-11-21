@@ -460,7 +460,8 @@
     $("api-warnings").replaceChildren(...warnings.map(w => el("p", w)));
     $("api-warnings").hidden = warnings.length === 0;
     const unverified = r.unverified_words || [], missing = r.missing_words || [];
-    $("unverified-line").textContent = "These words did not come from the dictionary: " + unverified.join(", ");
+    $("unverified-line").textContent = unverified.join(", ")
+      + ": not among the dictionary words retrieved for this sentence. It may still be correct; check it.";
     $("unverified-line").hidden = unverified.length === 0;
     $("missing-line").textContent = "These English words were matched in the dictionary but not used in the translation: "
       + missing.join(", ");
