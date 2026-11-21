@@ -16,6 +16,11 @@ Evaluation note: every LLM call now sends `LLM_SEED` (default 42) with the tempe
 "consistency" figures (same output in every run) from evaluation runs after this change are not
 comparable to the earlier ones (100% in the Sprint 3 baseline, 40% in the SCRUM-127 run).
 
+Repeatable outputs: in LM Studio, load gpt-oss-20b with **parallel = 1** (`lms load openai/gpt-oss-20b
+-c 40960 --parallel 1`). With parallel = 1, three runs of the 25 gold sentences gave identical outputs
+in both directions, including the first call after a reload. With parallel > 1 (we had 4), outputs
+differ from run to run even at temperature 0 with a seed (6 of 25 changed between identical prompts).
+
 ## Team
 
 - Ryan Brown
