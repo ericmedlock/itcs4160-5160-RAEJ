@@ -165,7 +165,8 @@ def test_typology_text_keeps_definitions_and_drops_lead_ins_and_headings() -> No
     lines = _text("TYPOLOGY").splitlines()
 
     assert lines[0] == ("TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go "
-                        "after the noun; postpositions (after the noun); no articles (no 'the' or 'a'); number base 10.")
+                        "after the noun; postpositions: each adposition goes right after the noun phrase it governs, never "
+                        "before it; no articles (no 'the' or 'a'); number base 10.")
     assert lines[1] == ("TYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening "
                         "at the time of speaking, such as ‘I am learning’.")
     assert len(lines) == 7 and all(line.startswith("TYPOLOGY") for line in lines)
@@ -212,3 +213,16 @@ def test_unknown_kind_falls_back_to_compact_json() -> None:
     rule = _rule("NEW.KIND", "something_new", {"a": [1, "ᵐb"]})
 
     assert render.render_rule_text(rule, YOPOWI_SPELLING) == 'NEW.KIND [something_new]: {"a":[1,"ᵐb"]}'
+
+
+def test_adpositions_shown_as_postpositions_only_when_the_typology_says_so() -> None:
+    class Row:
+        spelling, pos_code, raw_english = "chu", "prep", "at"
+
+    post = _rule("TYPOLOGY", "typology", {"adposition": "postposition"})
+    pre = _rule("TYPOLOGY", "typology", {"adposition": "preposition"})
+
+    assert render.pos_names([post]) == {"prep": "postposition"}
+    assert render.pos_names([pre]) == {} and render.pos_names([]) == {}
+    assert render.render_context([post], [Row()]).endswith("chu,postposition,at")
+    assert render.render_context([pre], [Row()]).endswith("chu,prep,at")

@@ -88,9 +88,18 @@ WORD_ORDER_TEXT = {"S": "subject", "V": "verb", "O": "object", "IO": "indirect o
 TYPOLOGY_TEXT = {
     "after_noun": "adjectives go after the noun",
     "before_noun": "adjectives go before the noun",
-    "postposition": "postpositions (after the noun)",
-    "preposition": "prepositions (before the noun)",
+    "postposition": "postpositions: each adposition goes right after the noun phrase it governs, never before it",
+    "preposition": "prepositions: each adposition goes right before the noun phrase it governs",
 }
+# The dictionary's part of speech for adpositions (pos table: "preposition/postposition"). When the
+# TYPOLOGY rule says the language has postpositions, its entries are shown as "postposition".
+ADPOSITION_POS = "prep"
+
+
+def pos_names(rules) -> dict:
+    """Dictionary POS codes to show differently in the prompt, from the TYPOLOGY rule among `rules`."""
+    typology = next((rule.doc for rule in rules if rule.kind == "typology"), {})
+    return {ADPOSITION_POS: "postposition"} if typology.get("adposition") == "postposition" else {}
 
 
 def _form(ipa: str, position, table) -> str:
@@ -276,18 +285,20 @@ def render_grammar(rules, spelling_table=None, fmt="json") -> str:
     )
 
 
-def render_lexicon(rows) -> str:
+def render_lexicon(rows, names=None) -> str:
     """One line per lexeme, `spelling,pos_code,raw_english` (no IPA), in the order given.
 
-    Accepts any objects with spelling, pos_code and raw_english attributes.
+    Accepts any objects with spelling, pos_code and raw_english attributes. `names` (pos_names) replaces
+    some POS codes.
     """
-    return "\n".join(f"{row.spelling},{row.pos_code},{row.raw_english}" for row in rows)
+    names = names or {}
+    return "\n".join(f"{row.spelling},{names.get(row.pos_code, row.pos_code)},{row.raw_english}" for row in rows)
 
 
 def render_context(rules, rows, spelling_table=None, fmt="json") -> str:
     """`## Grammar` + rendered rules + `## Dictionary` + rendered words; the prompt context in both modes."""
     return ("## Grammar\n" + render_grammar(rules, spelling_table, fmt)
-            + "\n## Dictionary\n" + render_lexicon(rows))
+            + "\n## Dictionary\n" + render_lexicon(rows, pos_names(rules)))
 
 
 # Universal part-of-speech tags of function words that no lookup is made for (auxiliaries such as "can",
@@ -315,8 +326,9 @@ def entry_labels(entries, gloss_arrow=False) -> list[str]:
     return labels
 
 
-def _candidates(lookup, by_id) -> str:
-    return ", ".join(f"{word.spelling} [{word.pos_code}: {word.raw_english}]"
+def _candidates(lookup, by_id, names=None) -> str:
+    names = names or {}
+    return ", ".join(f"{word.spelling} [{names.get(word.pos_code, word.pos_code)}: {word.raw_english}]"
                      for word in (by_id[i] for i in lookup.lexeme_ids if i in by_id))
 
 
@@ -328,6 +340,7 @@ def render_guided_context(rules, rows, lookups, spelling_table=None, fmt="json")
     (skipped by design) and the words with no entry. Rows missing from `lookups` are not listed.
     """
     by_id = {row.lexeme_id: row for row in rows}
+    names = pos_names(rules)
     lines, handled, missing = [], [], []
     for lookup in lookups:
         shown = lookup.word if lookup.word.casefold() == lookup.lemma.casefold() else f"{lookup.word} ({lookup.lemma})"
@@ -336,7 +349,7 @@ def render_guided_context(rules, rows, lookups, spelling_table=None, fmt="json")
         elif lookup.handling in ("no match", "not looked up"):
             missing.append(lookup.word)
         elif lookup.lexeme_ids:
-            lines.append(f"{shown} → {_candidates(lookup, by_id)}")
+            lines.append(f"{shown} → {_candidates(lookup, by_id, names)}")
     def unique(words):  # each word once, ignoring case, in order
         first = {}
         for word in words:
