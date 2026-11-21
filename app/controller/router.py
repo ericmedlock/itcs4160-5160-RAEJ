@@ -54,7 +54,8 @@ from app.controller import english_parser, fallback, foreign_parser, grammar_con
 from app.controller.fallback import OOVWord
 from app.llm.client import get_llm_client
 from app.prompting.builder import grammar_format
-from app.prompting.render import FUNCTION_POS, affix_spellings
+from app.prompting.render import FUNCTION_POS, affix_spellings, apply_orthography, spelled_doc
+from app.controller.output_check import spellings_in
 from app.models.schemas import GrammarRule, Lexeme, ParsedSegment, TranslationRequest, TranslationResult, WordLookup
 from app.services import analytics_service, dictionary_service, gold_reference, grammar_service
 from app.services.vector_service import semantic_search
@@ -164,8 +165,18 @@ def stem_candidates(word: str, prefixes: list[str], suffixes: list[str]) -> list
     return sorted(stems, key=lambda stem: (-len(stem), stem))
 
 
+def _split_affixes(word: str, stem: str, prefixes: list[str], suffixes: list[str]) -> set[tuple[str, str]]:
+    """The (position, spelling) affixes that `stem` was cut from `word` with (hyphens ignored)."""
+    bare = word.replace("-", "")
+    for start in range(len(bare) - len(stem) + 1):
+        head, tail = bare[:start], bare[start + len(stem):]
+        if bare[start:start + len(stem)] == stem and (not head or head in prefixes) and (not tail or tail in suffixes):
+            return {affix for affix in (("prefix", head), ("suffix", tail)) if affix[1]}
+    return set()
+
+
 def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
-                     rules: list[GrammarRule] = ()) -> tuple[list[int], list[OOVWord]]:
+                     rules: list[GrammarRule] = (), used_affixes: set | None = None) -> tuple[list[int], list[OOVWord]]:
     """target_to_en: lexeme ids by spelling, and the words with no match.
 
     A word and the next one are tried together first (two-word spellings,
@@ -177,8 +188,10 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
          and/or suffix from `rules` removed, no allomorph conditions;
          SCRUM-112 replaces it) that is a dictionary spelling.
     Every homograph of the chosen spelling goes in; the model chooses. A word
-    is unknown only if nothing matched.
+    is unknown only if nothing matched. `used_affixes`, if given, collects the
+    (position, spelling) of every affix removed in steps 2 and 3.
     """
+    used_affixes = set() if used_affixes is None else used_affixes
     prefixes, suffixes = affix_spellings(list(rules))
     ids, oov, seen = [], [], set()
     words = [segment.lemma for segment in segments]
@@ -196,10 +209,17 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
             if not matches:
                 for part in hyphen_parts(words[i], prefixes, suffixes):
                     matches += dictionary_service.lookup_by_spelling(part, lang=lang, conn=conn)
+                if matches:
+                    first, *_, last = words[i].split("-")
+                    if first in prefixes:
+                        used_affixes.add(("prefix", first))
+                    if last in suffixes:
+                        used_affixes.add(("suffix", last))
             if not matches:
                 for stem in stem_candidates(words[i], prefixes, suffixes):
                     matches = dictionary_service.lookup_by_spelling(stem, lang=lang, conn=conn)
                     if matches:
+                        used_affixes.update(_split_affixes(words[i], stem, prefixes, suffixes))
                         break
             if matches:
                 ids += [word.lexeme_id for word in matches]
@@ -237,16 +257,47 @@ def gather_foreign(source_text: str, lang: str,
     No per-word lookup rows in this direction (the fourth value is empty). `llm` is
     accepted so both gather functions take the same call; it isn't used.
     """
-    # Every rule, collision notes included: they matter when reading the
-    # language (a form that is both an affix and a word). Fetched once; the
-    # stem finder reads the affix spellings from them.
+    # Every rule is fetched once: the stem finder reads the affix spellings from them. The prompt gets
+    # only the rules the analysis points to (select_reverse_rules), or all of them if none does.
     rules = grammar_service.get_all_rules(lang)
     prefixes, suffixes = affix_spellings(rules)
     letters = {char for text in (*dictionary_service.get_spellings(lang), *prefixes, *suffixes) for char in text}
+    segments = foreign_parser.parse(source_text, letters)
+    used = set()
     with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve_foreign(foreign_parser.parse(source_text, letters), lang, conn, rules)
+        ids, oov = retrieve_foreign(segments, lang, conn, rules, used)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    return words, rules, oov, []
+    return words, select_reverse_rules(rules, [s.lemma for s in segments], used), oov, []
+
+
+REVERSE_ALWAYS_KINDS = ("typology", "orthography", "convention")
+
+
+def select_reverse_rules(rules: list[GrammarRule], tokens: list[str], used_affixes: set) -> list[GrammarRule]:
+    """target_to_en rules from the stem analysis: TYPOLOGY, ORTHOGRAPHY and the conventions, plus each
+    affix rule with a removed affix (same spelling and position), each other rule (particles, pronoun
+    and possessive sets) one of whose spelled forms is a word of the sentence, and each collision note
+    for such an affix or word. All rules if nothing but the always-sent kinds matched."""
+    table = next((r.doc.get("ipa_to_spelling") for r in rules if r.kind == "orthography"), None) or []
+    words = {token.lower() for token in tokens}
+    affixes = {spelling for _, spelling in used_affixes}
+    chosen = []
+    for rule in rules:
+        if rule.kind in REVERSE_ALWAYS_KINDS:
+            chosen.append(rule)
+        elif rule.kind == "collision":
+            if apply_orthography(rule.doc.get("ipa", ""), table) in words | affixes:
+                chosen.append(rule)
+        elif rule.kind == "affix":
+            forms = {(f.get("position"), apply_orthography(f["ipa"], table))
+                     for f in rule.doc.get("allomorphs", []) if f.get("ipa")}
+            if forms & used_affixes:
+                chosen.append(rule)
+        elif {form.strip("-").lower() for form in spellings_in(spelled_doc(rule, table))} & words:
+            chosen.append(rule)
+    if all(rule.kind in REVERSE_ALWAYS_KINDS for rule in chosen):
+        return rules
+    return chosen
 
 
 def gather_full(source_text: str, lang: str,

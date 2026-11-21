@@ -213,3 +213,37 @@ def test_modifier_letters_are_punctuation_unless_the_language_uses_them():
     assert [s.lemma for s in foreign_parser.parse("ʼdogʼs.")] == ["dogʼs"]  # only the edges are stripped
     assert [s.lemma for s in foreign_parser.parse("ʼdogʼs.", letters={"ʼ"})] == ["ʼdogʼs"]
     assert [s.lemma for s in foreign_parser.parse("(go), no-ndik!")] == ["go", "no-ndik"]
+
+
+# --- reverse rule selection (SCRUM-160, no DB) ---------------------------------
+
+def _r(key, kind, doc):
+    return GrammarRule(rule_key=key, kind=kind, concept_tags=[], doc=doc, source_hash="h")
+
+
+REVERSE_RULES = [
+    _r("TYPOLOGY", "typology", {}),
+    _r("ORTHOGRAPHY", "orthography", {"ipa_to_spelling": [["ʧ", "ch"]]}),
+    _r("CONV.X", "convention", {"rule": "x"}),
+    _r("VERB.PRESENT.1SG", "affix", {"allomorphs": [{"ipa": "ʧa", "position": "prefix"}]}),
+    _r("NOUN.PLURAL", "affix", {"allomorphs": [{"ipa": "otna", "position": "prefix"}]}),
+    _r("VERB.FUTURE", "particle", {"allomorphs": [{"ipa": "mba", "position": "before_verb"}]}),
+    _r("PRON.SET", "pronoun_set", {"1SG": {"nom": "kid", "acc": "ndik"}}),
+    _r("COLLISION.ʧa", "collision", {"ipa": "ʧa", "lexemes": ["cha 'nine'"], "affix_rules": ["VERB.PRESENT.1SG"]}),
+]
+
+
+def test_reverse_rules_follow_the_removed_affixes_and_the_words():
+    chosen = router.select_reverse_rules(REVERSE_RULES, ["kid", "mba", "chainbudn"], {("prefix", "cha")})
+
+    assert [r.rule_key for r in chosen] == ["TYPOLOGY", "ORTHOGRAPHY", "CONV.X", "VERB.PRESENT.1SG",
+                                           "VERB.FUTURE", "PRON.SET", "COLLISION.ʧa"]
+
+
+def test_reverse_rules_fall_back_to_all_when_nothing_matches():
+    assert router.select_reverse_rules(REVERSE_RULES, ["yald"], set()) == REVERSE_RULES
+
+
+def test_split_affixes_names_the_prefix_and_suffix_removed():
+    assert router._split_affixes("cha-inbudn", "inbudn", ["cha"], []) == {("prefix", "cha")}
+    assert router._split_affixes("uchteots", "uchte", [], ["ots"]) == {("suffix", "ots")}

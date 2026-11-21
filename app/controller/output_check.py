@@ -39,13 +39,13 @@ class OutputCheck:
         return bool(self.unverified_words or self.missing_words)
 
 
-def _spellings_in(doc) -> list[str]:
+def spellings_in(doc) -> list[str]:
     """Every "spelling" value in a rule doc rendered with spellings (spelled_doc), at any depth."""
     if isinstance(doc, dict):
         found = [doc["spelling"]] if isinstance(doc.get("spelling"), str) else []
-        return found + [spelling for value in doc.values() for spelling in _spellings_in(value)]
+        return found + [spelling for value in doc.values() for spelling in spellings_in(value)]
     if isinstance(doc, list):
-        return [spelling for item in doc for spelling in _spellings_in(item)]
+        return [spelling for item in doc for spelling in spellings_in(item)]
     return []
 
 
@@ -56,7 +56,7 @@ def grammar_forms(rules: list[GrammarRule]) -> set[str]:
     for rule in rules:
         if rule.kind in ("typology", "orthography", "convention"):
             continue
-        forms.update(form.strip("-").lower() for form in _spellings_in(spelled_doc(rule, table)))
+        forms.update(form.strip("-").lower() for form in spellings_in(spelled_doc(rule, table)))
     forms.discard("")
     return forms
 
