@@ -28,28 +28,31 @@ from langchain_core.prompts import ChatPromptTemplate
 from app.prompting import render
 from app.services import dictionary_service, grammar_service
 
-SYSTEM_TEMPLATE = (
+# SCRUM-160: one block of generic instructions, shared by English -> target full and RAG prompts so the
+# SCRUM-127 comparison differs only in the per-word sections. Word order, adjective and adposition
+# position are language facts: they come from the TYPOLOGY rule in the context, in both modes.
+_INTRO = (
     "You translate between English and {lang_name}, a constructed language. "
     "Use ONLY the dictionary words and grammar rules provided. Do not invent words. "
-    "If an English word has no entry, write it as [UNK:word]. "
-    "Apply the grammar rules exactly (word order, affixes, particles). "
-    "Write {lang_name} in spelling, never IPA. "
-    'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
 )
-
-# English -> target RAG with the dictionary grouped by English word (the lookups of this sentence): same
-# instructions plus how to use the groups and when [UNK:...] is allowed. Its template_hash has a marker.
-GUIDED_SYSTEM_TEMPLATE = (
-    "You translate between English and {lang_name}, a constructed language. "
-    "Use ONLY the dictionary words and grammar rules provided. Do not invent words. "
-    "The Dictionary lists the candidate words for each English word: use exactly one candidate per English word. "
-    "Words under 'Grammar-handled words' have no dictionary entry on purpose: express them through the grammar rules. "
-    "Write [UNK:word] only for the words listed under 'No dictionary entry'; "
-    "every other content word has an entry and must be translated with it. "
+_SHARED = (
     "Apply the grammar rules exactly (word order, affixes, particles). "
     "Write affixes attached to the stem with no hyphen (a hyphen in a rule only shows where the stem goes). "
     "Write {lang_name} in spelling, never IPA. "
     'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
+)
+# No per-word sections (full mode, or RAG without lookups): the plain unknown-word rule.
+SYSTEM_TEMPLATE = _INTRO + "If an English word has no entry, write it as [UNK:word]. " + _SHARED
+
+# English -> target RAG with the dictionary grouped by English word (the lookups of this sentence): the
+# per-word sections and their unknown-word rule instead. Its template_hash has a marker.
+GUIDED_SYSTEM_TEMPLATE = (
+    _INTRO
+    + "The Dictionary lists the candidate words for each English word: use exactly one candidate per English word. "
+    "Words under 'Grammar-handled words' have no dictionary entry on purpose: express them through the grammar rules. "
+    "Write [UNK:word] only for the words listed under 'No dictionary entry'; "
+    "every other content word has an entry and must be translated with it. "
+    + _SHARED
 )
 
 # target_to_en (SCRUM-130, preliminary): words are matched by whole

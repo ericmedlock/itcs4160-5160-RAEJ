@@ -198,12 +198,13 @@ def test_unknown_grammar_format_is_an_error(monkeypatch) -> None:
 
 # --- SCRUM-130: target_to_en system template; forward hashes unchanged -------
 
-# Computed on main before SCRUM-130 (c9e618e). en_to_target must keep these.
+# Recomputed for SCRUM-160 (shared full/RAG instructions); the SCRUM-130 values (v1 text 16e7a56a...)
+# belong to the old instructions. en_to_target must keep these until the next deliberate template change.
 FORWARD_HASHES = {
-    ("v1", "text"): "16e7a56aa1a4a88aa1f1ebc927724b86c49d2ae9d53914a191ea135e1671fa76",
-    ("v1", "json"): "c90f5a8551f3f9877820f098614950686fcd9397fb025b211aa96f3218db6a7f",
-    ("v2", "text"): "57fd7e39864d0502cb7faaf842d399cc5e87a5073969cd982325c1a1391cc969",
-    ("v2", "json"): "d6fc67ecd267cf0049fefc3d6a47e197adafbc181feef18d4af582ac9048a881",
+    ("v1", "text"): "b7d2f9e926ab9ab935f7f642f16005e9f363d9a9d73eb333b15a0c3207fec984",
+    ("v1", "json"): "b8739663c10d55b51bb2b77742062516ff05eefae073fce103ee8332f4c1f241",
+    ("v2", "text"): "9c2e8abefc263d4dd925bc295ef66f1f773bdacaa76ab07c960dcf88d8572e35",
+    ("v2", "json"): "f9b061812c4323a7dcf038df2766b06892103ab9b44ef419e90e07d6c0303944",
 }
 
 
