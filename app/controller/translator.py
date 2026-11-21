@@ -108,6 +108,7 @@ def translate(
     prompt_version: str = "v1",
     mode: str = "rag",
     lookups: list | None = None,
+    analyses: list[str] | None = None,
     llm: LLMClient | None = None,
 ) -> TranslationRun:
     """Generate a translation using the main LLM.
@@ -123,6 +124,7 @@ def translate(
         mode: "rag" (the prompt holds `words` and `grammar_rules`) or "full"
             (it holds the whole dictionary and grammar; `words` is ignored
             and `grammar_rules` only fills rules_used / rules).
+        analyses: target_to_en, rag: router.analysis_line strings (affixed words), shown to the model.
         lookups: en_to_target, rag: how each English word was handled (WordLookup rows);
             given, the dictionary is grouped by English word (see build_prompt).
         llm: chat client; defaults to get_llm_client().
@@ -134,7 +136,8 @@ def translate(
     """
     llm = llm or get_llm_client()
     bundle = build_prompt(source_text, direction, mode, lang,
-                          words=words, rules=grammar_rules, prompt_version=prompt_version, lookups=lookups)
+                          words=words, rules=grammar_rules, prompt_version=prompt_version, lookups=lookups,
+                          analyses=analyses)
     if mode == "full":
         words = []  # the whole dictionary is in the prompt; not listed word by word
     by_id = {w.lexeme_id: w for w in words}

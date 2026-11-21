@@ -175,8 +175,38 @@ def _split_affixes(word: str, stem: str, prefixes: list[str], suffixes: list[str
     return set()
 
 
+def _affix_rules(rules: list[GrammarRule]) -> dict[tuple[str, str], list[str]]:
+    """(position, spelling) -> the keys of the affix rules with that allomorph."""
+    table = next((r.doc.get("ipa_to_spelling") for r in rules if r.kind == "orthography"), None) or []
+    found: dict[tuple[str, str], list[str]] = {}
+    for rule in rules:
+        if rule.kind != "affix":
+            continue
+        for form in rule.doc.get("allomorphs", []):
+            if form.get("position") in ("prefix", "suffix") and form.get("ipa"):
+                key = (form["position"], apply_orthography(form["ipa"], table))
+                found.setdefault(key, []).append(rule.rule_key)
+    return found
+
+
+def analysis_line(word: str, stem: str | None, affixes: set, rule_keys: dict) -> str:
+    """`getsendots = ge- [VERB.PRESENT.3SG] + tsend + -ots [DER.NOUN.TO.VERB]`; stem None = unknown stem."""
+    def affix(position: str, spelling: str) -> str:
+        keys = ", ".join(rule_keys.get((position, spelling), []))
+        shown = f"{spelling}-" if position == "prefix" else f"-{spelling}"
+        return f"{shown} [{keys}]" if keys else shown
+    prefix = [affix("prefix", s) for p, s in affixes if p == "prefix"]
+    suffix = [affix("suffix", s) for p, s in affixes if p == "suffix"]
+    rest = word.replace("-", "")
+    for p, s in affixes:
+        rest = rest[len(s):] if p == "prefix" else rest[:-len(s)]
+    middle = stem if stem else f'unknown stem "{rest}"'
+    return f"{word} = " + " + ".join([*prefix, middle, *suffix])
+
+
 def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
-                     rules: list[GrammarRule] = (), used_affixes: set | None = None) -> tuple[list[int], list[OOVWord]]:
+                     rules: list[GrammarRule] = (), used_affixes: set | None = None,
+                     analyses: list | None = None) -> tuple[list[int], list[OOVWord]]:
     """target_to_en: lexeme ids by spelling, and the words with no match.
 
     A word and the next one are tried together first (two-word spellings,
@@ -189,9 +219,13 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
          SCRUM-112 replaces it) that is a dictionary spelling.
     Every homograph of the chosen spelling goes in; the model chooses. A word
     is unknown only if nothing matched. `used_affixes`, if given, collects the
-    (position, spelling) of every affix removed in steps 2 and 3.
+    (position, spelling) of every affix removed in steps 2 and 3. `analyses`,
+    if given, collects one analysis_line per word found in steps 2 and 3, and
+    per unknown word that starts with a known prefix (prefix + unknown stem).
     """
     used_affixes = set() if used_affixes is None else used_affixes
+    analyses = [] if analyses is None else analyses
+    rule_keys = _affix_rules(list(rules))
     prefixes, suffixes = affix_spellings(list(rules))
     ids, oov, seen = [], [], set()
     words = [segment.lemma for segment in segments]
@@ -211,20 +245,27 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
                     matches += dictionary_service.lookup_by_spelling(part, lang=lang, conn=conn)
                 if matches:
                     first, *_, last = words[i].split("-")
-                    if first in prefixes:
-                        used_affixes.add(("prefix", first))
-                    if last in suffixes:
-                        used_affixes.add(("suffix", last))
+                    removed = {("prefix", first)} if first in prefixes else set()
+                    removed |= {("suffix", last)} if last in suffixes else set()
+                    used_affixes.update(removed)
+                    analyses.append(analysis_line(words[i], " + ".join(hyphen_parts(words[i], prefixes, suffixes)),
+                                                  removed, rule_keys))
             if not matches:
                 for stem in stem_candidates(words[i], prefixes, suffixes):
                     matches = dictionary_service.lookup_by_spelling(stem, lang=lang, conn=conn)
                     if matches:
-                        used_affixes.update(_split_affixes(words[i], stem, prefixes, suffixes))
+                        removed = _split_affixes(words[i], stem, prefixes, suffixes)
+                        used_affixes.update(removed)
+                        analyses.append(analysis_line(words[i], stem, removed, rule_keys))
                         break
             if matches:
                 ids += [word.lexeme_id for word in matches]
             else:
                 oov.append(fallback.handle_no_match(words[i], "spelling"))
+                bare = words[i].replace("-", "")
+                prefix = next((p for p in prefixes if bare.startswith(p) and len(bare) - len(p) >= MIN_STEM), None)
+                if prefix:
+                    analyses.append(analysis_line(words[i], None, {("prefix", prefix)}, rule_keys))
         i += 1
     return list(dict.fromkeys(ids)), oov
 
@@ -264,8 +305,9 @@ def gather_foreign(source_text: str, lang: str,
                    llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
     """target_to_en: the dictionary words and grammar rules for the prompt, and the words with no match.
 
-    No per-word lookup rows in this direction (the fourth value is empty). `llm` is
-    accepted so both gather functions take the same call; it isn't used.
+    The fourth value is the word analyses for the prompt (analysis_line strings, one per affixed or
+    partly analysed word), not WordLookup rows. `llm` is accepted so both gather functions take the
+    same call; it isn't used.
     """
     # Every rule is fetched once: the stem finder reads the affix spellings from them. The prompt gets
     # only the rules the analysis points to (select_reverse_rules), or all of them if none does.
@@ -273,11 +315,11 @@ def gather_foreign(source_text: str, lang: str,
     prefixes, suffixes = affix_spellings(rules)
     letters = {char for text in (*dictionary_service.get_spellings(lang), *prefixes, *suffixes) for char in text}
     segments = foreign_parser.parse(source_text, letters)
-    used = set()
+    used, analyses = set(), []
     with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve_foreign(segments, lang, conn, rules, used)
+        ids, oov = retrieve_foreign(segments, lang, conn, rules, used, analyses)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    return words, select_reverse_rules(rules, [s.lemma for s in segments], used), oov, []
+    return words, select_reverse_rules(rules, [s.lemma for s in segments], used), oov, analyses
 
 
 REVERSE_ALWAYS_KINDS = ("typology", "orthography", "convention")
@@ -369,9 +411,11 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
     run = translator.translate(request.source_text, direction, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
                                lookups=lookups if direction == DIRECTION else None,
+                               analyses=lookups if direction == REVERSE else None,
                                prompt_version=prompt_version, mode=mode, llm=llm)
     result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000),
-                                           "lookups": lookups, "gold": gold_reference.find(request.source_text)})
+                                           "lookups": lookups if direction == DIRECTION else [],
+                                           "gold": gold_reference.find(request.source_text)})
     try:
         with closing(db.connect()) as conn, conn:
             analytics_service.log_translation(

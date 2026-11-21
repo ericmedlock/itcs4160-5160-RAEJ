@@ -139,6 +139,7 @@ def build_prompt(
     rules=None,
     prompt_version: str = "v1",
     lookups=None,
+    analyses=None,
 ) -> PromptBundle:
     """Build the chat messages for one sentence.
 
@@ -156,6 +157,8 @@ def build_prompt(
         lookups: rag mode, en_to_target: the WordLookup rows of the sentence. Given (even
             empty), the dictionary is grouped by English word with the guided instructions
             (render.render_guided_context); None keeps the plain dictionary.
+        analyses: rag mode, target_to_en: word analysis lines (router.analysis_line), added after
+            the dictionary as `## Word analysis`; none given, no section.
 
     Raises:
         ValueError: unknown mode, prompt version, lang or PROMPT_GRAMMAR_FORMAT.
@@ -178,6 +181,9 @@ def build_prompt(
             context = render.render_guided_context(rules, words or [], lookups, spelling_table=table, fmt=fmt)
         else:
             context = render.render_context(rules, words or [], spelling_table=table, fmt=fmt)
+        if direction == REVERSE and analyses:
+            context += ("\n## Word analysis (affixed words: prefix [rule] + dictionary stem + suffix [rule])\n"
+                        + "\n".join(analyses))
     else:
         raise ValueError(f"Unknown mode: {mode!r} (expected 'full' or 'rag')")
 

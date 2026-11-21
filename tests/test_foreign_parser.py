@@ -247,3 +247,41 @@ def test_reverse_rules_fall_back_to_all_when_nothing_matches():
 def test_split_affixes_names_the_prefix_and_suffix_removed():
     assert router._split_affixes("cha-inbudn", "inbudn", ["cha"], []) == {("prefix", "cha")}
     assert router._split_affixes("uchteots", "uchte", [], ["ots"]) == {("suffix", "ots")}
+
+
+# --- word analysis for the reverse prompt (SCRUM-160, no DB) -------------------
+
+def test_analysis_line_names_the_affix_rules_or_an_unknown_stem():
+    keys = {("prefix", "ge"): ["VERB.PRESENT.3SG"], ("suffix", "ots"): ["DER.NOUN.TO.VERB"]}
+
+    assert router.analysis_line("getsendots", "tsend", {("prefix", "ge"), ("suffix", "ots")}, keys) == \
+        "getsendots = ge- [VERB.PRESENT.3SG] + tsend + -ots [DER.NOUN.TO.VERB]"
+    assert router.analysis_line("gexyzq", None, {("prefix", "ge")}, keys) == \
+        'gexyzq = ge- [VERB.PRESENT.3SG] + unknown stem "xyzq"'
+
+
+def test_retrieve_foreign_collects_stem_and_partial_analyses(monkeypatch):
+    rules = [_r("ORTHOGRAPHY", "orthography", {"ipa_to_spelling": []}),
+             _r("VERB.PRESENT.3SG", "affix", {"allomorphs": [{"ipa": "ge", "position": "prefix"}]})]
+    found = {"mba": ["should"]}
+    monkeypatch.setattr(router.dictionary_service, "lookup_by_spelling",
+                        lambda spelling, *, lang, conn: [type("L", (), {"lexeme_id": 1})()] if spelling in found else [])
+    analyses = []
+
+    ids, oov = router.retrieve_foreign(foreign_parser.parse("gemba gexyzq"), "yopowi", None, rules,
+                                       analyses=analyses)
+
+    assert ids == [1] and [w.term for w in oov] == ["gexyzq"]
+    assert analyses == ["gemba = ge- [VERB.PRESENT.3SG] + mba", 'gexyzq = ge- [VERB.PRESENT.3SG] + unknown stem "xyzq"']
+
+
+def test_reverse_prompt_shows_the_word_analysis(monkeypatch):
+    from app.prompting import builder
+
+    monkeypatch.setattr(builder.dictionary_service, "get_lang_name", lambda lang: "Yopowi")
+    monkeypatch.setattr(builder.grammar_service, "get_rules_by_kind", lambda kind, lang: [])
+    bundle = builder.build_prompt("Gemba.", "target_to_en", "rag", "yopowi", words=[], rules=[],
+                                  analyses=["gemba = ge- [VERB.PRESENT.3SG] + mba"])
+
+    assert "## Word analysis" in bundle.messages[1].content
+    assert "gemba = ge- [VERB.PRESENT.3SG] + mba" in bundle.messages[1].content
