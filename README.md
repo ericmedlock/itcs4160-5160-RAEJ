@@ -20,6 +20,8 @@ Repeatable outputs: in LM Studio, load gpt-oss-20b with **parallel = 1** (`lms l
 -c 40960 --parallel 1`). With parallel = 1, three runs of the 25 gold sentences gave identical outputs
 in both directions, including the first call after a reload. With parallel > 1 (we had 4), outputs
 differ from run to run even at temperature 0 with a seed (6 of 25 changed between identical prompts).
+Ollama: the equivalent is `OLLAMA_NUM_PARALLEL=1` set before starting the server
+(`OLLAMA_NUM_PARALLEL=1 ollama serve`). This is **untested**: we verified parallel = 1 only on LM Studio.
 
 ## Team
 
