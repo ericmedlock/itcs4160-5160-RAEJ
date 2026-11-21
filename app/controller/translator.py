@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from langchain_core.messages import AIMessage, HumanMessage
 
 from app.controller import fallback
-from app.controller.output_check import check_output
+from app.controller.output_check import check_output, join_affix_hyphens
 from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
@@ -173,6 +173,9 @@ def translate(
             direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts",
             code="llm_bad_reply", **used))
 
+    # English -> target: affixes are attached to the stem; drop hyphens next to a known affix (output_check).
+    if direction == "en_to_target":
+        parsed["translation"] = join_affix_hyphens(parsed["translation"], grammar_rules, words)
     # English -> target RAG: check the words of the translation against what was retrieved (output_check).
     check = None
     if direction == "en_to_target" and mode == "rag" and lookups is not None:
@@ -189,6 +192,7 @@ def translate(
                 second = parse_reply(again.text)
                 if second is not None:
                     parsed, reply = second, again
+                    parsed["translation"] = join_affix_hyphens(parsed["translation"], grammar_rules, words)
                     check = check_output(parsed["translation"], words, grammar_rules, lookups)
     if check is not None:
         used["unverified_words"], used["missing_words"] = check.unverified_words, check.missing_words

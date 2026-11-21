@@ -13,6 +13,9 @@ translation is checked afterwards, using only the language's own data (no word l
 
 Tokens are split on whitespace and hyphens. The check only warns; see translator.translate for the
 optional retry (OUTPUT_CHECK_RETRY).
+
+join_affix_hyphens runs first (translator): affixes are written attached to the stem, so a hyphen next to
+a known affix, or one splitting a retrieved word, is removed. Other hyphens stay.
 """
 
 import re
@@ -56,6 +59,32 @@ def grammar_forms(rules: list[GrammarRule]) -> set[str]:
         forms.update(form.strip("-").lower() for form in _spellings_in(spelled_doc(rule, table)))
     forms.discard("")
     return forms
+
+
+def _bare(text: str) -> str:
+    """Lower-case, edge punctuation (anything but letters and digits) removed."""
+    return re.sub(r"^[\W_]+|[\W_]+$", "", text).lower()
+
+
+def join_affix_hyphens(text: str, rules: list[GrammarRule], words: list[Lexeme]) -> str:
+    """Remove each hyphen whose left part is a known prefix, whose right part is a known suffix (affix
+    spellings from `rules`), or that splits a retrieved word (`words`), e.g. "ge-lub" -> "gelub"."""
+    prefixes, suffixes = (set(a.lower() for a in forms) for forms in affix_spellings(rules))
+    known = {word.spelling.lower() for word in words}
+
+    def join(token: str) -> str:
+        parts = token.split("-")
+        out = [parts[0]]
+        for part in parts[1:]:
+            left = out[-1]
+            if left and part and (_bare(left) in prefixes or _bare(part) in suffixes
+                                  or _bare(left + part) in known):
+                out[-1] = left + part
+            else:
+                out.append(part)
+        return "-".join(out)
+
+    return re.sub(r"\S+", lambda m: join(m.group()) if "-" in m.group() else m.group(), text)
 
 
 def tokens(text: str, letters=()) -> list[str]:

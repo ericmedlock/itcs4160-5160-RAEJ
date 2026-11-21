@@ -47,6 +47,7 @@ GUIDED_SYSTEM_TEMPLATE = (
     "Write [UNK:word] only for the words listed under 'No dictionary entry'; "
     "every other content word has an entry and must be translated with it. "
     "Apply the grammar rules exactly (word order, affixes, particles). "
+    "Write affixes attached to the stem with no hyphen (a hyphen in a rule only shows where the stem goes). "
     "Write {lang_name} in spelling, never IPA. "
     'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
 )

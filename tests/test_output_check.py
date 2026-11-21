@@ -79,3 +79,17 @@ def test_only_content_words_with_a_match_are_expected():
                WordLookup(word="blue", lemma="blue", pos="ADJ", handling="no match")]
 
     assert _check("al lub tsewch tsunw", lookups).missing_words == []
+
+
+def test_hyphens_next_to_known_affixes_or_inside_retrieved_words_are_removed():
+    from app.controller.output_check import join_affix_hyphens
+
+    rules = [GrammarRule(rule_key="A", kind="affix", concept_tags=[], source_hash="h",
+                         doc={"allomorphs": [{"ipa": "tse", "position": "prefix"}]}),
+             GrammarRule(rule_key="B", kind="affix", concept_tags=[], source_hash="h",
+                         doc={"allomorphs": [{"ipa": "ots", "position": "suffix"}]})]
+    words = [Lexeme(spelling="gelub", ipa="x", pos_code="v", raw_english="buy", sense_count=1, source_row_hash="h")]
+
+    assert join_affix_hyphens("lus tse-khend-ots.", rules, words) == "lus tsekhendots."
+    assert join_affix_hyphens("Ge-lub akhu", rules, words) == "Gelub akhu"  # splits a retrieved word
+    assert join_affix_hyphens("ab-cd x-y", rules, words) == "ab-cd x-y"  # no affix: left alone
