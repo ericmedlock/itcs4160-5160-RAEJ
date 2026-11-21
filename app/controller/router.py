@@ -23,7 +23,7 @@ template and instructions as RAG. Logged with retrieval_enabled = FALSE.
 English retrieval, per distinct lemma:
   - nouns, verbs, adjectives, adverbs: exact gloss match, else vector
     lookup (vector_service.semantic_search), else unknown word (fallback);
-  - pronouns, determiners, interjections, prepositions and conjunctions:
+  - pronouns, determiners, interjections, numerals, prepositions and conjunctions:
     exact gloss match only (Yopowi prepositions are postpositions); no
     match is an unknown word, like the open classes;
   - function words (SCRUM-159: auxiliaries, particles, and the SKIP_LEMMAS
@@ -66,7 +66,7 @@ ENGLISH = {"en", "english"}
 DIRECTION = "en_to_target"
 REVERSE = "target_to_en"
 OPEN_CLASS_POS = {"NOUN", "VERB", "ADJ", "ADV"}
-EXACT_ONLY_POS = {"PRON", "ADP", "CCONJ", "SCONJ", "DET", "INTJ"}
+EXACT_ONLY_POS = {"PRON", "ADP", "CCONJ", "SCONJ", "DET", "INTJ", "NUM"}
 SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
 # English fine tag of a function word that is looked up -> the dictionary POS codes its entry may have.
 FUNCTION_ENTRY_POS = {"MD": {"v"}, "RB": {"adv"}, "DT": {"det"}}

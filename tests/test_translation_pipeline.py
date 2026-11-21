@@ -490,7 +490,7 @@ def test_lookups_record_how_each_word_was_handled(pipeline) -> None:
     assert rows["great"].handling == "no match" and rows["great"].found == []
 
 
-def test_lookups_cover_exact_vector_repeat_and_not_looked_up(pipeline, monkeypatch) -> None:
+def test_lookups_cover_exact_vector_repeat_and_numerals(pipeline, monkeypatch) -> None:
     def search(query_text, *, lang, conn, top_k, fill_with_vectors):
         if query_text == "mother":  # exact gloss match: score 1.0
             return [Candidate(0, 2, "al", "n", "mother", 1, "vulgar", 1.0)]
@@ -505,7 +505,8 @@ def test_lookups_cover_exact_vector_repeat_and_not_looked_up(pipeline, monkeypat
     handled = [(row.word, row.handling) for row in result.lookups]
     assert handled[:5] == [("My", "exact match"), ("mother", "exact match"), ("saw", "no match"),
                            ("an", "skipped (by design)"), ("umbrella", "vector match")]
-    assert ("two", "not looked up") in handled and ("mother", "repeat") in handled[5:]
+    # SCRUM-160: numerals are exact-gloss looked up (no entry in this fake dictionary)
+    assert ("two", "no match") in handled and ("mother", "repeat") in handled[5:]
     umbrella = result.lookups[4]
     assert umbrella.score == 0.81 and umbrella.found == ["akhu", "gelub"]
     assert result.lookups[1].score is None and result.lookups[1].found == ["al"]
