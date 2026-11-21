@@ -234,6 +234,12 @@ def retrieve_foreign(segments: list[ParsedSegment], lang: str, conn,
 RETRIEVAL_UNAVAILABLE = (psycopg2.Error, db.DatabaseUnavailable, RuntimeError)
 
 
+def needs_derivation(lookups: list[WordLookup], words: list[Lexeme]) -> bool:
+    """True if an open-class source word had no exact dictionary match or a retrieved word is derived."""
+    return (any(l.pos in OPEN_CLASS_POS and l.handling in ("vector match", "no match") for l in lookups)
+            or any(word.is_derived for word in words))
+
+
 def gather(source_text: str, lang: str,
            llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
     """The dictionary words and grammar rules for the prompt, the words with no match, and the lookups.
@@ -247,6 +253,10 @@ def gather(source_text: str, lang: str,
     with closing(db.connect()) as conn, conn:
         ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn, rules)
     words = dictionary_service.get_lexemes_by_ids(ids, lang)
+    # Derivation rules only when word formation may be needed: a content word had no exact match, or a
+    # retrieved word is itself derived. Otherwise they only invite made-up affixed words.
+    if not needs_derivation(lookups, words):
+        rules = [rule for rule in rules if "derivation" not in rule.concept_tags]
     return words, rules, oov, lookups
 
 

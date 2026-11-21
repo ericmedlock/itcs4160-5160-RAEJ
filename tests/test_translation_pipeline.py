@@ -882,3 +882,17 @@ def test_function_words_use_entries_of_the_matching_pos_only(pipeline, monkeypat
     assert handled["will"] == ("skipped (by design)", [])  # only a noun entry: wrong POS, grammar-handled
     assert handled["not"] == ("skipped (by design)", [])  # no entry: grammar-handled, not unknown
     assert ids == [90] and not {"can", "will", "not"} & {word.term for word in oov}
+
+
+def test_derivation_rules_only_when_a_content_word_is_not_an_exact_match_or_a_word_is_derived():
+    from app.models.schemas import WordLookup
+
+    exact = WordLookup(word="dog", lemma="dog", pos="NOUN", handling="exact match")
+    vector = WordLookup(word="pup", lemma="pup", pos="NOUN", handling="vector match")
+    missing_det = WordLookup(word="every", lemma="every", pos="DET", handling="no match")
+    plain = Lexeme(spelling="nohisu", ipa="x", pos_code="n", raw_english="dog", sense_count=1, source_row_hash="h")
+    derived = plain.model_copy(update={"is_derived": True})
+
+    assert not router.needs_derivation([exact, missing_det], [plain])
+    assert router.needs_derivation([exact, vector], [plain])
+    assert router.needs_derivation([exact], [derived])
