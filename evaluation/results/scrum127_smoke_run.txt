@@ -1,0 +1,4 @@
+[lmstudio full v1 run 1/1 1/1] gs-001 F1 0.50 'al kigch mba cha [UNK:buy] akhu [UNK:at] [UNK:market]'
+
+Wrote /Users/ericmedlock/itcs4160-5160-RAEJ/evaluation/results/scrum127_smoke.md (+ .csv, .json, .svg) in 35s
+lmstudio openai/gpt-oss-20b full v1: word F1 0.500, exact 0.0%, fallbacks 0
