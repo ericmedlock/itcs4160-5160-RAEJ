@@ -12,6 +12,10 @@ only in their default base URL and whether they need a key:
     LLM_TIMEOUT_SECONDS   per request, default 120
     LLM_TEMPERATURE       optional; unset = the server's default (some OpenAI
                           reasoning models reject a temperature)
+    LLM_SEED              sampling seed sent with every request, default 42
+                          (same prompt + temperature 0 + seed = same reply, on
+                          servers that honour it; Ollama's /v1 API takes `seed`
+                          and `temperature` as top-level fields, no `options`)
 
 get_llm_client() is the single entry point; never build a chat model or
 call a provider SDK directly from elsewhere.
@@ -35,6 +39,7 @@ DEFAULT_BASE_URLS = {
 
 # The OpenAI client always sends a key; local servers ignore it.
 LOCAL_PLACEHOLDER_KEY = "not-needed"
+DEFAULT_SEED = 42
 
 
 class OpenAICompatibleClient(LLMClient):
@@ -42,11 +47,12 @@ class OpenAICompatibleClient(LLMClient):
 
     def __init__(self, provider: str, base_url: str, model: str,
                  api_key: str | None = None, timeout: float = 120.0,
-                 temperature: float | None = None) -> None:
+                 temperature: float | None = None, seed: int | None = None) -> None:
         self.provider = provider
         self.base_url = base_url
         self.model = model
         self.temperature = temperature
+        self.seed = seed
         self._api_key = api_key
         self._chat_model = ChatOpenAI(
             model=model,
@@ -56,6 +62,7 @@ class OpenAICompatibleClient(LLMClient):
             max_retries=0,  # the translator decides about retries
             # Unset: send no temperature and let the server use its default.
             **({} if temperature is None else {"temperature": temperature}),
+            **({} if seed is None else {"seed": seed}),
         )
 
     def is_reachable(self, timeout: float = 2.0) -> bool:
@@ -91,7 +98,8 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
 
     Raises:
         ValueError: unknown provider, LLM_MODEL not set, no LLM_API_KEY
-            for openai, or LLM_TEMPERATURE not a number.
+            for openai, LLM_TEMPERATURE not a number
+            or LLM_SEED not an integer.
     """
     provider = provider or os.environ.get("LLM_PROVIDER") or "lmstudio"
     if provider not in DEFAULT_BASE_URLS:
@@ -108,6 +116,10 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
             temperature = float(temperature)
         except ValueError:
             raise ValueError("LLM_TEMPERATURE must be a number") from None
+    try:
+        seed = int(os.environ.get("LLM_SEED") or DEFAULT_SEED)
+    except ValueError:
+        raise ValueError("LLM_SEED must be an integer") from None
     return OpenAICompatibleClient(
         provider=provider,
         base_url=os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URLS[provider],
@@ -115,4 +127,5 @@ def get_llm_client(provider: str | None = None) -> LLMClient:
         api_key=api_key,
         timeout=float(os.environ.get("LLM_TIMEOUT_SECONDS", "120")),
         temperature=temperature,
+        seed=seed,
     )

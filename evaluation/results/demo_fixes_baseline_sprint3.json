@@ -1,0 +1,305 @@
+{
+ "rows": [
+  {
+   "id": "gs-001",
+   "en": "My mother will buy a blue umbrella at the market.",
+   "gold": "Al kigch mba gelub akhu ngolt khablodi chu.",
+   "output": "al kigch mba ge-lub akhu ngolt chu khablodi",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 3.3
+  },
+  {
+   "id": "gs-002",
+   "en": "The old man and his dog walk to the river every morning.",
+   "gold": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+   "output": "chitn le nohisu ndi nalivs mbil khalcho tsewch",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 3.9
+  },
+  {
+   "id": "gs-003",
+   "en": "We should drink water after a long run in the sun.",
+   "gold": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+   "output": "ni [UNK:should] nagakhku yald wokhi mbikhsa chul ko numb.",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "should",
+    "run"
+   ],
+   "fallback": null,
+   "secs": 4.9
+  },
+  {
+   "id": "gs-004",
+   "en": "I never eat salad for breakfast.",
+   "gold": "Kid ndins chakhipkhe agu yust li.",
+   "output": "kid ndins cha-khipkhe agu kud yust",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.4
+  },
+  {
+   "id": "gs-005",
+   "en": "Your children can sing a song before they go to bed.",
+   "gold": "Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.",
+   "output": "ne khug [UNK:can] uchteots uchte tsunw ho nawo mbil ngahomb.",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "can"
+   ],
+   "fallback": null,
+   "secs": 4.0
+  },
+  {
+   "id": "gs-006",
+   "en": "The bee will land on a red flower in our garden.",
+   "gold": "Amb mba getsad chiba ndikhu hid ngepkha lo ko.",
+   "output": "amb mba ge-land hid chiba ndikhu ko lo ngepkha",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [
+    "land"
+   ],
+   "fallback": null,
+   "secs": 3.5
+  },
+  {
+   "id": "gs-007",
+   "en": "They often sail a small boat near the horizon.",
+   "gold": "Ho hublolch nambews achowpu yo alkh yeld.",
+   "output": "ho nambe hublolch achowpu yo yeld alkh",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.9
+  },
+  {
+   "id": "gs-008",
+   "en": "She would like a discount on that table.",
+   "gold": "Kankh gendets mbo akhuch tsedn awch hid.",
+   "output": "kankh mba ge-inbudn akhuch hid awch [UNK:that]",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "that"
+   ],
+   "fallback": null,
+   "secs": 3.1
+  },
+  {
+   "id": "gs-009",
+   "en": "You can see the moon from the top of the hill.",
+   "gold": "Lus tsekhol gegch ndebsa tsos wetsodyo kis.",
+   "output": "lus gegch debsa kis [UNK:top] tsodyo",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "can",
+    "top"
+   ],
+   "fallback": null,
+   "secs": 2.5
+  },
+  {
+   "id": "gs-010",
+   "en": "A young girl will paint a picture of a buffalo.",
+   "gold": "Natyi iyatse mba getsendots ngilu anwe hill.",
+   "output": "natyi iyatse mba ge-tsuyoots ngilu hill anw",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 6.4
+  },
+  {
+   "id": "gs-011",
+   "en": "I love the smell of rain at night.",
+   "gold": "Kid chainbudn wistilp yald hill ye chu.",
+   "output": "kid cha-nogyi [UNK:smell] hill yald chu ye",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "smell"
+   ],
+   "fallback": null,
+   "secs": 3.2
+  },
+  {
+   "id": "gs-012",
+   "en": "We will cook fish and rice for dinner tonight.",
+   "gold": "Ni mba iheb golch le wong gisk li tsimb.",
+   "output": "ni mbaiheb golch le wong kud gisk tsimb",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 3.5
+  },
+  {
+   "id": "gs-013",
+   "en": "He could not find his key under the bed.",
+   "gold": "Wu nde helest hach yewtsig ndi ngahomb isk.",
+   "output": "wu [UNK:not] hach ndi yewtsig isk ngahomb [UNK:could].",
+   "unk": 2,
+   "exact": false,
+   "unknown_words": [
+    "not",
+    "could"
+   ],
+   "fallback": null,
+   "secs": 3.9
+  },
+  {
+   "id": "gs-014",
+   "en": "The politician will speak to the crowd tomorrow.",
+   "gold": "Atilch mba gekog kunas mbil khutn.",
+   "output": "atilch mba geech mbil kunas khutn",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.7
+  },
+  {
+   "id": "gs-015",
+   "en": "My father should modify the old engine before winter.",
+   "gold": "Kulka kigch gemba akh yilb yolkh lils mbok tsunw.",
+   "output": "kulka kigch mba ge-akh yilb yolkh tsunw lils mbok",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 4.5
+  },
+  {
+   "id": "gs-016",
+   "en": "They never drink whiskey on a school night.",
+   "gold": "Ho ndins nagakhku ahe ye che hid.",
+   "output": "ho ndins nagakhku ahe hid che ye",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.3
+  },
+  {
+   "id": "gs-017",
+   "en": "Each student will test the new equipment in the laboratory.",
+   "gold": "Albi kak mba gealb adn tsemb gulp ko.",
+   "output": "[UNK:eac] kak mba ge-alb adn tsemb ko gulp",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "eac"
+   ],
+   "fallback": null,
+   "secs": 2.7
+  },
+  {
+   "id": "gs-018",
+   "en": "I always glance at the clock during a long class.",
+   "gold": "Kid yak chaahkatn tsib chu hitsi chul yuytul.",
+   "output": "kid yak ahkatn chu tsib yuytul chul hitsi",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.8
+  },
+  {
+   "id": "gs-019",
+   "en": "The doll and the puppet sit on a shelf in my room.",
+   "gold": "Ad le ad nalaws nossi hid khelka kigch ko.",
+   "output": "ad le [UNK:puppet] na-laws hid nossi ko gotn kigch",
+   "unk": 1,
+   "exact": false,
+   "unknown_words": [
+    "puppet"
+   ],
+   "fallback": null,
+   "secs": 2.8
+  },
+  {
+   "id": "gs-020",
+   "en": "You should soak the rice in water for an hour.",
+   "gold": "Lus tsemba ahweb wong yald ko kug ndoll.",
+   "output": "lus eahweb wong ko yald li kug",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.3
+  },
+  {
+   "id": "gs-021",
+   "en": "Our dog will vanish if you open the gate.",
+   "gold": "Nohisu lo mba geach chi lus tselowalots mbesk.",
+   "output": "nohisu lo mba ge-ach chi lus tse-lowalots mbesk",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 2.9
+  },
+  {
+   "id": "gs-022",
+   "en": "She will wake up early and walk to the beach.",
+   "gold": "Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.",
+   "output": "kankh mba ge-anda khins le mba ge-liws mbil tsowso khotn",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 4.1
+  },
+  {
+   "id": "gs-023",
+   "en": "We can supply food and clothing for the poor.",
+   "gold": "Ni ikhol akak anw le apa otnakehiwch kik kud.",
+   "output": "ni akak anw apa kud kik",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [
+    "can"
+   ],
+   "fallback": null,
+   "secs": 1.9
+  },
+  {
+   "id": "gs-024",
+   "en": "The cat will lick her paw after a meal.",
+   "gold": "Ngats mba geagi als ka wopu wokhi.",
+   "output": "ngats mba ge-agi als ka wokhi wopu",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 3.1
+  },
+  {
+   "id": "gs-025",
+   "en": "I will convince my brother to visit the museum with me.",
+   "gold": "Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
+   "output": "kid mba chand tsows kigch nilkh kinkh ndik",
+   "unk": 0,
+   "exact": false,
+   "unknown_words": [],
+   "fallback": null,
+   "secs": 3.4
+  }
+ ],
+ "exact": 0,
+ "unk_total": 9,
+ "sentences_with_unk": 8
+}

@@ -6,6 +6,16 @@
 > The "Run locally" quick start and `setup.sh` below are from Sprint 2: they load the
 > dictionary only, with no LLM, grammar conventions or embeddings.
 
+## Tested models
+
+The chat model was tested **only with gpt-oss:20b**, with Nomic embeddings (`nomic-embed-text`).
+Smaller models (for example llama3.2 3B) are untested and tend to drop or invent words, so
+their results are not a fair test of the app. Setup: [README-SPRINT3.md](README-SPRINT3.md) §4.
+
+Evaluation note: every LLM call now sends `LLM_SEED` (default 42) with the temperature. The
+"consistency" figures (same output in every run) from evaluation runs after this change are not
+comparable to the earlier ones (100% in the Sprint 3 baseline, 40% in the SCRUM-127 run).
+
 ## Team
 
 - Ryan Brown

@@ -1,0 +1,216 @@
+[
+ {
+  "id": "gs-026",
+  "en": "I am a teacher.",
+  "gold": "Kid chau chelch.",
+  "fw": [
+   "kid cha-chelch",
+   "kid cha-am chelch",
+   "kid cha-am chelch"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "I prefer the base.",
+   "I prefer the base.",
+   "I prefer the base."
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-027",
+  "en": "She was happy yesterday.",
+  "gold": "Kankh hu elt tsihi.",
+  "fw": [
+   "kankh tsihi u elt",
+   "kankh u elt tsihi",
+   "kankh u elt tsihi"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "She was happy yesterday.",
+   "She was happy yesterday.",
+   "She was happy yesterday."
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-033",
+  "en": "Do you eat fish?",
+  "gold": "Lus ndatsekhipkhe golch?",
+  "fw": [
+   "lus ndatsekhipkhe golch?",
+   "lus nda-tse-khipkhe golch",
+   "lus nda-tse-khipkhe golch"
+  ],
+  "identical": false,
+  "exact": true,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "Will you give meat?",
+   "Will you give meat?",
+   "Will you give meat?"
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-034",
+  "en": "Did he see the bird?",
+  "gold": "Wu ndahegegch kikh?",
+  "fw": [
+   "wu nda-hegch kikh",
+   "wu ndahegch kikh?",
+   "wu ndahegch kikh?"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [
+   "hegch"
+  ],
+  "missing": [
+   "see"
+  ],
+  "back": [
+   "Do you have a hundred document birds?",
+   "Do you have a hundred document birds?",
+   "Do you have a hundred document birds?"
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-035",
+  "en": "Will your friends come tomorrow?",
+  "gold": "Otnanelp o mba ndanambu khutn?",
+  "fw": [
+   "nelp khug mba na mbilt khutn",
+   "nelp khug ndamabanmbilt khutn",
+   "nelp khug ndamabanmbilt khutn"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "Friends phone should many move tomorrow.",
+   "Friends phone should many move tomorrow.",
+   "Friends phone should many move tomorrow."
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-036",
+  "en": "Eat your food!",
+  "gold": "Ekhipkhe anw o!",
+  "fw": [
+   "e-khipkhe anw khug!",
+   "e-khipkhe anw khug!",
+   "e-khipkhe anw khug!"
+  ],
+  "identical": true,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "Eat the food on the phone!",
+   "Eat the food on the phone!",
+   "Eat the food on the phone!"
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-042",
+  "en": "Those birds are beautiful.",
+  "gold": "Tsedn otnakikh nu natn.",
+  "fw": [
+   "tsedn kikh u natn",
+   "tsedn otnakikh u natn",
+   "tsedn otnakikh u natn"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "that bird is beautiful",
+   "that bird is beautiful",
+   "that bird is beautiful"
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-043",
+  "en": "These apples are red.",
+  "gold": "Kits otnanong nu ndikhu.",
+  "fw": [
+   "kits nong u ndikhu",
+   "kits nong u ndikhu",
+   "kits nong u ndikhu"
+  ],
+  "identical": true,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "This apple is red.",
+   "This apple is red.",
+   "This apple is red."
+  ],
+  "back_identical": true
+ },
+ {
+  "id": "gs-045",
+  "en": "I think that he is right.",
+  "gold": "Kid chacho ke wu geu wek.",
+  "fw": [
+   "kid cho ke wu u wek",
+   "kid cho ke wu u wek",
+   "kid cho ke wu u wek"
+  ],
+  "identical": true,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "The ground thinks that the hundred is right.",
+   "The ground thinks that he is right.",
+   "The ground thinks that he is right."
+  ],
+  "back_identical": false
+ },
+ {
+  "id": "gs-050",
+  "en": "Is your sister at home?",
+  "gold": "Kald o ndagekho gi chu?",
+  "fw": [
+   "kald o nda-ge- chu gi?",
+   "kald o ndage- chu gi?",
+   "kald o ndage- chu gi?"
+  ],
+  "identical": false,
+  "exact": false,
+  "unk": 0,
+  "unverified": [],
+  "missing": [],
+  "back": [
+   "Is your sister at home?",
+   "Is your sister at home?",
+   "Is your sister at home?"
+  ],
+  "back_identical": true
+ }
+]

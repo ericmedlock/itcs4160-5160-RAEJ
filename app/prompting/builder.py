@@ -37,6 +37,20 @@ SYSTEM_TEMPLATE = (
     'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
 )
 
+# English -> target RAG with the dictionary grouped by English word (the lookups of this sentence): same
+# instructions plus how to use the groups and when [UNK:...] is allowed. Its template_hash has a marker.
+GUIDED_SYSTEM_TEMPLATE = (
+    "You translate between English and {lang_name}, a constructed language. "
+    "Use ONLY the dictionary words and grammar rules provided. Do not invent words. "
+    "The Dictionary lists the candidate words for each English word: use exactly one candidate per English word. "
+    "Words under 'Grammar-handled words' have no dictionary entry on purpose: express them through the grammar rules. "
+    "Write [UNK:word] only for the words listed under 'No dictionary entry'; "
+    "every other content word has an entry and must be translated with it. "
+    "Apply the grammar rules exactly (word order, affixes, particles). "
+    "Write {lang_name} in spelling, never IPA. "
+    'Reply with JSON only: {{"translation": "...", "unknown_words": [...], "notes": "..."}}'
+)
+
 # target_to_en (SCRUM-130, preliminary): words are matched by whole
 # spelling, so the model must find stems of affixed words from the rules.
 REVERSE_SYSTEM_TEMPLATE = (
@@ -90,7 +104,8 @@ def grammar_format() -> str:
     return fmt
 
 
-def template_hash(prompt_version: str, fmt: str | None = None, direction: str = "en_to_target") -> str:
+def template_hash(prompt_version: str, fmt: str | None = None, direction: str = "en_to_target",
+                  guided: bool = False) -> str:
     """sha256 of everything fixed in a prompt version, so a template or example change is a new dim_prompt row.
 
     `fmt` defaults to grammar_format(). The json hash is the same as before
@@ -98,7 +113,7 @@ def template_hash(prompt_version: str, fmt: str | None = None, direction: str = 
     en_to_target hashes are unchanged by SCRUM-130; target_to_en hashes its
     own system template plus a direction marker.
     """
-    system = REVERSE_SYSTEM_TEMPLATE if direction == REVERSE else SYSTEM_TEMPLATE
+    system = REVERSE_SYSTEM_TEMPLATE if direction == REVERSE else GUIDED_SYSTEM_TEMPLATE if guided else SYSTEM_TEMPLATE
     text = system + "\n" + USER_TEMPLATES[prompt_version]
     if prompt_version == "v2":
         text += "\n" + render_examples()
@@ -106,6 +121,8 @@ def template_hash(prompt_version: str, fmt: str | None = None, direction: str = 
         text += f"\ngrammar_format={fmt or grammar_format()}"
     if direction == REVERSE:
         text += f"\ndirection={direction}"
+    if guided:
+        text += "\nguided_dictionary=1"
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -117,6 +134,7 @@ def build_prompt(
     words=None,
     rules=None,
     prompt_version: str = "v1",
+    lookups=None,
 ) -> PromptBundle:
     """Build the chat messages for one sentence.
 
@@ -131,12 +149,16 @@ def build_prompt(
             (see dictionary_service.get_lexemes_by_ids). Ignored in full mode.
         rules: rag mode: GrammarRule objects. Ignored in full mode.
         prompt_version: "v1" (zero-shot) or "v2" (few-shot).
+        lookups: rag mode, en_to_target: the WordLookup rows of the sentence. Given (even
+            empty), the dictionary is grouped by English word with the guided instructions
+            (render.render_guided_context); None keeps the plain dictionary.
 
     Raises:
         ValueError: unknown mode, prompt version, lang or PROMPT_GRAMMAR_FORMAT.
     """
     if prompt_version not in USER_TEMPLATES:
         raise ValueError(f"Unknown prompt_version: {prompt_version!r}")
+    guided = mode == "rag" and lookups is not None and direction != REVERSE
     fmt = grammar_format()
     if mode == "full":
         context = render.render_full_context(lang, fmt)
@@ -148,7 +170,10 @@ def build_prompt(
         if not any(rule.kind == "orthography" for rule in rules):
             found = grammar_service.get_rules_by_kind("orthography", lang)
             table = found[0].doc.get("ipa_to_spelling") if found else None
-        context = render.render_context(rules, words or [], spelling_table=table, fmt=fmt)
+        if guided:
+            context = render.render_guided_context(rules, words or [], lookups, spelling_table=table, fmt=fmt)
+        else:
+            context = render.render_context(rules, words or [], spelling_table=table, fmt=fmt)
     else:
         raise ValueError(f"Unknown mode: {mode!r} (expected 'full' or 'rag')")
 
@@ -162,7 +187,8 @@ def build_prompt(
         values["examples"] = render_examples()
 
     template = ChatPromptTemplate.from_messages(
-        [("system", REVERSE_SYSTEM_TEMPLATE if direction == REVERSE else SYSTEM_TEMPLATE),
+        [("system", REVERSE_SYSTEM_TEMPLATE if direction == REVERSE
+                    else GUIDED_SYSTEM_TEMPLATE if guided else SYSTEM_TEMPLATE),
          ("human", USER_TEMPLATES[prompt_version])]
     )
     messages = template.format_messages(**values)
@@ -170,5 +196,5 @@ def build_prompt(
         messages=messages,
         prompt_version=prompt_version,
         token_estimate=sum(len(_encoding().encode(m.content)) for m in messages),
-        template_hash=template_hash(prompt_version, fmt, direction),
+        template_hash=template_hash(prompt_version, fmt, direction, guided),
     )

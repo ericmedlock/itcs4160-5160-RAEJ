@@ -7,7 +7,9 @@ selected, never in how a word or rule looks in the prompt.
 """
 
 import json
+import re
 
+from app.models.schemas import GrammarRule
 from app.services import dictionary_service, grammar_service
 
 
@@ -47,6 +49,25 @@ def spelled_doc(rule, table) -> dict:
     if "allomorphs" in doc:
         doc["allomorphs"] = [_with_spelling(form, table) for form in doc["allomorphs"]]
     return doc
+
+
+def affix_spellings(rules: list[GrammarRule]) -> tuple[list[str], list[str]]:
+    """Prefix and suffix spellings from the affix and particle rules, longest first.
+
+    Every allomorph (and a top-level ipa/position, if a doc has one) whose
+    position is "prefix" or "suffix", IPA converted with the ORTHOGRAPHY
+    rule's table. Allomorph conditions (#V / V#) are ignored (SCRUM-112).
+    """
+    table = next((r.doc.get("ipa_to_spelling", []) for r in rules if r.kind == "orthography"), [])
+    found = {"prefix": set(), "suffix": set()}
+    for rule in rules:
+        if rule.kind not in ("affix", "particle"):
+            continue
+        for form in [*rule.doc.get("allomorphs", []), rule.doc]:
+            if form.get("position") in found and form.get("ipa"):
+                found[form["position"]].add(apply_orthography(form["ipa"], table))
+    order = lambda forms: sorted(forms, key=lambda s: (-len(s), s))  # noqa: E731 - determinism only
+    return order(found["prefix"]), order(found["suffix"])
 
 
 # ---------------------------------------------------------------- readable text (SCRUM-129)
@@ -142,6 +163,24 @@ def _typology(doc: dict) -> str:
     return "; ".join(parts)
 
 
+# An example clause in running text: "E.g. dog's bone.", ", e.g. "learn!"", "For example, the sentence ... ."
+# From the marker to the end of its sentence (and a closing quote). The example words are in the
+# source's language or about it; a small model copies them into its output.
+EXAMPLE_CLAUSE = re.compile(
+    r"\s*\([^()]*\b(?:e\.g\.|for example)[^()]*\)"  # (e.g. cats)
+    r"|[,;]?\s*\b(?:e\.g\.|for example|example:)[^.!?]*(?:[.!?]+[\"”’']?|$)",  # E.g. ...  /  , e.g. "x!"
+    re.IGNORECASE,
+)
+
+
+def strip_examples(text: str) -> str:
+    """`text` without its example clauses (generic English markers, not per-language edits)."""
+    stripped = re.sub(r"\s{2,}", " ", EXAMPLE_CLAUSE.sub("", text)).strip().rstrip(",;")
+    if stripped != text and not stripped.endswith((".", "!", "?")):
+        stripped += "."
+    return stripped
+
+
 def _typology_notes(key: str, doc: dict) -> list[str]:
     """The TYPOLOGY notes worth keeping, one line per topic.
 
@@ -163,7 +202,7 @@ def _typology_notes(key: str, doc: dict) -> list[str]:
                 topic = []
             else:
                 topic.append(note)
-    return lines
+    return [stripped for stripped in (strip_examples(line) for line in lines) if stripped]
 
 
 def _example(example) -> str:
@@ -249,6 +288,47 @@ def render_context(rules, rows, spelling_table=None, fmt="json") -> str:
     """`## Grammar` + rendered rules + `## Dictionary` + rendered words; the prompt context in both modes."""
     return ("## Grammar\n" + render_grammar(rules, spelling_table, fmt)
             + "\n## Dictionary\n" + render_lexicon(rows))
+
+
+# Universal part-of-speech tags of function words that no lookup is made for (auxiliaries such as "can",
+# the infinitive "to"): the grammar rules express them, so they are not "words with no entry".
+FUNCTION_POS = {"AUX", "PART"}
+
+
+def _candidates(lookup, by_id) -> str:
+    return ", ".join(f"{word.spelling} [{word.pos_code}: {word.raw_english}]"
+                     for word in (by_id[i] for i in lookup.lexeme_ids if i in by_id))
+
+
+def render_guided_context(rules, rows, lookups, spelling_table=None, fmt="json") -> str:
+    """English -> target RAG context grouped by English word (the lookups say which word each entry is for).
+
+    `## Grammar` as in render_context, then `## Dictionary` with one line per English word:
+    `so → khets [adv: so; very], lel [adv: too; so]`, then the words the grammar expresses
+    (skipped by design) and the words with no entry. Rows missing from `lookups` are not listed.
+    """
+    by_id = {row.lexeme_id: row for row in rows}
+    lines, handled, missing = [], [], []
+    for lookup in lookups:
+        shown = lookup.word if lookup.word.casefold() == lookup.lemma.casefold() else f"{lookup.word} ({lookup.lemma})"
+        if lookup.handling.startswith("skipped") or (lookup.handling == "not looked up" and lookup.pos in FUNCTION_POS):
+            handled.append(shown)
+        elif lookup.handling in ("no match", "not looked up"):
+            missing.append(lookup.word)
+        elif lookup.lexeme_ids:
+            lines.append(f"{shown} → {_candidates(lookup, by_id)}")
+    def unique(words):  # each word once, ignoring case, in order
+        first = {}
+        for word in words:
+            first.setdefault(word.casefold(), word)
+        return ", ".join(first.values()) or "(none)"
+    return ("## Grammar\n" + render_grammar(rules, spelling_table, fmt)
+            + "\n## Dictionary (one line per English word; use exactly one of its candidates)\n"
+            + "\n".join(lines)
+            + "\n## Grammar-handled words (no dictionary entry; express them through the grammar rules)\n"
+            + unique(handled)
+            + "\n## No dictionary entry (the only words you may write as [UNK:word])\n"
+            + unique(missing) + "\n")
 
 
 def render_full_context(lang: str, fmt="json") -> str:

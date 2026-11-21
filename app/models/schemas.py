@@ -6,7 +6,7 @@ services, and ingestion layers so each component can stay decoupled from
 the others' internals.
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DictionaryEntry(BaseModel):
@@ -67,6 +67,7 @@ class WordLookup(BaseModel):
     handling: str  # skipped (by design), repeat, exact match, vector match, no match, not looked up
     score: float | None = None  # best similarity, vector matches only
     found: list[str] = []  # spellings of the dictionary words found
+    lexeme_ids: list[int] = Field(default=[], exclude=True)  # the same words by id; for the prompt, not the API
 
 
 class RuleGiven(BaseModel):
@@ -105,7 +106,12 @@ class TranslationResult(BaseModel):
     words_used: list[str] = []  # spellings of the dictionary words put in the prompt
     words: list[WordUsed] = []  # the same words with their English glosses
     rules_used: list[str] = []  # rule_keys of the grammar rules put in the prompt
-    unknown_words: list[str] = []  # no dictionary or vector match, or flagged by the LLM
+    unknown_words: list[str] = []  # lookup_misses + model_flagged, de-duplicated ignoring case
+    lookup_misses: list[str] = []  # source words the dictionary/vector lookup found nothing for
+    model_flagged: list[str] = []  # words the LLM wrote as [UNK:...] that lookup had not missed
+    unverified_words: list[str] = []  # en_to_target rag: output words not from the retrieved words or the grammar forms
+    missing_words: list[str] = []  # en_to_target rag: matched English content words none of whose candidates were used
+    warnings: list[str] = []  # e.g. the text looks like the other language than the chosen direction
     latency_ms: int | None = None
     lookups: list[WordLookup] = []  # en_to_target: one row per English source word, in order
     rules: list[RuleGiven] = []  # the rules in rules_used, as readable text with their source

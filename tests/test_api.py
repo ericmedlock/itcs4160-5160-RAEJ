@@ -397,3 +397,37 @@ def test_gold_sentences_is_empty_when_the_file_is_missing(monkeypatch, tmp_path)
 
     assert response.status_code == 200 and response.json() == []
     assert gold_reference.list_sentences(path=tmp_path / "missing.json") == []
+
+
+# ---------------------------------------------------------------- direction warnings
+def _detects(monkeypatch, language, p_english=0.2):
+    monkeypatch.setattr(api.language_detect, "detect",
+                        lambda text, lang: {"language": language, "p_english": p_english, "words": []})
+
+
+def test_warning_when_english_text_is_sent_as_target_to_en(api_calls, monkeypatch) -> None:
+    _detects(monkeypatch, "english", 0.9)
+    response = client.post("/api/translate", json={**BODY, "direction": "target_to_en"})
+
+    assert response.status_code == 200
+    assert len(response.json()["warnings"]) == 1 and "looks like English" in response.json()["warnings"][0]
+
+
+def test_warning_when_yopowi_text_is_sent_as_en_to_target(api_calls, monkeypatch) -> None:
+    _detects(monkeypatch, "yopowi", 0.1)
+
+    assert "looks like Yopowi" in client.post("/api/translate", json=BODY).json()["warnings"][0]
+
+
+def test_no_warning_when_the_text_matches_the_direction(api_calls, monkeypatch) -> None:
+    _detects(monkeypatch, "english", 0.9)
+
+    assert client.post("/api/translate", json=BODY).json()["warnings"] == []
+
+
+def test_no_warning_without_a_classifier(api_calls, monkeypatch) -> None:
+    def missing(text, lang):
+        raise FileNotFoundError("no model")
+    monkeypatch.setattr(api.language_detect, "detect", missing)
+
+    assert client.post("/api/translate", json=BODY).json()["warnings"] == []

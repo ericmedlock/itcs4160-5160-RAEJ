@@ -88,7 +88,8 @@ def test_evidence_panel_keeps_the_fallback_path_and_honest_labels() -> None:
     # Fallbacks still go to the error box, unchanged; no fallback badge.
     assert 'else if (body.fallback_code) showerror("no translation: " + body.fallback_reason);' in page
     # Rules are "given to the model", never "verified" or "applied".
-    assert "verified" not in page and "applied" not in page
+    # (the output check's own `unverified_words` field, which says nothing about rules, is the one exception)
+    assert "verified" not in page.replace("unverified", "") and "applied" not in page
 
 def test_sentence_page_has_the_gold_sentence_dropdown() -> None:
     """SCRUM-154: a list that fills the box with a gold sentence, filled from /api/gold-sentences."""
@@ -140,3 +141,14 @@ def test_api_response_carries_words(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json()["words"] == [{"spelling": "yald", "gloss": "water; rain; shower"}]
+
+
+def test_sentence_page_has_working_example_buttons() -> None:
+    """Two checked examples, each as an English -> Yopowi button and its Yopowi -> English round trip."""
+    page = client.get("/").text
+
+    assert 'id="examples"' in page and "Working examples" in page
+    for sentence in ("I will drink water.", "Kid mba chagakhku yald.",
+                     "She gave the dog a bone.", "Kankh helus nohisu kulbokhki."):
+        assert sentence in page
+    assert "useExample(text, dir)" in page

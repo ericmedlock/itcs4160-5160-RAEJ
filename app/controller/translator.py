@@ -10,9 +10,13 @@ runtime pipeline, after parsing and retrieval.
 """
 
 import json
+import os
 from dataclasses import dataclass
 
+from langchain_core.messages import AIMessage, HumanMessage
+
 from app.controller import fallback
+from app.controller.output_check import check_output
 from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
@@ -64,6 +68,31 @@ def rules_given(rules: list[GrammarRule]) -> list[RuleGiven]:
                       text=render_rule_text(r, table)) for r in rules]
 
 
+def _merge_unique(*groups: list[str]) -> list[str]:
+    """The words of every group in order, each once (case-insensitive; the first spelling is kept)."""
+    seen, merged = set(), []
+    for word in (w for group in groups for w in group):
+        if word.casefold() not in seen:
+            seen.add(word.casefold())
+            merged.append(word)
+    return merged
+
+
+def retry_enabled() -> bool:
+    """OUTPUT_CHECK_RETRY: true/1/yes/on retries once when the output check finds a problem (default off)."""
+    return os.environ.get("OUTPUT_CHECK_RETRY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def retry_message(check) -> str:
+    parts = []
+    if check.unverified_words:
+        parts.append("these words are not in the dictionary or the grammar rules: " + ", ".join(check.unverified_words))
+    if check.missing_words:
+        parts.append("you left out the translation of: " + ", ".join(check.missing_words))
+    return ("Check your translation: " + "; ".join(parts) + ". Translate again using only the dictionary words "
+            "and grammar affixes provided, translate every English content word, and reply with the same JSON.")
+
+
 def _add_tokens(total: int | None, count: int | None) -> int | None:
     return total if count is None else (total or 0) + count
 
@@ -78,6 +107,7 @@ def translate(
     unknown_words: list[str] = (),
     prompt_version: str = "v1",
     mode: str = "rag",
+    lookups: list | None = None,
     llm: LLMClient | None = None,
 ) -> TranslationRun:
     """Generate a translation using the main LLM.
@@ -93,6 +123,8 @@ def translate(
         mode: "rag" (the prompt holds `words` and `grammar_rules`) or "full"
             (it holds the whole dictionary and grammar; `words` is ignored
             and `grammar_rules` only fills rules_used / rules).
+        lookups: en_to_target, rag: how each English word was handled (WordLookup rows);
+            given, the dictionary is grouped by English word (see build_prompt).
         llm: chat client; defaults to get_llm_client().
 
     Returns:
@@ -102,7 +134,7 @@ def translate(
     """
     llm = llm or get_llm_client()
     bundle = build_prompt(source_text, direction, mode, lang,
-                          words=words, rules=grammar_rules, prompt_version=prompt_version)
+                          words=words, rules=grammar_rules, prompt_version=prompt_version, lookups=lookups)
     if mode == "full":
         words = []  # the whole dictionary is in the prompt; not listed word by word
     used = {
@@ -110,7 +142,8 @@ def translate(
         "words": [WordUsed(spelling=w.spelling, gloss=w.raw_english) for w in words],
         "rules_used": [r.rule_key for r in grammar_rules],
         "rules": rules_given(grammar_rules),
-        "unknown_words": list(unknown_words),
+        "unknown_words": _merge_unique(unknown_words),
+        "lookup_misses": _merge_unique(unknown_words),
         "mode": mode,
     }
     model, tokens_in, tokens_out = llm.model, None, None
@@ -135,6 +168,28 @@ def translate(
             direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts",
             code="llm_bad_reply", **used))
 
+    # English -> target RAG: check the words of the translation against what was retrieved (output_check).
+    check = None
+    if direction == "en_to_target" and mode == "rag" and lookups is not None:
+        check = check_output(parsed["translation"], words, grammar_rules, lookups)
+        if check and retry_enabled():
+            try:
+                again = llm.generate([*bundle.messages, AIMessage(content=reply.text),
+                                      HumanMessage(content=retry_message(check))])
+            except LLMError:
+                again = None
+            if again is not None:
+                tokens_in = _add_tokens(tokens_in, again.tokens_in)
+                tokens_out = _add_tokens(tokens_out, again.tokens_out)
+                second = parse_reply(again.text)
+                if second is not None:
+                    parsed, reply = second, again
+                    check = check_output(parsed["translation"], words, grammar_rules, lookups)
+    if check is not None:
+        used["unverified_words"], used["missing_words"] = check.unverified_words, check.missing_words
+
     flagged = [w for w in parsed.get("unknown_words") or [] if isinstance(w, str)]
-    used["unknown_words"] += [w for w in flagged if w not in used["unknown_words"]]
+    used["model_flagged"] = [w for w in _merge_unique(flagged) if w.casefold() not in
+                             {m.casefold() for m in used["lookup_misses"]}]
+    used["unknown_words"] = _merge_unique(used["lookup_misses"], used["model_flagged"])
     return run(TranslationResult(translated_text=parsed["translation"], direction=direction, **used))

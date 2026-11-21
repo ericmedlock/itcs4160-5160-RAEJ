@@ -37,6 +37,9 @@ ALL_LEXEMES_SQL = _LEXEME_SELECT + "\nORDER BY x.spelling, x.lexeme_id"
 # prompt modes list the same word the same way.
 LEXEMES_BY_IDS_SQL = _LEXEME_SELECT + " AND x.lexeme_id = ANY(%s)\nORDER BY x.spelling, x.lexeme_id"
 
+SPELLINGS_SQL = ("SELECT x.spelling FROM lexeme AS x JOIN lang AS l ON l.lang_id = x.lang_id "
+                 "WHERE l.code = %s")
+
 LANG_NAME_SQL = "SELECT name FROM lang WHERE code = %s"
 
 # Every language with its lexeme count, for the API's language list.
@@ -46,6 +49,10 @@ LANGUAGES_SQL = (
     "GROUP BY l.lang_id\n"
     "ORDER BY l.code"
 )
+
+def get_spellings(lang: str) -> list[str]:
+    """Every lexeme spelling of `lang` (lang.code). Raises app.db.DatabaseUnavailable if Postgres can't be queried."""
+    return [row[0] for row in db.fetch_all(SPELLINGS_SQL, (lang,))]
 
 def lookup_by_spelling(
     word: str,

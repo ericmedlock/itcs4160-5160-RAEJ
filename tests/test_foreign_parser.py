@@ -94,9 +94,10 @@ def test_stem_candidates_hyphen_parts_then_one_prefix_one_suffix():
     prefixes, suffixes = router.affix_spellings(FAKE_RULES)
 
     # "cha" is a known prefix, so it isn't looked up as a word (follow-up on PR #26).
-    assert router.stem_candidates("cha-inbudn", prefixes, suffixes) == ["inbudn", "ainbudn"]
-    assert router.stem_candidates("chatsiskots", prefixes, suffixes) == [
-        "tsiskots", "atsiskots", "chatsisk", "tsisk", "atsisk"]
+    assert router.hyphen_parts("cha-inbudn", prefixes, suffixes) == ["inbudn"]
+    assert router.stem_candidates("cha-inbudn", prefixes, suffixes) == ["ainbudn", "inbudn"]
+    assert router.stem_candidates("chatsiskots", prefixes, suffixes) == [  # longest first
+        "atsiskots", "chatsisk", "tsiskots", "atsisk", "tsisk"]
 
 
 def test_stem_candidates_reject_remainders_shorter_than_two_characters():
@@ -165,19 +166,50 @@ def test_a_whole_spelling_match_is_not_affix_stripped():
 
 def test_hyphenated_known_prefix_part_is_not_a_word_candidate():
     prefixes, suffixes = router.affix_spellings(FAKE_RULES)
-    candidates = router.stem_candidates("cha-inbudn", prefixes, suffixes)
 
-    assert "inbudn" in candidates and "cha" not in candidates
+    assert router.hyphen_parts("cha-inbudn", prefixes, suffixes) == ["inbudn"]
 
 
 def test_hyphenated_first_part_that_is_not_a_prefix_is_kept():
     prefixes, suffixes = router.affix_spellings(FAKE_RULES)
 
-    assert router.stem_candidates("lilts-mbamb", prefixes, suffixes)[:2] == ["lilts", "mbamb"]
+    assert router.hyphen_parts("lilts-mbamb", prefixes, suffixes) == ["lilts", "mbamb"]
 
 
 def test_hyphenated_known_suffix_part_is_dropped():
     prefixes, suffixes = router.affix_spellings(FAKE_RULES)
-    candidates = router.stem_candidates("tsisk-ots", prefixes, suffixes)
 
-    assert candidates[0] == "tsisk" and "ots" not in candidates
+    assert router.hyphen_parts("tsisk-ots", prefixes, suffixes) == ["tsisk"]
+
+
+def test_a_stem_that_is_itself_an_affix_is_rejected():
+    prefixes, suffixes = router.affix_spellings(FAKE_RULES)  # prefixes cha, ch; suffix ots
+
+    # "chots" minus ch- is "ots" (a suffix, rejected); "chcha" minus ch- is "cha" (a prefix, rejected).
+    assert router.stem_candidates("chots", prefixes, suffixes) == []
+    assert router.stem_candidates("chcha", prefixes, suffixes) == []
+    assert router.stem_candidates("chtsi", prefixes, suffixes) == ["tsi"]
+
+
+@pytest.mark.integration
+def test_a_hyphenated_word_gets_one_analysis_not_every_substring():
+    # no- is the DIM prefix: only "ndik" is looked up, not nondik's substrings (ndi, nond, ond).
+    ids, oov = _retrieve_stems("no-ndik")
+
+    assert set(_spellings(ids)) == {"ndik"} and oov == []
+
+
+@pytest.mark.integration
+def test_a_stem_that_is_a_known_affix_is_not_a_match():
+    # yu- (prefix) + -dya (suffix) leave "yu" (a word, 'ask') when the suffix goes: no analysis.
+    ids, oov = _retrieve_stems("yu-dya")
+
+    assert ids == [] and [w.term for w in oov] == ["yu-dya"]
+
+
+# --- data-aware punctuation ------------------------------------------------
+
+def test_modifier_letters_are_punctuation_unless_the_language_uses_them():
+    assert [s.lemma for s in foreign_parser.parse("ʼdogʼs.")] == ["dogʼs"]  # only the edges are stripped
+    assert [s.lemma for s in foreign_parser.parse("ʼdogʼs.", letters={"ʼ"})] == ["ʼdogʼs"]
+    assert [s.lemma for s in foreign_parser.parse("(go), no-ndik!")] == ["go", "no-ndik"]

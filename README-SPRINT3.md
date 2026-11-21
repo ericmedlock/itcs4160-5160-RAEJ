@@ -132,6 +132,11 @@ Verifying ...
 OK: database is up to date.
 ```
 
+**Check:** the translation page shows how many grammar rules a Yopowi → English translation was given:
+it must be **72** (68 from the grammar source + 4 team conventions). 68 means this step was skipped: a
+fresh Docker database starts from `db/raej_demo_seed.sql`, which has the 68 grammar rules but no
+conventions, supplement or vectors, and only `db/load_db.sh` adds them.
+
 `db/load_db.sh --check` reports what it would do and changes nothing. If it
 warns that the embedding server can't be reached, start Ollama, run
 `ollama pull nomic-embed-text` and run it again; translation also works without
@@ -183,6 +188,7 @@ Outside Docker the app talks to Ollama at `http://localhost:11434/v1`
 | Translations are cut off, empty, nonsense, or the request errors after a long wait | Context too small: set `OLLAMA_CONTEXT_LENGTH=8192` (step 4), restart Ollama, check `ollama ps`. |
 | "Configuration error: ... LLM_MODEL ..." | `LLM_MODEL` missing in `.env`: set it (step 5), then `docker compose up -d`. |
 | `docker compose up` says port 5432 or 8000 is already allocated | Another Postgres or app is using it. Stop it, or change the left-hand port in `docker-compose.yml` (e.g. `"5433:5432"`, and `POSTGRES_PORT=5433` in `.env`). |
+| The page says 68 grammar rules (not 72), English → Yopowi outputs ignore the possessive, future and question conventions | The team conventions aren't loaded (the seed SQL predates them): run `db/load_db.sh` (step 7). |
 | `db/load_db.sh` warns "embedding skipped" | Start Ollama, `ollama pull nomic-embed-text`, run `db/load_db.sh` again (it embeds only what's missing). |
 | English words with no exact dictionary match are listed as unknown | No vectors for this embedding model, or `SIMILARITY_THRESHOLD` is not the Ollama value (step 5). Run `db/load_db.sh`; `--check` shows `ollama/nomic-embed-text: N of N senses`. |
 | `/health` has `"postgres": false`, or `db/load_db.sh` "cannot connect to Postgres" | Postgres isn't running or `POSTGRES_*` in `.env` is wrong: `docker compose ps`, `docker compose up -d`. |

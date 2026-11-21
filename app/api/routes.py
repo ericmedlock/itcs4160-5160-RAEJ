@@ -15,6 +15,8 @@ JSON API for translation (SCRUM-115). RAG by default; optional mode "full"
 Status codes for /api/translate:
     200  a translation, or a fallback that isn't an outage or a setup
          problem (e.g. the LLM's reply wasn't valid JSON): see is_fallback
+    Any 200 result may carry `warnings` (text looks like the other language
+    than `direction`; the translation is still done).
     422  bad body: text empty or over 500 chars, unknown direction,
          unknown lang
     503  a server is temporarily unavailable: database, embedding server
@@ -65,6 +67,25 @@ class Language(BaseModel):
     lexeme_count: int
 
 
+def direction_warnings(text: str, lang: str, direction: str) -> list[str]:
+    """A warning when the word-language classifier says the text is the other language than `direction` expects.
+
+    No classifier for `lang` (its weights file is missing): no warning.
+    """
+    try:
+        found = language_detect.detect(text, lang)
+    except FileNotFoundError:
+        return []
+    if found["language"] is None:
+        return []
+    says_english = found["language"] == "english"
+    if says_english == (direction == "en_to_target"):
+        return []
+    expected, looks = ("English", lang.capitalize()) if direction == "en_to_target" else (lang.capitalize(), "English")
+    return [f"The direction expects {expected} text, but the text looks like {looks} "
+            f"(average P(English) {found['p_english']:.2f}). Check the direction."]
+
+
 def _invalid(field: str, message: str) -> HTTPException:
     """A 422 in FastAPI's own validation-error shape."""
     return HTTPException(422, detail=[{"loc": ["body", field], "msg": message, "type": "value_error"}])
@@ -96,7 +117,7 @@ def translate(body: TranslateBody) -> TranslationResult:
         raise HTTPException(503, "Retrieval unavailable: database or embedding server down")
     if result.fallback_code == "config_error":
         raise HTTPException(500, result.fallback_reason)
-    return result
+    return result.model_copy(update={"warnings": direction_warnings(body.text, body.lang, body.direction)})
 
 
 @router.get("/languages", response_model=list[Language])

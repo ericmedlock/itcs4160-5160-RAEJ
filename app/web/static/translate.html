@@ -61,7 +61,14 @@
     .direction label:has(input:checked) { background: var(--bg); }
     .direction input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
     .note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
+    .examples { margin: 0 0 12px; font-size: .9rem; color: var(--muted); }
+    .examples .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+    .examples button { margin: 0; padding: 4px 12px; font-weight: 500; }
     [hidden] { display: none !important; }
+    .warning { margin-top: 14px; padding: 10px 12px; background: var(--warn-bg); color: var(--warn-fg);
+               border: 1px solid var(--warn-line); border-radius: 6px; }
+    .warning button { margin-left: 8px; padding: 4px 12px; }
+    .warning p { margin: 0 0 4px; }
     /* Evidence panel (SCRUM-138) */
     .summary { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
     .summary-main { flex: 1 1 260px; }
@@ -112,6 +119,7 @@
       <label><input type="radio" name="mode" value="rag" checked><span>RAG: retrieved words</span></label>
       <label><input type="radio" name="mode" value="full"><span>Full: whole dictionary</span></label>
     </fieldset>
+    <div class="examples" id="examples" aria-label="Working examples"></div>
     <p class="meta" id="detected" hidden></p>
     <select id="gold-sentence" aria-label="Try a gold sentence" hidden>
       <option value="">Try a gold sentence…</option>
@@ -125,9 +133,15 @@
     </div>
   </form>
 
+  <section id="dir-warning" class="warning" hidden role="alert">
+    <span id="dir-warning-text"></span>
+    <button type="button" id="dir-confirm">Translate anyway</button>
+  </section>
+
   <section id="error" class="error" hidden role="alert"></section>
 
   <section id="result" hidden>
+    <div class="warning" id="api-warnings" hidden></div>
     <div class="summary" id="summary">
       <div class="summary-main">
         <p class="translation" id="translation"></p>
@@ -154,11 +168,19 @@
       <p class="note">Skipped by design: function words the target language marks with grammar instead of separate words.</p>
     </div>
 
-    <h2 id="words-heading">Words used (Yopowi → English)</h2>
+    <h2 id="words-heading">Words used (English → Yopowi)</h2>
     <ul id="words"></ul>
-    <div id="unknown-block">
-      <h2>Unknown words</h2>
-      <ul id="unknown"></ul>
+    <div class="warning" id="check-warnings" hidden>
+      <p id="unverified-line" hidden></p>
+      <p id="missing-line" hidden></p>
+    </div>
+    <div id="misses-block">
+      <h2>Not found by the lookup</h2>
+      <ul id="misses"></ul>
+    </div>
+    <div id="flagged-block">
+      <h2>Flagged by the model as unknown</h2>
+      <ul id="flagged"></ul>
     </div>
 
     <h2 id="rules-heading">Grammar rules given to the model</h2>
@@ -225,6 +247,7 @@
   };
 
   function applyDirection() {
+    $("dir-warning").hidden = true;
     const d = DIRECTIONS[direction()];
     $("text-label").textContent = d.label;
     $("text").placeholder = d.placeholder;
@@ -239,23 +262,34 @@
   // classifier and set the toggle. A click on the toggle still wins until the next edit.
   let detectTimer;
   $("text").addEventListener("input", () => {
+    $("dir-warning").hidden = true;
     clearTimeout(detectTimer);
     detectTimer = setTimeout(detectLanguage, 300);
   });
 
-  async function detectLanguage() {
-    const text = $("text").value.trim();
-    $("detected").hidden = true;
-    if (!text) return;
+  // The classifier's answer for `text` ({language, p_english, words}), or null (no model, no a-z words).
+  async function detect(text) {
     try {
       const res = await fetch("/api/detect-language", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({text, lang: "yopowi"}),
       });
-      if (!res.ok || $("text").value.trim() !== text) return;  // no model, or the text changed
+      if (!res.ok) return null;
       const r = await res.json();
-      if (!r.language) return;
+      return r.language ? r : null;
+    } catch (err) {
+      return null;  // detection is a convenience
+    }
+  }
+
+  async function detectLanguage() {
+    const text = $("text").value.trim();
+    $("detected").hidden = true;
+    if (!text) return;
+    try {
+      const r = await detect(text);
+      if (!r || $("text").value.trim() !== text) return;  // no model, or the text changed
       const value = r.language === "english" ? "en_to_target" : "target_to_en";
       if (direction() !== value) {
         document.querySelector(`input[name="direction"][value="${value}"]`).checked = true;
@@ -299,6 +333,39 @@
   });
 
   loadGoldSentences();
+
+  // Working examples (checked on gpt-oss:20b: same output in 3 runs, English -> Yopowi, and its Yopowi
+  // back to English): a click fills the box and sets the direction. No automatic translate.
+  const EXAMPLES = [
+    {en: "I will drink water.", yo: "Kid mba chagakhku yald."},
+    {en: "She gave the dog a bone.", yo: "Kankh helus nohisu kulbokhki."},
+  ];
+
+  function useExample(text, dir) {
+    document.querySelector(`input[name="direction"][value="${dir}"]`).checked = true;
+    document.querySelector('input[name="mode"][value="rag"]').checked = true;
+    applyDirection();
+    $("text").value = text;
+    $("detected").hidden = true;
+  }
+
+  $("examples").replaceChildren(el("span", "Working examples, click to fill the box:"),
+    ...EXAMPLES.map(example => {
+      const row = el("div", null, "ex-row");
+      for (const [dir, text, label] of [["en_to_target", example.en, "English → Yopowi"],
+                                        ["target_to_en", example.yo, "Yopowi → English"]]) {
+        const button = el("button", `${label}: ${text}`, "secondary");
+        button.type = "button";
+        button.addEventListener("click", () => useExample(text, dir));
+        row.append(button);
+      }
+      return row;
+    }));
+
+  // On load: re-sync the labels with the toggle (the browser may restore the radio and the text
+  // after a reload) and check the restored text.
+  applyDirection();
+  detectLanguage();
 
   function list(id, items) {
     $(id).replaceChildren(...items.map(text => {
@@ -388,7 +455,17 @@
     $("stat-words").previousElementSibling.textContent = full ? "words in the prompt" : "words retrieved";
     $("stat-words").textContent = full ? "whole dictionary" : r.words.length;
     $("words-heading").textContent = full ? "Words used: the whole dictionary was in the prompt"
-      : "Words used (Yopowi → English)";
+      : sent === "target_to_en" ? "Words used (Yopowi → English)" : "Words used (English → Yopowi)";
+    const warnings = r.warnings || [];
+    $("api-warnings").replaceChildren(...warnings.map(w => el("p", w)));
+    $("api-warnings").hidden = warnings.length === 0;
+    const unverified = r.unverified_words || [], missing = r.missing_words || [];
+    $("unverified-line").textContent = "These words did not come from the dictionary: " + unverified.join(", ");
+    $("unverified-line").hidden = unverified.length === 0;
+    $("missing-line").textContent = "These English words were matched in the dictionary but not used in the translation: "
+      + missing.join(", ");
+    $("missing-line").hidden = missing.length === 0;
+    $("check-warnings").hidden = unverified.length + missing.length === 0;
     $("stat-rules").textContent = rules.length;
     $("stat-unknown").textContent = unknown;
     $("stat-time").textContent = seconds(r.latency_ms);
@@ -396,8 +473,10 @@
     $("unknown-badge").hidden = unknown === 0;
     showLookups(r.lookups || []);
     list("words", full ? [] : r.words.length ? r.words.map(w => `${w.spelling} → ${w.gloss}`) : ["(none)"]);
-    list("unknown", r.unknown_words);
-    $("unknown-block").hidden = r.unknown_words.length === 0;
+    list("misses", r.lookup_misses || []);
+    $("misses-block").hidden = !(r.lookup_misses || []).length;
+    list("flagged", r.model_flagged || []);
+    $("flagged-block").hidden = !(r.model_flagged || []).length;
     showRules(rules);
     showGold(r.gold, r.translated_text, sent);
     $("latency").textContent = r.latency_ms == null ? "" : `Latency: ${(r.latency_ms / 1000).toFixed(1)} s`;
@@ -415,8 +494,31 @@
     return `Unexpected response (HTTP ${status})`;
   }
 
+  // Direction guard: if the classifier says the text is the other language than the toggle,
+  // warn and wait for a click on "Translate anyway" (never switch the toggle silently).
+  let confirmedKey = null;
+  const submitKey = () => `${direction()}|${$("text").value}`;
+
+  $("dir-confirm").addEventListener("click", () => {
+    confirmedKey = submitKey();
+    $("form").requestSubmit();
+  });
+
   $("form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (confirmedKey !== submitKey()) {
+      const found = await detect($("text").value.trim());
+      const looksLike = found && (found.language === "english" ? "en_to_target" : "target_to_en");
+      if (found && looksLike !== direction()) {
+        const toggle = direction() === "en_to_target" ? "English → Yopowi" : "Yopowi → English";
+        const name = found.language === "english" ? "English" : "Yopowi";
+        $("dir-warning-text").textContent = `The toggle says ${toggle}, but the text looks like ${name} `
+          + `(average P(English) ${found.p_english.toFixed(2)}). Change the direction, or confirm to translate as is.`;
+        $("dir-warning").hidden = false;
+        return;
+      }
+    }
+    $("dir-warning").hidden = true;
     $("go").disabled = true;
     $("busy").hidden = false;
     const sent = direction();

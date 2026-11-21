@@ -118,7 +118,7 @@ def test_full_flow_returns_translation_words_and_rules(pipeline) -> None:
     assert result.unknown_words == ["blue"]
     assert result.latency_ms is not None and result.latency_ms >= 0
     user = llm.calls[0][1].content
-    assert "gelub,v,buy" in user and user.endswith(SENTENCE)
+    assert "buy → gelub [v: buy]" in user and user.endswith(SENTENCE)
 
 
 def test_retrieval_skips_aux_and_articles_and_exact_matches_pronouns_only(pipeline) -> None:
@@ -198,7 +198,7 @@ def test_every_call_is_logged(pipeline) -> None:
 
     [row] = pipeline["logged"]
     assert row["provider"] == "lmstudio" and row["model_name"] == "fake-model-1.0"
-    assert row["prompt_version"] == "v1" and row["template_hash"] == builder.template_hash("v1")
+    assert row["prompt_version"] == "v1" and row["template_hash"] == builder.template_hash("v1", guided=True)
     assert row["direction"] == "en_to_target" and row["source_text"] == SENTENCE
     assert row["output_text"] == result.translated_text and row["latency_ms"] == result.latency_ms
     assert (row["tokens_in"], row["tokens_out"], row["oov_count"]) == (600, 40, 1)
@@ -659,14 +659,18 @@ def test_full_mode_sends_the_whole_context_without_retrieval(full, no_retrieval)
     assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE", "CONV.POSS.ORDER"]
 
 
-def test_full_mode_uses_the_same_instructions_and_template_hash_as_rag(full) -> None:
+def test_forward_rag_has_guided_instructions_and_full_keeps_the_plain_ones(full) -> None:
+    # English -> target RAG groups the dictionary by English word and says when [UNK] is allowed;
+    # full mode has no per-word lookups, so it keeps the original instructions (template_hash too).
     rag_llm, full_llm = FakeLLM(GOOD_REPLY), FakeLLM(GOOD_REPLY)
     _route(rag_llm)
     _route(full_llm, mode="full")
 
-    assert rag_llm.calls[0][0].content == full_llm.calls[0][0].content
+    assert "use exactly one candidate per English word" in rag_llm.calls[0][0].content
+    assert full_llm.calls[0][0].content == builder.SYSTEM_TEMPLATE.replace("{lang_name}", "Yopowi").replace("{{", "{").replace("}}", "}")
     rag_row, full_row = full["logged"]
-    assert rag_row["template_hash"] == full_row["template_hash"]
+    assert rag_row["template_hash"] == builder.template_hash("v1", guided=True)
+    assert full_row["template_hash"] == builder.template_hash("v1")
 
 
 def test_retrieval_enabled_is_logged_true_for_rag_and_false_for_full(full) -> None:
@@ -755,3 +759,92 @@ def test_log_translation_passes_retrieval_enabled_to_the_fact_row() -> None:
         assert "retrieval_enabled" in sql and "TRUE" not in sql
         rows[enabled] = params
     assert rows[True][2] is True and rows[False][2] is False
+
+
+# ---------------------------------------------------------------- determiners, interjections, unknown words, seed
+def test_determiners_and_interjections_are_exact_matched_and_misses_are_unknown(pipeline) -> None:
+    result = _route(FakeLLM(GOOD_REPLY), text="Hello, every dog sleeps.")
+
+    assert pipeline["exact"] == ["hello", "every"]  # by part of speech, no word list
+    assert result.lookup_misses[:2] == ["Hello", "every"]
+    assert [(r.word, r.handling) for r in result.lookups][:2] == [("Hello", "no match"), ("every", "no match")]
+
+
+def test_unknown_words_are_split_and_de_duplicated_ignoring_case(pipeline) -> None:
+    reply = '{"translation": "x", "unknown_words": ["BLUE", "Hello", "hello"], "notes": ""}'
+    result = _route(FakeLLM(reply))  # lookup misses "blue"
+
+    assert result.lookup_misses == ["blue"]
+    assert result.model_flagged == ["Hello"]
+    assert result.unknown_words == ["blue", "Hello"]
+
+
+def test_llm_seed_defaults_to_42_and_is_sent(llm_env) -> None:
+    llm_env.delenv("LLM_SEED", raising=False)
+    llm = llm_client.get_llm_client()
+
+    assert llm.seed == 42 and llm._chat_model.seed == 42
+
+
+def test_llm_seed_comes_from_the_environment(llm_env) -> None:
+    llm_env.setenv("LLM_SEED", "7")
+
+    assert llm_client.get_llm_client()._chat_model.seed == 7
+
+
+def test_bad_llm_seed_names_the_setting_not_the_value(llm_env) -> None:
+    llm_env.setenv("LLM_SEED", "lucky")
+
+    with pytest.raises(ValueError) as raised:
+        llm_client.get_llm_client()
+    assert str(raised.value) == "LLM_SEED must be an integer"
+
+
+def test_guided_prompt_groups_candidates_by_english_word_and_lists_skipped_and_missing(pipeline) -> None:
+    llm = FakeLLM(GOOD_REPLY)
+    _route(llm, text="My mother will buy a blue umbrella.")
+    user = llm.calls[0][1].content
+
+    assert "mother → al [n: mother]" in user
+    assert "## Grammar-handled words" in user and "will, a" in user
+    assert user.split("## No dictionary entry")[1].splitlines()[1] == "blue"
+    assert llm.calls[0][0].content.count("[UNK:word]") == 1 and "No dictionary entry" in llm.calls[0][0].content
+
+
+# ---------------------------------------------------------------- output check in the pipeline
+ORTHO = GrammarRule(rule_key="ORTHOGRAPHY", kind="orthography", concept_tags=[],
+                    doc={"ipa_to_spelling": [["ᵐb", "mb"]]}, source_hash="h")
+
+
+def test_output_check_fields_report_invented_and_left_out_words(pipeline, monkeypatch) -> None:
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", lambda text, lang, llm=None: [*RULES, ORTHO])
+    reply = '{"translation": "Kigch al mba zzz akhu.", "unknown_words": ["blue"], "notes": ""}'
+    result = _route(FakeLLM(reply))
+
+    assert result.unverified_words == ["zzz"]  # "gelub" (buy) was not used, "zzz" is not from anywhere
+    assert result.missing_words == ["buy"]
+    assert result.unknown_words == ["blue"]
+
+
+def test_output_check_retry_is_off_by_default_and_asks_once_when_on(pipeline, monkeypatch) -> None:
+    monkeypatch.setattr(router.grammar_concepts, "select_rules", lambda text, lang, llm=None: [*RULES, ORTHO])
+    bad = '{"translation": "Kigch al mba zzz akhu.", "unknown_words": [], "notes": ""}'
+    good = '{"translation": "Kigch al mba gelub akhu.", "unknown_words": [], "notes": ""}'
+
+    off = FakeLLM(bad)
+    _route(off)
+    assert len(off.calls) == 1
+
+    monkeypatch.setenv("OUTPUT_CHECK_RETRY", "true")
+    on = FakeLLM(bad, good)
+    result = _route(on)
+    assert len(on.calls) == 2
+    assert "zzz" in on.calls[1][-1].content and "buy" in on.calls[1][-1].content
+    assert result.translated_text == "Kigch al mba gelub akhu." and result.unverified_words == []
+    assert result.unverified_words == [] and result.missing_words == []
+
+
+def test_output_check_is_skipped_in_full_mode_and_reverse(full) -> None:
+    result = _route(FakeLLM('{"translation": "anything at all", "unknown_words": [], "notes": ""}'), mode="full")
+
+    assert result.unverified_words == [] and result.missing_words == []
