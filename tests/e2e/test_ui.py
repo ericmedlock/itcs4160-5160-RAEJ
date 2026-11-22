@@ -197,6 +197,30 @@ def test_08b_punctuation_only(ui):
     assert reply["fallback_code"] == "no_words"
     assert reply["fallback_reason"] == "Nothing to translate: enter some words."
 
+
+def reply_with(body: dict):
+    """A route handler that answers /api/translate with `body` (200)."""
+    return lambda route: route.fulfill(status=200, json=body)
+
+
+def test_08c_never_a_blank_result(ui):
+    """An empty translation never shows as a blank result: the server's fallback and an empty 200 both read as text."""
+    ui.open()
+    page = ui.page
+    ui.example("en_to_target", EXAMPLES[1][0])
+    empty = {"translated_text": "", "direction": "en_to_target", "is_fallback": False, "words_used": [],
+             "rules_used": [], "unknown_words": [], "lookups": []}
+    fallback = {**empty, "is_fallback": True, "fallback_code": "empty_translation",
+                "fallback_reason": "The model returned an empty translation 2 times; try again or rephrase"}
+    for body, expected in ((fallback, "No translation: The model returned an empty translation"),
+                           (empty, "No translation: the model returned an empty translation.")):
+        page.route("**/api/translate", reply_with(body))
+        assert ui.submit() == "done"
+        assert page.locator("#result").is_hidden()
+        assert ui.text("#error").startswith(expected)
+        page.unroute("**/api/translate")
+    ui.shot("empty_translation")
+
 def test_09_server_errors(ui):
     ui.open()
     page = ui.page

@@ -11,6 +11,7 @@ silently or producing a garbled translation:
     API branch on it instead of parsing fallback_reason:
       llm_unavailable        LLM server unreachable or erroring
       llm_bad_reply          reply was not valid JSON after a retry
+      empty_translation      the translation was empty (or only spaces) after a retry
       retrieval_unavailable  database or embedding server down
       config_error           a setting is missing or invalid
       unsupported_direction  e.g. target_to_en before SCRUM-112

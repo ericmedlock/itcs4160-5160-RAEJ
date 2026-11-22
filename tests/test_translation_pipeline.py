@@ -228,6 +228,25 @@ def test_llm_unreachable_gives_error_result_not_crash(pipeline) -> None:
     assert row["output_text"] is None and row["model_name"] == "fake-model"
 
 
+def test_empty_translation_is_retried_once_then_falls_back(pipeline) -> None:
+    llm = FakeLLM('{"translation": "", "unknown_words": [], "notes": ""}',
+                  '{"translation": "   ", "unknown_words": [], "notes": ""}')
+    result = _route(llm)
+
+    assert len(llm.calls) == 2
+    assert result.is_fallback and result.fallback_code == "empty_translation"
+    assert result.translated_text == ""
+    assert "empty translation" in result.fallback_reason
+
+
+def test_empty_translation_then_a_good_reply_uses_the_good_reply(reverse) -> None:
+    llm = FakeLLM('{"translation": "", "unknown_words": [], "notes": ""}', REVERSE_REPLY)
+    result = _route_reverse(llm)
+
+    assert len(llm.calls) == 2
+    assert not result.is_fallback and result.translated_text.strip()
+
+
 def test_bad_json_is_retried_once_then_falls_back(pipeline) -> None:
     llm = FakeLLM("I think it is Kigch al...", "still not json")
     result = _route(llm)

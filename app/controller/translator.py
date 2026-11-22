@@ -24,7 +24,7 @@ from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult
 from app.prompting.builder import build_prompt
 from app.prompting.render import entry_labels, render_rule_text
 
-# One retry on a reply that isn't the JSON the prompt asks for.
+# One retry on a reply that isn't the JSON the prompt asks for, or whose translation is empty.
 MAX_ATTEMPTS = 2
 
 
@@ -179,9 +179,15 @@ def translate(
         tokens_in = _add_tokens(tokens_in, reply.tokens_in)
         tokens_out = _add_tokens(tokens_out, reply.tokens_out)
         parsed = parse_reply(reply.text)
-        if parsed is not None:
+        empty = parsed is not None and not parsed["translation"].strip()
+        if parsed is not None and not empty:
             break
     else:
+        # An empty translation is retried like invalid JSON; the code says which of the two the last reply was.
+        if empty:
+            return run(fallback.error_result(
+                direction, f"The model returned an empty translation {MAX_ATTEMPTS} times; try again or rephrase",
+                code="empty_translation", **used))
         return run(fallback.error_result(
             direction, f"LLM reply was not valid JSON after {MAX_ATTEMPTS} attempts",
             code="llm_bad_reply", **used))

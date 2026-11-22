@@ -539,6 +539,7 @@
       const body = await res.json().catch(() => null);
       if (!res.ok) showError(errorMessage(res.status, body));
       else if (body.fallback_code) showError("No translation: " + body.fallback_reason);
+      else if (!(body.translated_text || "").trim()) showError("No translation: the model returned an empty translation.");
       else showResult(body, sent);
     } catch (err) {
       showError("Could not reach the API: " + err.message);
