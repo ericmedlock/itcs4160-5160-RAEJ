@@ -27,8 +27,15 @@ OUT_NAME = "results_summary.json"
 OFFICIAL_CONFIG = {"model": "gpt-oss-20b", "embeddings": "nomic-embed-text", "temperature": 0, "seed": 42,
                    "server": "LM Studio", "parallel": 1}
 
-FOOTER = ("Preliminary: 25 sentences, one constructed language, one model; results were tuned on the same "
-          "25 test sentences.")
+def footer(cards: list[dict]) -> str:
+    """The page's one-line caveat, with the sentence count from the official files when they are there."""
+    headline = next((c for c in cards if c["id"] == "headline" and c["available"]), None)
+    n = headline["data"]["config"]["sentences"] if headline else "the gold"
+    return (f"Preliminary: {n} sentences, one language, one model ({OFFICIAL_CONFIG['model']}). "
+            "Bigger and commercial models: Phase 2.")
+
+
+CAVEAT = "Results were tuned on the same test sentences they are measured on."
 MODELS_TEXT = ("All results use gpt-oss-20b on consumer hardware; the goal was to show the method works with a "
                "local open model. A 3B model (llama3.2) dropped and invented words in instructor testing. "
                "Comparing commercial APIs and larger models (e.g. Amazon Bedrock) is planned for Phase 2 "
@@ -262,7 +269,8 @@ def build(results: Path = RESULTS) -> dict:
         except (Missing, KeyError, TypeError, ValueError, IndexError, statistics.StatisticsError) as exc:
             reason = str(exc) if isinstance(exc, Missing) else f"unexpected content ({type(exc).__name__}: {exc})"
             cards.append({"id": card_id, "title": title, "available": False, "reason": reason, "sources": [], "data": None})
-    return {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "footer": FOOTER, "cards": cards}
+    return {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "footer": footer(cards), "caveat": CAVEAT,
+            "cards": cards}
 
 
 def main() -> None:

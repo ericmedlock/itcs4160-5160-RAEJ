@@ -1,6 +1,7 @@
 <!-- Results page (SCRUM-160). Plain HTML + JS, no framework, no external libraries. Reads GET /api/results
      (evaluation/results/results_summary.json, built from committed result files); never calls the LLM.
-     Every number on the page comes from that JSON. -->
+     Every number on the page comes from that JSON. Poster view on top (one screen at 1280x800); the full
+     cards, sources and the per-sentence explorer are under "Show details". -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -22,8 +23,37 @@
     }
     body { margin: 0; background: var(--bg); color: var(--fg);
            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 40px; }
     h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    /* Poster view (above the fold) */
+    .poster-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+    .poster-head h1 { font-size: 1.4rem; margin: 0; }
+    .poster-head nav.top { margin: 0; }
+    .hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .tile { position: relative; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line);
+            border-radius: 10px; }
+    .hero .num { font-size: 56px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .hero .lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .tiles h2 { margin: 0 0 14px; font-size: 18px; }
+    .cap { font-size: 14px; color: var(--muted); margin: 14px 0 0; white-space: nowrap; overflow: hidden;
+           text-overflow: ellipsis; }
+    .info { position: absolute; top: 8px; right: 10px; font-size: 13px; color: var(--muted); cursor: help; }
+    .hb { display: grid; grid-template-columns: 120px 1fr 52px; gap: 8px; align-items: center; margin: 10px 0;
+          font-size: 14px; }
+    .hb .bar { height: 26px; }
+    .tile .num { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .small { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+    .tile .stack { height: 44px; margin-top: 8px; }
+    .stack-labels { display: flex; justify-content: space-between; font-size: 14px; margin-top: 6px; }
+    .strip { margin-top: 16px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line);
+             border-radius: 10px; font-size: 18px; font-weight: 600; text-align: center; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px;
+            color: var(--muted); font-size: 14px; }
+    #details-toggle { padding: 4px 14px; font: inherit; font-weight: 600; color: var(--accent); background: transparent;
+                      border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    #details { margin-top: 24px; }
+    .seg-rest { background: #eab308; }
     .sub { margin: 0 0 16px; color: var(--muted); }
     nav.top { margin: 0 0 12px; font-weight: 600; }
     nav.top a { color: var(--accent); text-decoration: none; }
@@ -81,12 +111,25 @@
 </head>
 <body>
 <main>
-  <nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav>
-  <h1>RAEJ Results</h1>
-  <p class="sub">Evaluation results read from the committed result files. This page never calls the model.</p>
+  <div class="poster-head">
+    <h1>RAEJ Results</h1>
+    <nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav>
+  </div>
   <p class="na" id="page-error" hidden></p>
-  <div class="grid" id="cards"></div>
-  <footer id="footer"></footer>
+  <div id="poster">
+    <div class="hero" id="hero"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="strip" id="strip"></div>
+    <div class="foot">
+      <span id="footer"></span>
+      <button type="button" id="details-toggle" aria-expanded="false" aria-controls="details">Show details ▸</button>
+    </div>
+  </div>
+  <section id="details" hidden>
+    <p class="label" id="caveat"></p>
+    <p class="label">Read from the committed result files in evaluation/results/; this page never calls the model.</p>
+    <div class="grid" id="cards"></div>
+  </section>
 </main>
 
 <script>
@@ -184,9 +227,9 @@
         kpis.append(bigNumber(`${x.identical}/${x.sentences}`, `parallel 1, ${x.label}: identical in all ${x.runs} runs`));
       }
       const p4 = d.parallel_4;
-      kpis.append(bigNumber(`${p4.changed}/${p4.sentences}`, `parallel 4, ${p4.label}: changed between ${p4.runs} runs`));
+      kpis.append(bigNumber(`${p4.changed}/${p4.sentences}`, `earlier batched runs, ${p4.label}: changed between ${p4.runs} runs`));
       body.append(kpis, el("p", d.caption, "label"),
-        el("p", `Parallel 4 runs: same prompt token count and rules for ${p4.same_prompt_tokens_and_rules}/${p4.sentences} sentences.`, "label"));
+        el("p", `Batched runs: same prompt token count and rules for ${p4.same_prompt_tokens_and_rules}/${p4.sentences} sentences; the files don't record the server's parallel setting.`, "label"));
     },
     timing(d, body) {
       const r = d.recorded;
@@ -285,6 +328,116 @@
     },
   };
 
+  // --- Poster view: the headline numbers, from the same cards ---------------------------------------------
+  function info(card) {
+    const span = el("span", "ⓘ", "info");
+    span.title = card && card.sources && card.sources.length
+      ? card.sources.map(s => `${s.path} (${s.date})`).join("\n") : "Source: text";
+    span.setAttribute("aria-label", "Sources: " + span.title);
+    return span;
+  }
+
+  function tile(card, ...children) {
+    const div = el("div", null, "tile");
+    if (!card || !card.available) {
+      div.append(el("p", "Not available", "na"), el("p", (card && card.reason) || "", "small"));
+      return div;
+    }
+    div.append(...children, info(card));
+    return div;
+  }
+
+  function heroTile(card, value, label) {
+    return tile(card, el("div", value, "num"), el("div", label, "lbl"));
+  }
+
+  function hbars(items) {
+    const box = el("div");
+    const max = Math.max(...items.map(i => i.value)) || 1;
+    items.forEach((item, n) => {
+      const row = el("div", null, "hb");
+      const bar = el("div", null, n ? "bar alt" : "bar");
+      bar.style.width = `${(100 * item.value / max).toFixed(1)}%`;
+      const track = el("div");
+      track.append(bar);
+      row.append(el("span", item.label), track, el("span", fmt(item.value, 1), "val"));
+      box.append(row);
+    });
+    return box;
+  }
+
+  function shortDate(iso) {
+    return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+  }
+
+  function renderPoster(cards) {
+    const c = Object.fromEntries(cards.map(card => [card.id, card]));
+    const ok = id => c[id] && c[id].available;
+    const head = ok("headline") ? c.headline.data.directions : null;
+
+    const [en, yo] = head || [];
+    const sameExact = head && en.exact === yo.exact && en.sentences === yo.sentences;
+    $("hero").replaceChildren(
+      heroTile(c.headline, head ? fmt(en.chrf, 1) : "", "chrF++ English → Yopowi"),
+      heroTile(c.headline, head ? fmt(yo.chrf, 1) : "", "chrF++ Yopowi → English"),
+      heroTile(c.headline, head ? (sameExact ? `${en.exact}/${en.sentences}` : `${en.exact}/${en.sentences} · ${yo.exact}/${yo.sentences}`) : "",
+        sameExact ? "Exact matches, each way" : "Exact matches (EN→YO · YO→EN)"),
+      heroTile(c.headline, head ? `${fmt(en.median_s, 1)} s` : "", "Median time per sentence (EN→YO)"));
+
+    const tiles = [];
+    if (ok("prompting")) {
+      const d = c.prompting.data, [rag, full] = d.modes;
+      tiles.push(tile(c.prompting, el("h2", "RAG beats the whole dictionary"),
+        el("div", "chrF++", "small"),
+        hbars([{label: "RAG", value: rag.chrf}, {label: "Whole dictionary", value: full.chrf}]),
+        el("p", `${Math.round(d.ratios.tokens)}× fewer tokens, ${fmt(d.ratios.latency_median, 1)}× faster (${shortDate(d.started_at)} benchmark)`, "cap")));
+    } else tiles.push(tile(c.prompting));
+    if (ok("parallel")) {
+      const d = c.parallel.data, p4 = d.parallel_4;
+      const same = d.parallel_1.every(x => x.identical === d.parallel_1[0].identical && x.sentences === d.parallel_1[0].sentences);
+      const first = d.parallel_1[0];
+      const big = same ? `${first.identical}/${first.sentences}` : d.parallel_1.map(x => `${x.identical}/${x.sentences}`).join(" · ");
+      const matched = p4.same_prompt_tokens_and_rules === p4.sentences ? "with the same rules and token counts"
+        : `(same rules and token counts for ${p4.same_prompt_tokens_and_rules}/${p4.sentences})`;
+      tiles.push(tile(c.parallel, el("h2", "Same input, same output"), el("div", big, "num"),
+        el("p", `identical in all ${first.runs} runs, both directions`, "small"),
+        el("p", `Earlier batched runs: ${p4.changed}/${p4.sentences} changed ${matched}.`, "small"),
+        el("p", "Model server parallel = 1 makes results repeatable", "cap")));
+    } else tiles.push(tile(c.parallel));
+    if (ok("timing")) {
+      const d = c.timing.data, llm = d.stages.find(s => s.stage === "llm");
+      const rest = Math.round((100 - llm.percent) * 10) / 10;
+      const stack = el("div", null, "stack");
+      const a = el("div", null, "seg-llm"), b = el("div", null, "seg-rest");
+      a.style.width = `${llm.percent}%`; b.style.width = `${rest}%`;
+      stack.append(a, b);
+      const labels = el("div", null, "stack-labels");
+      labels.append(el("span", `LLM ${fmt(llm.percent, 1)}%`), el("span", `everything else ${fmt(rest, 1)}%`));
+      const sc = d.scale, f = sc.factor;
+      const growth = Math.round(100 * (sc[`retrieval_median_ms_${f}x`] / sc.retrieval_median_ms_1x - 1));
+      tiles.push(tile(c.timing, el("h2", "The LLM is the bottleneck"), el("div", "Median time per request", "small"),
+        stack, labels, el("p", `Retrieval stays flat at ${f}× the data (${growth >= 0 ? "+" : ""}${growth}%)`, "cap")));
+    } else tiles.push(tile(c.timing));
+    $("tiles").replaceChildren(...tiles);
+
+    const parts = [];
+    if (ok("testing")) {
+      const t = c.testing.data;
+      const crashes = t.robustness.filter(r => r.status == null || r.status >= 500 && r.status !== 503).length;
+      parts.push(`${t.ui_passed}/${t.ui_tests.length} UI tests`,
+        `${t.robustness.length - crashes}/${t.robustness.length} failure cases handled`, `${crashes} crashes`);
+    }
+    if (head) parts.push(`${en.translated}/${en.sentences} EN→YO and ${yo.translated}/${yo.sentences} YO→EN translated`);
+    $("strip").textContent = parts.length ? parts.join(" · ") : "Not available";
+  }
+
+  $("details-toggle").addEventListener("click", () => {
+    const open = $("details").hidden;
+    $("details").hidden = !open;
+    $("details-toggle").setAttribute("aria-expanded", String(open));
+    $("details-toggle").textContent = open ? "Hide details ▾" : "Show details ▸";
+  });
+
   function renderCard(card) {
     const section = el("section", null, WIDE.has(card.id) ? "card wide" : "card");
     section.id = `card-${card.id}`;
@@ -312,8 +465,10 @@
         $("page-error").hidden = false;
         return;
       }
+      renderPoster(r.cards);
       $("cards").replaceChildren(...r.cards.map(renderCard));
       $("footer").textContent = r.footer || "";
+      $("caveat").textContent = r.caveat || "";
     } catch (err) {
       $("page-error").textContent = `Could not load the results: ${err.message}`;
       $("page-error").hidden = false;

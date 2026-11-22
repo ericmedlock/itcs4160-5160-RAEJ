@@ -5,38 +5,74 @@ def _results(ui) -> dict:
     return ui.page.request.get(ui.base_url + "/api/results").json()
 
 
+def _card(api: dict, card_id: str) -> dict:
+    return next(card for card in api["cards"] if card["id"] == card_id)
+
+
 def _open(ui):
     ui.page.goto(ui.base_url + "/results")
-    ui.page.wait_for_selector("#card-models")
+    ui.page.wait_for_selector("#strip:not(:empty)")
 
 
-def test_results_page_loads_with_every_card(ui):
+def _expand(ui):
+    ui.page.click("#details-toggle")
+    ui.page.wait_for_selector("#card-explorer", state="visible")
+
+
+def test_results_page_loads_with_the_poster_and_no_console_errors(ui):
     api = _results(ui)
     _open(ui)
 
-    assert ui.page.locator("#cards > section").count() == len(api["cards"])
     assert ui.page.locator("#page-error").is_hidden()
+    assert ui.page.locator("#hero .tile").count() == 4 and ui.page.locator("#tiles .tile").count() == 3
+    assert ui.page.locator("#cards > section").count() == len(api["cards"])
     assert ui.page.locator("#cards .na").count() == sum(not card["available"] for card in api["cards"])
     assert ui.text("#footer") == api["footer"]
     ui.page.wait_for_timeout(500)
-    ui.shot("full_page")  # 1280x800 viewport, full page
+    ui.shot("collapsed_1280x800")
     assert ui.console_errors == []
 
 
-def test_headline_shows_the_official_chrf_from_the_json(ui):
-    headline = next(card for card in _results(ui)["cards"] if card["id"] == "headline")
+def test_hero_tiles_show_the_values_from_the_json(ui):
+    directions = _card(_results(ui), "headline")["data"]["directions"]
     _open(ui)
 
-    text = ui.text("#card-headline")
-    for direction in headline["data"]["directions"]:
-        assert f"{direction['chrf']:.2f}" in text
-        assert f"{direction['translated']}/{direction['sentences']}" in text
+    numbers = ui.page.locator("#hero .num").all_text_contents()
+    en, yo = directions
+    assert numbers[0] == f"{en['chrf']:.1f}" and numbers[1] == f"{yo['chrf']:.1f}"
+    assert f"{en['exact']}/{en['sentences']}" in numbers[2]
+    assert numbers[3] == f"{en['median_s']:.1f} s"
+    strip = ui.text("#strip")
+    assert f"{en['translated']}/{en['sentences']} EN→YO" in strip and f"{yo['translated']}/{yo['sentences']} YO→EN" in strip
+
+
+def test_poster_fits_one_screen_at_1280x800(ui):
+    _open(ui)
+
+    assert ui.page.viewport_size == {"width": 1280, "height": 800}
+    box = ui.page.locator("#strip").bounding_box()
+    assert box["y"] + box["height"] <= 800
+
+
+def test_details_are_collapsed_and_expand_on_click(ui):
+    api = _results(ui)
+    _open(ui)
+
+    assert ui.page.locator("#details").is_hidden()
+    assert ui.page.get_attribute("#details-toggle", "aria-expanded") == "false"
+    _expand(ui)
+    assert ui.page.get_attribute("#details-toggle", "aria-expanded") == "true"
+    for card in api["cards"]:
+        assert ui.page.locator(f"#card-{card['id']}").is_visible()
+    assert f"{_card(api, 'headline')['data']['directions'][0]['chrf']:.2f}" in ui.text("#card-headline")
+    ui.page.wait_for_timeout(300)
+    ui.shot("details_expanded")
 
 
 def test_nav_works_both_ways(ui):
     ui.open()
     ui.page.locator("nav.top").get_by_role("link", name="Results").click()
-    ui.page.wait_for_selector("#card-models")
+    ui.page.wait_for_selector("#strip:not(:empty)")
     assert ui.page.url.endswith("/results")
     ui.page.locator("nav.top").get_by_role("link", name="Translate").click()
     ui.page.wait_for_selector("#examples button")
@@ -44,9 +80,9 @@ def test_nav_works_both_ways(ui):
 
 
 def test_explorer_toggles_direction(ui):
-    explorer = next(card for card in _results(ui)["cards"] if card["id"] == "explorer")
-    first, second = explorer["data"]["directions"]
+    first, second = _card(_results(ui), "explorer")["data"]["directions"]
     _open(ui)
+    _expand(ui)
     card = ui.page.locator("#card-explorer")
 
     def first_source():

@@ -24,7 +24,7 @@ def video_path(results_dir: Path | None = None) -> Path | None:
 
 
 def get_results(results_dir: Path | None = None) -> dict:
-    """{"available", "footer", "generated_at", "cards"} or, without a summary, available false and a reason."""
+    """{"available", "footer", "caveat", "generated_at", "cards"} or, without a summary, available false and a reason."""
     results_dir = results_dir or RESULTS_DIR
     try:
         summary = json.loads((results_dir / SUMMARY).read_text())
@@ -43,4 +43,4 @@ def get_results(results_dir: Path | None = None) -> dict:
             card = {**card, "data": {**card["data"], "video_url": VIDEO_URL if video_path(results_dir) else None}}
         cards.append(card)
     return {"available": True, "generated_at": summary.get("generated_at"), "footer": summary.get("footer"),
-            "cards": cards}
+            "caveat": summary.get("caveat"), "cards": cards}

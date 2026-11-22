@@ -1,6 +1,7 @@
 {
- "generated_at": "2026-11-22T16:11:04+00:00",
- "footer": "Preliminary: 25 sentences, one constructed language, one model; results were tuned on the same 25 test sentences.",
+ "generated_at": "2026-11-22T16:26:00+00:00",
+ "footer": "Preliminary: 25 sentences, one language, one model (gpt-oss-20b). Bigger and commercial models: Phase 2.",
+ "caveat": "Results were tuned on the same test sentences they are measured on.",
  "cards": [
   {
    "id": "headline",
