@@ -63,9 +63,16 @@ Requirements: Docker Desktop (or Docker Engine + the Compose plugin) and
 
 1. `cp .env.example .env`
 2. If ports 8000 (app) or 5432 (Postgres) are already in use on your
-   machine, change them in `setup.sh` and/or `docker-compose.yml`.
+   machine, change the left-hand port in `docker-compose.yml` (e.g.
+   `"5433:5432"`). For a new app port also change `APP_URL` in `setup.sh`;
+   for a new Postgres port also set `POSTGRES_PORT` in `.env` (the host
+   scripts, such as `db/load_db.sh`, connect through it).
 3. Run `./setup.sh`. It starts everything, loads the data, checks
    every endpoint and prints the URLs.
+4. For translation (an LLM, the settings and the rest of the data), follow
+   [README-SPRINT3.md](README-SPRINT3.md) steps 4–8. Until then the app runs,
+   but `/health` can report `"llm": true` with the `.env.example` placeholder
+   model: it only checks that the LLM server answers.
 
 
 By loading the inital URL ("localhost:8000/" by default) you can run a basic query against our DB and see a health check OK for the web frontend and the DB Backend (page is doing a SELECT version() against postgres on the default port ) you can see everything is running. 
