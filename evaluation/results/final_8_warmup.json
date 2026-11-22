@@ -1,0 +1,214 @@
+{
+ "summary": {
+  "False": {
+   "We sleep in the house.": 0,
+   "He is singing a song.": 5
+  },
+  "True": {
+   "We sleep in the house.": 0,
+   "He is singing a song.": 5
+  }
+ },
+ "trials": [
+  {
+   "warm": false,
+   "trial": 1,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": false,
+   "trial": 2,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": false,
+   "trial": 3,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": false,
+   "trial": 4,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": false,
+   "trial": 5,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": true,
+   "trial": 1,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": true,
+   "trial": 2,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": true,
+   "trial": 3,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": true,
+   "trial": 4,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  },
+  {
+   "warm": true,
+   "trial": 5,
+   "outs": {
+    "We sleep in the house.": [
+     "ni ioche ko khiknawch",
+     "ni ioche khiknawch ko",
+     "ni ioche khiknawch ko"
+    ],
+    "He is singing a song.": [
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte",
+     "wu mbils geuchteots uchte"
+    ]
+   },
+   "first_matches": {
+    "We sleep in the house.": false,
+    "He is singing a song.": true
+   }
+  }
+ ]
+}

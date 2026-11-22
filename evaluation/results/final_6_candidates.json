@@ -1,0 +1,1020 @@
+[
+ {
+  "n": 26,
+  "en": "I am a teacher.",
+  "draft_yo": "Kid chau chelch.",
+  "outs": [
+   "kid chelch",
+   "kid chelch",
+   "kid chelch"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "ground teacher",
+   "ground teacher",
+   "ground teacher"
+  ],
+  "grammar": [
+   "VERB.PRESENT.1SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 27,
+  "en": "She was happy yesterday.",
+  "draft_yo": "Kankh hu elt tsihi.",
+  "outs": [
+   "kankh u elt tsihi",
+   "kankh u elt tsihi",
+   "kankh u elt tsihi"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "She was happy yesterday.",
+   "She was happy yesterday.",
+   "She was happy yesterday."
+  ],
+  "grammar": [
+   "VERB.PAST.3SG"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 28,
+  "en": "We have three dogs.",
+  "draft_yo": "Ni ikult chind otnanohisu.",
+  "outs": [
+   "ni kult [UNK:three] otnanohisu",
+   "ni kult [UNK:three] nohisu",
+   "ni kult [UNK:three] nohisu"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.1PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 29,
+  "en": "They had two cats.",
+  "draft_yo": "Ho wukult khuts otnangats.",
+  "outs": [
+   "ho wulkult [UNK:two] otna ngats",
+   "ho wukult [UNK:two] otnangats",
+   "ho wukult [UNK:two] otnangats"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 30,
+  "en": "I bought four books at the market.",
+  "draft_yo": "Kid ndilub kond otnatsisk khablodi chu.",
+  "outs": [
+   "kid ndilub otnatsisk [UNK:four] chu khablodi",
+   "kid ndilub [UNK:four] otnatisk chu khablodi",
+   "kid ndilub [UNK:four] otnatisk chu khablodi"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.1SG"
+  ],
+  "postp": [
+   "at"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 31,
+  "en": "You all live in a small village.",
+  "draft_yo": "Tsi chendib yukisk yo ko.",
+  "outs": [
+   "tsi ha chendib ngebn yo yo ko",
+   "tsi chendib ngebn yo ko",
+   "tsi chendib ngebn yo ko"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.2SG",
+   "VERB.PRESENT.2PL"
+  ],
+  "postp": [
+   "in"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 32,
+  "en": "You all cooked ten eggs yesterday.",
+  "draft_yo": "Tsi itkiheb hol otnogch tsihi.",
+  "outs": [
+   "tsi itkitsuns otnogch tsihi",
+   "tsi itkitsuns otnogch tsihi",
+   "tsi itkitsuns otnogch tsihi"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.2SG",
+   "VERB.PAST.2PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 33,
+  "en": "Do you eat fish?",
+  "draft_yo": "Lus ndatsekhipkhe golch?",
+  "outs": [
+   "lus ndatse-khipkhe golch.",
+   "lus ndatsekhipkhe golch?",
+   "lus ndatsekhipkhe golch?"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.2SG",
+   "VERB.PRESENT.2PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 34,
+  "en": "Did he see the bird?",
+  "draft_yo": "Wu ndahegegch kikh?",
+  "outs": [
+   "wu ndagegch kikh?",
+   "wu ndahegch kikh?",
+   "wu ndahegch kikh?"
+  ],
+  "flags": [
+   false,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 35,
+  "en": "Will your friends come tomorrow?",
+  "draft_yo": "Otnanelp o mba ndanambu khutn?",
+  "outs": [
+   "nelp khug mba na mbilt khutn",
+   "nelp khug mba na mbilt khutn",
+   "nelp khug mba na mbilt khutn"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "Many friends' phones should move tomorrow.",
+   "Many friends' phones should move tomorrow.",
+   "Many friends' phones should move tomorrow."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 38,
+  "en": "My house is bigger than your house.",
+  "draft_yo": "Khiknawch kigch geu himbani khus khiknawch o.",
+  "outs": [
+   "khiknawch kigch u hibmani khus khiknawch khug",
+   "kigch khiknawch u hibmani khus o khiknawch",
+   "kigch khiknawch u hibmani khus o khiknawch"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [
+   "than"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 40,
+  "en": "Her brother is stronger than my father.",
+  "draft_yo": "Tsows ka geu hikelb khus kulka kigch.",
+  "outs": [
+   "tsows ka u gehikelb khus kulka kigch",
+   "tsows ka ugehikelb khus kulka kigch",
+   "tsows ka ugehikelb khus kulka kigch"
+  ],
+  "flags": [
+   false,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [
+   "than"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 42,
+  "en": "Those birds are beautiful.",
+  "draft_yo": "Tsedn otnakikh nu natn.",
+  "outs": [
+   "tsedn otnakih u natn",
+   "tsedn kikh u natn",
+   "tsedn kikh u natn"
+  ],
+  "flags": [
+   true,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 43,
+  "en": "These apples are red.",
+  "draft_yo": "Kits otnanong nu ndikhu.",
+  "outs": [
+   "kits nong u ndikhu",
+   "kits nong u ndikhu",
+   "kits nong u ndikhu"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "This apple is red.",
+   "This apple is red.",
+   "This apple is red."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 44,
+  "en": "Some children played in the park yesterday.",
+  "draft_yo": "Kheyk otnane wunab tsenwa ko tsihi.",
+  "outs": [
+   "[UNK:Some] ne tsihi wunab tsenwa ko",
+   "[UNK:Some] ne wunab tsihi tsenwa ko",
+   "[UNK:Some] ne wunab tsihi tsenwa ko"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.3PL"
+  ],
+  "postp": [
+   "in"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 45,
+  "en": "I think that he is right.",
+  "draft_yo": "Kid chacho ke wu geu wek.",
+  "outs": [
+   "kid cho ke wu geu wek",
+   "kid cho ke wu geu wek",
+   "kid cho ke wu geu wek"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.1SG",
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 46,
+  "en": "You found that very old book yesterday.",
+  "draft_yo": "Lus tsuhach tsedn tsisk khets yolkh tsihi.",
+  "outs": [
+   "lus itkihach tsedn yiwts yolkh tsisk tsihi",
+   "lus hach tsedn tsisk yiwts yolkh tsihi",
+   "lus hach tsedn tsisk yiwts yolkh tsihi"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.2SG",
+   "VERB.PAST.2PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 47,
+  "en": "The woman's son has a hundred sheep.",
+  "draft_yo": "Lis wekoyk gekult wu otnalag.",
+  "outs": [
+   "lis wekoyk gegult [UNK:hundred] lag",
+   "lis koyk gegkult [UNK:hundred] lag",
+   "lis koyk gegkult [UNK:hundred] lag"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 49,
+  "en": "We saw one star last night.",
+  "draft_yo": "Ni ngegegch eyk kich ye hibn.",
+  "outs": [
+   "ni gegch kich kek ye",
+   "ni gegch [UNK:one] kich ye hibn",
+   "ni gegch [UNK:one] kich ye hibn"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.1PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 50,
+  "en": "Is your sister at home?",
+  "draft_yo": "Kald o ndagekho gi chu?",
+  "outs": [
+   "kald o ndabe gi chu",
+   "kald khug ndage-be gi chu",
+   "kald khug ndage-be gi chu"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [
+   "at"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 51,
+  "en": "I eat bread.",
+  "draft_yo": "Kid chakhipkhe ngahki.",
+  "outs": [
+   "kid chakhipkhe ngahki",
+   "kid chakhipkhe ngahki",
+   "kid chakhipkhe ngahki"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "I eat bread.",
+   "I eat bread.",
+   "I eat bread."
+  ],
+  "grammar": [
+   "VERB.PRESENT.1SG"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 52,
+  "en": "I ate the bread.",
+  "draft_yo": "Kid ndikhipkhe ngahki.",
+  "outs": [
+   "kid ndikhipkhe ngahki",
+   "kid ndikhipkhe ngahki",
+   "kid ndikhipkhe ngahki"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "I ate bread.",
+   "I ate bread.",
+   "I ate bread."
+  ],
+  "grammar": [
+   "VERB.PAST.1SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 53,
+  "en": "You drink water.",
+  "draft_yo": "Lus tsegakhku yald.",
+  "outs": [
+   "lus tsegakhku yald",
+   "lus tsegakhku yald",
+   "lus tsegakhku yald"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "You drink water.",
+   "You drink water.",
+   "You drink water."
+  ],
+  "grammar": [
+   "VERB.PRESENT.2SG",
+   "VERB.PRESENT.2PL"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 54,
+  "en": "You saw the dog.",
+  "draft_yo": "Lus tsugegch nohisu.",
+  "outs": [
+   "lus itkigegch nohisu",
+   "lus itkigegch nohisu",
+   "lus itkigegch nohisu"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "You saw the dog.",
+   "You saw the dog.",
+   "You saw the dog."
+  ],
+  "grammar": [
+   "VERB.PAST.2SG",
+   "VERB.PAST.2PL"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 55,
+  "en": "She reads a book.",
+  "draft_yo": "Kankh genang tsisk.",
+  "outs": [
+   "kankh genang tsisk",
+   "kankh genang tsisk",
+   "kankh genang tsisk"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "She reads the book.",
+   "She reads the book.",
+   "She reads the book."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 57,
+  "en": "We sleep in the house.",
+  "draft_yo": "Ni ioche khiknawch ko.",
+  "outs": [
+   "ni ioche khiknawch ko",
+   "ni ioche khiknawch ko",
+   "ni ioche khiknawch ko"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "We sleep in the house.",
+   "We sleep in the house.",
+   "We sleep in the house."
+  ],
+  "grammar": [
+   "VERB.PRESENT.1PL"
+  ],
+  "postp": [
+   "in"
+  ],
+  "back_ok": true
+ },
+ {
+  "n": 58,
+  "en": "We ate fish.",
+  "draft_yo": "Ni ngekhipkhe golch.",
+  "outs": [
+   "ni ngekhipkhe golch",
+   "ni ngekhipkhe golch",
+   "ni ngekhipkhe golch"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "We ate meat",
+   "We ate meat",
+   "We ate meat"
+  ],
+  "grammar": [
+   "VERB.PAST.1PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 59,
+  "en": "You all write letters.",
+  "draft_yo": "Tsi chisolle otnakhak.",
+  "outs": [
+   "tsi chisolle otnengu",
+   "tsi chisolle otnakhak",
+   "tsi chisolle otnakhak"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.2SG",
+   "VERB.PRESENT.2PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 60,
+  "en": "You all ran to the tree.",
+  "draft_yo": "Tsi itkimbikhsa ughotte mbil.",
+  "outs": [
+   "tsi itkimbikhsa mbil ughotte",
+   "tsi itkimbikhsa mbil ughotte",
+   "tsi itkimbikhsa mbil ughotte"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "You all ran to the tree.",
+   "You all ran to the tree.",
+   "You all ran to the tree."
+  ],
+  "grammar": [
+   "VERB.PAST.2SG",
+   "VERB.PAST.2PL"
+  ],
+  "postp": [
+   "to"
+  ],
+  "back_ok": true
+ },
+ {
+  "n": 61,
+  "en": "They sing a song.",
+  "draft_yo": "Ho nuchteots uchte.",
+  "outs": [
+   "ho nuchteots uchte",
+   "ho nuchteots uchte",
+   "ho nuchteots uchte"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "They sing song.",
+   "They sing song.",
+   "They sing song."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 62,
+  "en": "They went to the market.",
+  "draft_yo": "Ho wuwo khablodi mbil.",
+  "outs": [
+   "ho wuwo mbil khablodi",
+   "ho wuwo khablodi mbil",
+   "ho wuwo khablodi mbil"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PAST.3PL"
+  ],
+  "postp": [
+   "to"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 64,
+  "en": "He is singing a song.",
+  "draft_yo": "Wu mbils geuchteots uchte.",
+  "outs": [
+   "wu mbils geuchteots uchte",
+   "wu mbils geuchteots uchte",
+   "wu mbils geuchteots uchte"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "He is singing a song.",
+   "He is singing a song.",
+   "He is singing a song."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 67,
+  "en": "The cat is in the house.",
+  "draft_yo": "Ngats gekho khiknawch ko.",
+  "outs": [
+   "ngats [UNK:is] ko khiknawch",
+   "ngats ge- khiknawch ko",
+   "ngats ge- khiknawch ko"
+  ],
+  "flags": [
+   true,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [
+   "in"
+  ],
+  "back_ok": false
+ },
+ {
+  "n": 69,
+  "en": "My mother has a red book.",
+  "draft_yo": "Al kigch gekult tsisk ndikhu.",
+  "outs": [
+   "al kigch kult tsisk ndikhu",
+   "al kigch kult tsisk ndikhu",
+   "al kigch kult tsisk ndikhu"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "My mother has a red book.",
+   "My mother has a red book.",
+   "My mother has a red book."
+  ],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 70,
+  "en": "My dog is bigger.",
+  "draft_yo": "Nohisu kigch geu himbani.",
+  "outs": [
+   "kigch nohisu u himbani",
+   "kigch nohisu u himbani",
+   "kigch nohisu u himbani"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": false,
+  "back": [
+   "my dog is bigger",
+   "my dog is bigger",
+   "my dog is bigger"
+  ],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": true
+ },
+ {
+  "n": 71,
+  "en": "Our house is the biggest.",
+  "draft_yo": "Khiknawch lo geu nimbani.",
+  "outs": [
+   "khiknawch lo u nibig",
+   "khiknawch lo nu mbani",
+   "khiknawch lo nu mbani"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 72,
+  "en": "They saw me.",
+  "draft_yo": "Ho wugegch ndik.",
+  "outs": [
+   "ho wugegch ndik",
+   "ho wugegch ndik",
+   "ho wugegch ndik"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": true,
+  "exact": true,
+  "back": [
+   "they [wugegch] me",
+   "they [wugegch] me",
+   "they [wugegch] me"
+  ],
+  "grammar": [
+   "VERB.PAST.3PL"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 73,
+  "en": "I know that she reads.",
+  "draft_yo": "Kid chakimb ke kankh genang.",
+  "outs": [
+   "kid chakimb ke kankh genang",
+   "kid kimb ke kankh nang",
+   "kid kimb ke kankh nang"
+  ],
+  "flags": [
+   false,
+   false,
+   false
+  ],
+  "stable": false,
+  "exact": true,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.1SG",
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 74,
+  "en": "The reader is happy.",
+  "draft_yo": "Nangulch geu elt.",
+  "outs": [
+   "[UNK:reader] geu elt",
+   "[UNK:reader] u elt",
+   "[UNK:reader] u elt"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ },
+ {
+  "n": 75,
+  "en": "The teacher’s book is new.",
+  "draft_yo": "Tsisk wechelch geu tsemb.",
+  "outs": [
+   "tsisk we- chelch geu tsemb",
+   "tsisk wechelch geu tsemb",
+   "tsisk wechelch geu tsemb"
+  ],
+  "flags": [
+   true,
+   true,
+   true
+  ],
+  "stable": false,
+  "exact": false,
+  "back": [],
+  "grammar": [
+   "VERB.PRESENT.3SG"
+  ],
+  "postp": [],
+  "back_ok": false
+ }
+]

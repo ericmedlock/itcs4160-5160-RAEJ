@@ -1,0 +1,223 @@
+[
+ {
+  "n": 57,
+  "en": "We sleep in the house.",
+  "yo": "Ni ioche khiknawch ko.",
+  "en_out": [
+   "ni ioche ko khiknawch",
+   "ni ioche khiknawch ko",
+   "ni ioche khiknawch ko"
+  ],
+  "back": [
+   "We sleep in the house.",
+   "We sleep in the house.",
+   "We sleep in the house."
+  ],
+  "flags": [
+   [],
+   [],
+   []
+  ],
+  "ok": false
+ },
+ {
+  "n": 64,
+  "en": "He is singing a song.",
+  "yo": "Wu mbils geuchteots uchte.",
+  "en_out": [
+   "wu mbils uchteots",
+   "wu mbils uchteots uchte",
+   "wu mbils uchteots uchte"
+  ],
+  "back": [
+   "He is singing a song.",
+   "He is singing song.",
+   "He is singing song."
+  ],
+  "flags": [
+   [
+    "mbils"
+   ],
+   [
+    "mbils"
+   ],
+   [
+    "mbils"
+   ]
+  ],
+  "ok": false
+ },
+ {
+  "n": 51,
+  "en": "I eat bread.",
+  "yo": "Kid chakhipkhe ngahki.",
+  "en_out": [
+   "kid chakhipkhe ngahki.",
+   "kid chakhipkhe ngahki.",
+   "kid chakhipkhe ngahki."
+  ],
+  "back": [
+   "I eat bread.",
+   "I eat bread.",
+   "I eat bread."
+  ],
+  "flags": [
+   [],
+   [],
+   []
+  ],
+  "ok": true
+ },
+ {
+  "n": 53,
+  "en": "You drink water.",
+  "yo": "Lus tsegakhku yald.",
+  "en_out": [
+   "lus tsegakhku yald",
+   "lus tsegakhku yald",
+   "lus tsegakhku yald"
+  ],
+  "back": [
+   "You drink water.",
+   "You drink water.",
+   "You drink water."
+  ],
+  "flags": [
+   [],
+   [],
+   []
+  ],
+  "ok": true
+ },
+ {
+  "n": 54,
+  "en": "You saw the dog.",
+  "yo": "Lus tsugegch nohisu.",
+  "en_out": [
+   "lus itkigegch nohisu",
+   "lus itkigegch nohisu",
+   "lus itkigegch nohisu"
+  ],
+  "back": [
+   "You saw dog.",
+   "You saw dog.",
+   "You saw dog."
+  ],
+  "flags": [
+   [],
+   [],
+   []
+  ],
+  "ok": false
+ },
+ {
+  "n": 27,
+  "en": "She was happy yesterday.",
+  "yo": "Kankh hu elt tsihi.",
+  "en_out": [
+   "kankh heb elt tsihi",
+   "kankh hebe elt tsihi",
+   "kankh hebe elt tsihi"
+  ],
+  "back": [
+   "She tried to be happy yesterday.",
+   "She tried to be happy yesterday.",
+   "She tried to be happy yesterday."
+  ],
+  "flags": [
+   [
+    "heb"
+   ],
+   [
+    "hebe"
+   ],
+   [
+    "hebe"
+   ]
+  ],
+  "ok": false
+ },
+ {
+  "n": 60,
+  "en": "You all ran to the tree.",
+  "yo": "Tsi itkimbikhsa ughotte mbil.",
+  "en_out": [
+   "tsi itkimbikhsa ughotte mbil",
+   "tsi itkimbikhsa ughotte mbil",
+   "tsi itkimbikhsa ughotte mbil"
+  ],
+  "back": [
+   "You all ran to the tree.",
+   "You all ran to the tree.",
+   "You all ran to the tree."
+  ],
+  "flags": [
+   [],
+   [],
+   []
+  ],
+  "ok": true
+ },
+ {
+  "n": 69,
+  "en": "My mother has a red book.",
+  "yo": "Al kigch gekult tsisk ndikhu.",
+  "en_out": [
+   "al kigch gegult tsisk ndikhu",
+   "al kigch gegkult tsisk ndikhu",
+   "al kigch gegkult tsisk ndikhu"
+  ],
+  "back": [
+   "Mother has a red book.",
+   "Mother has red book.",
+   "Mother has red book."
+  ],
+  "flags": [
+   [
+    "gegult",
+    "has"
+   ],
+   [
+    "gegkult",
+    "has"
+   ],
+   [
+    "gegkult",
+    "has"
+   ]
+  ],
+  "ok": false
+ },
+ {
+  "n": 70,
+  "en": "My dog is bigger.",
+  "yo": "Nohisu kigch geu himbani.",
+  "en_out": [
+   "nohisu kigch u himbani",
+   "nohisu kigch u himbani",
+   "nohisu kigch u himbani"
+  ],
+  "back": [
+   "My dog is smaller.",
+   "My dog geu himbani.",
+   "My dog geu himbani."
+  ],
+  "flags": [
+   [
+    "u",
+    "geu"
+   ],
+   [
+    "u",
+    "geu",
+    "himbani"
+   ],
+   [
+    "u",
+    "geu",
+    "himbani"
+   ]
+  ],
+  "ok": false
+ }
+]
