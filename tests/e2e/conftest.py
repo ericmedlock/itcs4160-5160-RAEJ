@@ -6,7 +6,9 @@
 Skipped unless selected with `-m e2e`. RAEJ_E2E_BASE_URL sets the app URL (default http://localhost:8000).
 Two kinds of check: HARD ones are asserts; SOFT ones (exact model output, which can drift across model
 reloads) are recorded with `soft(...)` and written to the report, never failed on. Screenshots, soft
-results and ui_test_report.md go to evaluation/results/sprint5/ui_tests/.
+results and the report go to evaluation/results/sprint5/ui_tests/ (git-ignored):
+  - the report is ui_test_report_latest.md; RAEJ_UPDATE_REPORT=1 writes the committed ui_test_report.md instead;
+  - the demo video (test_demo_video.py) is recorded only with RAEJ_RECORD_DEMO=1.
 """
 
 import json
@@ -25,6 +27,11 @@ TRANSLATE_TIMEOUT_S = 300  # a 500-character input can take minutes on a local m
 
 _soft: list[dict] = []
 _outcomes: dict[str, str] = {}
+
+
+def report_name() -> str:
+    """The committed report only when asked (RAEJ_UPDATE_REPORT=1); otherwise a git-ignored copy."""
+    return "ui_test_report.md" if os.environ.get("RAEJ_UPDATE_REPORT") == "1" else "ui_test_report_latest.md"
 
 
 def _selected(config) -> bool:
@@ -154,4 +161,4 @@ def pytest_sessionfinish(session):
     if video:
         lines += ["", "## Demo video", ""] + [f"- {v.name}: {v.stat().st_size / 1e6:.1f} MB" for v in video]
     lines += ["", "Screenshots: `<test>__<step>.png` in this folder (git-ignored)."]
-    (OUT / "ui_test_report.md").write_text("\n".join(lines) + "\n")
+    (OUT / report_name()).write_text("\n".join(lines) + "\n")

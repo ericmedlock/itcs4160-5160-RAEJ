@@ -2,11 +2,15 @@
 
 English -> Yopowi example, scroll through the lookup table and the rules, the Yopowi -> English round
 trip, then the unknown-word case. Saved as demo_backup.webm (plus demo_backup.mp4 if ffmpeg is on PATH)
-in evaluation/results/sprint5/ui_tests/. Run: pytest -m e2e tests/e2e/test_demo_video.py
+in evaluation/results/sprint5/ui_tests/, replacing the committed recording, so it runs only when asked:
+    RAEJ_RECORD_DEMO=1 pytest -m e2e tests/e2e/test_demo_video.py
 """
 
+import os
 import shutil
 import subprocess
+
+import pytest
 
 from tests.e2e.conftest import UI, VIEWPORT
 
@@ -24,6 +28,8 @@ def scroll_to(page, selector: str):
     pause(page)
 
 
+@pytest.mark.skipif(os.environ.get("RAEJ_RECORD_DEMO") != "1",
+                    reason="re-records the committed demo video: set RAEJ_RECORD_DEMO=1")
 def test_demo_video(browser_type, base_url, out_dir):
     browser = browser_type.launch(slow_mo=SLOW_MO_MS)
     raw = out_dir / "video_raw"

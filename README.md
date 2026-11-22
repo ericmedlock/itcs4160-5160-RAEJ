@@ -347,10 +347,14 @@ RAEJ_E2E_BASE_URL=http://localhost:8001 pytest -m e2e tests/e2e/test_ui.py   # a
 ```
 
 They fail on what must work (a translation and its panels appear, no error, the direction guard,
-error messages, the same output three times in one session) and only record the exact model text,
-which can drift after a model reload. Results go to `evaluation/results/sprint5/ui_tests/`:
-`ui_test_report.md`, screenshots (git-ignored), and `demo_backup.webm` / `.mp4`, a 60-second
-happy-path recording (`pytest -m e2e tests/e2e/test_demo_video.py` re-records it).
+error messages, the same output three times in one session, the Results page) and only record the exact
+model text, which can drift after a model reload. Output goes to `evaluation/results/sprint5/ui_tests/`
+(git-ignored): screenshots and `ui_test_report_latest.md`. Two opt-in settings change committed files:
+
+- `RAEJ_UPDATE_REPORT=1` writes the committed `ui_test_report.md` (the Results page's test card reads it;
+  then run `python -m evaluation.build_results_summary`).
+- `RAEJ_RECORD_DEMO=1` re-records `demo_backup.webm` / `.mp4`, the 60-second happy-path recording
+  (`RAEJ_RECORD_DEMO=1 pytest -m e2e tests/e2e/test_demo_video.py`). Without it the video test is skipped.
 
 **Gold evaluation** (load the model with parallel = 1 first, section 3):
 
