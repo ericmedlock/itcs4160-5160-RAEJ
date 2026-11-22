@@ -94,6 +94,23 @@ You can also load everything by hand instead of using setup.sh by following the 
 
 Tests: `pip install -r requirements.txt`, then `pytest`.
 
+Browser tests of the web UI (Playwright + Chromium, `tests/e2e/`): skipped by
+plain `pytest`. With the app running and the model loaded:
+
+```bash
+pip install -r requirements-e2e.txt
+python -m playwright install chromium
+pytest -m e2e tests/e2e        # about 2 minutes; RAEJ_E2E_BASE_URL overrides http://localhost:8000
+```
+
+They fail on what must work (a translation and its panels appear, no error,
+the direction guard, error messages, the same output three times in one
+session) and only record the exact model text, which can drift after a model
+reload. Results go to `evaluation/results/sprint5/ui_tests/`:
+`ui_test_report.md`, screenshots (git-ignored), and `demo_backup.webm` / `.mp4`,
+a 60-second happy-path recording kept as the showcase backup
+(`pytest -m e2e tests/e2e/test_demo_video.py` re-records it).
+
 ### Translating (needs an LLM)
 
 The English → Yopowi pipeline (`app.controller.router.route`) talks to any
