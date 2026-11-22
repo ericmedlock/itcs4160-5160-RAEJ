@@ -507,6 +507,11 @@
 
   $("form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (!/[\p{L}\p{N}]/u.test($("text").value)) {  // e.g. "?!...": the server would answer no_words
+      $("dir-warning").hidden = true;
+      showError("Nothing to translate: enter some words.");
+      return;
+    }
     if (confirmedKey !== submitKey()) {
       const found = await detect($("text").value.trim());
       const looksLike = found && (found.language === "english" ? "en_to_target" : "target_to_en");

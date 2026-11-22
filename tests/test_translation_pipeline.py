@@ -108,6 +108,15 @@ def _route(llm, text=SENTENCE, source_lang="en", **kw):
                         llm=llm, **kw)
 
 
+def test_text_without_letters_or_digits_is_a_no_words_fallback_without_an_llm_call(pipeline) -> None:
+    llm = FakeLLM(GOOD_REPLY)
+    result = _route(llm, text="?!...")
+
+    assert result.is_fallback and result.fallback_code == "no_words"
+    assert result.fallback_reason == "Nothing to translate: enter some words."
+    assert llm.calls == []
+
+
 def test_full_flow_returns_translation_words_and_rules(pipeline) -> None:
     llm = FakeLLM(GOOD_REPLY)
     result = _route(llm)

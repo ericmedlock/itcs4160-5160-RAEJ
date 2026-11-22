@@ -1,4 +1,4 @@
-# UI test report (2026-11-22 09:40)
+# UI test report (2026-11-22 10:10)
 
 App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded only (it can drift across model reloads).
 
@@ -15,7 +15,7 @@ App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded o
 | test_06_auto_detect[chromium] | passed |
 | test_07_gold_sentence_and_evidence[chromium] | passed |
 | test_08_edge_inputs[chromium] | passed |
-| test_08b_punctuation_only[chromium] | xfail (known finding) |
+| test_08b_punctuation_only[chromium] | passed |
 | test_09_server_errors[chromium] | passed |
 | test_10_repeatability[chromium] | passed |
 
@@ -31,12 +31,11 @@ App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded o
 | test_04_unknown_word[chromium] | output marks pizza as [UNK:pizza] | yes | yes | yes | kid khipkhe [UNK:pizza] |
 | test_07_gold_sentence_and_evidence[chromium] | gold: The old man and his dog walk to the river every morning. | no | chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig | chitn yolkh le nohisu ndi nalws khalcho mbil tsig tsewch tsunw |  |
 | test_08_edge_inputs[chromium] | 2,000-character input | (observation) |  | the box kept 500 characters; the page showed: chitn yolkh gelisw mbil khalcho tsig tsewch tsunw nohisu ndi kinkh |  |
-| test_08b_punctuation_only[chromium] | punctuation-only input | (observation) |  | (blank result, no message) |  |
 | test_10_repeatability[chromium] | repeatability x3 | yes | tsi itkimbikhsa ughotte mbil | tsi itkimbikhsa ughotte mbil |  |
 
 ## Demo video
 
-- demo_backup.mp4: 2.2 MB
-- demo_backup.webm: 8.5 MB
+- demo_backup.mp4: 2.1 MB
+- demo_backup.webm: 8.6 MB
 
 Screenshots: `<test>__<step>.png` in this folder (git-ignored).

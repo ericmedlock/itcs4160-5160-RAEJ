@@ -405,7 +405,7 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
     Returns:
         The TranslationResult; a fallback result (see fallback_code) if
         the direction isn't supported, a setting is missing, retrieval
-        fails or the LLM fails.
+        fails, the LLM fails or the text has no letters or digits.
     """
     if request.source_lang.lower() in ENGLISH:
         direction, lang, collect = DIRECTION, request.target_lang, gather
@@ -416,6 +416,9 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
                                      code="unsupported_direction")
 
     start = time.perf_counter()
+    if not any(char.isalnum() for char in request.source_text):  # e.g. "?!...": nothing for the LLM
+        return fallback.error_result(direction, "Nothing to translate: enter some words.",
+                                     code="no_words", latency_ms=0)
     if mode not in MODES:
         return fallback.error_result(direction, "Configuration error: mode must be rag or full",
                                      code="config_error", latency_ms=0)

@@ -5,8 +5,6 @@ HARD checks are asserts. SOFT checks (exact model output) are recorded with soft
 
 import re
 
-import pytest
-
 EXAMPLES = [("You all ran to the tree.", "Tsi itkimbikhsa ughotte mbil."),
             ("I eat bread.", "Kid chakhipkhe ngahki.")]
 
@@ -182,19 +180,22 @@ def test_08_edge_inputs(ui, soft):
     assert not [e for e in ui.console_errors if e.startswith("pageerror")]
 
 
-@pytest.mark.xfail(strict=True, reason="finding: punctuation-only input returns an empty translation and the "
-                                       "page shows a blank result with no message")
-def test_08b_punctuation_only(ui, soft):
+def test_08b_punctuation_only(ui):
     ui.open()
     ui.page.fill("#text", "?!...")
-    assert ui.submit(confirm=True) == "done"
+    ui.page.wait_for_timeout(800)
+    ui.page.click("#go")
+    ui.page.wait_for_selector("#error", state="visible")
+    assert ui.text("#error") == "Nothing to translate: enter some words."
+    assert ui.page.locator("#result").is_hidden()
+    assert ui.translate_calls == []  # stopped in the page, before the API
     assert ui.page.locator("#go").is_enabled()
-    assert not [e for e in ui.console_errors if e.startswith("pageerror")]
-    shown = ui.text("#translation") if ui.page.locator("#result").is_visible() else ui.text("#error")
     ui.shot("punctuation")
-    soft("punctuation-only input", None, shown or "(blank result, no message)")
-    assert shown  # graceful = the visitor is told something
-
+    # The server answers the same if the request still arrives (no_words fallback).
+    reply = ui.page.request.post(ui.base_url + "/api/translate",
+                                 data={"text": "?!...", "direction": "en_to_target", "lang": "yopowi"}).json()
+    assert reply["fallback_code"] == "no_words"
+    assert reply["fallback_reason"] == "Nothing to translate: enter some words."
 
 def test_09_server_errors(ui):
     ui.open()

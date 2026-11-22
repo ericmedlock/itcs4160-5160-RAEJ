@@ -14,6 +14,7 @@ silently or producing a garbled translation:
       retrieval_unavailable  database or embedding server down
       config_error           a setting is missing or invalid
       unsupported_direction  e.g. target_to_en before SCRUM-112
+      no_words               the text has no letters or digits (e.g. "?!...")
 """
 
 from dataclasses import dataclass
