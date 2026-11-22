@@ -138,3 +138,25 @@ def test_demo_video_is_served_or_404(tmp_path, monkeypatch) -> None:
     assert client.get("/results/demo-video").status_code == (200 if results_service.video_path() else 404)
     monkeypatch.setattr(results_service, "RESULTS_DIR", tmp_path)
     assert client.get("/results/demo-video").status_code == 404
+
+
+# --- SCRUM-160 A2: fallback codes in eval output ----------------------------------------------------------
+
+def test_translated_prefers_the_files_own_count_then_skips_fallback_rows() -> None:
+    rows = [{"output": "a"}, {"output": ""}, {"output": "b", "fallback_code": "llm_bad_reply"}]
+
+    assert brs.translated({"translated": 7}, rows) == 7
+    assert brs.translated({}, rows) == 1
+
+
+def test_official_eval_summary_counts_translated_and_fallback_codes() -> None:
+    from evaluation import official_eval
+
+    def row(output, code=None):
+        return {"output": output, "gold": "x y", "f1": 0.5, "exact": False, "order_only": False, "unk": 0,
+                "fallback_code": code}
+
+    summary = official_eval.summarize([row("x y"), row("", "llm_bad_reply"), row("", "empty_translation")], "rev")
+
+    assert summary["translated"] == 1
+    assert summary["fallback_codes"] == {"llm_bad_reply": 1, "empty_translation": 1}

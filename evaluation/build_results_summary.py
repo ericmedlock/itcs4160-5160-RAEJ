@@ -75,6 +75,14 @@ def p95(values: list[float]) -> float:
     return ordered[low] + (ordered[high] - ordered[low]) * (rank - low)
 
 
+def translated(summary: dict, rows: list[dict]) -> int:
+    """Translated sentences: the file's own count if it has one (evaluation/official_eval.py writes it),
+    else rows with a non-empty output and no fallback_code (older files have no fallback_code)."""
+    if "translated" in summary:
+        return summary["translated"]
+    return sum(bool(row["output"].strip()) and not row.get("fallback_code") for row in rows)
+
+
 def ratio(a: float, b: float) -> float:
     return round(a / b, 1)
 
@@ -89,7 +97,7 @@ def card_headline(results: Path) -> dict:
         summary, rows = data["summary"], data["rows"]
         secs = [row["secs"] for row in rows]  # per sentence: retrieval + prompt + LLM, translator called directly
         directions.append({
-            "label": label, "sentences": len(rows), "translated": sum(bool(row["output"].strip()) for row in rows),
+            "label": label, "sentences": len(rows), "translated": translated(summary, rows),
             "chrf": summary["chrf_corpus"], "word_f1": round(summary["f1"], 3),
             "exact": summary["exact"], "order_only": summary["order_only"], "unk_total": summary["unk_total"],
             "sentences_with_unk": summary["sentences_with_unk"],

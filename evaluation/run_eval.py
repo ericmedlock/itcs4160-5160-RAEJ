@@ -28,6 +28,7 @@ import argparse
 import json
 import os
 import time
+from collections import Counter
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -327,6 +328,9 @@ def summarize(calls: list[Call], fact: dict | None) -> dict:
         "oov_count": fact.get("oov_total"),
         "unk_markers": sum(c.unk for c in calls),
         "fallbacks": sum(c.output is None for c in calls),
+        # Translated = a non-fallback, non-empty output; fallback_codes says why the others failed.
+        "translated": sum(bool(c.output and c.output.strip()) for c in calls),
+        "fallback_codes": dict(Counter(c.fallback_code for c in calls if c.fallback_code)),
         "calls": n,
         "fact_rows": fact.get("n", 0),
         **chrf.summary([(c.run, c.output, c.gold) for c in calls]),

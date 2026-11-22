@@ -214,6 +214,7 @@ def test_evaluate_scores_each_prompt_version(gold_file, tmp_path):
     assert v1["latency_p50_ms"] == 1000.0 and v1["tokens_in_mean"] == 600 and v1["oov_count"] == 1
     assert v1["recall_at_1"] == 0.5 and v1["recall_at_5"] == 1.0
     assert v1["calls"] == 4 and v1["fallbacks"] == 0
+    assert v1["translated"] == 4 and v1["fallback_codes"] == {}
     assert "SCRUM-112" in v1["round_trip"]
 
 
