@@ -120,6 +120,10 @@ class TranslationResult(BaseModel):
     rules: list[RuleGiven] = []  # the rules in rules_used, as readable text with their source
     gold: GoldReference | None = None  # the matching gold-set sentence, if any
     mode: str = "rag"  # "rag" or "full" (SCRUM-127): full sends the whole dictionary, so words is empty
+    # SCRUM-117: milliseconds per stage: parse, rules (grammar-rule selection), retrieval (word lookup,
+    # and the word analysis in target_to_en), prompt, llm, check (hyphen join + output check). None when
+    # the request failed before the LLM step.
+    timings_ms: dict[str, float] | None = None
 
 class Lexeme(BaseModel):
     lexeme_id: int | None = None

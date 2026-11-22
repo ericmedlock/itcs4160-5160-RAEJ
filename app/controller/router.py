@@ -45,7 +45,8 @@ never an exception.
 
 import logging
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
+from contextvars import ContextVar
 
 import psycopg2
 
@@ -72,6 +73,22 @@ SKIP_LEMMAS = {"will", "be", "have", "do", "a", "an", "the"}
 FUNCTION_ENTRY_POS = {"MD": {"v"}, "RB": {"adv"}, "DT": {"det"}}
 MAX_CANDIDATES = 3  # dictionary words per English lemma
 MIN_STEM = 2  # shortest stem accepted after stripping an affix
+
+# SCRUM-117: milliseconds per stage for the request route() is handling. The
+# gather functions add "parse" and "retrieval" here, so their signatures stay the same.
+_stage_ms: ContextVar[dict | None] = ContextVar("stage_ms", default=None)
+
+
+@contextmanager
+def _timed(stage: str):
+    """Add the time spent in the block to `stage` of the current request, if route() is timing one."""
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        timings = _stage_ms.get()
+        if timings is not None:
+            timings[stage] = timings.get(stage, 0.0) + (time.perf_counter() - start) * 1000
 
 
 def _function_entries(segment: ParsedSegment, lemma: str, lang: str, conn, rules) -> list:
@@ -290,14 +307,20 @@ def gather(source_text: str, lang: str,
     # Only the rules this sentence needs (SCRUM-136): TYPOLOGY, ORTHOGRAPHY, the
     # derivation rules, and the rules whose concept tags match the sentence (SQL).
     # Selected first: the function-word lookup reads them (a future rule means "will" is not looked up).
-    rules = grammar_concepts.select_rules(source_text, lang, llm)
-    with closing(db.connect()) as conn, conn:
-        ids, oov, lookups = retrieve(english_parser.parse(source_text), lang, conn, rules)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
+    with _timed("rules"):
+        rules = grammar_concepts.select_rules(source_text, lang, llm)
+    with _timed("parse"):
+        segments = english_parser.parse(source_text)
+    with _timed("retrieval"):
+        with closing(db.connect()) as conn, conn:
+            ids, oov, lookups = retrieve(segments, lang, conn, rules)
+        words = dictionary_service.get_lexemes_by_ids(ids, lang)
     # Derivation rules only when word formation may be needed: a content word had no exact match, or a
     # retrieved word is itself derived. Otherwise they only invite made-up affixed words.
-    if not needs_derivation(lookups, words):
-        rules = [rule for rule in rules if "derivation" not in rule.concept_tags]
+    with _timed("rules"):
+        if not needs_derivation(lookups, words):
+            rules = [rule for rule in rules if "derivation" not in rule.concept_tags]
+    return words, rules, oov, lookups
     return words, rules, oov, lookups
 
 
@@ -311,15 +334,21 @@ def gather_foreign(source_text: str, lang: str,
     """
     # Every rule is fetched once: the stem finder reads the affix spellings from them. The prompt gets
     # only the rules the analysis points to (select_reverse_rules), or all of them if none does.
-    rules = grammar_service.get_all_rules(lang)
-    prefixes, suffixes = affix_spellings(rules)
-    letters = {char for text in (*dictionary_service.get_spellings(lang), *prefixes, *suffixes) for char in text}
-    segments = foreign_parser.parse(source_text, letters)
+    with _timed("rules"):
+        rules = grammar_service.get_all_rules(lang)
+    with _timed("parse"):
+        prefixes, suffixes = affix_spellings(rules)
+        letters = {char for text in (*dictionary_service.get_spellings(lang), *prefixes, *suffixes) for char in text}
+        segments = foreign_parser.parse(source_text, letters)
     used, analyses = set(), []
-    with closing(db.connect()) as conn, conn:
-        ids, oov = retrieve_foreign(segments, lang, conn, rules, used, analyses)
-    words = dictionary_service.get_lexemes_by_ids(ids, lang)
-    return words, select_reverse_rules(rules, [s.lemma for s in segments], used), oov, analyses
+    # The word analysis lines are built inside retrieve_foreign, so they count as retrieval.
+    with _timed("retrieval"):
+        with closing(db.connect()) as conn, conn:
+            ids, oov = retrieve_foreign(segments, lang, conn, rules, used, analyses)
+        words = dictionary_service.get_lexemes_by_ids(ids, lang)
+    with _timed("rules"):
+        chosen = select_reverse_rules(rules, [s.lemma for s in segments], used)
+    return words, chosen, oov, analyses
 
 
 REVERSE_ALWAYS_KINDS = ("typology", "orthography", "convention")
@@ -355,7 +384,8 @@ def select_reverse_rules(rules: list[GrammarRule], tokens: list[str], used_affix
 def gather_full(source_text: str, lang: str,
                 llm=None) -> tuple[list[Lexeme], list[GrammarRule], list[OOVWord], list[WordLookup]]:
     """mode="full": no retrieval. Every rule (for rules_used; the prompt renders them itself), no words."""
-    return [], grammar_service.get_all_rules(lang), [], []
+    with _timed("rules"):
+        return [], grammar_service.get_all_rules(lang), [], []
 
 
 MODES = ("rag", "full")
@@ -395,6 +425,8 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
         return fallback.error_result(
             direction, "Configuration error: target_to_en supports prompt v1 only "
                        "(the v2 examples are English -> target)", code="config_error", latency_ms=0)
+    stage_ms = {}
+    token = _stage_ms.set(stage_ms)
     try:
         llm = llm or get_llm_client()
         grammar_format()  # fail fast on a bad PROMPT_GRAMMAR_FORMAT
@@ -408,14 +440,19 @@ def route(request: TranslationRequest, *, prompt_version: str = "v1", mode: str 
         return fallback.error_result(direction, f"Retrieval unavailable: {type(exc).__name__}",
                                      code="retrieval_unavailable",
                                      latency_ms=round((time.perf_counter() - start) * 1000))
+    finally:
+        _stage_ms.reset(token)
     run = translator.translate(request.source_text, direction, words, rules, lang=lang,
                                unknown_words=[w.term for w in oov],
                                lookups=lookups if direction == DIRECTION else None,
                                analyses=lookups if direction == REVERSE else None,
                                prompt_version=prompt_version, mode=mode, llm=llm)
+    timings = {stage: round(stage_ms.get(stage, 0.0), 1) for stage in ("parse", "rules", "retrieval")}
+    timings.update(prompt=round(run.prompt_ms, 1), llm=round(run.llm_ms, 1), check=round(run.check_ms, 1))
     result = run.result.model_copy(update={"latency_ms": round((time.perf_counter() - start) * 1000),
                                            "lookups": lookups if direction == DIRECTION else [],
-                                           "gold": gold_reference.find(request.source_text)})
+                                           "gold": gold_reference.find(request.source_text),
+                                           "timings_ms": timings})
     try:
         with closing(db.connect()) as conn, conn:
             analytics_service.log_translation(

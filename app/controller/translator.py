@@ -11,6 +11,7 @@ runtime pipeline, after parsing and retrieval.
 
 import json
 import os
+import time
 from dataclasses import dataclass
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -38,6 +39,9 @@ class TranslationRun:
     model: str
     tokens_in: int | None
     tokens_out: int | None
+    prompt_ms: float = 0.0  # building the prompt (SCRUM-117 timing breakdown)
+    llm_ms: float = 0.0  # the LLM calls, retries included
+    check_ms: float = 0.0  # hyphen join + output check
 
 
 def parse_reply(text: str) -> dict | None:
@@ -135,9 +139,11 @@ def translate(
         valid JSON after one retry.
     """
     llm = llm or get_llm_client()
+    start = time.perf_counter()
     bundle = build_prompt(source_text, direction, mode, lang,
                           words=words, rules=grammar_rules, prompt_version=prompt_version, lookups=lookups,
                           analyses=analyses)
+    llm_ms = check_ms = 0.0
     if mode == "full":
         words = []  # the whole dictionary is in the prompt; not listed word by word
     by_id = {w.lexeme_id: w for w in words}
@@ -155,16 +161,20 @@ def translate(
         "mode": mode,
     }
     model, tokens_in, tokens_out = llm.model, None, None
+    prompt_ms = (time.perf_counter() - start) * 1000  # build_prompt plus the display fields above
 
     def run(result: TranslationResult) -> TranslationRun:
         return TranslationRun(result, prompt_version, bundle.template_hash,
-                              llm.provider, model, tokens_in, tokens_out)
+                              llm.provider, model, tokens_in, tokens_out, prompt_ms, llm_ms, check_ms)
 
     for _ in range(MAX_ATTEMPTS):
+        start = time.perf_counter()
         try:
             reply = llm.generate(bundle.messages)
         except LLMError as exc:
+            llm_ms += (time.perf_counter() - start) * 1000
             return run(fallback.error_result(direction, f"LLM unavailable: {exc}", code="llm_unavailable", **used))
+        llm_ms += (time.perf_counter() - start) * 1000
         model = reply.model
         tokens_in = _add_tokens(tokens_in, reply.tokens_in)
         tokens_out = _add_tokens(tokens_out, reply.tokens_out)
@@ -177,6 +187,8 @@ def translate(
             code="llm_bad_reply", **used))
 
     # English -> target: affixes are attached to the stem; drop hyphens next to a known affix (output_check).
+    # check_ms covers the hyphen join and the output check; a retry's LLM call counts as llm_ms.
+    start = time.perf_counter()
     if direction == "en_to_target":
         parsed["translation"] = join_affix_hyphens(parsed["translation"], grammar_rules, words)
     # English -> target RAG: check the words of the translation against what was retrieved (output_check).
@@ -184,11 +196,15 @@ def translate(
     if direction == "en_to_target" and mode == "rag" and lookups is not None:
         check = check_output(parsed["translation"], words, grammar_rules, lookups)
         if check and retry_enabled():
+            check_ms += (time.perf_counter() - start) * 1000
+            start = time.perf_counter()
             try:
                 again = llm.generate([*bundle.messages, AIMessage(content=reply.text),
                                       HumanMessage(content=retry_message(check))])
             except LLMError:
                 again = None
+            llm_ms += (time.perf_counter() - start) * 1000
+            start = time.perf_counter()
             if again is not None:
                 tokens_in = _add_tokens(tokens_in, again.tokens_in)
                 tokens_out = _add_tokens(tokens_out, again.tokens_out)
@@ -197,6 +213,7 @@ def translate(
                     parsed, reply = second, again
                     parsed["translation"] = join_affix_hyphens(parsed["translation"], grammar_rules, words)
                     check = check_output(parsed["translation"], words, grammar_rules, lookups)
+    check_ms += (time.perf_counter() - start) * 1000
     if check is not None:
         used["unverified_words"], used["missing_words"] = check.unverified_words, check.missing_words
 

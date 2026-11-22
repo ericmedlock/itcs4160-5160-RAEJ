@@ -10,6 +10,7 @@ Never point it at the database you use for development.
 import os
 import re
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -897,3 +898,45 @@ def test_derivation_rules_only_when_a_content_word_is_not_an_exact_match_or_a_wo
     assert not router.needs_derivation([exact, missing_det], [plain])
     assert router.needs_derivation([exact, vector], [plain])
     assert router.needs_derivation([exact], [derived])
+
+
+# --- SCRUM-117: per-stage timings in the response -----------------------------
+
+STAGES = {"parse", "rules", "retrieval", "prompt", "llm", "check"}
+
+
+class SlowLLM(FakeLLM):
+    def generate(self, messages):
+        time.sleep(0.05)
+        return super().generate(messages)
+
+
+def test_timings_cover_every_stage_and_fit_in_the_latency(pipeline) -> None:
+    result = _route(SlowLLM(GOOD_REPLY))
+
+    assert set(result.timings_ms) == STAGES
+    assert all(ms >= 0 for ms in result.timings_ms.values())
+    assert result.timings_ms["llm"] >= 50  # the 50 ms the model took
+    assert sum(result.timings_ms.values()) <= result.latency_ms + 1  # latency_ms is rounded
+
+
+def test_llm_time_includes_the_retry(pipeline) -> None:
+    result = _route(SlowLLM('{"translation": ', GOOD_REPLY))
+
+    assert result.timings_ms["llm"] >= 100
+
+
+def test_timings_on_an_llm_fallback_and_in_the_reverse_direction(reverse) -> None:
+    assert set(_route(FakeLLM(LLMError("lmstudio: APIConnectionError"))).timings_ms) == STAGES
+    assert set(_route_reverse(FakeLLM(REVERSE_REPLY)).timings_ms) == STAGES
+
+
+def test_no_timings_when_the_request_fails_before_the_llm(pipeline, monkeypatch) -> None:
+    import psycopg2
+
+    def no_db():
+        raise psycopg2.OperationalError("connection to server at localhost failed")
+
+    monkeypatch.setattr(router.db, "connect", no_db)
+
+    assert _route(FakeLLM()).timings_ms is None

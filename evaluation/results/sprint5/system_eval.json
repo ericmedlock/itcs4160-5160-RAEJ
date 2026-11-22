@@ -1,0 +1,819 @@
+{
+  "perf": {
+    "date": "2026-11-20T00:49:57+00:00",
+    "model": "openai/gpt-oss-20b",
+    "provider": "lmstudio",
+    "runs": 1,
+    "calls": 25,
+    "translated": 25,
+    "outcomes": {
+      "translated": 25
+    },
+    "end_to_end_ms": {
+      "n": 25,
+      "median": 13057,
+      "p95": 18978.6
+    },
+    "server_latency_ms": {
+      "n": 25,
+      "median": 13021,
+      "p95": 18938.2
+    },
+    "stages_ms": {
+      "parse": {
+        "n": 25,
+        "median": 6.6,
+        "p95": 15.0
+      },
+      "retrieval": {
+        "n": 25,
+        "median": 68.8,
+        "p95": 96.9
+      },
+      "prompt": {
+        "n": 25,
+        "median": 13.1,
+        "p95": 19.2
+      },
+      "llm": {
+        "n": 25,
+        "median": 12890.6,
+        "p95": 18849.8
+      }
+    },
+    "bottleneck": "llm",
+    "calls_detail": [
+      {
+        "run": 1,
+        "sentence": "My mother will buy a blue umbrella at the market.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 13897,
+        "latency_ms": 13847,
+        "timings_ms": {
+          "parse": 7.1,
+          "retrieval": 76.9,
+          "prompt": 12.3,
+          "llm": 13750.2
+        },
+        "output": "al kigch mba lub akhu ngolt chu khablodi",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "The old man and his dog walk to the river every morning.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 14143,
+        "latency_ms": 14102,
+        "timings_ms": {
+          "parse": 18.1,
+          "retrieval": 97.3,
+          "prompt": 44.7,
+          "llm": 13940.9
+        },
+        "output": "yolkh chitn le nohisu ndi liws mbil khalcho [UNK:every] tsunw",
+        "unknown_words": [
+          "every"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "We should drink water after a long run in the sun.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 9635,
+        "latency_ms": 9599,
+        "timings_ms": {
+          "parse": 8.5,
+          "retrieval": 70.3,
+          "prompt": 12.7,
+          "llm": 9507.4
+        },
+        "output": "ni gakhku yal d wokhi mbikhsa chul ko numb",
+        "unknown_words": [
+          "should",
+          "run"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "I never eat salad for breakfast.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 9979,
+        "latency_ms": 9941,
+        "timings_ms": {
+          "parse": 5.9,
+          "retrieval": 64.9,
+          "prompt": 14.6,
+          "llm": 9855.7
+        },
+        "output": "kid cha-khipkhe ndins agu kud yust",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "Your children can sing a song before they go to bed.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 18451,
+        "latency_ms": 18411,
+        "timings_ms": {
+          "parse": 8.7,
+          "retrieval": 88.4,
+          "prompt": 19.4,
+          "llm": 18293.8
+        },
+        "output": "otna-ne khug ucehots uchte tsunw ho wo mbil nghahomb",
+        "unknown_words": [
+          "can"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "The bee will land on a red flower in our garden.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 11267,
+        "latency_ms": 11228,
+        "timings_ms": {
+          "parse": 5.7,
+          "retrieval": 68.8,
+          "prompt": 12.7,
+          "llm": 11139.8
+        },
+        "output": "amb mba ge-[UNK:land] hid chiba ndikhu ngepkha lo.",
+        "unknown_words": [
+          "land"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "They often sail a small boat near the horizon.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 8139,
+        "latency_ms": 8102,
+        "timings_ms": {
+          "parse": 5.8,
+          "retrieval": 67.2,
+          "prompt": 11.8,
+          "llm": 8017.1
+        },
+        "output": "ho hublolch nabews achowpu yo yeld",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "She would like a discount on that table.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 11263,
+        "latency_ms": 11227,
+        "timings_ms": {
+          "parse": 6.5,
+          "retrieval": 95.3,
+          "prompt": 13.5,
+          "llm": 11111.4
+        },
+        "output": "kankh inbudn akhuch hid awch [UNK:that]",
+        "unknown_words": [
+          "that"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "You can see the moon from the top of the hill.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 17810,
+        "latency_ms": 17773,
+        "timings_ms": {
+          "parse": 5.7,
+          "retrieval": 67.5,
+          "prompt": 16.9,
+          "llm": 17681.9
+        },
+        "output": "lus tseg egch ndebsa kis tsos hill",
+        "unknown_words": [
+          "can"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "A young girl will paint a picture of a buffalo.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 19062,
+        "latency_ms": 19020,
+        "timings_ms": {
+          "parse": 6.1,
+          "retrieval": 69.2,
+          "prompt": 14.4,
+          "llm": 18929.8
+        },
+        "output": "natyi iyatse mba tsuyoots ngilu hill anw",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "I love the smell of rain at night.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 15028,
+        "latency_ms": 14982,
+        "timings_ms": {
+          "parse": 6.6,
+          "retrieval": 59.0,
+          "prompt": 12.3,
+          "llm": 14903.1
+        },
+        "output": "kid chanogyi [UNK:smell] of yal d chu ye",
+        "unknown_words": [
+          "smell",
+          "of"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "We will cook fish and rice for dinner tonight.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 14363,
+        "latency_ms": 14305,
+        "timings_ms": {
+          "parse": 10.4,
+          "retrieval": 90.7,
+          "prompt": 18.4,
+          "llm": 14184.8
+        },
+        "output": "ni mba heb golch le wong kud gisk tsimb",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "He could not find his key under the bed.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 11447,
+        "latency_ms": 11405,
+        "timings_ms": {
+          "parse": 15.5,
+          "retrieval": 66.9,
+          "prompt": 18.4,
+          "llm": 11303.8
+        },
+        "output": "wu [UNK:could] hach yewtsig ndi isk ngahomb",
+        "unknown_words": [
+          "could"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "The politician will speak to the crowd tomorrow.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 12498,
+        "latency_ms": 12459,
+        "timings_ms": {
+          "parse": 6.7,
+          "retrieval": 66.2,
+          "prompt": 13.6,
+          "llm": 12372.1
+        },
+        "output": "atilch mba ech kunas mbil khutn.",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "My father should modify the old engine before winter.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 12754,
+        "latency_ms": 12717,
+        "timings_ms": {
+          "parse": 5.5,
+          "retrieval": 70.6,
+          "prompt": 13.1,
+          "llm": 12627.8
+        },
+        "output": "kigch kulka [UNK:should] akh yolkh yilb tsunw lils mbok",
+        "unknown_words": [
+          "should"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "They never drink whiskey on a school night.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 13057,
+        "latency_ms": 13021,
+        "timings_ms": {
+          "parse": 7.9,
+          "retrieval": 107.9,
+          "prompt": 14.3,
+          "llm": 12890.6
+        },
+        "output": "ho ndins nagakhku ahe hid che ye",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "Each student will test the new equipment in the laboratory.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 9170,
+        "latency_ms": 9134,
+        "timings_ms": {
+          "parse": 5.6,
+          "retrieval": 64.1,
+          "prompt": 12.1,
+          "llm": 9052.1
+        },
+        "output": "[UNK:Each] kak mba ge-alb adn tsemb ko gulp",
+        "unknown_words": [
+          "Each"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "I always glance at the clock during a long class.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 13444,
+        "latency_ms": 13404,
+        "timings_ms": {
+          "parse": 5.7,
+          "retrieval": 67.9,
+          "prompt": 14.9,
+          "llm": 13315.3
+        },
+        "output": "kid yak chaahkatn tsib chu yuytul hitsi chul",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "The doll and the puppet sit on a shelf in my room.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 14390,
+        "latency_ms": 14340,
+        "timings_ms": {
+          "parse": 7.1,
+          "retrieval": 76.5,
+          "prompt": 12.2,
+          "llm": 14243.6
+        },
+        "output": "ad le ad na-laws nossi hid ko gotn kigch",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "You should soak the rice in water for an hour.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 12418,
+        "latency_ms": 12382,
+        "timings_ms": {
+          "parse": 5.4,
+          "retrieval": 64.5,
+          "prompt": 14.9,
+          "llm": 12296.2
+        },
+        "output": "lus [UNK:should] ahweb wong ko yald li kug",
+        "unknown_words": [
+          "should"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "Our dog will vanish if you open the gate.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 14598,
+        "latency_ms": 14560,
+        "timings_ms": {
+          "parse": 12.9,
+          "retrieval": 80.2,
+          "prompt": 12.3,
+          "llm": 14454.0
+        },
+        "output": "nohisu lo mba geach chi lus tselowalots mbesk.",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "She will wake up early and walk to the beach.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 19468,
+        "latency_ms": 19432,
+        "timings_ms": {
+          "parse": 6.7,
+          "retrieval": 69.6,
+          "prompt": 12.0,
+          "llm": 19343.1
+        },
+        "output": "kankh mba ge-anda khi khinsk le kankh mba ge-liws mbil tsowso khotn.",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "We can supply food and clothing for the poor.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 8659,
+        "latency_ms": 8624,
+        "timings_ms": {
+          "parse": 5.6,
+          "retrieval": 58.7,
+          "prompt": 13.0,
+          "llm": 8546.4
+        },
+        "output": "ni akak anw le apa kud kik",
+        "unknown_words": [
+          "can"
+        ]
+      },
+      {
+        "run": 1,
+        "sentence": "The cat will lick her paw after a meal.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 12782,
+        "latency_ms": 12739,
+        "timings_ms": {
+          "parse": 9.1,
+          "retrieval": 63.7,
+          "prompt": 11.7,
+          "llm": 12654.4
+        },
+        "output": "ngats mba ge-agi als ka wokhi wopu",
+        "unknown_words": []
+      },
+      {
+        "run": 1,
+        "sentence": "I will convince my brother to visit the museum with me.",
+        "status": 200,
+        "outcome": "translated",
+        "wall_ms": 18645,
+        "latency_ms": 18611,
+        "timings_ms": {
+          "parse": 5.4,
+          "retrieval": 62.1,
+          "prompt": 13.1,
+          "llm": 18529.7
+        },
+        "output": "kid mba cha-wibond tsows kigch nilkh lu kid",
+        "unknown_words": []
+      }
+    ]
+  },
+  "robustness": {
+    "empty": {
+      "date": "2026-11-20T00:50:07+00:00",
+      "input": "",
+      "status": 422,
+      "error": null,
+      "outcome": "rejected (422)",
+      "wall_ms": 4,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      },
+      "health_before": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": null
+    },
+    "long_2000": {
+      "date": "2026-11-20T00:50:08+00:00",
+      "input": "The old man walks to the river with his dog every morning. T... (2000 chars)",
+      "status": 422,
+      "error": null,
+      "outcome": "rejected (422)",
+      "wall_ms": 4,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "String should have at most 500 characters",
+            "input": "The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every morning. The old man walks to the river with his dog every mor",
+            "ctx": {
+              "max_length": 500
+            }
+          }
+        ]
+      },
+      "health_before": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": null
+    },
+    "unknown_only": {
+      "date": "2026-11-20T00:50:18+00:00",
+      "input": "Blorf snazzles the quimbly frotz.",
+      "status": 200,
+      "error": null,
+      "outcome": "translated",
+      "wall_ms": 9496,
+      "response": {
+        "translated_text": "[UNK:Blorf] [UNK:snazzles] [UNK:quimbly] [UNK:frotz]",
+        "is_fallback": false,
+        "fallback_code": null,
+        "fallback_reason": null,
+        "unknown_words": [
+          "Blorf",
+          "snazzles",
+          "quimbly",
+          "frotz"
+        ]
+      },
+      "health_before": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "ok",
+        "postgres": true,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": null
+    },
+    "llm_down": {
+      "date": "2026-11-20T00:52:34+00:00",
+      "input": "My mother will buy a blue umbrella at the market.",
+      "status": 503,
+      "error": null,
+      "outcome": "unavailable (503)",
+      "wall_ms": 1559,
+      "response": {
+        "detail": "LLM server unreachable (lmstudio)"
+      },
+      "health_before": {
+        "status": "degraded",
+        "postgres": true,
+        "llm": false,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "degraded",
+        "postgres": true,
+        "llm": false,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": "LLM_BASE_URL set to an unused port (host.docker.internal:9) on a second app container"
+    },
+    "wrong_key": {
+      "date": "2026-11-20T00:52:49+00:00",
+      "input": "My mother will buy a blue umbrella at the market.",
+      "status": 503,
+      "error": null,
+      "outcome": "unavailable (503)",
+      "wall_ms": 1847,
+      "response": {
+        "detail": "LLM server unreachable (lmstudio)"
+      },
+      "health_before": {
+        "status": "degraded",
+        "postgres": true,
+        "llm": false,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "degraded",
+        "postgres": true,
+        "llm": false,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": "LLM_API_KEY set to a wrong value on a second app container (embeddings keep the real key)"
+    },
+    "postgres_down": {
+      "date": "2026-11-20T00:53:05+00:00",
+      "input": "My mother will buy a blue umbrella at the market.",
+      "status": 503,
+      "error": null,
+      "outcome": "unavailable (503)",
+      "wall_ms": 3118,
+      "response": {
+        "detail": "Database unavailable"
+      },
+      "health_before": {
+        "status": "degraded",
+        "postgres": false,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "health_after": {
+        "status": "degraded",
+        "postgres": false,
+        "llm": true,
+        "llm_provider": "lmstudio",
+        "model": "openai/gpt-oss-20b"
+      },
+      "note": "docker compose stop postgres while the app kept running"
+    }
+  },
+  "scale": {
+    "date": "2026-11-20T00:51:54+00:00",
+    "factor": 10,
+    "sentences": 25,
+    "rows_1x": {
+      "lexemes": 3037,
+      "senses": 4424,
+      "vectors": 4402
+    },
+    "rows_10x": {
+      "lexemes": 30370,
+      "senses": 44240,
+      "vectors": 44020
+    },
+    "retrieval_ms_1x": {
+      "n": 25,
+      "median": 102.6,
+      "p95": 114.1
+    },
+    "retrieval_ms_10x": {
+      "n": 25,
+      "median": 107.1,
+      "p95": 118.7
+    },
+    "per_sentence_ms": [
+      {
+        "sentence": "My mother will buy a blue umbrella at the market.",
+        "1x": 107.1,
+        "10x": 113.1
+      },
+      {
+        "sentence": "The old man and his dog walk to the river every morning.",
+        "1x": 114.3,
+        "10x": 133.8
+      },
+      {
+        "sentence": "We should drink water after a long run in the sun.",
+        "1x": 103.7,
+        "10x": 111.8
+      },
+      {
+        "sentence": "I never eat salad for breakfast.",
+        "1x": 92.7,
+        "10x": 97.4
+      },
+      {
+        "sentence": "Your children can sing a song before they go to bed.",
+        "1x": 108.8,
+        "10x": 111.1
+      },
+      {
+        "sentence": "The bee will land on a red flower in our garden.",
+        "1x": 103.5,
+        "10x": 112.0
+      },
+      {
+        "sentence": "They often sail a small boat near the horizon.",
+        "1x": 102.1,
+        "10x": 109.7
+      },
+      {
+        "sentence": "She would like a discount on that table.",
+        "1x": 80.1,
+        "10x": 81.9
+      },
+      {
+        "sentence": "You can see the moon from the top of the hill.",
+        "1x": 102.9,
+        "10x": 96.4
+      },
+      {
+        "sentence": "A young girl will paint a picture of a buffalo.",
+        "1x": 104.4,
+        "10x": 107.1
+      },
+      {
+        "sentence": "I love the smell of rain at night.",
+        "1x": 92.2,
+        "10x": 98.5
+      },
+      {
+        "sentence": "We will cook fish and rice for dinner tonight.",
+        "1x": 103.2,
+        "10x": 110.2
+      },
+      {
+        "sentence": "He could not find his key under the bed.",
+        "1x": 82.5,
+        "10x": 86.8
+      },
+      {
+        "sentence": "The politician will speak to the crowd tomorrow.",
+        "1x": 90.2,
+        "10x": 95.4
+      },
+      {
+        "sentence": "My father should modify the old engine before winter.",
+        "1x": 100.4,
+        "10x": 103.5
+      },
+      {
+        "sentence": "They never drink whiskey on a school night.",
+        "1x": 98.7,
+        "10x": 105.2
+      },
+      {
+        "sentence": "Each student will test the new equipment in the laboratory.",
+        "1x": 104.2,
+        "10x": 115.7
+      },
+      {
+        "sentence": "I always glance at the clock during a long class.",
+        "1x": 113.4,
+        "10x": 115.4
+      },
+      {
+        "sentence": "The doll and the puppet sit on a shelf in my room.",
+        "1x": 129.5,
+        "10x": 109.4
+      },
+      {
+        "sentence": "You should soak the rice in water for an hour.",
+        "1x": 102.1,
+        "10x": 103.4
+      },
+      {
+        "sentence": "Our dog will vanish if you open the gate.",
+        "1x": 104.8,
+        "10x": 109.3
+      },
+      {
+        "sentence": "She will wake up early and walk to the beach.",
+        "1x": 102.6,
+        "10x": 102.7
+      },
+      {
+        "sentence": "We can supply food and clothing for the poor.",
+        "1x": 94.1,
+        "10x": 95.7
+      },
+      {
+        "sentence": "The cat will lick her paw after a meal.",
+        "1x": 92.9,
+        "10x": 97.9
+      },
+      {
+        "sentence": "I will convince my brother to visit the museum with me.",
+        "1x": 94.3,
+        "10x": 119.5
+      }
+    ]
+  }
+}
