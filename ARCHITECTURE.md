@@ -287,7 +287,7 @@ from prototype work that weren't made by code in this repo.
 | `db/raej_demo_seed.sql` | Older `pg_dump` (schema, dictionary, supplement, derivations, grammar; no embeddings). It does **not** have the team conventions; run `db/load_db.sh` after it to add them and the embeddings |
 | `app/Dockerfile` | Python 3.14 slim image; installs the spaCy English model (`en_core_web_sm`) and runs `uvicorn app.main:app` |
 | `.dockerignore` | Keeps `.env`, `.venv`, `data/` and `evaluation/results/` out of the image |
-| `setup.sh` | The Sprint 2 demo script (starts the stack, loads the seed, checks `/health`). Not updated for Sprint 3; use README-SPRINT3.md |
+| `setup.sh` | Starts the stack, loads the seed if needed and checks `/health` (no LLM, conventions or vectors: run `db/load_db.sh` after it). The full setup is README.md section 4 |
 | `setup_sh.bak` | Previous EC2/venv bootstrap script, kept for reference (deprecated) |
 | `.env.example` | Lists every env var; copy it to `.env` (git-ignored): `POSTGRES_*`, `LLM_*`, `EMBED_*`, `SIMILARITY_THRESHOLD`, `PROMPT_GRAMMAR_FORMAT` |
 
@@ -296,12 +296,12 @@ from prototype work that weren't made by code in this repo.
 (calibration files in `evaluation/results/`).
 
 The full step-by-step setup (Ollama, `.env`, Docker or your own Postgres) is
-in [README-SPRINT3.md](README-SPRINT3.md).
+in [README.md](README.md) section 4.
 
 ## 10. Commands
 
 ```bash
-# Docker (see README-SPRINT3.md):
+# Docker (see README.md section 4):
 cp .env.example .env                      # then edit it
 docker compose up -d --build              # postgres + python-app
 db/load_db.sh                             # bring the database up to date (--check to preview)

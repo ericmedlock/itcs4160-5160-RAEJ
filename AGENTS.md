@@ -139,7 +139,7 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 
 **Stack:** Python 3.14, FastAPI, LangChain, spaCy, PostgreSQL 16 with pgvector, Nomic Embed (768-d) for embeddings. LLM access via LM Studio **or** Ollama (local, OpenAI-compatible) and the OpenAI API. Sprint 4 adds PySpark in its own Docker service (see "Current sprint" below).
 
-**Commands** (details in ARCHITECTURE.md §10 and README-SPRINT3.md):
+**Commands** (details in ARCHITECTURE.md §10 and README.md sections 4 and 7):
 - Install / run: `cp .env.example .env`, then `docker compose up -d --build`, then `db/load_db.sh` (adds only what the database is missing; `--check` previews). App at <http://localhost:8000/>.
 - Run on the host instead: `pip install -r requirements.txt`, `python -m spacy download en_core_web_sm`, `uvicorn app.main:app --env-file .env --reload`.
 - Test: `pytest` (DB tests need `RAEJ_TEST_DSN`; live tests need `RAEJ_LIVE_LMSTUDIO=1` / `RAEJ_LIVE_DB=1`).
@@ -217,14 +217,14 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 - **Versions, inside that image only:** Java 11 (Temurin), Spark/PySpark 3.5.0, Python 3.11 (`app/Dockerfile.spark`).
   - Java and Spark match the course HDFS playground (`apache/spark:3.5.0`, Temurin 11). The instructor's cloud uses JDK 8 or 11; don't move to 17 or newer.
   - Python stays 3.11, not the playground's 3.8: `app.models.schemas` (pydantic, `str | None`) can't import on 3.8.
-  - Setup steps for teammates are in `DEV-README-SPRINT4.md`.
+  - Setup steps are in README.md section 8.
   - The app keeps Python 3.14.
   - Spark packages go in `requirements-spark.txt`, not `requirements.txt`.
   - Don't write Python 3.12+-only syntax in `app/pipeline/` or in the modules it imports.
 - **Local mode by default and the only tested setting.** No streaming, no Delta, no cluster or HDFS code.
   - `SPARK_MASTER` (default `local[*]`), `SPARK_INPUT_ROOT` (default `data/conlang`) and `SPARK_OUTPUT_ROOT` (default `data/spark`) come from `.env`, so the instructor can point the pipeline at her own setup.
   - `hdfs://` roots are refused.
-  - Running on a cluster isn't supported yet; `DEV-README-SPRINT4.md` lists what it would take.
+  - Running on a cluster isn't supported yet; README.md section 8 lists what it would take.
 - **Output goes under `data/spark/`** (git-ignored), never `data/gold/` (it holds the committed `baseline_context.txt`). Results go in `evaluation/results/sprint4/`.
 - **The pipeline doesn't read from or write to Postgres.** `run_ingestion.py` stays the Postgres loader.
   - If your upstream layer isn't merged yet, build a temporary input from the `app.ingestion` parse functions on `data/conlang/`, or from a small hand-made DataFrame.

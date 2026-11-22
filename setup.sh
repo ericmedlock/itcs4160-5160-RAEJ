@@ -93,7 +93,7 @@ echo "POST /translate -> 'water' = yald"
 cat <<EOF
 
 RAEJ demo is running.
-  Home page (word lookup):  $APP_URL/
+  Translator:               $APP_URL/   (needs an LLM and db/load_db.sh: README.md section 4)
   Health check:             $APP_URL/health
   Database check:           $APP_URL/health/db
 Stop it with:  docker compose down

@@ -3,10 +3,10 @@
 # Stack (Sprint 3): PostgreSQL (+ pgvector) + the Python app (FastAPI).
 # The app translates with an LLM and embeds English words for vector search;
 # both run OUTSIDE this stack, by default in Ollama on the host machine
-# (see README-SPRINT3.md). The single-word lookup page (/lookup) needs no LLM.
+# (see README.md section 4). The single-word lookup page (/lookup) needs no LLM.
 #
 # Usage:
-#   1. cp .env.example .env     (then edit it; README-SPRINT3.md step 5)
+#   1. cp .env.example .env     (then edit it; README.md section 4, step 2)
 #   2. docker compose up -d --build
 #   3. db/load_db.sh            (adds the Sprint 3 data and embeddings)
 #   4. open http://localhost:8000/
