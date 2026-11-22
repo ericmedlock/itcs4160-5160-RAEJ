@@ -358,6 +358,14 @@ def test_reverse_database_down_is_retrieval_unavailable(reverse, monkeypatch) ->
     ('```json\n{"translation": "Ni ko.", "notes": ""}\n```', {"translation": "Ni ko.", "notes": ""}),
     ('{"translation": 5}', None),
     ("Ni ko.", None),
+    # A curly double quote closing the last string before the brace is repaired (once).
+    ('{"translation": "Ni ko.", "notes": "them.\u201d}', {"translation": "Ni ko.", "notes": "them."}),
+    ('{"translation": "Ni ko.", "notes": "them.\u201c}', {"translation": "Ni ko.", "notes": "them."}),
+    # Genuinely broken replies still fail.
+    ('{"translation": "Ni ko.", "notes": "them.}', None),
+    ('{"translation": "Ni ko." "notes": "x\u201d}', None),
+    # Curly quotes inside a string value are left alone.
+    ('{"translation": "He said \u201chi\u201d."}', {"translation": "He said \u201chi\u201d."}),
 ])
 def test_parse_reply(text, expected) -> None:
     assert translator.parse_reply(text) == expected

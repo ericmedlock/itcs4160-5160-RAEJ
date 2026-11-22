@@ -44,18 +44,28 @@ class TranslationRun:
     check_ms: float = 0.0  # hyphen join + output check
 
 
+CURLY_DOUBLE_QUOTES = ("\u201d", "\u201c")
+
+
 def parse_reply(text: str) -> dict | None:
     """The reply as a dict with a string "translation", or None if it isn't valid.
 
-    Tolerates a ```json fence and text around the JSON object.
+    Tolerates a ```json fence and text around the JSON object, and one repair: a curly double quote
+    (U+201D or U+201C) closing the last string right before the closing brace, e.g. `...them.”}`.
     """
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end < start:
         return None
+    candidate = text[start:end + 1]
     try:
-        reply = json.loads(text[start:end + 1])
+        reply = json.loads(candidate)
     except json.JSONDecodeError:
-        return None
+        if len(candidate) < 2 or candidate[-2] not in CURLY_DOUBLE_QUOTES:
+            return None
+        try:
+            reply = json.loads(candidate[:-2] + '"}')
+        except json.JSONDecodeError:
+            return None
     if not isinstance(reply, dict) or not isinstance(reply.get("translation"), str):
         return None
     return reply
