@@ -23,6 +23,10 @@ differ from run to run even at temperature 0 with a seed (6 of 25 changed betwee
 Ollama: the equivalent is `OLLAMA_NUM_PARALLEL=1` set before starting the server
 (`OLLAMA_NUM_PARALLEL=1 ollama serve`). This is **untested**: we verified parallel = 1 only on LM Studio.
 
+Official numbers (2026-11-22, parallel = 1 checked before and after the runs):
+`evaluation/results/official_en.json` and `official_reverse.json`. They supersede `final2_*.json` and
+`det_p1_*.json`, which ran before an unexplained LM Studio output shift on 2026-11-22.
+
 ## Team
 
 - Ryan Brown
