@@ -82,6 +82,7 @@ services:
     volumes:
       - ./app:/srv/app
       - ./data/gold_set.json:/srv/data/gold_set.json:ro  # SCRUM-137: gold reference in the evidence panel
+      - ./evaluation/results:/srv/evaluation/results:ro  # SCRUM-160: the Results page reads the committed results
     networks:
       - app_net
 

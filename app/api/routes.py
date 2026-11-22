@@ -35,7 +35,7 @@ from app import db
 from app.controller import router as pipeline
 from app.llm.client import get_llm_client
 from app.models.schemas import TranslationRequest, TranslationResult
-from app.services import dictionary_service, gold_reference, language_detect
+from app.services import dictionary_service, gold_reference, language_detect, results_service
 
 router = APIRouter(prefix="/api", tags=["api"])
 
@@ -143,3 +143,13 @@ def detect_language(body: DetectBody) -> dict:
 def gold_sentences() -> list[dict]:
     """The gold-set sentences for the page's "Try a gold sentence" list; [] if the file is missing."""
     return gold_reference.list_sentences()
+
+
+@router.get("/results")
+def results() -> dict:
+    """The Results page's data: evaluation results read from committed files (never the LLM).
+
+    Cards in order: headline, prompting, rule_selection, parallel, timing, testing, explorer, models.
+    Each has its source files and dates; a card whose file is missing has "available": false and a reason.
+    """
+    return results_service.get_results()

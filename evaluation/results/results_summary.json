@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-22T16:01:19+00:00",
+ "generated_at": "2026-11-22T16:04:17+00:00",
  "footer": "Preliminary: 25 sentences, one constructed language, one model; results were tuned on the same 25 test sentences.",
  "cards": [
   {
@@ -21,6 +21,7 @@
      {
       "label": "English → Yopowi",
       "sentences": 25,
+      "translated": 25,
       "chrf": 67.48,
       "word_f1": 0.821,
       "exact": 3,
@@ -33,6 +34,7 @@
      {
       "label": "Yopowi → English",
       "sentences": 25,
+      "translated": 24,
       "chrf": 66.97,
       "word_f1": 0.758,
       "exact": 3,

@@ -89,7 +89,8 @@ def card_headline(results: Path) -> dict:
         summary, rows = data["summary"], data["rows"]
         secs = [row["secs"] for row in rows]  # per sentence: retrieval + prompt + LLM, translator called directly
         directions.append({
-            "label": label, "sentences": len(rows), "chrf": summary["chrf_corpus"], "word_f1": round(summary["f1"], 3),
+            "label": label, "sentences": len(rows), "translated": sum(bool(row["output"].strip()) for row in rows),
+            "chrf": summary["chrf_corpus"], "word_f1": round(summary["f1"], 3),
             "exact": summary["exact"], "order_only": summary["order_only"], "unk_total": summary["unk_total"],
             "sentences_with_unk": summary["sentences_with_unk"],
             "median_s": round(statistics.median(secs), 1), "p95_s": round(p95(secs), 1)})

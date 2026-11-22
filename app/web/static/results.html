@@ -1,0 +1,325 @@
+<!-- Results page (SCRUM-160). Plain HTML + JS, no framework, no external libraries. Reads GET /api/results
+     (evaluation/results/results_summary.json, built from committed result files); never calls the LLM.
+     Every number on the page comes from that JSON. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAEJ Results</title>
+  <style>
+    :root {
+      --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
+      --panel: #ffffff; --accent: #1d4ed8; --accent-2: #93c5fd; --error-bg: #fef2f2; --error-fg: #991b1b;
+      --warn-bg: #fef9c3; --warn-fg: #854d0e; --warn-line: #eab308; --ok-bg: #dcfce7; --ok-fg: #166534;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+        --panel: #292524; --accent: #93c5fd; --accent-2: #1d4ed8; --error-bg: #450a0a; --error-fg: #fecaca;
+        --warn-bg: #422006; --warn-fg: #fde68a; --warn-line: #a16207; --ok-bg: #052e16; --ok-fg: #bbf7d0;
+      }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .sub { margin: 0 0 16px; color: var(--muted); }
+    nav.top { margin: 0 0 12px; font-weight: 600; }
+    nav.top a { color: var(--accent); text-decoration: none; }
+    nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
+    a { color: var(--accent); }
+    [hidden] { display: none !important; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .card.wide { grid-column: 1 / -1; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .src { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
+    .label { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+    .na { color: var(--error-fg); font-weight: 600; }
+    .big { font-size: 2.4rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .big small { font-size: .9rem; font-weight: 600; color: var(--muted); }
+    .dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dir h3 { margin: 0 0 6px; font-size: .95rem; color: var(--muted); }
+    .kpis { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 8px 14px; margin: 0; }
+    .stats div { border-left: 3px solid var(--line); padding-left: 8px; }
+    .stats dt { font-size: .75rem; color: var(--muted); }
+    .stats dd { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .config { margin: 12px 0 0; padding: 6px 10px; background: var(--bg); border-radius: 6px; font-size: .9rem; }
+    .metric { margin: 8px 0; }
+    .metric .name { font-size: .85rem; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 200px 1fr 90px; gap: 8px; align-items: center; font-size: .85rem; }
+    .bar { height: 16px; background: var(--accent); border-radius: 3px; min-width: 2px; }
+    .bar.alt { background: var(--accent-2); }
+    .val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+    .ratios { display: flex; gap: 28px; margin-top: 10px; flex-wrap: wrap; }
+    .stack { display: flex; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+    .stack div { min-width: 3px; }
+    .seg-parse { background: #a8a29e; } .seg-retrieval { background: #eab308; }
+    .seg-prompt { background: #16a34a; } .seg-llm { background: var(--accent); }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; margin-top: 6px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+    table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    th.sortable { cursor: pointer; text-decoration: underline dotted; }
+    td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    #explorer-table td:first-child { white-space: nowrap; }
+    tr.exact td { background: var(--ok-bg); color: var(--ok-fg); }
+    .pass { color: var(--ok-fg); font-weight: 600; } .fail { color: var(--error-fg); font-weight: 600; }
+    .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; font-size: .85rem;
+             margin: 0 0 12px; padding: 0; list-style: none; }
+    .scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0 0 10px; }
+    .direction button { padding: 6px 14px; font: inherit; font-weight: 600; border: 0; cursor: pointer;
+                        background: var(--panel); color: var(--muted); }
+    .direction button[aria-pressed="true"] { background: var(--bg); color: var(--accent); }
+    footer { margin-top: 20px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 860px) { .grid, .dirs { grid-template-columns: 1fr; } .tests { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav>
+  <h1>RAEJ Results</h1>
+  <p class="sub">Evaluation results read from the committed result files. This page never calls the model.</p>
+  <p class="na" id="page-error" hidden></p>
+  <div class="grid" id="cards"></div>
+  <footer id="footer"></footer>
+</main>
+
+<script>
+  // All text goes in with textContent. Every number comes from GET /api/results.
+  const $ = id => document.getElementById(id);
+  const WIDE = new Set(["headline", "timing", "testing", "explorer"]);
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  const fmt = (x, digits) => x == null ? "—" : Number(x).toLocaleString("en-US",
+    {minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? 0});
+
+  function stat(name, value) {
+    const div = el("div");
+    div.append(el("dt", name), el("dd", value));
+    return div;
+  }
+
+  function sources(card) {
+    if (!card.sources || !card.sources.length) return el("p", "Source: text (no data file)", "src");
+    const dates = [...new Set(card.sources.map(s => s.date))].join(", ");
+    return el("p", `Source: ${card.sources.map(s => s.path).join(" · ")} (${dates})`, "src");
+  }
+
+  // Bars for one metric: [{label, value}], scaled to the largest value.
+  function bars(name, items, digits, unit) {
+    const box = el("div", null, "metric");
+    box.append(el("div", name, "name"));
+    const max = Math.max(...items.map(i => i.value)) || 1;
+    items.forEach((item, n) => {
+      const row = el("div", null, "bar-row");
+      const bar = el("div", null, n ? "bar alt" : "bar");
+      bar.style.width = `${(100 * item.value / max).toFixed(1)}%`;
+      const track = el("div");
+      track.append(bar);
+      row.append(el("span", item.label), track, el("span", fmt(item.value, digits) + (unit || ""), "val"));
+      box.append(row);
+    });
+    return box;
+  }
+
+  function bigNumber(value, caption) {
+    const div = el("div", null, "big");
+    div.append(document.createTextNode(value), el("br"), el("small", caption));
+    return div;
+  }
+
+  const RENDER = {
+    headline(d, body) {
+      const dirs = el("div", null, "dirs");
+      for (const x of d.directions) {
+        const box = el("div", null, "dir");
+        box.append(el("h3", x.label));
+        const kpis = el("div", null, "kpis");
+        kpis.append(bigNumber(fmt(x.chrf, 2), "chrF++"), bigNumber(fmt(x.word_f1, 3), "word F1"));
+        const stats = el("dl", null, "stats");
+        stats.append(stat("translated", `${x.translated}/${x.sentences}`), stat("exact", `${x.exact}/${x.sentences}`),
+          stat("right words, wrong order", x.order_only), stat("unknown words", x.unk_total),
+          stat("median time", `${fmt(x.median_s, 1)} s`), stat("p95 time", `${fmt(x.p95_s, 1)} s`));
+        box.append(kpis, stats);
+        dirs.append(box);
+      }
+      const c = d.config;
+      body.append(dirs, el("p", `translated: ${d.directions.map(x => `${x.translated}/${x.sentences} ${x.label === "English → Yopowi" ? "EN→YO" : "YO→EN"}`).join(", ")}`, "label"),
+        el("p", `${c.model} · ${c.embeddings} · temperature ${c.temperature} · seed ${c.seed} · ${c.server} parallel ${c.parallel} · ${c.sentences} gold sentences · ${c.date}`, "config"));
+    },
+    prompting(d, body) {
+      const [rag, full] = d.modes;
+      const pair = key => [{label: rag.label, value: rag[key]}, {label: full.label, value: full[key]}];
+      body.append(el("p", d.label, "label"), bars("Word F1", pair("word_f1"), 3), bars("chrF++", pair("chrf"), 2),
+        bars("Median latency", pair("latency_p50_s"), 1, " s"), bars("p95 latency", pair("latency_p95_s"), 1, " s"),
+        bars("Mean prompt tokens", pair("tokens_in_mean"), 0));
+      const ratios = el("div", null, "ratios");
+      ratios.append(bigNumber(`${fmt(d.ratios.tokens, 1)}×`, "more prompt tokens"),
+        bigNumber(`${fmt(d.ratios.latency_median, 1)}×`, "slower (median)"));
+      body.append(ratios);
+    },
+    rule_selection(d, body) {
+      const [before, after] = d.sides;
+      const pair = key => [{label: before.label, value: before[key]}, {label: after.label, value: after[key]}];
+      body.append(el("p", d.label, "label"), bars("Word F1", pair("word_f1"), 3),
+        bars("Mean prompt tokens", pair("tokens_in_mean"), 0), bars("Median latency", pair("latency_p50_s"), 1, " s"),
+        bars("p95 latency", pair("latency_p95_s"), 1, " s"));
+      const ratios = el("div", null, "ratios");
+      ratios.append(bigNumber(`${d.prompt_smaller_percent}%`, "smaller prompts"));
+      body.append(ratios);
+    },
+    parallel(d, body) {
+      const kpis = el("div", null, "kpis");
+      for (const x of d.parallel_1) {
+        kpis.append(bigNumber(`${x.identical}/${x.sentences}`, `parallel 1, ${x.label}: identical in all ${x.runs} runs`));
+      }
+      const p4 = d.parallel_4;
+      kpis.append(bigNumber(`${p4.changed}/${p4.sentences}`, `parallel 4, ${p4.label}: changed between ${p4.runs} runs`));
+      body.append(kpis, el("p", d.caption, "label"),
+        el("p", `Parallel 4 runs: same prompt token count and rules for ${p4.same_prompt_tokens_and_rules}/${p4.sentences} sentences.`, "label"));
+    },
+    timing(d, body) {
+      const r = d.recorded;
+      body.append(el("p", `${d.sentences} gold sentences over HTTP · ${r.provider} ${r.model} · ${r.date} · machine: ${r.machine}`, "label"));
+      const stack = el("div", null, "stack");
+      const legend = el("div", null, "legend");
+      for (const s of d.stages) {
+        const seg = el("div", null, `seg-${s.stage}`);
+        seg.style.width = `${s.percent}%`;
+        seg.title = `${s.stage}: ${s.median_ms} ms`;
+        stack.append(seg);
+        const item = el("span");
+        item.append(el("i", null, `seg-${s.stage}`), document.createTextNode(`${s.stage} ${fmt(s.median_ms, 1)} ms (${s.percent}%)`));
+        legend.append(item);
+      }
+      body.append(el("div", "Median time per stage", "name"), stack, legend);
+      const sc = d.scale, f = sc.factor;
+      body.append(bars(`Retrieval median at ${f}× the dictionary (${sc.date})`, [
+        {label: `1× (${fmt(sc.senses_1x)} senses)`, value: sc.retrieval_median_ms_1x},
+        {label: `${f}× (${fmt(sc[`senses_${f}x`])} senses)`, value: sc[`retrieval_median_ms_${f}x`]}], 1, " ms"));
+    },
+    testing(d, body) {
+      body.append(el("p", `Playwright UI tests: ${d.ui_passed}/${d.ui_tests.length} passed · ${d.ui_report}`, "label"));
+      const list = el("ul", null, "tests");
+      for (const t of d.ui_tests) {
+        const li = el("li");
+        li.append(el("span", t.result === "passed" ? "✓ " : "✗ ", t.result === "passed" ? "pass" : "fail"),
+          document.createTextNode(t.test.replace(/^test_/, "")));
+        list.append(li);
+      }
+      body.append(list, el("div", "Robustness (system evaluation)", "name"));
+      const table = el("table");
+      const head = el("tr");
+      for (const h of ["Case", "HTTP", "Behaviour", "How"]) head.append(el("th", h));
+      table.append(head);
+      for (const r of d.robustness) {
+        const tr = el("tr");
+        tr.append(el("td", r.case), el("td", String(r.status)), el("td", `${r.outcome}: ${r.message}`), el("td", r.how));
+        table.append(tr);
+      }
+      body.append(table);
+      const video = el("p", null, "label");
+      if (d.video_url) {
+        const a = el("a", "Demo video (60 s happy path)");
+        a.href = d.video_url;
+        video.append(a);
+      } else if (d.video) {
+        video.textContent = `Demo video: ${d.video}`;
+      }
+      body.append(video);
+    },
+    explorer(d, body) {
+      const toggle = el("div", null, "direction");
+      toggle.setAttribute("role", "group");
+      toggle.setAttribute("aria-label", "Direction");
+      const box = el("div", null, "scroll");
+      let current = d.directions[0].key, sortByF1 = false;
+      function draw() {
+        const dir = d.directions.find(x => x.key === current);
+        for (const b of toggle.children) b.setAttribute("aria-pressed", String(b.dataset.key === current));
+        const rows = sortByF1 ? [...dir.rows].sort((a, b) => a.word_f1 - b.word_f1) : dir.rows;
+        const table = el("table");
+        table.id = "explorer-table";
+        const head = el("tr");
+        for (const h of ["id", "Source", "Gold", "Our output", "Word F1", "chrF++", "Exact", "Rules sent"]) {
+          const th = el("th", h);
+          if (h === "Word F1") {
+            th.className = "sortable";
+            th.title = "Sort by word F1 (lowest first); click again for the gold-set order";
+            th.addEventListener("click", () => { sortByF1 = !sortByF1; draw(); });
+          }
+          head.append(th);
+        }
+        table.append(head);
+        for (const r of rows) {
+          const tr = el("tr", null, r.exact ? "exact" : "");
+          tr.append(el("td", r.id), el("td", r.source), el("td", r.gold), el("td", r.output || "(empty)"),
+            el("td", fmt(r.word_f1, 2), "num"), el("td", fmt(r.chrf, 1), "num"), el("td", r.exact ? "✓" : ""),
+            el("td", String(r.rules), "num"));
+          table.append(tr);
+        }
+        box.replaceChildren(table);
+      }
+      for (const dir of d.directions) {
+        const b = el("button", dir.label);
+        b.type = "button";
+        b.dataset.key = dir.key;
+        b.addEventListener("click", () => { current = dir.key; draw(); });
+        toggle.append(b);
+      }
+      body.append(toggle, box);
+      draw();
+    },
+    models(d, body) {
+      body.append(el("p", d.text));
+    },
+  };
+
+  function renderCard(card) {
+    const section = el("section", null, WIDE.has(card.id) ? "card wide" : "card");
+    section.id = `card-${card.id}`;
+    section.append(el("h2", card.title));
+    if (!card.available) {
+      section.append(el("p", "Not available", "na"), el("p", card.reason || "", "label"));
+      return section;
+    }
+    try {
+      RENDER[card.id](card.data, section);
+    } catch (err) {
+      section.append(el("p", "Not available", "na"), el("p", `Could not show this card: ${err.message}`, "label"));
+    }
+    section.append(sources(card));
+    return section;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch("/api/results");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const r = await res.json();
+      if (!r.available) {
+        $("page-error").textContent = `Not available: ${r.reason}`;
+        $("page-error").hidden = false;
+        return;
+      }
+      $("cards").replaceChildren(...r.cards.map(renderCard));
+      $("footer").textContent = r.footer || "";
+    } catch (err) {
+      $("page-error").textContent = `Could not load the results: ${err.message}`;
+      $("page-error").hidden = false;
+    }
+  }
+  load();
+</script>
+</body>
+</html>

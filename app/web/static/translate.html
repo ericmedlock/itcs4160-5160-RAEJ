@@ -51,6 +51,9 @@
     .meta { color: var(--muted); font-size: .9rem; margin-top: 14px; }
     details summary { cursor: pointer; color: var(--muted); }
     a { color: var(--accent); }
+    nav.top { margin: 0 0 12px; font-weight: 600; }
+    nav.top a { text-decoration: none; }
+    nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
     .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px;
                  overflow: hidden; margin: 0 0 14px; padding: 0; }
     .direction legend { position: absolute; left: -9999px; }
@@ -104,6 +107,7 @@
 </head>
 <body>
 <main>
+  <nav class="top"><a href="/" aria-current="page">Translate</a> | <a href="/results">Results</a></nav>
   <h1>RAEJ Translator</h1>
   <p class="sub" id="subtitle">English → Yopowi, one sentence at a time. The backend finds the
     dictionary words and grammar rules (RAG) and an LLM writes the translation.</p>

@@ -3,6 +3,8 @@ UI-facing endpoints.
 
   GET /         sentence translation page (static/translate.html): plain
                 HTML + JS that calls POST /api/translate only.
+  GET /results  the Results page (static/results.html): evaluation results from
+                GET /api/results, read from committed files (no LLM).
   GET /lookup   the Sprint 2 single-word demo: pick an English word and
                 the backend looks it up in the Yopowi dictionary with one
                 SQL query (app.services.dictionary_service), no LLM. Its
@@ -11,16 +13,17 @@ UI-facing endpoints.
 
 from pathlib import Path
 
-from fastapi import APIRouter, Form, Request
+from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app import db
-from app.services import dictionary_service
+from app.services import dictionary_service, results_service
 
 router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent / "templates")
 SENTENCE_PAGE = Path(__file__).resolve().parent / "static" / "translate.html"
+RESULTS_PAGE = Path(__file__).resolve().parent / "static" / "results.html"
 
 DEMO_LANG = "yopowi"
 # Common English words that have an exact gloss match in the Yopowi dictionary.
@@ -34,6 +37,21 @@ DEMO_WORDS = (
 def sentence_page() -> FileResponse:
     """The sentence translation page (calls POST /api/translate)."""
     return FileResponse(SENTENCE_PAGE, media_type="text/html")
+
+
+@router.get("/results", response_class=FileResponse)
+def results_page() -> FileResponse:
+    """The Results page: evaluation results from GET /api/results (committed files; works without the LLM)."""
+    return FileResponse(RESULTS_PAGE, media_type="text/html")
+
+
+@router.get("/results/demo-video", include_in_schema=False)
+def demo_video() -> FileResponse:
+    """The UI test demo recording (evaluation/results/sprint5/ui_tests/demo_backup.mp4), if it is there."""
+    path = results_service.video_path()
+    if path is None:
+        raise HTTPException(404, "Demo video not available")
+    return FileResponse(path, media_type="video/mp4")
 
 
 @router.get("/lookup", response_class=HTMLResponse)
