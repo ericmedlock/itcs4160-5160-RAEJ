@@ -9,4 +9,5 @@ dependencies = []
 markers = [
     "integration: tests requiring a throwaway Postgres database",
     "spark: Spark pipeline tests (need pyspark + Java; run in the spark container)",
+    "e2e: browser tests of the web UI (Playwright; need the running app; run with -m e2e)",
 ]

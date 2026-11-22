@@ -230,3 +230,8 @@ data/spark/
 
 # Personal, machine-specific assistant notes (see CLAUDE.md)
 CLAUDE.local.md
+
+# UI test artifacts (SCRUM-160; regenerate with pytest -m e2e tests/e2e). Keep the demo video and the report.
+evaluation/results/sprint5/ui_tests/*
+!evaluation/results/sprint5/ui_tests/demo_backup.*
+!evaluation/results/sprint5/ui_tests/ui_test_report.md

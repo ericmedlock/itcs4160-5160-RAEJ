@@ -1,0 +1,4 @@
+# Browser tests of the web UI only (tests/e2e, SCRUM-160): on top of requirements.txt.
+# After installing: python -m playwright install chromium
+playwright==1.65.2
+pytest-playwright==0.10.0
