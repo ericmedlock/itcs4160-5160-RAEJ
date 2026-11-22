@@ -1,4 +1,4 @@
-# UI test report (2026-11-22 10:10)
+# UI test report (2026-11-22 11:11)
 
 App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded only (it can drift across model reloads).
 
@@ -7,6 +7,10 @@ App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded o
 | Test | Result |
 |---|---|
 | test_demo_video[chromium] | passed |
+| test_results_page_loads_with_every_card[chromium] | passed |
+| test_headline_shows_the_official_chrf_from_the_json[chromium] | passed |
+| test_nav_works_both_ways[chromium] | passed |
+| test_explorer_toggles_direction[chromium] | passed |
 | test_01_page_load[chromium] | passed |
 | test_02_example_buttons[chromium] | passed |
 | test_03_round_trip[chromium] | passed |
@@ -16,6 +20,7 @@ App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded o
 | test_07_gold_sentence_and_evidence[chromium] | passed |
 | test_08_edge_inputs[chromium] | passed |
 | test_08b_punctuation_only[chromium] | passed |
+| test_08c_never_a_blank_result[chromium] | passed |
 | test_09_server_errors[chromium] | passed |
 | test_10_repeatability[chromium] | passed |
 
@@ -35,7 +40,7 @@ App: http://localhost:8000. HARD = asserted; SOFT = exact model text, recorded o
 
 ## Demo video
 
-- demo_backup.mp4: 2.1 MB
+- demo_backup.mp4: 2.2 MB
 - demo_backup.webm: 8.6 MB
 
 Screenshots: `<test>__<step>.png` in this folder (git-ignored).

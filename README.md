@@ -306,6 +306,22 @@ Outside Docker the app talks to the LLM at the provider's default URL (Ollama
 - **Input:** up to 500 characters (the box stops there; the API rejects more with 422). Text with no
   letters or digits shows "Nothing to translate: enter some words."
 
+### Results page
+
+<http://localhost:8000/results> (the **Results** link at the top of the translator) shows the evaluation
+results: the official numbers per direction, RAG vs. the whole dictionary (SCRUM-127), rule selection
+(SCRUM-136), parallel 1 vs. 4 repeatability, where the time goes (SCRUM-117), the UI and robustness tests,
+and a per-sentence explorer. It reads only committed files in `evaluation/results/` (in Docker that folder
+is mounted read-only into the app container) and never calls the model, so it works with the LLM off.
+Every card names its source files and their dates; a card whose file is missing says "Not available".
+
+The page reads `evaluation/results/results_summary.json` (also at `GET /api/results`). After a result
+file it uses changes, regenerate it (a unit test fails while it is out of date):
+
+```bash
+python -m evaluation.build_results_summary
+```
+
 ## 7. Running the tests and evaluations
 
 **Unit tests** (host, Python 3.14):
@@ -474,7 +490,7 @@ workers with Python 3.11 (its workers run 3.8).
 
 | Path | What |
 |---|---|
-| `app/api/`, `app/web/` | FastAPI: the JSON API (`/api/translate`, `/api/detect-language`, `/api/gold-sentences`) and the web pages (`/`, `/lookup`, `/health`) |
+| `app/api/`, `app/web/` | FastAPI: the JSON API (`/api/translate`, `/api/detect-language`, `/api/gold-sentences`, `/api/results`) and the web pages (`/`, `/results`, `/lookup`, `/health`) |
 | `app/controller/` | The translation pipeline: router (direction, retrieval, rule selection), parsers, translator, output check |
 | `app/prompting/`, `app/llm/` | Prompt building; the one OpenAI-compatible LLM client (LM Studio, Ollama, OpenAI) |
 | `app/services/` | Database access (dictionary, grammar, vectors, analytics), language detection |

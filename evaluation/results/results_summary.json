@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-22T16:04:17+00:00",
+ "generated_at": "2026-11-22T16:11:04+00:00",
  "footer": "Preliminary: 25 sentences, one constructed language, one model; results were tuned on the same 25 test sentences.",
  "cards": [
   {
@@ -280,10 +280,26 @@
     }
    ],
    "data": {
-    "ui_report": "UI test report (2026-11-22 10:10)",
+    "ui_report": "UI test report (2026-11-22 11:11)",
     "ui_tests": [
      {
       "test": "test_demo_video",
+      "result": "passed"
+     },
+     {
+      "test": "test_results_page_loads_with_every_card",
+      "result": "passed"
+     },
+     {
+      "test": "test_headline_shows_the_official_chrf_from_the_json",
+      "result": "passed"
+     },
+     {
+      "test": "test_nav_works_both_ways",
+      "result": "passed"
+     },
+     {
+      "test": "test_explorer_toggles_direction",
       "result": "passed"
      },
      {
@@ -323,6 +339,10 @@
       "result": "passed"
      },
      {
+      "test": "test_08c_never_a_blank_result",
+      "result": "passed"
+     },
+     {
       "test": "test_09_server_errors",
       "result": "passed"
      },
@@ -331,7 +351,7 @@
       "result": "passed"
      }
     ],
-    "ui_passed": 12,
+    "ui_passed": 17,
     "robustness": [
      {
       "case": "empty",
