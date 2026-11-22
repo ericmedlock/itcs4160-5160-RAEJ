@@ -1,0 +1,921 @@
+{
+ "generated_at": "2026-11-22T16:01:19+00:00",
+ "footer": "Preliminary: 25 sentences, one constructed language, one model; results were tuned on the same 25 test sentences.",
+ "cards": [
+  {
+   "id": "headline",
+   "title": "Headline results",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/official_en.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/official_reverse.json",
+     "date": "2026-11-22"
+    }
+   ],
+   "data": {
+    "directions": [
+     {
+      "label": "English → Yopowi",
+      "sentences": 25,
+      "chrf": 67.48,
+      "word_f1": 0.821,
+      "exact": 3,
+      "order_only": 2,
+      "unk_total": 2,
+      "sentences_with_unk": 2,
+      "median_s": 3.9,
+      "p95_s": 6.5
+     },
+     {
+      "label": "Yopowi → English",
+      "sentences": 25,
+      "chrf": 66.97,
+      "word_f1": 0.758,
+      "exact": 3,
+      "order_only": 0,
+      "unk_total": 0,
+      "sentences_with_unk": 0,
+      "median_s": 3.5,
+      "p95_s": 4.8
+     }
+    ],
+    "config": {
+     "model": "gpt-oss-20b",
+     "embeddings": "nomic-embed-text",
+     "temperature": 0,
+     "seed": 42,
+     "server": "LM Studio",
+     "parallel": 1,
+     "sentences": 25,
+     "date": "2026-11-22"
+    }
+   }
+  },
+  {
+   "id": "prompting",
+   "title": "Prompting technique: RAG vs. the whole dictionary (SCRUM-127)",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/scrum127_final.json",
+     "date": "2026-11-20"
+    },
+    {
+     "path": "evaluation/results/scrum127_final.md",
+     "date": "2026-11-20"
+    }
+   ],
+   "data": {
+    "modes": [
+     {
+      "label": "RAG (retrieved words)",
+      "word_f1": 0.775,
+      "chrf": 56.92,
+      "latency_p50_s": 2.8,
+      "latency_p95_s": 4.3,
+      "tokens_in_mean": 1177
+     },
+     {
+      "label": "Whole dictionary in the prompt",
+      "word_f1": 0.278,
+      "chrf": 18.65,
+      "latency_p50_s": 9.7,
+      "latency_p95_s": 43.8,
+      "tokens_in_mean": 27508
+     }
+    ],
+    "ratios": {
+     "tokens": 23.4,
+     "latency_median": 3.4
+    },
+    "runs": 3,
+    "sentences": 25,
+    "started_at": "2026-11-20",
+    "label": "Nov 20 benchmark, earlier code; not comparable with card 1"
+   }
+  },
+  {
+   "id": "rule_selection",
+   "title": "Rule selection: every rule vs. only the needed ones (SCRUM-136)",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/scrum136_before.json",
+     "date": "2026-11-15"
+    },
+    {
+     "path": "evaluation/results/scrum136_after_rerun.json",
+     "date": "2026-11-15"
+    },
+    {
+     "path": "evaluation/results/scrum136_selected_rules.json",
+     "date": "2026-11-15"
+    },
+    {
+     "path": "evaluation/results/scrum136_rule_selection.md",
+     "date": "2026-11-15"
+    }
+   ],
+   "data": {
+    "sides": [
+     {
+      "label": "Every rule",
+      "word_f1": 0.748,
+      "tokens_in_mean": 2067,
+      "latency_p50_s": 11.4,
+      "latency_p95_s": 20.2,
+      "identical_all_runs": 1.0,
+      "started_at": "2026-11-15"
+     },
+     {
+      "label": "Only the rules the sentence needs",
+      "word_f1": 0.775,
+      "tokens_in_mean": 1177,
+      "latency_p50_s": 11.3,
+      "latency_p95_s": 18.1,
+      "identical_all_runs": 1.0,
+      "started_at": "2026-11-15"
+     }
+    ],
+    "prompt_smaller_percent": 43,
+    "label": "English → Yopowi, Nov 15, earlier code. Before: every rule except the collision notes; after: TYPOLOGY, ORTHOGRAPHY, the derivation rules and the rules whose tags match the sentence. The first after-run (scrum136_after.json) was disturbed by other requests; the clean rerun is shown."
+   }
+  },
+  {
+   "id": "parallel",
+   "title": "Parameters: parallel 1 vs. 4 (repeatability)",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/det_p1_en_1.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/det_p1_en_2.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/det_p1_en_3.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/det_p1_rev_1.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/det_p1_rev_2.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/det_p1_rev_3.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/final_10.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/final_11.json",
+     "date": "2026-11-22"
+    }
+   ],
+   "data": {
+    "parallel_1": [
+     {
+      "label": "English → Yopowi",
+      "identical": 25,
+      "sentences": 25,
+      "runs": 3
+     },
+     {
+      "label": "Yopowi → English",
+      "identical": 25,
+      "sentences": 25,
+      "runs": 3
+     }
+    ],
+    "parallel_4": {
+     "label": "English → Yopowi",
+     "changed": 6,
+     "sentences": 25,
+     "runs": 2,
+     "same_prompt_tokens_and_rules": 25
+    },
+    "caption": "Same prompts, seed 42, temperature 0: batching several requests at once on the model server changes outputs."
+   }
+  },
+  {
+   "id": "timing",
+   "title": "Where the time goes (SCRUM-117)",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/sprint5/system_eval.json",
+     "date": "2026-11-20"
+    }
+   ],
+   "data": {
+    "stages": [
+     {
+      "stage": "parse",
+      "median_ms": 6.6,
+      "percent": 0.1
+     },
+     {
+      "stage": "retrieval",
+      "median_ms": 68.8,
+      "percent": 0.5
+     },
+     {
+      "stage": "prompt",
+      "median_ms": 13.1,
+      "percent": 0.1
+     },
+     {
+      "stage": "llm",
+      "median_ms": 12890.6,
+      "percent": 99.3
+     }
+    ],
+    "end_to_end_median_ms": 13057,
+    "sentences": 25,
+    "recorded": {
+     "date": "2026-11-20",
+     "provider": "lmstudio",
+     "model": "openai/gpt-oss-20b",
+     "machine": "not recorded in the file"
+    },
+    "scale": {
+     "factor": 10,
+     "date": "2026-11-20",
+     "retrieval_median_ms_1x": 102.6,
+     "retrieval_median_ms_10x": 107.1,
+     "senses_1x": 4424,
+     "senses_10x": 44240
+    }
+   }
+  },
+  {
+   "id": "testing",
+   "title": "Testing",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/sprint5/ui_tests/ui_test_report.md",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/sprint5/system_eval.json",
+     "date": "2026-11-20"
+    },
+    {
+     "path": "evaluation/results/sprint5/ui_tests/demo_backup.mp4",
+     "date": "2026-11-22"
+    }
+   ],
+   "data": {
+    "ui_report": "UI test report (2026-11-22 10:10)",
+    "ui_tests": [
+     {
+      "test": "test_demo_video",
+      "result": "passed"
+     },
+     {
+      "test": "test_01_page_load",
+      "result": "passed"
+     },
+     {
+      "test": "test_02_example_buttons",
+      "result": "passed"
+     },
+     {
+      "test": "test_03_round_trip",
+      "result": "passed"
+     },
+     {
+      "test": "test_04_unknown_word",
+      "result": "passed"
+     },
+     {
+      "test": "test_05_direction_guard",
+      "result": "passed"
+     },
+     {
+      "test": "test_06_auto_detect",
+      "result": "passed"
+     },
+     {
+      "test": "test_07_gold_sentence_and_evidence",
+      "result": "passed"
+     },
+     {
+      "test": "test_08_edge_inputs",
+      "result": "passed"
+     },
+     {
+      "test": "test_08b_punctuation_only",
+      "result": "passed"
+     },
+     {
+      "test": "test_09_server_errors",
+      "result": "passed"
+     },
+     {
+      "test": "test_10_repeatability",
+      "result": "passed"
+     }
+    ],
+    "ui_passed": 12,
+    "robustness": [
+     {
+      "case": "empty",
+      "status": 422,
+      "outcome": "rejected (422)",
+      "message": "String should have at least 1 character",
+      "how": ""
+     },
+     {
+      "case": "long_2000",
+      "status": 422,
+      "outcome": "rejected (422)",
+      "message": "String should have at most 500 characters",
+      "how": ""
+     },
+     {
+      "case": "unknown_only",
+      "status": 200,
+      "outcome": "translated",
+      "message": "[UNK:Blorf] [UNK:snazzles] [UNK:quimbly] [UNK:frotz]",
+      "how": ""
+     },
+     {
+      "case": "llm_down",
+      "status": 503,
+      "outcome": "unavailable (503)",
+      "message": "LLM server unreachable (lmstudio)",
+      "how": "LLM_BASE_URL set to an unused port (host.docker.internal:9) on a second app container"
+     },
+     {
+      "case": "wrong_key",
+      "status": 503,
+      "outcome": "unavailable (503)",
+      "message": "LLM server unreachable (lmstudio)",
+      "how": "LLM_API_KEY set to a wrong value on a second app container (embeddings keep the real key)"
+     },
+     {
+      "case": "postgres_down",
+      "status": 503,
+      "outcome": "unavailable (503)",
+      "message": "Database unavailable",
+      "how": "docker compose stop postgres while the app kept running"
+     }
+    ],
+    "video": "evaluation/results/sprint5/ui_tests/demo_backup.mp4"
+   }
+  },
+  {
+   "id": "explorer",
+   "title": "Per-sentence explorer",
+   "available": true,
+   "sources": [
+    {
+     "path": "evaluation/results/official_en.json",
+     "date": "2026-11-22"
+    },
+    {
+     "path": "evaluation/results/official_reverse.json",
+     "date": "2026-11-22"
+    }
+   ],
+   "data": {
+    "directions": [
+     {
+      "key": "en",
+      "label": "English → Yopowi",
+      "rows": [
+       {
+        "id": "gs-001",
+        "source": "My mother will buy a blue umbrella at the market.",
+        "gold": "Al kigch mba gelub akhu ngolt khablodi chu.",
+        "output": "al kigch mba gelub akhu ngolt khablodi chu",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 7
+       },
+       {
+        "id": "gs-002",
+        "source": "The old man and his dog walk to the river every morning.",
+        "gold": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+        "output": "chitn yolkh le nohisu ndi nalws khalcho mbil tsig tsewch tsunw",
+        "word_f1": 0.909,
+        "chrf": 83.7,
+        "exact": false,
+        "rules": 19
+       },
+       {
+        "id": "gs-003",
+        "source": "We should drink water after a long run in the sun.",
+        "gold": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+        "output": "ni mba gakhku yald mbikhsaots chul numb ko wokhi",
+        "word_f1": 0.778,
+        "chrf": 73.3,
+        "exact": false,
+        "rules": 18
+       },
+       {
+        "id": "gs-004",
+        "source": "I never eat salad for breakfast.",
+        "gold": "Kid ndins chakhipkhe agu yust li.",
+        "output": "kid ndins chakhipkhe agu li yust",
+        "word_f1": 1.0,
+        "chrf": 82.8,
+        "exact": false,
+        "rules": 4
+       },
+       {
+        "id": "gs-005",
+        "source": "Your children can sing a song before they go to bed.",
+        "gold": "Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.",
+        "output": "ne khug khol uchte tsunw ho wo mbil ngahomb",
+        "word_f1": 0.526,
+        "chrf": 35.6,
+        "exact": false,
+        "rules": 21
+       },
+       {
+        "id": "gs-006",
+        "source": "The bee will land on a red flower in our garden.",
+        "gold": "Amb mba getsad chiba ndikhu hid ngepkha lo ko.",
+        "output": "amb mba [UNK:land] hid chiba ndikhu ngepkha lo ko.",
+        "word_f1": 0.889,
+        "chrf": 64.6,
+        "exact": false,
+        "rules": 7
+       },
+       {
+        "id": "gs-007",
+        "source": "They often sail a small boat near the horizon.",
+        "gold": "Ho hublolch nambews achowpu yo alkh yeld.",
+        "output": "ho hublolch nabews achowpu yo yeld alkh",
+        "word_f1": 0.857,
+        "chrf": 70.1,
+        "exact": false,
+        "rules": 4
+       },
+       {
+        "id": "gs-008",
+        "source": "She would like a discount on that table.",
+        "gold": "Kankh gendets mbo akhuch tsedn awch hid.",
+        "output": "kankh ndets inbudn akhuch hid kokh awch",
+        "word_f1": 0.571,
+        "chrf": 38.8,
+        "exact": false,
+        "rules": 4
+       },
+       {
+        "id": "gs-009",
+        "source": "You can see the moon from the top of the hill.",
+        "gold": "Lus tsekhol gegch ndebsa tsos wetsodyo kis.",
+        "output": "lus khol gegch ndebsa kis tsos hill",
+        "word_f1": 0.714,
+        "chrf": 49.1,
+        "exact": false,
+        "rules": 7
+       },
+       {
+        "id": "gs-010",
+        "source": "A young girl will paint a picture of a buffalo.",
+        "gold": "Natyi iyatse mba getsendots ngilu anwe hill.",
+        "output": "natyi iyatse mba getsuyoots ngilu hill anwe",
+        "word_f1": 0.857,
+        "chrf": 67.2,
+        "exact": false,
+        "rules": 21
+       },
+       {
+        "id": "gs-011",
+        "source": "I love the smell of rain at night.",
+        "gold": "Kid chainbudn wistilp yald hill ye chu.",
+        "output": "kid inbudn [UNK:smell] hill yald chu ye",
+        "word_f1": 0.714,
+        "chrf": 34.5,
+        "exact": false,
+        "rules": 6
+       },
+       {
+        "id": "gs-012",
+        "source": "We will cook fish and rice for dinner tonight.",
+        "gold": "Ni mba iheb golch le wong gisk li tsimb.",
+        "output": "ni mba itsuns golch le wong gisk kud tsimb",
+        "word_f1": 0.778,
+        "chrf": 63.9,
+        "exact": false,
+        "rules": 20
+       },
+       {
+        "id": "gs-013",
+        "source": "He could not find his key under the bed.",
+        "gold": "Wu nde helest hach yewtsig ndi ngahomb isk.",
+        "output": "wu lest nde hach ndi yewtsig isk ngahomb",
+        "word_f1": 0.875,
+        "chrf": 47.9,
+        "exact": false,
+        "rules": 6
+       },
+       {
+        "id": "gs-014",
+        "source": "The politician will speak to the crowd tomorrow.",
+        "gold": "Atilch mba gekog kunas mbil khutn.",
+        "output": "atilch mba geech kunas mbil khutn",
+        "word_f1": 0.833,
+        "chrf": 76.3,
+        "exact": false,
+        "rules": 19
+       },
+       {
+        "id": "gs-015",
+        "source": "My father should modify the old engine before winter.",
+        "gold": "Kulka kigch gemba akh yilb yolkh lils mbok tsunw.",
+        "output": "kulka kigch mba akh yilb yolkh lils mbok tsunw",
+        "word_f1": 0.889,
+        "chrf": 87.0,
+        "exact": false,
+        "rules": 19
+       },
+       {
+        "id": "gs-016",
+        "source": "They never drink whiskey on a school night.",
+        "gold": "Ho ndins nagakhku ahe ye che hid.",
+        "output": "ho ndins gakhku ahe hid ye che",
+        "word_f1": 0.857,
+        "chrf": 64.0,
+        "exact": false,
+        "rules": 18
+       },
+       {
+        "id": "gs-017",
+        "source": "Each student will test the new equipment in the laboratory.",
+        "gold": "Albi kak mba gealb adn tsemb gulp ko.",
+        "output": "albi kak mba gealb adn tsemb ko gulp",
+        "word_f1": 1.0,
+        "chrf": 85.2,
+        "exact": false,
+        "rules": 19
+       },
+       {
+        "id": "gs-018",
+        "source": "I always glance at the clock during a long class.",
+        "gold": "Kid yak chaahkatn tsib chu hitsi chul yuytul.",
+        "output": "kid yak ahkatn chu tsib yuytul hitsi chul",
+        "word_f1": 0.875,
+        "chrf": 57.1,
+        "exact": false,
+        "rules": 4
+       },
+       {
+        "id": "gs-019",
+        "source": "The doll and the puppet sit on a shelf in my room.",
+        "gold": "Ad le ad nalaws nossi hid khelka kigch ko.",
+        "output": "ad le ad nalaws nossi hid khelka kigch ko",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 5
+       },
+       {
+        "id": "gs-020",
+        "source": "You should soak the rice in water for an hour.",
+        "gold": "Lus tsemba ahweb wong yald ko kug ndoll.",
+        "output": "lus mba ahweb wong ko yald kud kug",
+        "word_f1": 0.75,
+        "chrf": 48.5,
+        "exact": false,
+        "rules": 5
+       },
+       {
+        "id": "gs-021",
+        "source": "Our dog will vanish if you open the gate.",
+        "gold": "Nohisu lo mba geach chi lus tselowalots mbesk.",
+        "output": "nohisu lo mba geach chi lus tselowalots mbesk.",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 24
+       },
+       {
+        "id": "gs-022",
+        "source": "She will wake up early and walk to the beach.",
+        "gold": "Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.",
+        "output": "kankh mba geanda khi khins le liws tsowso khotn mbil.",
+        "word_f1": 0.7,
+        "chrf": 71.7,
+        "exact": false,
+        "rules": 20
+       },
+       {
+        "id": "gs-023",
+        "source": "We can supply food and clothing for the poor.",
+        "gold": "Ni ikhol akak anw le apa otnakehiwch kik kud.",
+        "output": "ni khol iakak anw le apa kud ndad",
+        "word_f1": 0.588,
+        "chrf": 43.1,
+        "exact": false,
+        "rules": 4
+       },
+       {
+        "id": "gs-024",
+        "source": "The cat will lick her paw after a meal.",
+        "gold": "Ngats mba geagi als ka wopu wokhi.",
+        "output": "ngats mba gegi als ka wopu wokhi",
+        "word_f1": 0.857,
+        "chrf": 83.4,
+        "exact": false,
+        "rules": 7
+       },
+       {
+        "id": "gs-025",
+        "source": "I will convince my brother to visit the museum with me.",
+        "gold": "Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
+        "output": "kid mba chand tsows kigch nilkh kinkh kid",
+        "word_f1": 0.706,
+        "chrf": 56.9,
+        "exact": false,
+        "rules": 8
+       }
+      ]
+     },
+     {
+      "key": "rev",
+      "label": "Yopowi → English",
+      "rows": [
+       {
+        "id": "gs-001",
+        "source": "Al kigch mba gelub akhu ngolt khablodi chu.",
+        "gold": "My mother will buy a blue umbrella at the market.",
+        "output": "My mother should buy black umbrella at market.",
+        "word_f1": 0.667,
+        "chrf": 48.7,
+        "exact": false,
+        "rules": 11
+       },
+       {
+        "id": "gs-002",
+        "source": "Chitn yolkh le nohisu ndi naliws khalcho mbil tsewch tsunw tsig.",
+        "gold": "The old man and his dog walk to the river every morning.",
+        "output": "Old man and his dog walk to morning river every morning.",
+        "word_f1": 0.87,
+        "chrf": 79.1,
+        "exact": false,
+        "rules": 10
+       },
+       {
+        "id": "gs-003",
+        "source": "Ni imba gakhku yald yumbikhsa chul numb ko wokhi.",
+        "gold": "We should drink water after a long run in the sun.",
+        "output": "We should drink water while running long sun after in.",
+        "word_f1": 0.762,
+        "chrf": 58.2,
+        "exact": false,
+        "rules": 14
+       },
+       {
+        "id": "gs-004",
+        "source": "Kid ndins chakhipkhe agu yust li.",
+        "gold": "I never eat salad for breakfast.",
+        "output": "I never eat salad for breakfast.",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 9
+       },
+       {
+        "id": "gs-005",
+        "source": "Otnane o nakhol uchteots uchte ho nawo ngahomb mbil tsunw.",
+        "gold": "Your children can sing a song before they go to bed.",
+        "output": "The children do, they can sing songs; they go to the bed before.",
+        "word_f1": 0.667,
+        "chrf": 52.4,
+        "exact": false,
+        "rules": 11
+       },
+       {
+        "id": "gs-006",
+        "source": "Amb mba getsad chiba ndikhu hid ngepkha lo ko.",
+        "gold": "The bee will land on a red flower in our garden.",
+        "output": "The bee should go down the red flower on our garden.",
+        "word_f1": 0.636,
+        "chrf": 50.8,
+        "exact": false,
+        "rules": 11
+       },
+       {
+        "id": "gs-007",
+        "source": "Ho hublolch nambews achowpu yo alkh yeld.",
+        "gold": "They often sail a small boat near the horizon.",
+        "output": "They often sail the small boat near the horizon.",
+        "word_f1": 0.889,
+        "chrf": 86.9,
+        "exact": false,
+        "rules": 9
+       },
+       {
+        "id": "gs-008",
+        "source": "Kankh gendets mbo akhuch tsedn awch hid.",
+        "gold": "She would like a discount on that table.",
+        "output": "She would want a discount on that table.",
+        "word_f1": 0.875,
+        "chrf": 78.0,
+        "exact": false,
+        "rules": 9
+       },
+       {
+        "id": "gs-009",
+        "source": "Lus tsekhol gegch ndebsa tsos wetsodyo kis.",
+        "gold": "You can see the moon from the top of the hill.",
+        "output": "You can see the moon on the mountain of my hill.",
+        "word_f1": 0.727,
+        "chrf": 53.0,
+        "exact": false,
+        "rules": 11
+       },
+       {
+        "id": "gs-010",
+        "source": "Natyi iyatse mba getsendots ngilu anwe hill.",
+        "gold": "A young girl will paint a picture of a buffalo.",
+        "output": "The young girl should color a picture of a buffalo on the hill.",
+        "word_f1": 0.609,
+        "chrf": 61.9,
+        "exact": false,
+        "rules": 12
+       },
+       {
+        "id": "gs-011",
+        "source": "Kid chainbudn wistilp yald hill ye chu.",
+        "gold": "I love the smell of rain at night.",
+        "output": "I like the smell of rain at night.",
+        "word_f1": 0.875,
+        "chrf": 83.5,
+        "exact": false,
+        "rules": 11
+       },
+       {
+        "id": "gs-012",
+        "source": "Ni mba iheb golch le wong gisk li tsimb.",
+        "gold": "We will cook fish and rice for dinner tonight.",
+        "output": "We shall cook a meat and rice dinner tonight.",
+        "word_f1": 0.667,
+        "chrf": 54.2,
+        "exact": false,
+        "rules": 13
+       },
+       {
+        "id": "gs-013",
+        "source": "Wu nde helest hach yewtsig ndi ngahomb isk.",
+        "gold": "He could not find his key under the bed.",
+        "output": "He could not find his key under bed.",
+        "word_f1": 0.941,
+        "chrf": 83.9,
+        "exact": false,
+        "rules": 12
+       },
+       {
+        "id": "gs-014",
+        "source": "Atilch mba gekog kunas mbil khutn.",
+        "gold": "The politician will speak to the crowd tomorrow.",
+        "output": "The politician shall tell the group tomorrow.",
+        "word_f1": 0.533,
+        "chrf": 45.8,
+        "exact": false,
+        "rules": 10
+       },
+       {
+        "id": "gs-015",
+        "source": "Kulka kigch gemba akh yilb yolkh lils mbok tsunw.",
+        "gold": "My father should modify the old engine before winter.",
+        "output": "My father should modify the old engine before winter.",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 9
+       },
+       {
+        "id": "gs-016",
+        "source": "Ho ndins nagakhku ahe ye che hid.",
+        "gold": "They never drink whiskey on a school night.",
+        "output": "They never drink whiskey at night in school.",
+        "word_f1": 0.75,
+        "chrf": 71.2,
+        "exact": false,
+        "rules": 10
+       },
+       {
+        "id": "gs-017",
+        "source": "Albi kak mba gealb adn tsemb gulp ko.",
+        "gold": "Each student will test the new equipment in the laboratory.",
+        "output": "",
+        "word_f1": 0.0,
+        "chrf": 0.0,
+        "exact": false,
+        "rules": 10
+       },
+       {
+        "id": "gs-018",
+        "source": "Kid yak chaahkatn tsib chu hitsi chul yuytul.",
+        "gold": "I always glance at the clock during a long class.",
+        "output": "I always glance at the long class during the clock.",
+        "word_f1": 0.9,
+        "chrf": 80.2,
+        "exact": false,
+        "rules": 9
+       },
+       {
+        "id": "gs-019",
+        "source": "Ad le ad nalaws nossi hid khelka kigch ko.",
+        "gold": "The doll and the puppet sit on a shelf in my room.",
+        "output": "Dolls and dolls sit on the shelf in my room.",
+        "word_f1": 0.727,
+        "chrf": 48.7,
+        "exact": false,
+        "rules": 9
+       },
+       {
+        "id": "gs-020",
+        "source": "Lus tsemba ahweb wong yald ko kug ndoll.",
+        "gold": "You should soak the rice in water for an hour.",
+        "output": "You should soak the rice in water for an hour.",
+        "word_f1": 1.0,
+        "chrf": 100.0,
+        "exact": true,
+        "rules": 9
+       },
+       {
+        "id": "gs-021",
+        "source": "Nohisu lo mba geach chi lus tselowalots mbesk.",
+        "gold": "Our dog will vanish if you open the gate.",
+        "output": "Other dog should vanish if you open gate.",
+        "word_f1": 0.706,
+        "chrf": 56.8,
+        "exact": false,
+        "rules": 14
+       },
+       {
+        "id": "gs-022",
+        "source": "Kankh mba geanda khinsisk le mba geliws tsowso khotn mbil.",
+        "gold": "She will wake up early and walk to the beach.",
+        "output": "She will wake up early and will walk to the beach.",
+        "word_f1": 0.952,
+        "chrf": 92.4,
+        "exact": false,
+        "rules": 13
+       },
+       {
+        "id": "gs-023",
+        "source": "Ni ikhol akak anw le apa otnakehiwch kik kud.",
+        "gold": "We can supply food and clothing for the poor.",
+        "output": "We can supply food and clothes to the poor people.",
+        "word_f1": 0.737,
+        "chrf": 71.9,
+        "exact": false,
+        "rules": 12
+       },
+       {
+        "id": "gs-024",
+        "source": "Ngats mba geagi als ka wopu wokhi.",
+        "gold": "The cat will lick her paw after a meal.",
+        "output": "The cat should lick the paw after the feast.",
+        "word_f1": 0.556,
+        "chrf": 40.4,
+        "exact": false,
+        "rules": 12
+       },
+       {
+        "id": "gs-025",
+        "source": "Kid mba chaand tsows kigch khist nilkh ndik kinkh.",
+        "gold": "I will convince my brother to visit the museum with me.",
+        "output": "I should convince my brother to visit the museum with me.",
+        "word_f1": 0.909,
+        "chrf": 87.3,
+        "exact": false,
+        "rules": 12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "models",
+   "title": "Models",
+   "available": true,
+   "sources": [],
+   "data": {
+    "text": "All results use gpt-oss-20b on consumer hardware; the goal was to show the method works with a local open model. A 3B model (llama3.2) dropped and invented words in instructor testing. Comparing commercial APIs and larger models (e.g. Amazon Bedrock) is planned for Phase 2 (SCRUM-161)."
+   }
+  }
+ ]
+}
