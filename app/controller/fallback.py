@@ -10,6 +10,8 @@ silently or producing a garbled translation:
     (TranslationResult.fallback_code) says why, so callers such as the
     API branch on it instead of parsing fallback_reason:
       llm_unavailable        LLM server unreachable or erroring
+      llm_rejected           the LLM server refused the request (HTTP 400), e.g. the prompt is
+                             longer than the model's loaded context window (full mode at 8,192)
       llm_bad_reply          reply was not valid JSON after a retry
       empty_translation      the translation was empty (or only spaces) after a retry
       retrieval_unavailable  database or embedding server down

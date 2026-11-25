@@ -22,7 +22,8 @@ Status codes for /api/translate:
     503  a server is temporarily unavailable: database, embedding server
          or LLM
     500  misconfiguration: a setting is missing or invalid (named, never
-         its value)
+         its value), or the LLM refused the request (llm_rejected, e.g. the
+         prompt is longer than the model's loaded context window)
 No response or log line contains an LLM URL, host or key.
 """
 
@@ -113,6 +114,9 @@ def translate(body: TranslateBody) -> TranslationResult:
 
     if result.fallback_code == "llm_unavailable":
         raise HTTPException(503, f"LLM server unreachable ({llm.provider})")
+    if result.fallback_code == "llm_rejected":
+        raise HTTPException(500, f"LLM rejected the request ({llm.provider}): the prompt may be longer than "
+                                 "the model's loaded context window")
     if result.fallback_code == "retrieval_unavailable":
         raise HTTPException(503, "Retrieval unavailable: database or embedding server down")
     if result.fallback_code == "config_error":

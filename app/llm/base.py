@@ -21,6 +21,11 @@ class LLMError(Exception):
     """The LLM could not be reached, rejected the request, or returned an error."""
 
 
+class LLMRejected(LLMError):
+    """The server answered but refused the request (HTTP 400), e.g. a prompt longer than the model's loaded
+    context window. Not an outage: retrying will not help until the setup changes."""
+
+
 @dataclass(frozen=True)
 class LLMReply:
     text: str  # final answer, reasoning markup stripped

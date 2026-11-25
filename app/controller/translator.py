@@ -18,7 +18,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from app.controller import fallback
 from app.controller.output_check import check_output, join_affix_hyphens, tag_unknown_words
-from app.llm.base import LLMClient, LLMError
+from app.llm.base import LLMClient, LLMError, LLMRejected
 from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
 from app.prompting.builder import build_prompt
@@ -181,6 +181,9 @@ def translate(
         start = time.perf_counter()
         try:
             reply = llm.generate(bundle.messages)
+        except LLMRejected as exc:
+            llm_ms += (time.perf_counter() - start) * 1000
+            return run(fallback.error_result(direction, f"LLM rejected the request: {exc}", code="llm_rejected", **used))
         except LLMError as exc:
             llm_ms += (time.perf_counter() - start) * 1000
             return run(fallback.error_result(direction, f"LLM unavailable: {exc}", code="llm_unavailable", **used))

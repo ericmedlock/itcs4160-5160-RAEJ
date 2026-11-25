@@ -49,7 +49,7 @@ DEFAULT_LIMIT = 25
 LANG = "yopowi"
 ROUND_TRIP_NOTE = "skipped: needs Yopowi -> English (SCRUM-112, Sprint 4)"
 # A failure on the first call that means nothing else will work either.
-FATAL_CODES = {"config_error", "retrieval_unavailable", "llm_unavailable"}
+FATAL_CODES = {"config_error", "retrieval_unavailable", "llm_unavailable", "llm_rejected"}
 
 FACT_STATS_SQL = """
 SELECT m.provider, m.model_name, p.version, p.template_hash, f.retrieval_enabled,

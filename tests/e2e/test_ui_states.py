@@ -89,8 +89,10 @@ def test_still_working_hint_then_friendly_time_limit(page, base_url):
     (503, {"detail": "Retrieval unavailable: database or embedding server down"},
      "The dictionary database isn't reachable right now."),
     (500, {"detail": "Configuration error: LLM_MODEL is not set"}, "Something went wrong on the server."),
+    (500, {"detail": "LLM rejected the request (lmstudio): the prompt may be longer than the model's loaded "
+                     "context window"}, "The model refused this request. Try a shorter sentence."),
     (502, None, "The server gave an unexpected answer."),
-], ids=["llm_down", "db_down", "retrieval_down", "server_error", "bad_gateway"])
+], ids=["llm_down", "db_down", "retrieval_down", "server_error", "llm_rejected", "bad_gateway"])
 def test_errors_are_plain_language_with_details_tucked_away(page, base_url, status, body, starts):
     page.route("**/api/translate", lambda route: route.fulfill(status=status, body="" if body is None else json.dumps(body),
                                                                content_type="application/json"))
@@ -130,3 +132,18 @@ def test_unreadable_model_reply_is_plain_language(page, base_url):
 
     assert error.inner_text().startswith("No translation: the model's answer couldn't be read.")
     assert "JSON" not in error.inner_text()
+
+
+
+def test_whole_dictionary_refused_says_why(page, base_url):
+    """Nov 25: full mode with the model at 8,192 context read as "model isn't answering"; now it says why."""
+    detail = "LLM rejected the request (lmstudio): the prompt may be longer than the model's loaded context window"
+    page.route("**/api/translate", lambda route: route.fulfill(status=500, json={"detail": detail}))
+    _open(page, base_url)
+    page.get_by_text("Full: whole dictionary").click()
+    _translate(page)
+    error = page.get_by_test_id("error-text")
+    error.wait_for()
+
+    assert error.inner_text().startswith("The model refused this request: whole-dictionary mode needs")
+    assert not RAW.search(error.inner_text())

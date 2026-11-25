@@ -500,11 +500,17 @@
 
   // Map an /api/translate error to [message, technical detail] (see app/api/routes.py). The message is
   // plain language for the audience; the server's own text only goes under "Technical details".
-  function errorMessage(status, body) {
+  function errorMessage(status, body, sentMode) {
     const detail = body && body.detail;
     const raw = typeof detail === "string" ? detail : `HTTP ${status}`;
     if (status === 422 && Array.isArray(detail)) {
       return ["Check the sentence: " + detail.map(d => d.msg).join("; "), null];
+    }
+    if (/LLM rejected/.test(raw)) {
+      return [sentMode === "full"
+        ? "The model refused this request: whole-dictionary mode needs the model loaded with a much bigger "
+          + "context window (about 41,000 tokens). Switch to RAG, or reload the model with more context."
+        : "The model refused this request. Try a shorter sentence.", raw];
     }
     if (status === 503 && /LLM/.test(raw)) {
       return ["The translation model isn't answering right now. Check that LM Studio (or Ollama) is running "
@@ -585,7 +591,7 @@
         signal: controller.signal,
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok) showError(...errorMessage(res.status, body));
+      if (!res.ok) showError(...errorMessage(res.status, body, sentMode));
       else if (!body) showError("The server gave an unexpected answer. Please try again.", "The reply was not JSON");
       else if (body.fallback_code) showError(...fallbackMessage(body));
       else if (!(body.translated_text || "").trim()) showError("No translation: the model returned an empty translation.");

@@ -1005,3 +1005,13 @@ def test_unknown_word_already_tagged_is_not_tagged_twice(pipeline) -> None:
     result = _route(FakeLLM(reply))
 
     assert result.translated_text == "Kigch al mba gelub [UNK:blue] akhu."
+
+
+
+def test_refused_request_is_llm_rejected_not_unavailable(pipeline) -> None:
+    from app.llm.base import LLMRejected
+
+    result = _route(FakeLLM(LLMRejected("lmstudio: OpenAIInvalidRequestError")))
+
+    assert result.is_fallback and result.fallback_code == "llm_rejected"
+    assert result.fallback_reason == "LLM rejected the request: lmstudio: OpenAIInvalidRequestError"

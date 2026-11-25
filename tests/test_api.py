@@ -473,3 +473,33 @@ def test_health_llm_comes_from_a_real_chat_call(monkeypatch, answers, llm_up, st
     body = client.get("/health").json()
 
     assert body["llm"] is llm_up and body["status"] == status
+
+
+def test_llm_rejected_is_500_with_the_likely_cause(api_calls, monkeypatch) -> None:
+    """Nov 25: full mode at 8,192 context was refused by LM Studio and showed as "unreachable"."""
+    _fallback(monkeypatch, "llm_rejected", "LLM rejected the request: lmstudio: OpenAIInvalidRequestError")
+    response = client.post("/api/translate", json=BODY)
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "LLM rejected the request (lmstudio): the prompt may be longer than "
+                                          "the model's loaded context window"}
+
+
+def test_generate_raises_llm_rejected_on_http_400(monkeypatch) -> None:
+    import httpx
+    import openai
+
+    from app.llm.base import LLMError, LLMRejected
+
+    llm = llm_client.OpenAICompatibleClient("lmstudio", "http://localhost:1234/v1", "m")
+    bad = openai.BadRequestError("context length exceeded", body=None,
+                                 response=httpx.Response(400, request=httpx.Request("POST", "http://localhost")))
+    down = openai.APIConnectionError(request=httpx.Request("POST", "http://localhost"))
+    for error, expected in ((bad, LLMRejected), (down, LLMError)):
+        def invoke(messages, error=error):
+            raise error
+        monkeypatch.setattr(llm, "_chat_model", type("M", (), {"invoke": staticmethod(invoke)})())
+        with pytest.raises(LLMError) as caught:
+            llm.generate([])
+        assert type(caught.value) is expected
+        assert "localhost" not in str(caught.value)  # never the URL

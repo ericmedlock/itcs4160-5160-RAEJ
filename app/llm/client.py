@@ -28,7 +28,7 @@ import requests
 from langchain_core.messages import BaseMessage
 from langchain_openai import ChatOpenAI
 
-from app.llm.base import LLMClient, LLMError, LLMReply
+from app.llm.base import LLMClient, LLMError, LLMRejected, LLMReply
 from app.llm.lmstudio_cli import extract_final_answer
 
 DEFAULT_BASE_URLS = {
@@ -84,6 +84,8 @@ class OpenAICompatibleClient(LLMClient):
     def generate(self, messages: list[BaseMessage]) -> LLMReply:
         try:
             response = self._chat_model.invoke(messages)
+        except openai.BadRequestError as exc:  # the server refused it, e.g. prompt over the context window
+            raise LLMRejected(f"{self.provider}: {type(exc).__name__}") from None
         except openai.OpenAIError as exc:
             # Provider and error type only: the base URL (e.g. the team's
             # Funnel URL) and the key never go into messages or logs.
