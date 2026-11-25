@@ -351,30 +351,53 @@ def test_postgres_ok_runs_select_1(monkeypatch) -> None:
 
 # ---------------------------------------------------------------- LLM probe
 class FakeResponse:
-    def __init__(self, ok):
-        self.ok = ok
+    def __init__(self, ok, body=None):
+        self.ok, self.body = ok, body
+
+    def json(self):
+        if self.body is None:
+            raise ValueError("not JSON")
+        return self.body
 
 
-@pytest.mark.parametrize("key, headers", [(None, {}), ("sk-real", {"Authorization": "Bearer sk-real"})])
-def test_is_reachable_gets_models_with_bearer_only_for_a_real_key(monkeypatch, key, headers) -> None:
+ANSWER = {"choices": [{"message": {"content": "OK"}}]}
+
+
+@pytest.mark.parametrize("provider, key, headers, limit", [
+    ("lmstudio", None, {}, "max_tokens"),
+    ("lmstudio", "sk-real", {"Authorization": "Bearer sk-real"}, "max_tokens"),
+    ("openai", "sk-real", {"Authorization": "Bearer sk-real"}, "max_completion_tokens"),
+])
+def test_is_reachable_makes_a_one_token_chat_call(monkeypatch, provider, key, headers, limit) -> None:
     calls = []
-    monkeypatch.setattr(llm_client.requests, "get",
-                        lambda url, headers, timeout: calls.append((url, headers, timeout)) or FakeResponse(True))
-    llm = llm_client.OpenAICompatibleClient("lmstudio", "http://localhost:1234/v1", "m", api_key=key)
+    monkeypatch.setattr(llm_client.requests, "post", lambda url, json, headers, timeout:
+                        calls.append((url, json, headers, timeout)) or FakeResponse(True, ANSWER))
+    llm = llm_client.OpenAICompatibleClient(provider, "http://localhost:1234/v1", "m", api_key=key)
 
     assert llm.is_reachable() is True
-    assert calls == [("http://localhost:1234/v1/models", headers, 2.0)]
+    [(url, body, sent_headers, timeout)] = calls
+    assert url == "http://localhost:1234/v1/chat/completions" and sent_headers == headers and timeout == 5.0
+    assert body["model"] == "m" and body[limit] == 1 and body["messages"][0]["role"] == "user"
 
 
-def test_is_reachable_false_on_error_status_or_no_connection(monkeypatch) -> None:
+@pytest.mark.parametrize("response", [
+    FakeResponse(False, {"error": "No models loaded"}),   # e.g. LM Studio up, model unloaded
+    FakeResponse(True, {"error": "model is loading"}),    # 200 without an answer
+    FakeResponse(True, None),                             # 200, not JSON
+    llm_client.requests.ConnectionError("refused"),       # server down (Nov 25)
+    llm_client.requests.Timeout("slow"),                  # loading or busy past the timeout
+])
+def test_is_reachable_false_when_the_model_does_not_answer(monkeypatch, response) -> None:
+    def post(url, json, headers, timeout):
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    monkeypatch.setattr(llm_client.requests, "post", post)
+    # A server that still lists its models must not count as up (what /health did on Nov 25).
+    monkeypatch.setattr(llm_client.requests, "get", lambda *a, **k: FakeResponse(True, {"data": [{"id": "m"}]}))
     llm = llm_client.OpenAICompatibleClient("ollama", "http://localhost:11434/v1", "m")
-    monkeypatch.setattr(llm_client.requests, "get", lambda url, headers, timeout: FakeResponse(False))
-    assert llm.is_reachable() is False
 
-    def refused(url, headers, timeout):
-        raise llm_client.requests.ConnectionError("refused")
-
-    monkeypatch.setattr(llm_client.requests, "get", refused)
     assert llm.is_reachable() is False
 
 
@@ -431,3 +454,22 @@ def test_no_warning_without_a_classifier(api_calls, monkeypatch) -> None:
     monkeypatch.setattr(api.language_detect, "detect", missing)
 
     assert client.post("/api/translate", json=BODY).json()["warnings"] == []
+
+
+@pytest.mark.parametrize("answers, llm_up, status", [(True, True, "ok"), (False, False, "degraded")])
+def test_health_llm_comes_from_a_real_chat_call(monkeypatch, answers, llm_up, status) -> None:
+    """/health with the real client; only the HTTP call is faked. Down = the chat call fails even though
+    GET /models still answers (LM Studio stopped mid-test on Nov 25 and /health still said llm: true)."""
+    def post(url, json, headers, timeout):
+        if not answers:
+            raise llm_client.requests.ConnectionError("refused")
+        return FakeResponse(True, ANSWER)
+
+    monkeypatch.setattr(llm_client.requests, "post", post)
+    monkeypatch.setattr(llm_client.requests, "get", lambda *a, **k: FakeResponse(True, {"data": [{"id": "m"}]}))
+    monkeypatch.setattr(main, "get_llm_client",
+                        lambda: llm_client.OpenAICompatibleClient("lmstudio", "http://localhost:1234/v1", "m"))
+    monkeypatch.setattr(main, "postgres_ok", lambda: True)
+    body = client.get("/health").json()
+
+    assert body["llm"] is llm_up and body["status"] == status

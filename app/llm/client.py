@@ -65,12 +65,20 @@ class OpenAICompatibleClient(LLMClient):
             **({} if seed is None else {"seed": seed}),
         )
 
-    def is_reachable(self, timeout: float = 2.0) -> bool:
-        """True if GET {base_url}/models answers 2xx (Bearer key only if one is set)."""
+    def is_reachable(self, timeout: float = 5.0) -> bool:
+        """True if the model answers a real one-token chat completion within `timeout` seconds (Bearer key
+        only if one is set). GET /models is not enough: a server can list models while chat calls fail.
+        False when the server is down, the model is not loaded (or still loading), or it is busy longer
+        than `timeout` with another request."""
         headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
+        # OpenAI's newer models reject max_tokens; the local servers take it.
+        limit = "max_completion_tokens" if self.provider == "openai" else "max_tokens"
+        body = {"model": self.model, "messages": [{"role": "user", "content": "Reply with OK."}], limit: 1}
         try:
-            return requests.get(f"{self.base_url}/models", headers=headers, timeout=timeout).ok
-        except requests.RequestException:
+            response = requests.post(f"{self.base_url}/chat/completions", json=body, headers=headers,
+                                     timeout=timeout)
+            return response.ok and bool(response.json().get("choices"))
+        except (requests.RequestException, ValueError):
             return False
 
     def generate(self, messages: list[BaseMessage]) -> LLMReply:
