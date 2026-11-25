@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-22T16:26:00+00:00",
+ "generated_at": "2026-11-25T16:55:08+00:00",
  "footer": "Preliminary: 25 sentences, one language, one model (gpt-oss-20b). Bigger and commercial models: Phase 2.",
  "caveat": "Results were tuned on the same test sentences they are measured on.",
  "cards": [
@@ -281,18 +281,110 @@
     }
    ],
    "data": {
-    "ui_report": "UI test report (2026-11-22 11:11)",
+    "ui_report": "UI test report (2026-11-25 11:54)",
     "ui_tests": [
+     {
+      "test": "test_each_chrf_value_reads_the_same_everywhere_it_is_shown",
+      "result": "passed"
+     },
+     {
+      "test": "test_poster_benchmark_tile_shows_no_chrf_and_names_its_benchmark",
+      "result": "passed"
+     },
+     {
+      "test": "test_focus_starts_in_the_sentence_box",
+      "result": "passed"
+     },
+     {
+      "test": "test_trackpad_swipe_cannot_navigate_back_or_forward",
+      "result": "passed"
+     },
+     {
+      "test": "test_nav_links_are_in_the_same_place_on_both_pages[chromium-1280x720]",
+      "result": "passed"
+     },
+     {
+      "test": "test_nav_links_are_in_the_same_place_on_both_pages[chromium-1920x1080]",
+      "result": "passed"
+     },
+     {
+      "test": "test_demo_path[chromium-1]",
+      "result": "passed"
+     },
      {
       "test": "test_demo_video",
       "result": "passed"
      },
      {
-      "test": "test_results_page_loads_with_every_card",
+      "test": "test_each_working_example_shows_its_translation_and_evidence[chromium-ex1_en]",
       "result": "passed"
      },
      {
-      "test": "test_headline_shows_the_official_chrf_from_the_json",
+      "test": "test_each_working_example_shows_its_translation_and_evidence[chromium-ex1_yo]",
+      "result": "passed"
+     },
+     {
+      "test": "test_each_working_example_shows_its_translation_and_evidence[chromium-ex2_en]",
+      "result": "passed"
+     },
+     {
+      "test": "test_each_working_example_shows_its_translation_and_evidence[chromium-ex2_yo]",
+      "result": "passed"
+     },
+     {
+      "test": "test_unknown_word_is_tagged_and_counted",
+      "result": "passed"
+     },
+     {
+      "test": "test_round_trip_back_to_english",
+      "result": "passed"
+     },
+     {
+      "test": "test_empty_input_sends_nothing",
+      "result": "passed"
+     },
+     {
+      "test": "test_whitespace_only_says_nothing_to_translate",
+      "result": "passed"
+     },
+     {
+      "test": "test_very_long_input_is_capped_at_500_characters",
+      "result": "passed"
+     },
+     {
+      "test": "test_unicode_and_special_characters_reach_the_api_unchanged",
+      "result": "passed"
+     },
+     {
+      "test": "test_rapid_repeat_submits_each_send_one_request",
+      "result": "passed"
+     },
+     {
+      "test": "test_switching_tabs_many_times_lands_on_the_right_page",
+      "result": "passed"
+     },
+     {
+      "test": "test_back_and_forward_keep_both_pages_working",
+      "result": "passed"
+     },
+     {
+      "test": "test_reload_after_a_translation_starts_clean",
+      "result": "passed"
+     },
+     {
+      "test": "test_results_page_loads_with_the_poster_and_no_console_errors",
+      "result": "passed"
+     },
+     {
+      "test": "test_hero_tiles_show_the_values_from_the_json",
+      "result": "passed"
+     },
+     {
+      "test": "test_poster_fits_one_screen_at_1280x800",
+      "result": "passed"
+     },
+     {
+      "test": "test_details_are_collapsed_and_expand_on_click",
       "result": "passed"
      },
      {
@@ -350,9 +442,93 @@
      {
       "test": "test_10_repeatability",
       "result": "passed"
+     },
+     {
+      "test": "test_empty_state_then_result",
+      "result": "passed"
+     },
+     {
+      "test": "test_button_is_disabled_and_says_translating_while_busy",
+      "result": "passed"
+     },
+     {
+      "test": "test_double_click_sends_one_request",
+      "result": "passed"
+     },
+     {
+      "test": "test_still_working_hint_then_friendly_time_limit",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-llm_down]",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-db_down]",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-retrieval_down]",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-server_error]",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-llm_rejected]",
+      "result": "passed"
+     },
+     {
+      "test": "test_errors_are_plain_language_with_details_tucked_away[chromium-bad_gateway]",
+      "result": "passed"
+     },
+     {
+      "test": "test_network_failure_is_plain_language",
+      "result": "passed"
+     },
+     {
+      "test": "test_unreadable_model_reply_is_plain_language",
+      "result": "passed"
+     },
+     {
+      "test": "test_whole_dictionary_refused_says_why",
+      "result": "passed"
+     },
+     {
+      "test": "test_translating_shows_before_the_language_check_answers",
+      "result": "passed"
+     },
+     {
+      "test": "test_a_stuck_language_check_does_not_block_translating",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-results-1920-1080]",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-results-1280-720]",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-translate_empty-1920-1080]",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-translate_empty-1280-720]",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-translate_result-1920-1080]",
+      "result": "passed"
+     },
+     {
+      "test": "test_screen_matches_baseline[chromium-translate_result-1280-720]",
+      "result": "passed"
      }
     ],
-    "ui_passed": 17,
+    "ui_passed": 61,
     "robustness": [
      {
       "case": "empty",

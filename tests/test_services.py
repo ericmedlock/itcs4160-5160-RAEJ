@@ -85,3 +85,58 @@ def test_dictionary_get_lang_name_and_unknown_lang(monkeypatch) -> None:
     assert dictionary_service.get_lang_name("yopowi") == "Yopowi"
     with pytest.raises(ValueError):
         dictionary_service.get_lang_name("klingon")
+
+
+def test_grammar_connection_drops_dead_pooled_connections(monkeypatch) -> None:
+    """Nov 25: after a Postgres restart the pool handed out dead connections, so translations failed
+    while /health was green. Each dead one is now closed and replaced before use."""
+    import psycopg2
+    from app.services import grammar_service
+
+    class Conn:
+        def __init__(self, alive):
+            self.alive = alive
+
+        def cursor(self):
+            conn = self
+
+            class Cursor:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *exc):
+                    return False
+
+                def execute(self, query):
+                    if not conn.alive:
+                        raise psycopg2.OperationalError("server closed the connection unexpectedly")
+            return Cursor()
+
+        def rollback(self):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    class Pool:
+        maxconn = 5
+
+        def __init__(self):
+            self.idle = [Conn(False), Conn(False)]  # two left over from before the restart
+            self.closed = []
+            self.returned = []
+
+        def getconn(self):
+            return self.idle.pop(0) if self.idle else Conn(True)
+
+        def putconn(self, conn, close=False):
+            (self.closed if close else self.returned).append(conn)
+
+    pool = Pool()
+    monkeypatch.setattr(grammar_service, "get_pool", lambda: pool)
+    with grammar_service.grammar_connection() as conn:
+        assert conn.alive
+    assert len(pool.closed) == 2 and pool.returned == [conn]

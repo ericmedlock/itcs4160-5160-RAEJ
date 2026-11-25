@@ -26,6 +26,7 @@ import unicodedata
 from contextlib import contextmanager
 from threading import Lock
 
+import psycopg2
 from dotenv import load_dotenv
 from psycopg2 import sql
 from psycopg2.extras import Json, RealDictCursor
@@ -78,6 +79,16 @@ def grammar_connection():
 
     pool = get_pool()
     conn = pool.getconn()
+    for _ in range(pool.maxconn):
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT 1")
+            conn.rollback()
+            break
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            # Pooled connections from before a Postgres restart are dead: drop each, take another.
+            pool.putconn(conn, close=True)
+            conn = pool.getconn()
 
     try:
         with conn:
