@@ -2,3 +2,5 @@
 # After installing: python -m playwright install chromium
 playwright==1.65.2
 pytest-playwright==0.10.0
+# Visual regression (tests/e2e/test_visual.py): image diff against the baseline PNGs. Tests only.
+pillow==13.0.0

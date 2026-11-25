@@ -1,0 +1,135 @@
+{
+ "request": {
+  "text": "I eat bread.",
+  "direction": "en_to_target"
+ },
+ "response": {
+  "translated_text": "kid chakhipkhe ngahki",
+  "direction": "en_to_target",
+  "is_fallback": false,
+  "fallback_reason": null,
+  "fallback_code": null,
+  "words_used": [
+   "khipkhe",
+   "kid",
+   "kult",
+   "ngahki"
+  ],
+  "words": [
+   {
+    "spelling": "khipkhe",
+    "gloss": "eat"
+   },
+   {
+    "spelling": "kid",
+    "gloss": "I"
+   },
+   {
+    "spelling": "kult",
+    "gloss": "have; take; receive; capture; collect; carry; seize; understand; eat; remove; take out; deprive; take away; must; have to; possess; comprehend; fathom; grasp; include; gather; clutch; grip; deposit; expel; evacuate; accumulate; compile; huddle"
+   },
+   {
+    "spelling": "ngahki",
+    "gloss": "bread"
+   }
+  ],
+  "words_display": [
+   "khipkhe → eat",
+   "kid → I",
+   "kult → have; take; receive; capture; collect; carry; seize; understand; eat; remove; take out; deprive; take away; must; have to; possess; comprehend; fathom; grasp; include; gather; clutch; grip; deposit; expel; evacuate; accumulate; compile; huddle",
+   "ngahki → bread"
+  ],
+  "rules_used": [
+   "TYPOLOGY",
+   "ORTHOGRAPHY",
+   "PRON.SET",
+   "VERB.PRESENT.1SG"
+  ],
+  "unknown_words": [],
+  "lookup_misses": [],
+  "model_flagged": [],
+  "unverified_words": [],
+  "missing_words": [],
+  "warnings": [],
+  "latency_ms": 1333,
+  "lookups": [
+   {
+    "word": "I",
+    "lemma": "i",
+    "pos": "PRON",
+    "handling": "exact match",
+    "score": null,
+    "found": [
+     "kid"
+    ],
+    "found_display": [
+     "kid"
+    ]
+   },
+   {
+    "word": "eat",
+    "lemma": "eat",
+    "pos": "VERB",
+    "handling": "exact match",
+    "score": null,
+    "found": [
+     "khipkhe",
+     "kult"
+    ],
+    "found_display": [
+     "khipkhe",
+     "kult"
+    ]
+   },
+   {
+    "word": "bread",
+    "lemma": "bread",
+    "pos": "NOUN",
+    "handling": "exact match",
+    "score": null,
+    "found": [
+     "ngahki"
+    ],
+    "found_display": [
+     "ngahki"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "rule_key": "TYPOLOGY",
+    "kind": "typology",
+    "source": "Vulgar Lang grammar",
+    "text": "TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go after the noun; postpositions: each adposition goes right after the noun phrase it governs, never before it; no articles (no 'the' or 'a'); number base 10.\nTYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.\nTYPOLOGY note (Verbs): The perfect aspect in English is exemplified in ‘I have learned the lesson’, which expresses an event that took place before the time spoken but which has an effect on or is in some way still relevant to the present.\nTYPOLOGY note (Verbs): The passive voice refers allows speakers to omit who is doing the verb.\nTYPOLOGY note (Verbs): The imperative mood is used for commands or requests. English has no affix for commands and requests, we simply say the verb.\nTYPOLOGY note (Articles): Yopowi has no definite article ‘the’, or indefinite article ‘a’.\nTYPOLOGY note (Possession): Yopowi marks the the possessor of the noun with an affix."
+   },
+   {
+    "rule_key": "ORTHOGRAPHY",
+    "kind": "orthography",
+    "source": "Vulgar Lang grammar",
+    "text": "ORTHOGRAPHY: forms are shown as spelling /IPA/; spelling replaces, in order: j→y, ⁿd→nd, ᵑg→ng, ᵐb→mb, ʧ→ch, ʦ→ts, x→kh."
+   },
+   {
+    "rule_key": "PRON.SET",
+    "kind": "pronoun_set",
+    "source": "Vulgar Lang grammar",
+    "text": "PRON.SET: subject pronouns: I = kid /kid/, you = lus /lus/, he = wu /wu/, she = kankh /kanx/, we = ni /ni/, you all = tsi /ʦi/, they = ho /ho/. Object pronouns: me = ndik /ⁿdik/, you = wamb /waᵐb/, him = ka /ka/, her = higch /higʧ/, us = yi /ji/, you all = eng /eᵑg/, them = i /i/."
+   },
+   {
+    "rule_key": "VERB.PRESENT.1SG",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "VERB.PRESENT.1SG: verb, present tense, 1SG (I): prefix cha- /ʧa-/"
+   }
+  ],
+  "gold": null,
+  "mode": "rag",
+  "timings_ms": {
+   "parse": 1.9,
+   "rules": 4.6,
+   "retrieval": 9.8,
+   "prompt": 4.7,
+   "llm": 1312.0,
+   "check": 0.1
+  }
+ }
+}

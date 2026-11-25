@@ -342,9 +342,17 @@ With the app running and the model loaded:
 ```bash
 pip install -r requirements-e2e.txt
 python -m playwright install chromium
-pytest -m e2e tests/e2e                                          # about 2 minutes
+pytest -m e2e tests/e2e                                          # both tiers, about 2 minutes
+pytest -m "e2e and not live" tests/e2e                           # deterministic tier: faked LLM, no model needed
+pytest -m "e2e and live" tests/e2e                               # live tier: the real LLM
+RAEJ_DEMO_RUNS=3 pytest -m "e2e and live" tests/e2e/test_demo_path.py      # the demo path, 3 times in a row
 RAEJ_E2E_BASE_URL=http://localhost:8001 pytest -m e2e tests/e2e/test_ui.py   # another app URL
 ```
+
+Every browser test fails on a console error or a 4xx/5xx response unless it fakes one on purpose.
+`tests/e2e/test_visual.py` compares screenshots with baselines in `tests/e2e/visual_baselines/`. They are
+machine-specific (made on the Mac in `meta.json`; the test skips on other machines). After a deliberate UI
+change, rewrite them with `RAEJ_UPDATE_VISUAL=1 pytest -m e2e tests/e2e/test_visual.py`.
 
 They fail on what must work (a translation and its panels appear, no error, the direction guard,
 error messages, the same output three times in one session, the Results page) and only record the exact

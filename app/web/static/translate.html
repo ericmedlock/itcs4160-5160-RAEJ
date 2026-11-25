@@ -8,6 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAEJ Translator</title>
+  <link rel="icon" href="data:,">  <!-- no /favicon.ico request (it would 404) -->
   <link rel="stylesheet" href="/static/app.css">
   <style>
     /* Translate page only; the shared look is in /static/app.css */
@@ -138,7 +139,7 @@
         <div><dt>words retrieved</dt><dd id="stat-words"></dd></div>
         <div><dt>grammar rules given to the model</dt><dd id="stat-rules"></dd></div>
         <div><dt>unknown words</dt><dd id="stat-unknown"></dd></div>
-        <div><dt>time</dt><dd id="stat-time"></dd></div>
+        <div><dt>time</dt><dd id="stat-time" data-testid="stat-time"></dd></div>
       </dl>
     </div>
     <p class="note" id="preliminary" hidden>Preliminary: words are matched by whole spelling; the model works out
@@ -192,7 +193,7 @@
         </div>
       </div>
     </div>
-    <p class="meta" id="latency"></p>
+    <p class="meta" id="latency" data-testid="latency"></p>
   </section>
   </div>
   </div>

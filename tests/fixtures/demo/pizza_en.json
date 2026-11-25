@@ -1,0 +1,227 @@
+{
+ "request": {
+  "text": "I eat pizza.",
+  "direction": "en_to_target"
+ },
+ "response": {
+  "translated_text": "kid khipkhe [UNK:pizza]",
+  "direction": "en_to_target",
+  "is_fallback": false,
+  "fallback_reason": null,
+  "fallback_code": null,
+  "words_used": [
+   "khipkhe",
+   "kid",
+   "kult"
+  ],
+  "words": [
+   {
+    "spelling": "khipkhe",
+    "gloss": "eat"
+   },
+   {
+    "spelling": "kid",
+    "gloss": "I"
+   },
+   {
+    "spelling": "kult",
+    "gloss": "have; take; receive; capture; collect; carry; seize; understand; eat; remove; take out; deprive; take away; must; have to; possess; comprehend; fathom; grasp; include; gather; clutch; grip; deposit; expel; evacuate; accumulate; compile; huddle"
+   }
+  ],
+  "words_display": [
+   "khipkhe → eat",
+   "kid → I",
+   "kult → have; take; receive; capture; collect; carry; seize; understand; eat; remove; take out; deprive; take away; must; have to; possess; comprehend; fathom; grasp; include; gather; clutch; grip; deposit; expel; evacuate; accumulate; compile; huddle"
+  ],
+  "rules_used": [
+   "TYPOLOGY",
+   "ORTHOGRAPHY",
+   "DER.ACT.OF",
+   "DER.ADVERB",
+   "DER.AUG",
+   "DER.DIM",
+   "DER.DOER",
+   "DER.HAVING.QUALITY.OF",
+   "DER.NOUN.TO.VERB",
+   "DER.PLACE.OF",
+   "DER.PRODUCT.OF",
+   "DER.QUALITY.OF.BEING",
+   "DER.RELATING.TO",
+   "DER.RESULT.OF.DOING",
+   "DER.TENDING.TO",
+   "DER.TO.MAKE",
+   "PRON.SET",
+   "VERB.PRESENT.1SG"
+  ],
+  "unknown_words": [
+   "pizza"
+  ],
+  "lookup_misses": [
+   "pizza"
+  ],
+  "model_flagged": [],
+  "unverified_words": [],
+  "missing_words": [],
+  "warnings": [],
+  "latency_ms": 1228,
+  "lookups": [
+   {
+    "word": "I",
+    "lemma": "i",
+    "pos": "PRON",
+    "handling": "exact match",
+    "score": null,
+    "found": [
+     "kid"
+    ],
+    "found_display": [
+     "kid"
+    ]
+   },
+   {
+    "word": "eat",
+    "lemma": "eat",
+    "pos": "VERB",
+    "handling": "exact match",
+    "score": null,
+    "found": [
+     "khipkhe",
+     "kult"
+    ],
+    "found_display": [
+     "khipkhe",
+     "kult"
+    ]
+   },
+   {
+    "word": "pizza",
+    "lemma": "pizza",
+    "pos": "NOUN",
+    "handling": "no match",
+    "score": null,
+    "found": [],
+    "found_display": []
+   }
+  ],
+  "rules": [
+   {
+    "rule_key": "TYPOLOGY",
+    "kind": "typology",
+    "source": "Vulgar Lang grammar",
+    "text": "TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go after the noun; postpositions: each adposition goes right after the noun phrase it governs, never before it; no articles (no 'the' or 'a'); number base 10.\nTYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.\nTYPOLOGY note (Verbs): The perfect aspect in English is exemplified in ‘I have learned the lesson’, which expresses an event that took place before the time spoken but which has an effect on or is in some way still relevant to the present.\nTYPOLOGY note (Verbs): The passive voice refers allows speakers to omit who is doing the verb.\nTYPOLOGY note (Verbs): The imperative mood is used for commands or requests. English has no affix for commands and requests, we simply say the verb.\nTYPOLOGY note (Articles): Yopowi has no definite article ‘the’, or indefinite article ‘a’.\nTYPOLOGY note (Possession): Yopowi marks the the possessor of the noun with an affix."
+   },
+   {
+    "rule_key": "ORTHOGRAPHY",
+    "kind": "orthography",
+    "source": "Vulgar Lang grammar",
+    "text": "ORTHOGRAPHY: forms are shown as spelling /IPA/; spelling replaces, in order: j→y, ⁿd→nd, ᵑg→ng, ᵐb→mb, ʧ→ch, ʦ→ts, x→kh."
+   },
+   {
+    "rule_key": "DER.ACT.OF",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.ACT.OF: derivation, act of: prefix y- /j-/ if the stem starts with a vowel; otherwise yu- /ju-/"
+   },
+   {
+    "rule_key": "DER.ADVERB",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.ADVERB: derivation, adverb: suffix -sk /-sk/ if the stem ends with a vowel; otherwise -isk /-isk/"
+   },
+   {
+    "rule_key": "DER.AUG",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.AUG: derivation, augmentative: suffix -dya /-dja/ if the stem ends with a vowel; otherwise -edya /-edja/"
+   },
+   {
+    "rule_key": "DER.DIM",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.DIM: derivation, diminutive: prefix no- /no-/"
+   },
+   {
+    "rule_key": "DER.DOER",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.DOER: derivation, doer: suffix -lch /-lʧ/ if the stem ends with a vowel; otherwise -ulch /-ulʧ/"
+   },
+   {
+    "rule_key": "DER.HAVING.QUALITY.OF",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.HAVING.QUALITY.OF: derivation, having quality of: prefix i- /i-/"
+   },
+   {
+    "rule_key": "DER.NOUN.TO.VERB",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.NOUN.TO.VERB: derivation, noun to verb: suffix -ots /-oʦ/"
+   },
+   {
+    "rule_key": "DER.PLACE.OF",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.PLACE.OF: derivation, place of: suffix -k /-k/ if the stem ends with a vowel; otherwise -uk /-uk/"
+   },
+   {
+    "rule_key": "DER.PRODUCT.OF",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.PRODUCT.OF: derivation, product of: suffix -k /-k/ if the stem ends with a vowel; otherwise -ik /-ik/"
+   },
+   {
+    "rule_key": "DER.QUALITY.OF.BEING",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.QUALITY.OF.BEING: derivation, quality of being: prefix hu- /hu-/"
+   },
+   {
+    "rule_key": "DER.RELATING.TO",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.RELATING.TO: derivation, relating to: suffix -uyt /-ujt/"
+   },
+   {
+    "rule_key": "DER.RESULT.OF.DOING",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.RESULT.OF.DOING: derivation, result of doing: suffix -ilp /-ilp/"
+   },
+   {
+    "rule_key": "DER.TENDING.TO",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.TENDING.TO: derivation, tending to: suffix -i /-i/"
+   },
+   {
+    "rule_key": "DER.TO.MAKE",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "DER.TO.MAKE: derivation, to make: suffix -esk /-esk/"
+   },
+   {
+    "rule_key": "PRON.SET",
+    "kind": "pronoun_set",
+    "source": "Vulgar Lang grammar",
+    "text": "PRON.SET: subject pronouns: I = kid /kid/, you = lus /lus/, he = wu /wu/, she = kankh /kanx/, we = ni /ni/, you all = tsi /ʦi/, they = ho /ho/. Object pronouns: me = ndik /ⁿdik/, you = wamb /waᵐb/, him = ka /ka/, her = higch /higʧ/, us = yi /ji/, you all = eng /eᵑg/, them = i /i/."
+   },
+   {
+    "rule_key": "VERB.PRESENT.1SG",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "VERB.PRESENT.1SG: verb, present tense, 1SG (I): prefix cha- /ʧa-/"
+   }
+  ],
+  "gold": null,
+  "mode": "rag",
+  "timings_ms": {
+   "parse": 2.0,
+   "rules": 5.2,
+   "retrieval": 27.7,
+   "prompt": 5.0,
+   "llm": 1187.2,
+   "check": 0.3
+  }
+ }
+}

@@ -4,6 +4,11 @@
     pytest -m e2e tests/e2e          # app up (docker compose up -d), LLM loaded
 
 Skipped unless selected with `-m e2e`. RAEJ_E2E_BASE_URL sets the app URL (default http://localhost:8000).
+Two tiers:
+    pytest -m "e2e and not live" tests/e2e   # deterministic: /api/translate is faked; run on every change
+    pytest -m "e2e and live" tests/e2e       # live: the real LLM (temperature 0), a small smoke set
+Every test that uses `page` fails on a console error or a 4xx/5xx response (no_browser_errors below)
+unless marked @pytest.mark.allows_errors.
 Two kinds of check: HARD ones are asserts; SOFT ones (exact model output, which can drift across model
 reloads) are recorded with `soft(...)` and written to the report, never failed on. Screenshots, soft
 results and the report go to evaluation/results/sprint5/ui_tests/ (git-ignored):
@@ -70,6 +75,23 @@ def browser_context_args(browser_context_args):
 def out_dir() -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     return OUT
+
+
+@pytest.fixture(autouse=True)
+def no_browser_errors(request):
+    """Every e2e test that uses the `page` fixture fails on a console error, an uncaught page error, or a
+    4xx/5xx response, unless it is marked @pytest.mark.allows_errors (it fakes them on purpose)."""
+    if "page" not in request.fixturenames:
+        yield
+        return
+    page = request.getfixturevalue("page")
+    problems: list[str] = []
+    page.on("console", lambda m: m.type == "error" and problems.append(f"console: {m.text}"))
+    page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+    page.on("response", lambda r: r.status >= 400 and problems.append(f"HTTP {r.status} {r.request.method} {r.url}"))
+    yield
+    if not request.node.get_closest_marker("allows_errors"):
+        assert problems == [], "browser errors:\n" + "\n".join(problems)
 
 
 @pytest.fixture

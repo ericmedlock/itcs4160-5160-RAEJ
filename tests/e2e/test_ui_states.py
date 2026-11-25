@@ -104,6 +104,7 @@ def test_still_working_hint_then_friendly_time_limit(page, base_url):
                      "context window"}, "The model refused this request. Try a shorter sentence."),
     (502, None, "The server gave an unexpected answer."),
 ], ids=["llm_down", "db_down", "retrieval_down", "server_error", "llm_rejected", "bad_gateway"])
+@pytest.mark.allows_errors  # fakes 5xx responses
 def test_errors_are_plain_language_with_details_tucked_away(page, base_url, status, body, starts):
     page.route("**/api/translate", lambda route: route.fulfill(status=status, body="" if body is None else json.dumps(body),
                                                                content_type="application/json"))
@@ -122,6 +123,7 @@ def test_errors_are_plain_language_with_details_tucked_away(page, base_url, stat
     assert page.get_by_test_id("translate-button").is_enabled()
 
 
+@pytest.mark.allows_errors  # fakes a refused connection
 def test_network_failure_is_plain_language(page, base_url):
     page.route("**/api/translate", lambda route: route.abort("connectionrefused"))
     _open(page, base_url)
@@ -146,6 +148,7 @@ def test_unreadable_model_reply_is_plain_language(page, base_url):
 
 
 
+@pytest.mark.allows_errors  # fakes 5xx responses
 def test_whole_dictionary_refused_says_why(page, base_url):
     """Nov 25: full mode with the model at 8,192 context read as "model isn't answering"; now it says why."""
     detail = "LLM rejected the request (lmstudio): the prompt may be longer than the model's loaded context window"

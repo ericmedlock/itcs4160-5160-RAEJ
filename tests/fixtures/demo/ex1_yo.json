@@ -1,0 +1,127 @@
+{
+ "request": {
+  "text": "Tsi itkimbikhsa ughotte mbil.",
+  "direction": "target_to_en"
+ },
+ "response": {
+  "translated_text": "You all ran towards the tree.",
+  "direction": "target_to_en",
+  "is_fallback": false,
+  "fallback_reason": null,
+  "fallback_code": null,
+  "words_used": [
+   "mbikhsa",
+   "mbil",
+   "tsi",
+   "tsi",
+   "ughotte"
+  ],
+  "words": [
+   {
+    "spelling": "mbikhsa",
+    "gloss": "run"
+   },
+   {
+    "spelling": "mbil",
+    "gloss": "to; towards"
+   },
+   {
+    "spelling": "tsi",
+    "gloss": "fat (component in food)"
+   },
+   {
+    "spelling": "tsi",
+    "gloss": "you all"
+   },
+   {
+    "spelling": "ughotte",
+    "gloss": "tree; wood"
+   }
+  ],
+  "words_display": [
+   "mbikhsa → run",
+   "mbil → to; towards",
+   "tsi (n: fat (component in food))",
+   "tsi (pron: you all)",
+   "ughotte → tree; wood"
+  ],
+  "rules_used": [
+   "VERB.PAST.2PL",
+   "CONV.BE.PREDICATIVE_ADJ",
+   "CONV.FUTURE.PERSON",
+   "CONV.POSS.ORDER",
+   "CONV.VERB.PREFIX_ORDER",
+   "ORTHOGRAPHY",
+   "PRON.SET",
+   "TYPOLOGY"
+  ],
+  "unknown_words": [],
+  "lookup_misses": [],
+  "model_flagged": [],
+  "unverified_words": [],
+  "missing_words": [],
+  "warnings": [],
+  "latency_ms": 1534,
+  "lookups": [],
+  "rules": [
+   {
+    "rule_key": "VERB.PAST.2PL",
+    "kind": "affix",
+    "source": "Vulgar Lang grammar",
+    "text": "VERB.PAST.2PL: verb, past tense, 2PL (you all): prefix itk- /itk-/ if the stem starts with a vowel; otherwise itki- /itki-/"
+   },
+   {
+    "rule_key": "CONV.BE.PREDICATIVE_ADJ",
+    "kind": "convention",
+    "source": "Team convention",
+    "text": "CONV.BE.PREDICATIVE_ADJ: To say \"be\" + adjective, use u \"be (permanent state)\" with the subject's person prefix, placed before the adjective. Examples: The dogs are big. → Otnanohisu nu mbani.."
+   },
+   {
+    "rule_key": "CONV.FUTURE.PERSON",
+    "kind": "convention",
+    "source": "Team convention",
+    "text": "CONV.FUTURE.PERSON: For the future, put mba before the verb; the verb keeps its present-tense person prefix. Examples: I will drink water. → Kid mba chagakhku yald.; A thousand people will walk to the city. → Tsahe otnakehiwch mba naliws ngol mbil.."
+   },
+   {
+    "rule_key": "CONV.POSS.ORDER",
+    "kind": "convention",
+    "source": "Team convention",
+    "text": "CONV.POSS.ORDER: The possessive word goes after the noun it belongs to. Examples: my dog → nohisu kigch; our house → khiknawch lo."
+   },
+   {
+    "rule_key": "CONV.VERB.PREFIX_ORDER",
+    "kind": "convention",
+    "source": "Team convention",
+    "text": "CONV.VERB.PREFIX_ORDER: When a verb has both prefixes, the question prefix nda- /ⁿda-/ comes first, then the person prefix, then the verb stem. Examples: Will you eat the bread? → Lus mba ndatsekhipkhe ngahki?."
+   },
+   {
+    "rule_key": "ORTHOGRAPHY",
+    "kind": "orthography",
+    "source": "Vulgar Lang grammar",
+    "text": "ORTHOGRAPHY: forms are shown as spelling /IPA/; spelling replaces, in order: j→y, ⁿd→nd, ᵑg→ng, ᵐb→mb, ʧ→ch, ʦ→ts, x→kh."
+   },
+   {
+    "rule_key": "PRON.SET",
+    "kind": "pronoun_set",
+    "source": "Vulgar Lang grammar",
+    "text": "PRON.SET: subject pronouns: I = kid /kid/, you = lus /lus/, he = wu /wu/, she = kankh /kanx/, we = ni /ni/, you all = tsi /ʦi/, they = ho /ho/. Object pronouns: me = ndik /ⁿdik/, you = wamb /waᵐb/, him = ka /ka/, her = higch /higʧ/, us = yi /ji/, you all = eng /eᵑg/, them = i /i/."
+   },
+   {
+    "rule_key": "TYPOLOGY",
+    "kind": "typology",
+    "source": "Vulgar Lang grammar",
+    "text": "TYPOLOGY: word order subject–verb–indirect object–object (S-V-IO-O); adjectives go after the noun; postpositions: each adposition goes right after the noun phrase it governs, never before it; no articles (no 'the' or 'a'); number base 10.\nTYPOLOGY note (Verbs): The progressive aspect refers to actions that are happening at the time of speaking, such as ‘I am learning’.\nTYPOLOGY note (Verbs): The perfect aspect in English is exemplified in ‘I have learned the lesson’, which expresses an event that took place before the time spoken but which has an effect on or is in some way still relevant to the present.\nTYPOLOGY note (Verbs): The passive voice refers allows speakers to omit who is doing the verb.\nTYPOLOGY note (Verbs): The imperative mood is used for commands or requests. English has no affix for commands and requests, we simply say the verb.\nTYPOLOGY note (Articles): Yopowi has no definite article ‘the’, or indefinite article ‘a’.\nTYPOLOGY note (Possession): Yopowi marks the the possessor of the noun with an affix."
+   }
+  ],
+  "gold": null,
+  "mode": "rag",
+  "timings_ms": {
+   "parse": 5.7,
+   "rules": 1.3,
+   "retrieval": 10.1,
+   "prompt": 4.1,
+   "llm": 1512.3,
+   "check": 0.0
+  }
+ }
+}

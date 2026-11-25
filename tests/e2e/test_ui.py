@@ -5,6 +5,10 @@ HARD checks are asserts. SOFT checks (exact model output) are recorded with soft
 
 import re
 
+import pytest
+
+pytestmark = pytest.mark.live  # every test here calls the real LLM (some also fake a failure)
+
 EXAMPLES = [("You all ran to the tree.", "Tsi itkimbikhsa ughotte mbil."),
             ("I eat bread.", "Kid chakhipkhe ngahki.")]
 
@@ -221,6 +225,7 @@ def test_08c_never_a_blank_result(ui):
         page.unroute("**/api/translate")
     ui.shot("empty_translation")
 
+@pytest.mark.allows_errors  # fakes a 500
 def test_09_server_errors(ui):
     ui.open()
     page = ui.page

@@ -10,4 +10,6 @@ markers = [
     "integration: tests requiring a throwaway Postgres database",
     "spark: Spark pipeline tests (need pyspark + Java; run in the spark container)",
     "e2e: browser tests of the web UI (Playwright; need the running app; run with -m e2e)",
+    "live: e2e tests that call the real LLM (live tier); the rest of e2e fakes /api/translate",
+    "allows_errors: e2e test that expects console errors or 4xx/5xx responses (it fakes them)",
 ]
