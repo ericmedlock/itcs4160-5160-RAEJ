@@ -51,7 +51,12 @@
     .meta { color: var(--muted); font-size: .9rem; margin-top: 14px; }
     details summary { cursor: pointer; color: var(--muted); }
     a { color: var(--accent); }
-    nav.top { margin: 0 0 12px; font-weight: 600; }
+    /* Shared header (same on every page, so the nav never moves). No swipe back/forward: a sideways
+       trackpad scroll must not leave the page. */
+    html { scrollbar-gutter: stable; }
+    html, body { overscroll-behavior-x: none; }
+    .site-head { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 0; }
+    .site-head nav.top { margin: 0; font-weight: 600; }
     nav.top a { text-decoration: none; }
     nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
     .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px;
@@ -86,7 +91,7 @@
                   margin-top: 8px; }
     .badge.vulgar { background: var(--vulgar-bg); color: var(--vulgar-fg); }
     .badge.team { background: var(--team-bg); color: var(--team-fg); }
-    .scroll { overflow-x: auto; }
+    .scroll { overflow-x: auto; overscroll-behavior-x: contain; }  /* sideways scroll never swipes back/forward */
     table { border-collapse: collapse; width: 100%; font-size: .9rem; }
     th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; font-size: .8rem; }
@@ -106,8 +111,8 @@
   </style>
 </head>
 <body>
+<header class="site-head"><nav class="top"><a href="/" aria-current="page">Translate</a> | <a href="/results">Results</a></nav></header>
 <main>
-  <nav class="top"><a href="/" aria-current="page">Translate</a> | <a href="/results">Results</a></nav>
   <h1>RAEJ Translator</h1>
   <p class="sub" id="subtitle">English → Yopowi, one sentence at a time. The backend finds the
     dictionary words and grammar rules (RAG) and an LLM writes the translation.</p>
@@ -129,10 +134,10 @@
       <option value="">Try a gold sentence…</option>
     </select>
     <label for="text" id="text-label">English sentence</label>
-    <textarea id="text" name="text" maxlength="500" required
+    <textarea id="text" name="text" maxlength="500" required autofocus data-testid="source-text"
               placeholder="e.g. My mother will buy a blue umbrella."></textarea>
     <div class="row">
-      <button id="go" type="submit">Translate</button>
+      <button id="go" type="submit" data-testid="translate-button">Translate</button>
       <span id="busy" hidden>Translating… local models can take 30–60 s.</span>
     </div>
   </form>
@@ -148,7 +153,7 @@
     <div class="warning" id="api-warnings" hidden></div>
     <div class="summary" id="summary">
       <div class="summary-main">
-        <p class="translation" id="translation"></p>
+        <p class="translation" id="translation" data-testid="translation"></p>
         <span class="badge warn" id="unknown-badge" hidden></span>
       </div>
       <dl class="stats">
@@ -163,7 +168,7 @@
 
     <div id="lookups-block" hidden>
       <h2>How each English word was found</h2>
-      <div class="scroll">
+      <div class="scroll" data-testid="lookup-scroll">
         <table id="lookup-table">
           <thead><tr><th>Word</th><th>Part of speech</th><th>How it was handled</th><th>Yopowi words found</th></tr></thead>
           <tbody id="lookups"></tbody>
@@ -370,6 +375,10 @@
   // after a reload) and check the restored text.
   applyDirection();
   detectLanguage();
+
+  // Start in the sentence box, also when Back/Forward restores the page: otherwise the first Tab lands on the
+  // nav, and Tab, Tab, Enter opens the Results page (seen in the Nov 23 demo).
+  window.addEventListener("pageshow", () => $("text").focus());
 
   function list(id, items) {
     $(id).replaceChildren(...items.map(text => {

@@ -15,6 +15,7 @@ import json
 import os
 import time
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,12 @@ TRANSLATE_TIMEOUT_S = 300  # a 500-character input can take minutes on a local m
 
 _soft: list[dict] = []
 _outcomes: dict[str, str] = {}
+
+
+def one_decimal(value: float) -> str:
+    """A number as the pages show it with one decimal (toLocaleString): half up on the JSON's decimal text,
+    so 18.65 -> "18.7" where Python's f"{18.65:.1f}" gives "18.6"."""
+    return str(Decimal(repr(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
 def report_name() -> str:

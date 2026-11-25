@@ -28,7 +28,6 @@
     /* Poster view (above the fold) */
     .poster-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
     .poster-head h1 { font-size: 1.4rem; margin: 0; }
-    .poster-head nav.top { margin: 0; }
     .hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .tile { position: relative; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line);
             border-radius: 10px; }
@@ -39,9 +38,6 @@
     .cap { font-size: 14px; color: var(--muted); margin: 14px 0 0; white-space: nowrap; overflow: hidden;
            text-overflow: ellipsis; }
     .info { position: absolute; top: 8px; right: 10px; font-size: 13px; color: var(--muted); cursor: help; }
-    .hb { display: grid; grid-template-columns: 120px 1fr 52px; gap: 8px; align-items: center; margin: 10px 0;
-          font-size: 14px; }
-    .hb .bar { height: 26px; }
     .tile .num { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
     .small { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
     .tile .stack { height: 44px; margin-top: 8px; }
@@ -55,7 +51,12 @@
     #details { margin-top: 24px; }
     .seg-rest { background: #eab308; }
     .sub { margin: 0 0 16px; color: var(--muted); }
-    nav.top { margin: 0 0 12px; font-weight: 600; }
+    /* Shared header (same on every page, so the nav never moves). No swipe back/forward: a sideways
+       trackpad scroll must not leave the page. */
+    html { scrollbar-gutter: stable; }
+    html, body { overscroll-behavior-x: none; }
+    .site-head { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 0; }
+    .site-head nav.top { margin: 0; font-weight: 600; }
     nav.top a { color: var(--accent); text-decoration: none; }
     nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
     a { color: var(--accent); }
@@ -100,7 +101,7 @@
     .pass { color: var(--ok-fg); font-weight: 600; } .fail { color: var(--error-fg); font-weight: 600; }
     .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; font-size: .85rem;
              margin: 0 0 12px; padding: 0; list-style: none; }
-    .scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+    .scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; overscroll-behavior-x: contain; }  /* no swipe back/forward */
     .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0 0 10px; }
     .direction button { padding: 6px 14px; font: inherit; font-weight: 600; border: 0; cursor: pointer;
                         background: var(--panel); color: var(--muted); }
@@ -110,10 +111,10 @@
   </style>
 </head>
 <body>
+<header class="site-head"><nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav></header>
 <main>
   <div class="poster-head">
     <h1>RAEJ Results</h1>
-    <nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav>
   </div>
   <p class="na" id="page-error" hidden></p>
   <div id="poster">
@@ -145,6 +146,9 @@
   }
   const fmt = (x, digits) => x == null ? "—" : Number(x).toLocaleString("en-US",
     {minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? 0});
+  // Every chrF++ value on the page goes through this, so the same number always reads the same.
+  const CHRF_DIGITS = 1;
+  const fmtChrf = x => fmt(x, CHRF_DIGITS);
 
   function stat(name, value) {
     const div = el("div");
@@ -169,14 +173,17 @@
       bar.style.width = `${(100 * item.value / max).toFixed(1)}%`;
       const track = el("div");
       track.append(bar);
-      row.append(el("span", item.label), track, el("span", fmt(item.value, digits) + (unit || ""), "val"));
+      const val = el("span", fmt(item.value, digits) + (unit || ""), "val");
+      if (item.testid) val.dataset.testid = item.testid;
+      row.append(el("span", item.label), track, val);
       box.append(row);
     });
     return box;
   }
 
-  function bigNumber(value, caption) {
+  function bigNumber(value, caption, testid) {
     const div = el("div", null, "big");
+    if (testid) div.dataset.testid = testid;
     div.append(document.createTextNode(value), el("br"), el("small", caption));
     return div;
   }
@@ -188,7 +195,8 @@
         const box = el("div", null, "dir");
         box.append(el("h3", x.label));
         const kpis = el("div", null, "kpis");
-        kpis.append(bigNumber(fmt(x.chrf, 2), "chrF++"), bigNumber(fmt(x.word_f1, 3), "word F1"));
+        kpis.append(bigNumber(fmtChrf(x.chrf), "chrF++", `headline-chrf-${x.label === "English → Yopowi" ? "en" : "yo"}`),
+          bigNumber(fmt(x.word_f1, 3), "word F1"));
         const stats = el("dl", null, "stats");
         stats.append(stat("translated", `${x.translated}/${x.sentences}`), stat("exact", `${x.exact}/${x.sentences}`),
           stat("right words, wrong order", x.order_only), stat("unknown words", x.unk_total),
@@ -203,7 +211,8 @@
     prompting(d, body) {
       const [rag, full] = d.modes;
       const pair = key => [{label: rag.label, value: rag[key]}, {label: full.label, value: full[key]}];
-      body.append(el("p", d.label, "label"), bars("Word F1", pair("word_f1"), 3), bars("chrF++", pair("chrf"), 2),
+      const chrf = [{...pair("chrf")[0], testid: "prompting-chrf-rag"}, {...pair("chrf")[1], testid: "prompting-chrf-full"}];
+      body.append(el("p", d.label, "label"), bars("Word F1", pair("word_f1"), 3), bars("chrF++", chrf, CHRF_DIGITS),
         bars("Median latency", pair("latency_p50_s"), 1, " s"), bars("p95 latency", pair("latency_p95_s"), 1, " s"),
         bars("Mean prompt tokens", pair("tokens_in_mean"), 0));
       const ratios = el("div", null, "ratios");
@@ -306,8 +315,10 @@
         table.append(head);
         for (const r of rows) {
           const tr = el("tr", null, r.exact ? "exact" : "");
+          const chrfCell = el("td", fmtChrf(r.chrf), "num");
+          chrfCell.dataset.testid = "explorer-chrf";
           tr.append(el("td", r.id), el("td", r.source), el("td", r.gold), el("td", r.output || "(empty)"),
-            el("td", fmt(r.word_f1, 2), "num"), el("td", fmt(r.chrf, 1), "num"), el("td", r.exact ? "✓" : ""),
+            el("td", fmt(r.word_f1, 2), "num"), chrfCell, el("td", r.exact ? "✓" : ""),
             el("td", String(r.rules), "num"));
           table.append(tr);
         }
@@ -320,7 +331,8 @@
         b.addEventListener("click", () => { current = dir.key; draw(); });
         toggle.append(b);
       }
-      body.append(toggle, box);
+      body.append(el("p", "The headline chrF++ is one corpus-level score over all sentences, so the per-sentence "
+        + "chrF++ values below won't average to it.", "label"), toggle, box);
       draw();
     },
     models(d, body) {
@@ -347,23 +359,10 @@
     return div;
   }
 
-  function heroTile(card, value, label) {
-    return tile(card, el("div", value, "num"), el("div", label, "lbl"));
-  }
-
-  function hbars(items) {
-    const box = el("div");
-    const max = Math.max(...items.map(i => i.value)) || 1;
-    items.forEach((item, n) => {
-      const row = el("div", null, "hb");
-      const bar = el("div", null, n ? "bar alt" : "bar");
-      bar.style.width = `${(100 * item.value / max).toFixed(1)}%`;
-      const track = el("div");
-      track.append(bar);
-      row.append(el("span", item.label), track, el("span", fmt(item.value, 1), "val"));
-      box.append(row);
-    });
-    return box;
+  function heroTile(card, value, label, testid) {
+    const num = el("div", value, "num");
+    if (testid) num.dataset.testid = testid;
+    return tile(card, num, el("div", label, "lbl"));
   }
 
   function shortDate(iso) {
@@ -378,19 +377,22 @@
     const [en, yo] = head || [];
     const sameExact = head && en.exact === yo.exact && en.sentences === yo.sentences;
     $("hero").replaceChildren(
-      heroTile(c.headline, head ? fmt(en.chrf, 1) : "", "chrF++ English → Yopowi"),
-      heroTile(c.headline, head ? fmt(yo.chrf, 1) : "", "chrF++ Yopowi → English"),
+      heroTile(c.headline, head ? fmtChrf(en.chrf) : "", "chrF++ English → Yopowi", "hero-chrf-en"),
+      heroTile(c.headline, head ? fmtChrf(yo.chrf) : "", "chrF++ Yopowi → English", "hero-chrf-yo"),
       heroTile(c.headline, head ? (sameExact ? `${en.exact}/${en.sentences}` : `${en.exact}/${en.sentences} · ${yo.exact}/${yo.sentences}`) : "",
         sameExact ? "Exact matches, each way" : "Exact matches (EN→YO · YO→EN)"),
       heroTile(c.headline, head ? `${fmt(en.median_s, 1)} s` : "", "Median time per sentence (EN→YO)"));
 
     const tiles = [];
     if (ok("prompting")) {
-      const d = c.prompting.data, [rag, full] = d.modes;
-      tiles.push(tile(c.prompting, el("h2", "RAG beats the whole dictionary"),
-        el("div", "chrF++", "small"),
-        hbars([{label: "RAG", value: rag.chrf}, {label: "Whole dictionary", value: full.chrf}]),
-        el("p", `${Math.round(d.ratios.tokens)}× fewer tokens, ${fmt(d.ratios.latency_median, 1)}× faster (${shortDate(d.started_at)} benchmark)`, "cap")));
+      // No chrF++ here: this benchmark is older than the headline run, so its scores would not match it.
+      const d = c.prompting.data;
+      const promptingTile = tile(c.prompting, el("h2", "RAG beats the whole dictionary"),
+        el("div", `${Math.round(d.ratios.tokens)}×`, "num"), el("p", "fewer prompt tokens than the whole dictionary", "small"),
+        el("p", `${fmt(d.ratios.latency_median, 1)}× faster (median)`, "small"),
+        el("p", `${shortDate(d.started_at)} benchmark, earlier code`, "cap"));
+      promptingTile.dataset.testid = "poster-prompting";
+      tiles.push(promptingTile);
     } else tiles.push(tile(c.prompting));
     if (ok("parallel")) {
       const d = c.parallel.data, p4 = d.parallel_4;

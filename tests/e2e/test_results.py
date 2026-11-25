@@ -1,5 +1,7 @@
 """The Results page in the browser (SCRUM-160). Expected values are read from GET /api/results, not typed here."""
 
+from tests.e2e.conftest import one_decimal
+
 
 def _results(ui) -> dict:
     return ui.page.request.get(ui.base_url + "/api/results").json()
@@ -39,9 +41,9 @@ def test_hero_tiles_show_the_values_from_the_json(ui):
 
     numbers = ui.page.locator("#hero .num").all_text_contents()
     en, yo = directions
-    assert numbers[0] == f"{en['chrf']:.1f}" and numbers[1] == f"{yo['chrf']:.1f}"
+    assert numbers[0] == one_decimal(en["chrf"]) and numbers[1] == one_decimal(yo["chrf"])
     assert f"{en['exact']}/{en['sentences']}" in numbers[2]
-    assert numbers[3] == f"{en['median_s']:.1f} s"
+    assert numbers[3] == f"{one_decimal(en['median_s'])} s"
     strip = ui.text("#strip")
     assert f"{en['translated']}/{en['sentences']} EN→YO" in strip and f"{yo['translated']}/{yo['sentences']} YO→EN" in strip
 
@@ -64,7 +66,7 @@ def test_details_are_collapsed_and_expand_on_click(ui):
     assert ui.page.get_attribute("#details-toggle", "aria-expanded") == "true"
     for card in api["cards"]:
         assert ui.page.locator(f"#card-{card['id']}").is_visible()
-    assert f"{_card(api, 'headline')['data']['directions'][0]['chrf']:.2f}" in ui.text("#card-headline")
+    assert one_decimal(_card(api, 'headline')['data']['directions'][0]['chrf']) in ui.text("#card-headline")
     ui.page.wait_for_timeout(300)
     ui.shot("details_expanded")
 
