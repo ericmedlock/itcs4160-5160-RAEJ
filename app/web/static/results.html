@@ -8,79 +8,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAEJ Results</title>
+  <link rel="stylesheet" href="/static/app.css">
   <style>
-    :root {
-      --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
-      --panel: #ffffff; --accent: #1d4ed8; --accent-2: #93c5fd; --error-bg: #fef2f2; --error-fg: #991b1b;
-      --warn-bg: #fef9c3; --warn-fg: #854d0e; --warn-line: #eab308; --ok-bg: #dcfce7; --ok-fg: #166534;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
-        --panel: #292524; --accent: #93c5fd; --accent-2: #1d4ed8; --error-bg: #450a0a; --error-fg: #fecaca;
-        --warn-bg: #422006; --warn-fg: #fde68a; --warn-line: #a16207; --ok-bg: #052e16; --ok-fg: #bbf7d0;
-      }
-    }
-    body { margin: 0; background: var(--bg); color: var(--fg);
-           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 40px; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    /* Results page only; the shared look is in /static/app.css */
+    main { padding-top: 20px; }
     /* Poster view (above the fold) */
-    .poster-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
-    .poster-head h1 { font-size: 1.4rem; margin: 0; }
+    .poster-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+    .poster-head h1 { font-size: 28px; margin: 0; }
     .hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .tile { position: relative; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line);
-            border-radius: 10px; }
-    .hero .num { font-size: 56px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .hero .lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+            border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero .num { font-size: 56px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums;
+                 color: var(--accent); }
+    .hero .lbl { font-size: 16px; color: var(--muted); margin-top: 6px; font-weight: 600; }
     .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-    .tiles h2 { margin: 0 0 14px; font-size: 18px; }
-    .cap { font-size: 14px; color: var(--muted); margin: 14px 0 0; white-space: nowrap; overflow: hidden;
-           text-overflow: ellipsis; }
-    .info { position: absolute; top: 8px; right: 10px; font-size: 13px; color: var(--muted); cursor: help; }
-    .tile .num { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-    .small { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+    .tiles h2 { margin: 0 0 12px; font-size: 20px; }
+    .cap { font-size: 15px; color: var(--muted); margin: 12px 0 0; }
+    .info { position: absolute; top: 8px; right: 10px; font-size: 15px; color: var(--muted); cursor: help; }
+    .tile .num { font-size: 60px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .small { margin: 8px 0 0; }
     .tile .stack { height: 44px; margin-top: 8px; }
-    .stack-labels { display: flex; justify-content: space-between; font-size: 14px; margin-top: 6px; }
+    .stack-labels { display: flex; justify-content: space-between; font-size: 15px; margin-top: 6px; }
     .strip { margin-top: 16px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line);
-             border-radius: 10px; font-size: 18px; font-weight: 600; text-align: center; }
+             border-radius: var(--radius); font-size: 19px; font-weight: 700; text-align: center; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px;
-            color: var(--muted); font-size: 14px; }
-    #details-toggle { padding: 4px 14px; font: inherit; font-weight: 600; color: var(--accent); background: transparent;
-                      border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; white-space: nowrap; }
+            color: var(--muted); font-size: 15px; }
+    #details-toggle { padding: 6px 16px; color: var(--accent); background: var(--panel); border: 1px solid var(--accent);
+                      white-space: nowrap; }
     #details { margin-top: 24px; }
     .seg-rest { background: #eab308; }
-    .sub { margin: 0 0 16px; color: var(--muted); }
-    /* Shared header (same on every page, so the nav never moves). No swipe back/forward: a sideways
-       trackpad scroll must not leave the page. */
-    html { scrollbar-gutter: stable; }
-    html, body { overscroll-behavior-x: none; }
-    .site-head { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 0; }
-    .site-head nav.top { margin: 0; font-weight: 600; }
-    nav.top a { color: var(--accent); text-decoration: none; }
-    nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
-    a { color: var(--accent); }
-    [hidden] { display: none !important; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .card { padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
     .card.wide { grid-column: 1 / -1; }
-    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
-    .src { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
-    .label { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+    .card h2 { margin: 0 0 10px; font-size: 20px; }
+    .src { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+    .label { margin: 0 0 10px; }
     .na { color: var(--error-fg); font-weight: 600; }
-    .big { font-size: 2.4rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .big small { font-size: .9rem; font-weight: 600; color: var(--muted); }
+    .big { font-size: 2.2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .big small { font-size: 15px; font-weight: 600; color: var(--muted); }
     .dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .dir h3 { margin: 0 0 6px; font-size: .95rem; color: var(--muted); }
+    .dir h3 { margin: 0 0 6px; font-size: 17px; color: var(--muted); }
     .kpis { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 10px; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 8px 14px; margin: 0; }
     .stats div { border-left: 3px solid var(--line); padding-left: 8px; }
-    .stats dt { font-size: .75rem; color: var(--muted); }
-    .stats dd { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .config { margin: 12px 0 0; padding: 6px 10px; background: var(--bg); border-radius: 6px; font-size: .9rem; }
+    .stats dt { font-size: 14px; color: var(--muted); }
+    .stats dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .config { margin: 12px 0 0; padding: 6px 10px; background: var(--bg); border-radius: 6px; font-size: 15px; }
     .metric { margin: 8px 0; }
-    .metric .name { font-size: .85rem; color: var(--muted); }
-    .bar-row { display: grid; grid-template-columns: 200px 1fr 90px; gap: 8px; align-items: center; font-size: .85rem; }
+    .metric .name { font-size: 15px; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 220px 1fr 90px; gap: 8px; align-items: center; font-size: 15px; }
     .bar { height: 16px; background: var(--accent); border-radius: 3px; min-width: 2px; }
     .bar.alt { background: var(--accent-2); }
     .val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
@@ -89,29 +64,30 @@
     .stack div { min-width: 3px; }
     .seg-parse { background: #a8a29e; } .seg-retrieval { background: #eab308; }
     .seg-prompt { background: #16a34a; } .seg-llm { background: var(--accent); }
-    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; margin-top: 6px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 15px; margin-top: 6px; }
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-    table { border-collapse: collapse; width: 100%; font-size: .85rem; }
-    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
     th.sortable { cursor: pointer; text-decoration: underline dotted; }
     td.num { font-variant-numeric: tabular-nums; text-align: right; }
     #explorer-table td:first-child { white-space: nowrap; }
     tr.exact td { background: var(--ok-bg); color: var(--ok-fg); }
     .pass { color: var(--ok-fg); font-weight: 600; } .fail { color: var(--error-fg); font-weight: 600; }
-    .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; font-size: .85rem;
+    .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; font-size: 15px;
              margin: 0 0 12px; padding: 0; list-style: none; }
-    .scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; overscroll-behavior-x: contain; }  /* no swipe back/forward */
-    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0 0 10px; }
-    .direction button { padding: 6px 14px; font: inherit; font-weight: 600; border: 0; cursor: pointer;
-                        background: var(--panel); color: var(--muted); }
-    .direction button[aria-pressed="true"] { background: var(--bg); color: var(--accent); }
-    footer { margin-top: 20px; color: var(--muted); font-size: .9rem; }
-    @media (max-width: 860px) { .grid, .dirs { grid-template-columns: 1fr; } .tests { grid-template-columns: 1fr 1fr; } }
+    .scroll { max-height: 520px; overflow-y: auto; }
+    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 0 0 10px; }
+    .direction button { padding: 6px 14px; font-size: 16px; border: 0; border-radius: 0; background: var(--panel);
+                        color: var(--muted); }
+    .direction button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+    footer { margin-top: 20px; color: var(--muted); font-size: 15px; }
+    @media (max-width: 860px) { .grid, .dirs, .hero, .tiles { grid-template-columns: 1fr 1fr; }
+                                .tests { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
-<header class="site-head"><nav class="top"><a href="/">Translate</a> | <a href="/results" aria-current="page">Results</a></nav></header>
+<header class="site-head"><div class="inner">
+  <div class="brand">RAEJ <small>Yopowi translator</small></div>
+  <nav class="top" aria-label="Pages"><a href="/">Translate</a><a href="/results" aria-current="page">Results</a></nav>
+</div></header>
 <main>
   <div class="poster-head">
     <h1>RAEJ Results</h1>

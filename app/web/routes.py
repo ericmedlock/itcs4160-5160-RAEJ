@@ -3,6 +3,7 @@ UI-facing endpoints.
 
   GET /         sentence translation page (static/translate.html): plain
                 HTML + JS that calls POST /api/translate only.
+  GET /static/app.css  the look both pages share (header, colours, type, cards).
   GET /results  the Results page (static/results.html): evaluation results from
                 GET /api/results, read from committed files (no LLM).
   GET /lookup   the Sprint 2 single-word demo: pick an English word and
@@ -24,6 +25,7 @@ router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent / "templates")
 SENTENCE_PAGE = Path(__file__).resolve().parent / "static" / "translate.html"
 RESULTS_PAGE = Path(__file__).resolve().parent / "static" / "results.html"
+STYLESHEET = Path(__file__).resolve().parent / "static" / "app.css"
 
 DEMO_LANG = "yopowi"
 # Common English words that have an exact gloss match in the Yopowi dictionary.
@@ -37,6 +39,12 @@ DEMO_WORDS = (
 def sentence_page() -> FileResponse:
     """The sentence translation page (calls POST /api/translate)."""
     return FileResponse(SENTENCE_PAGE, media_type="text/html")
+
+
+@router.get("/static/app.css", include_in_schema=False)
+def stylesheet() -> FileResponse:
+    """The stylesheet the Translate and Results pages share."""
+    return FileResponse(STYLESHEET, media_type="text/css")
 
 
 @router.get("/results", response_class=FileResponse)

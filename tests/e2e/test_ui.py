@@ -227,14 +227,17 @@ def test_09_server_errors(ui):
     page.route("**/api/translate", lambda route: route.fulfill(status=500, json={"detail": "Server exploded"}))
     ui.example("en_to_target", EXAMPLES[1][0])
     assert ui.submit() == "done"
-    assert page.locator("#error").is_visible() and ui.text("#error") == "Server exploded"
+    # Nov 25: a plain-language message; the server's own text only under "Technical details".
+    assert page.locator("#error").is_visible()
+    assert ui.text("#error-text") == "Something went wrong on the server. Please try again."
+    assert ui.text("#error-detail-text") == "Server exploded"
     assert page.locator("#go").is_enabled()
     ui.shot("http_500")
 
     page.unroute("**/api/translate")
     page.route("**/api/translate", lambda route: route.abort("timedout"))
     assert ui.submit() == "done"
-    assert ui.text("#error").startswith("Could not reach the API")
+    assert ui.text("#error-text").startswith("Can't reach the translator")
     assert page.locator("#go").is_enabled()
     ui.shot("timeout")
 

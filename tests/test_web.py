@@ -85,8 +85,10 @@ def test_sentence_page_has_the_evidence_panel() -> None:
 def test_evidence_panel_keeps_the_fallback_path_and_honest_labels() -> None:
     page = client.get("/").text.lower()
 
-    # Fallbacks still go to the error box, unchanged; no fallback badge.
-    assert 'else if (body.fallback_code) showerror("no translation: " + body.fallback_reason);' in page
+    # Fallbacks still go to the error box as "No translation: <reason>"; no fallback badge. (Nov 25: the
+    # unreadable-JSON fallback reads in plain words, its reason under "Technical details".)
+    assert "else if (body.fallback_code) showerror(...fallbackmessage(body));" in page
+    assert 'return ["no translation: " + body.fallback_reason, null];' in page
     # Rules are "given to the model", never "verified" or "applied".
     # (the output check's own `unverified_words` field, which says nothing about rules, is the one exception)
     assert "verified" not in page.replace("unverified", "") and "applied" not in page
@@ -152,3 +154,16 @@ def test_sentence_page_has_working_example_buttons() -> None:
                      "I eat bread.", "Kid chakhipkhe ngahki."):
         assert sentence in page
     assert "useExample(text, dir)" in page
+
+
+def test_both_pages_load_the_shared_stylesheet_and_header() -> None:
+    css = client.get("/static/app.css")
+    assert css.status_code == 200 and css.headers["content-type"].startswith("text/css")
+    assert "overscroll-behavior-x: none" in css.text
+    headers = []
+    for path in ("/", "/results"):
+        page = client.get(path).text
+        assert '<link rel="stylesheet" href="/static/app.css">' in page
+        head = page[page.index('<header class="site-head">'):page.index("</header>")]
+        headers.append(head.replace(' aria-current="page"', ""))
+    assert headers[0] == headers[1]  # same header markup on both pages, apart from the current page

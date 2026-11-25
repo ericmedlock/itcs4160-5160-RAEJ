@@ -8,151 +8,129 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAEJ Translator</title>
+  <link rel="stylesheet" href="/static/app.css">
   <style>
-    :root {
-      --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
-      --panel: #ffffff; --accent: #1d4ed8; --error-bg: #fef2f2; --error-fg: #991b1b;
-      --warn-bg: #fef9c3; --warn-fg: #854d0e; --warn-line: #eab308;
-      --vulgar-bg: #e0e7ff; --vulgar-fg: #3730a3; --team-bg: #dcfce7; --team-fg: #166534;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
-        --panel: #292524; --accent: #93c5fd; --error-bg: #450a0a; --error-fg: #fecaca;
-        --warn-bg: #422006; --warn-fg: #fde68a; --warn-line: #a16207;
-        --vulgar-bg: #1e1b4b; --vulgar-fg: #c7d2fe; --team-bg: #052e16; --team-fg: #bbf7d0;
-      }
-    }
-    body { margin: 0; background: var(--bg); color: var(--fg);
-           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
-    .sub { margin: 0 0 24px; color: var(--muted); }
+    /* Translate page only; the shared look is in /static/app.css */
+    .layout { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    @media (min-width: 1100px) { .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+    .output { display: grid; gap: 16px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; }
-    textarea { box-sizing: border-box; width: 100%; min-height: 80px; padding: 10px;
-               font: inherit; color: inherit; background: var(--panel);
-               border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
-    #gold-sentence { box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 6px 8px;
-                     font: inherit; color: inherit; background: var(--panel);
-                     border: 1px solid var(--line); border-radius: 6px; }
-    .row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
-    button { padding: 8px 18px; font: inherit; font-weight: 600; color: #fff;
-             background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
-    @media (prefers-color-scheme: dark) { button { color: #1c1917; } }
-    button:disabled { opacity: .55; cursor: wait; }
-    #busy { color: var(--muted); }
-    section { margin-top: 24px; padding: 16px; background: var(--panel);
-              border: 1px solid var(--line); border-radius: 8px; }
-    .translation { font-size: 1.4rem; font-weight: 600; margin: 0; }
-    h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em;
-         color: var(--muted); margin: 18px 0 6px; }
-    ul { margin: 0; padding-left: 20px; }
-    .error { background: var(--error-bg); color: var(--error-fg); border-color: var(--error-fg); }
-    .meta { color: var(--muted); font-size: .9rem; margin-top: 14px; }
-    details summary { cursor: pointer; color: var(--muted); }
-    a { color: var(--accent); }
-    /* Shared header (same on every page, so the nav never moves). No swipe back/forward: a sideways
-       trackpad scroll must not leave the page. */
-    html { scrollbar-gutter: stable; }
-    html, body { overscroll-behavior-x: none; }
-    .site-head { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 0; }
-    .site-head nav.top { margin: 0; font-weight: 600; }
-    nav.top a { text-decoration: none; }
-    nav.top a[aria-current="page"] { color: var(--fg); text-decoration: underline; }
-    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 6px;
-                 overflow: hidden; margin: 0 0 14px; padding: 0; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 110px; padding: 12px 14px; font: inherit;
+               font-size: 20px; color: inherit; background: var(--panel); border: 2px solid var(--line);
+               border-radius: 10px; resize: vertical; }
+    textarea:focus { border-color: var(--accent); outline: none; }
+    #gold-sentence { box-sizing: border-box; width: 100%; margin-bottom: 16px; padding: 8px 10px; font: inherit;
+                     font-size: 16px; color: inherit; background: var(--panel); border: 1px solid var(--line);
+                     border-radius: 8px; }
+    .row { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+    #busy { color: var(--muted); font-size: 16px; }
+    .direction { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+                 margin: 0 8px 14px 0; padding: 0; vertical-align: top; }
     .direction legend { position: absolute; left: -9999px; }
-    .direction label { display: inline-block; margin: 0; padding: 6px 14px; font-weight: 600;
+    .direction label { display: inline-block; margin: 0; padding: 8px 16px; font-weight: 600; font-size: 16px;
                        cursor: pointer; background: var(--panel); color: var(--muted); }
     .direction input { position: absolute; opacity: 0; }
-    .direction input:checked + span { color: var(--accent); }
-    .direction label:has(input:checked) { background: var(--bg); }
-    .direction input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
-    .examples { margin: 0 0 12px; font-size: .9rem; color: var(--muted); }
-    .examples .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
-    .examples button { margin: 0; padding: 4px 12px; font-weight: 500; }
-    [hidden] { display: none !important; }
-    .warning { margin-top: 14px; padding: 10px 12px; background: var(--warn-bg); color: var(--warn-fg);
-               border: 1px solid var(--warn-line); border-radius: 6px; }
-    .warning button { margin-left: 8px; padding: 4px 12px; }
-    .warning p { margin: 0 0 4px; }
-    /* Evidence panel (SCRUM-138) */
-    .summary { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-    .summary-main { flex: 1 1 260px; }
-    .stats { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 10px 16px;
-             margin: 0; flex: 0 1 320px; }
-    .stats div { border-left: 3px solid var(--line); padding-left: 8px; }
-    .stats dt { font-size: .75rem; color: var(--muted); }
-    .stats dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .75rem;
-             font-weight: 600; white-space: nowrap; }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line);
-                  margin-top: 8px; }
-    .badge.vulgar { background: var(--vulgar-bg); color: var(--vulgar-fg); }
-    .badge.team { background: var(--team-bg); color: var(--team-fg); }
-    .scroll { overflow-x: auto; overscroll-behavior-x: contain; }  /* sideways scroll never swipes back/forward */
-    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    .direction label:has(input:checked) { background: var(--accent); color: var(--accent-fg); }
+    .direction input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .extras { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .examples { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .examples .ex-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .examples button { font-size: 15px; font-weight: 500; text-align: left; }
+    #detected { margin: 6px 0 0; }
+    .placeholder { color: var(--muted); text-align: center; padding: 48px 24px; border-style: dashed; box-shadow: none; }
+    .placeholder p { margin: 6px 0; }
+    .placeholder .big { font-size: 22px; font-weight: 600; color: var(--fg); }
+    #dir-warning button { margin-left: 8px; }
+    #error p { margin: 0; font-weight: 600; }
+    #error details { margin-top: 8px; font-size: 15px; font-weight: 400; }
+    #error summary { cursor: pointer; }
+    .result-label { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+                    letter-spacing: .05em; }
+    .translation { font-size: 34px; line-height: 1.25; font-weight: 700; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; }
+    .stats div { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+    .stats dt { font-size: 14px; color: var(--muted); line-height: 1.3; }
+    .stats div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stats dd { margin: 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #result h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+                 margin: 26px 0 8px; }
+    #result ul { margin: 0; padding-left: 22px; }
+    #result .warning { margin-top: 14px; }
+    #result .warning p { margin: 0 0 4px; }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
     .h-skip { color: var(--muted); }
-    .h-miss { color: var(--error-fg); font-weight: 600; }
-    .rule-card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+    .h-miss { color: var(--error-fg); font-weight: 700; }
+    .rule-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
     .rule-card header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .rule-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: .85rem; }
-    .rule-text { margin: 4px 0 0; font-size: .85rem; white-space: pre-wrap; }
-    button.secondary { margin-top: 18px; background: transparent; color: var(--accent);
-                       border: 1px solid var(--accent); }
+    .rule-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: 15px; }
+    .rule-text { margin: 4px 0 0; font-size: 15px; white-space: pre-wrap; }
+    #gold-toggle { margin-top: 20px; }
     .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
-    .compare > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
-    .compare .label { font-size: .75rem; color: var(--muted); }
+    .compare > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .compare .label { font-size: 14px; }
     .compare p { margin: 2px 0 0; font-weight: 600; }
     @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+    .footer-links { margin-top: 32px; }
   </style>
 </head>
 <body>
-<header class="site-head"><nav class="top"><a href="/" aria-current="page">Translate</a> | <a href="/results">Results</a></nav></header>
+<header class="site-head"><div class="inner">
+  <div class="brand">RAEJ <small>Yopowi translator</small></div>
+  <nav class="top" aria-label="Pages"><a href="/" aria-current="page">Translate</a><a href="/results">Results</a></nav>
+</div></header>
 <main>
   <h1>RAEJ Translator</h1>
-  <p class="sub" id="subtitle">English → Yopowi, one sentence at a time. The backend finds the
-    dictionary words and grammar rules (RAG) and an LLM writes the translation.</p>
+  <p class="sub" id="subtitle">English → Yopowi. RAG finds the dictionary words and grammar rules; an LLM writes the translation.</p>
 
-  <form id="form">
+  <div class="layout">
+  <form id="form" class="card">
     <fieldset class="direction" id="direction">
       <legend>Direction</legend>
       <label><input type="radio" name="direction" value="en_to_target" checked><span>English → Yopowi</span></label>
       <label><input type="radio" name="direction" value="target_to_en"><span>Yopowi → English</span></label>
     </fieldset>
-    <fieldset class="direction" id="mode">
-      <legend>Context given to the model</legend>
-      <label><input type="radio" name="mode" value="rag" checked><span>RAG: retrieved words</span></label>
-      <label><input type="radio" name="mode" value="full"><span>Full: whole dictionary</span></label>
-    </fieldset>
-    <div class="examples" id="examples" aria-label="Working examples"></div>
-    <p class="meta" id="detected" hidden></p>
-    <select id="gold-sentence" aria-label="Try a gold sentence" hidden>
-      <option value="">Try a gold sentence…</option>
-    </select>
     <label for="text" id="text-label">English sentence</label>
-    <textarea id="text" name="text" maxlength="500" required autofocus data-testid="source-text"
+    <textarea id="text" name="text" maxlength="500" required data-testid="source-text"
               placeholder="e.g. My mother will buy a blue umbrella."></textarea>
+    <p class="meta" id="detected" hidden></p>
     <div class="row">
-      <button id="go" type="submit" data-testid="translate-button">Translate</button>
-      <span id="busy" hidden>Translating… local models can take 30–60 s.</span>
+      <button id="go" type="submit" class="primary" data-testid="translate-button">Translate</button>
+      <span id="busy" role="status" hidden>Translating… local models can take 30–60 s.</span>
+    </div>
+    <div class="extras">
+      <div class="examples" id="examples" aria-label="Working examples"></div>
+      <select id="gold-sentence" aria-label="Try a gold sentence" hidden>
+        <option value="">Try a gold sentence…</option>
+      </select>
+      <fieldset class="direction" id="mode">
+        <legend>Context given to the model</legend>
+        <label><input type="radio" name="mode" value="rag" checked><span>RAG: retrieved words</span></label>
+        <label><input type="radio" name="mode" value="full"><span>Full: whole dictionary</span></label>
+      </fieldset>
     </div>
   </form>
 
-  <section id="dir-warning" class="warning" hidden role="alert">
-    <span id="dir-warning-text"></span>
-    <button type="button" id="dir-confirm">Translate anyway</button>
+  <div class="output" id="output" aria-live="polite">
+  <section id="placeholder" class="card placeholder" data-testid="placeholder">
+    <p class="big">Your translation appears here</p>
+    <p>Pick a working example or type a sentence, then press Translate.</p>
   </section>
 
-  <section id="error" class="error" hidden role="alert"></section>
+  <section id="dir-warning" class="warning" hidden role="alert">
+    <span id="dir-warning-text"></span>
+    <button type="button" id="dir-confirm" class="secondary">Translate anyway</button>
+  </section>
 
-  <section id="result" hidden>
+  <section id="error" class="error" hidden role="alert" data-testid="error">
+    <p id="error-text" data-testid="error-text"></p>
+    <div id="error-detail"></div>
+  </section>
+
+  <section id="result" class="card" hidden>
     <div class="warning" id="api-warnings" hidden></div>
     <div class="summary" id="summary">
       <div class="summary-main">
+        <p class="result-label" id="result-label">Yopowi</p>
         <p class="translation" id="translation" data-testid="translation"></p>
         <span class="badge warn" id="unknown-badge" hidden></span>
       </div>
@@ -216,8 +194,10 @@
     </div>
     <p class="meta" id="latency"></p>
   </section>
+  </div>
+  </div>
 
-  <p class="meta">Single-word dictionary lookup: <a href="/lookup">/lookup</a> ·
+  <p class="meta footer-links">Single-word dictionary lookup: <a href="/lookup">/lookup</a> ·
     API docs: <a href="/docs">/docs</a></p>
 </main>
 
@@ -230,14 +210,13 @@
     en_to_target: {
       label: "English sentence",
       placeholder: "e.g. My mother will buy a blue umbrella.",
-      subtitle: "English → Yopowi, one sentence at a time. The backend finds the dictionary words "
-        + "and grammar rules (RAG) and an LLM writes the translation.",
+      subtitle: "English → Yopowi. RAG finds the dictionary words and grammar rules; an LLM writes the translation.",
     },
     target_to_en: {
       label: "Yopowi sentence",
       placeholder: "e.g. Al kigch mba gelub akhu ngolt khablodi chu.",
-      subtitle: "Yopowi → English, one sentence at a time (preliminary). The backend finds each "
-        + "Yopowi word by its spelling plus the grammar rules (RAG) and an LLM writes the translation.",
+      subtitle: "Yopowi → English (preliminary). RAG finds each word by its spelling plus the grammar rules; "
+        + "an LLM writes the translation.",
     },
   };
 
@@ -263,6 +242,7 @@
     $("subtitle").textContent = d.subtitle;
     $("result").hidden = true;
     $("error").hidden = true;
+    $("placeholder").hidden = false;
   }
 
   $("direction").addEventListener("change", applyDirection);
@@ -378,7 +358,7 @@
 
   // Start in the sentence box, also when Back/Forward restores the page: otherwise the first Tab lands on the
   // nav, and Tab, Tab, Enter opens the Results page (seen in the Nov 23 demo).
-  window.addEventListener("pageshow", () => $("text").focus());
+  window.addEventListener("pageshow", () => $("text").focus({preventScroll: true}));
 
   function list(id, items) {
     $(id).replaceChildren(...items.map(text => {
@@ -388,10 +368,28 @@
     }));
   }
 
-  function showError(message) {
+  // After an answer: if the output column's top is off screen (scrolled down to the button), bring it into view.
+  function revealOutput() {
+    const top = $("output").getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) $("output").scrollIntoView({block: "start", behavior: "smooth"});
+  }
+
+  function showError(message, detail) {
     $("result").hidden = true;
-    $("error").textContent = message;
+    $("placeholder").hidden = true;
+    $("error-text").textContent = message;
+    // Built only when there is something technical to show, so a plain message reads as just that.
+    const extra = [];
+    if (detail) {
+      const box = el("details");
+      const text = el("span", detail);
+      text.id = "error-detail-text";
+      box.append(el("summary", "Technical details"), text);
+      extra.push(box);
+    }
+    $("error-detail").replaceChildren(...extra);
     $("error").hidden = false;
+    revealOutput();
   }
 
   // Evidence panel (SCRUM-138): elements built with textContent only.
@@ -460,6 +458,8 @@
 
   function showResult(r, sent) {
     $("error").hidden = true;
+    $("placeholder").hidden = true;
+    $("result-label").textContent = sent === "target_to_en" ? "English" : "Yopowi";
     $("preliminary").hidden = sent !== "target_to_en";
     $("translation").textContent = r.translated_text;
     const rules = r.rules || [];
@@ -495,17 +495,49 @@
     showGold(r.gold, r.translated_text, sent);
     $("latency").textContent = r.latency_ms == null ? "" : `Latency: ${(r.latency_ms / 1000).toFixed(1)} s`;
     $("result").hidden = false;
+    revealOutput();
   }
 
-  // Map an /api/translate response to what the page shows (see app/api/routes.py).
+  // Map an /api/translate error to [message, technical detail] (see app/api/routes.py). The message is
+  // plain language for the audience; the server's own text only goes under "Technical details".
   function errorMessage(status, body) {
     const detail = body && body.detail;
+    const raw = typeof detail === "string" ? detail : `HTTP ${status}`;
     if (status === 422 && Array.isArray(detail)) {
-      return "Check the sentence: " + detail.map(d => d.msg).join("; ");
+      return ["Check the sentence: " + detail.map(d => d.msg).join("; "), null];
     }
-    if (status === 503) return "Server unavailable: " + (detail || "try again later");
-    if (status === 500) return detail || "Server error";
-    return `Unexpected response (HTTP ${status})`;
+    if (status === 503 && /LLM/.test(raw)) {
+      return ["The translation model isn't answering right now. Check that LM Studio (or Ollama) is running "
+        + "with the model loaded, then try again.", raw];
+    }
+    if (status === 503 && /database|retrieval/i.test(raw)) {
+      return ["The dictionary database isn't reachable right now. Check that PostgreSQL is running, then try again.", raw];
+    }
+    if (status === 503) return ["A service the translator needs is down. Try again in a moment.", raw];
+    if (status === 500) return ["Something went wrong on the server. Please try again.", raw];
+    return ["The server gave an unexpected answer. Please try again.", raw];
+  }
+
+  // A fallback result (HTTP 200, no translation): what it means in plain words.
+  function fallbackMessage(body) {
+    if (body.fallback_code === "llm_bad_reply") {
+      return ["No translation: the model's answer couldn't be read. Try again or rephrase the sentence.",
+        body.fallback_reason];
+    }
+    return ["No translation: " + body.fallback_reason, null];
+  }
+
+  // The browser gives up a little after the server would (LLM_TIMEOUT_SECONDS defaults to 300 s).
+  const TIMEOUT_MS = {rag: 330_000, full: 900_000};
+  const STILL_WORKING_MS = 15_000;
+
+  function setBusy(busy, sentMode) {
+    $("go").disabled = busy;
+    $("go").setAttribute("aria-busy", String(busy));
+    $("go").replaceChildren(...(busy ? [el("span", null, "spinner"), document.createTextNode(" Translating…")]
+                                     : [document.createTextNode("Translate")]));
+    $("busy").textContent = busy ? BUSY[sentMode] : "";
+    $("busy").hidden = !busy;
   }
 
   // Direction guard: if the classifier says the text is the other language than the toggle,
@@ -518,8 +550,7 @@
     $("form").requestSubmit();
   });
 
-  $("form").addEventListener("submit", async event => {
-    event.preventDefault();
+  async function handleSubmit() {
     if (!/[\p{L}\p{N}]/u.test($("text").value)) {  // e.g. "?!...": the server would answer no_words
       $("dir-warning").hidden = true;
       showError("Nothing to translate: enter some words.");
@@ -538,27 +569,52 @@
       }
     }
     $("dir-warning").hidden = true;
-    $("go").disabled = true;
-    $("busy").hidden = false;
     const sent = direction();
     const sentMode = mode();
-    $("busy").textContent = BUSY[sentMode];
+    setBusy(true, sentMode);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS[sentMode]);
+    const still = setTimeout(() => {
+      $("busy").textContent = "Still working… the model is thinking. It usually answers within a minute.";
+    }, STILL_WORKING_MS);
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({text: $("text").value, direction: sent, lang: "yopowi", mode: sentMode}),
+        signal: controller.signal,
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok) showError(errorMessage(res.status, body));
-      else if (body.fallback_code) showError("No translation: " + body.fallback_reason);
+      if (!res.ok) showError(...errorMessage(res.status, body));
+      else if (!body) showError("The server gave an unexpected answer. Please try again.", "The reply was not JSON");
+      else if (body.fallback_code) showError(...fallbackMessage(body));
       else if (!(body.translated_text || "").trim()) showError("No translation: the model returned an empty translation.");
       else showResult(body, sent);
     } catch (err) {
-      showError("Could not reach the API: " + err.message);
+      if (err.name === "AbortError") {
+        showError(`The model took too long to answer (over ${Math.round(TIMEOUT_MS[sentMode] / 60000)} minutes). `
+          + "Try again, or try a shorter sentence.");
+      } else {
+        showError("Can't reach the translator. Check that the app is running, then try again.", err.message);
+      }
     } finally {
-      $("go").disabled = false;
-      $("busy").hidden = true;
+      clearTimeout(timeout);
+      clearTimeout(still);
+      setBusy(false);
+    }
+  }
+
+  // One request at a time: the direction check awaits before the button is disabled, so without this a
+  // double click sent two requests (found Nov 25).
+  let inFlight = false;
+  $("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      await handleSubmit();
+    } finally {
+      inFlight = false;
     }
   });
 </script>
