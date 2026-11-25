@@ -27,6 +27,7 @@ Status codes for /api/translate:
 No response or log line contains an LLM URL, host or key.
 """
 
+import logging
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -39,6 +40,7 @@ from app.models.schemas import TranslationRequest, TranslationResult
 from app.services import dictionary_service, gold_reference, language_detect, results_service
 
 router = APIRouter(prefix="/api", tags=["api"])
+logger = logging.getLogger(__name__)
 
 
 class TranslateBody(BaseModel):
@@ -140,7 +142,8 @@ def detect_language(body: DetectBody) -> dict:
     try:
         return language_detect.detect(body.text, body.lang)
     except FileNotFoundError as exc:
-        raise HTTPException(503, str(exc)) from None
+        logger.warning("detect-language: %s", exc)  # the file path stays in the server log
+        raise HTTPException(503, f"Language detection is not available for {body.lang!r}") from None
 
 
 @router.get("/gold-sentences")

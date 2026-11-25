@@ -25,6 +25,15 @@ def _translate(page, text="I eat pizza."):
     page.get_by_test_id("translate-button").click()
 
 
+def _wait_for(page, routes: list, timeout_ms: int = 5000):
+    """Wait until a held /api/translate request has arrived (the language check runs first)."""
+    for _ in range(timeout_ms // 50):
+        if routes:
+            return routes[0]
+        page.wait_for_timeout(50)
+    raise AssertionError("no /api/translate request")
+
+
 def test_empty_state_then_result(page, base_url):
     page.route("**/api/translate", lambda route: route.fulfill(status=200, json=ANSWER))
     _open(page, base_url)
@@ -48,7 +57,7 @@ def test_button_is_disabled_and_says_translating_while_busy(page, base_url):
     assert button.get_attribute("aria-busy") == "true"
     assert page.get_by_role("status").is_visible()
 
-    pending[0].fulfill(status=200, json=ANSWER)
+    _wait_for(page, pending).fulfill(status=200, json=ANSWER)
     page.get_by_test_id("translation").filter(has_text="kid").wait_for()
     assert button.is_enabled() and button.inner_text() == "Translate"
     assert button.get_attribute("aria-busy") == "false"
@@ -68,11 +77,13 @@ def test_double_click_sends_one_request(page, base_url):
 
 def test_still_working_hint_then_friendly_time_limit(page, base_url):
     page.clock.install()
-    page.route("**/api/translate", lambda route: None)  # never answers
+    held = []
+    page.route("**/api/translate", lambda route: held.append(route))  # never answers
     _open(page, base_url)
     _translate(page)
     status = page.get_by_role("status")
     status.wait_for()
+    _wait_for(page, held)  # the timers start once the request is sent
 
     page.clock.run_for(16_000)
     assert "Still working" in status.inner_text()
@@ -147,3 +158,29 @@ def test_whole_dictionary_refused_says_why(page, base_url):
 
     assert error.inner_text().startswith("The model refused this request: whole-dictionary mode needs")
     assert not RAW.search(error.inner_text())
+
+
+def test_translating_shows_before_the_language_check_answers(page, base_url):
+    """Nov 25 review: the busy state waited for /api/detect-language; now it shows on the click."""
+    held = []
+    page.route("**/api/translate", lambda route: route.fulfill(status=200, json=ANSWER))
+    _open(page, base_url)
+    page.get_by_test_id("source-text").fill("I eat pizza.")
+    page.wait_for_timeout(600)  # let the typing-triggered check finish first
+    page.route("**/api/detect-language", lambda route: held.append(route))  # the submit's check hangs
+    page.get_by_test_id("translate-button").click()
+
+    page.wait_for_function("() => document.querySelector('[data-testid=translate-button]').disabled")
+    assert "Translating…" in page.get_by_test_id("translate-button").inner_text()
+    assert held  # still waiting on the language check
+    held[0].fulfill(status=200, json={"language": "english", "p_english": 0.9, "words": []})
+    page.get_by_test_id("translation").filter(has_text="kid").wait_for()
+
+
+def test_a_stuck_language_check_does_not_block_translating(page, base_url):
+    page.route("**/api/translate", lambda route: route.fulfill(status=200, json=ANSWER))
+    page.route("**/api/detect-language", lambda route: None)  # never answers
+    _open(page, base_url)
+    _translate(page)
+
+    page.get_by_test_id("translation").filter(has_text="kid").wait_for(timeout=8000)  # gives up after 3 s

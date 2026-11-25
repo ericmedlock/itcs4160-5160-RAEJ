@@ -263,6 +263,7 @@
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({text, lang: "yopowi"}),
+        signal: AbortSignal.timeout(3000),
       });
       if (!res.ok) return null;
       const r = await res.json();
@@ -562,6 +563,9 @@
       showError("Nothing to translate: enter some words.");
       return;
     }
+    const sent = direction();
+    const sentMode = mode();
+    setBusy(true, sentMode);  // straight away: the language check below waits on the server
     if (confirmedKey !== submitKey()) {
       const found = await detect($("text").value.trim());
       const looksLike = found && (found.language === "english" ? "en_to_target" : "target_to_en");
@@ -571,13 +575,11 @@
         $("dir-warning-text").textContent = `The toggle says ${toggle}, but the text looks like ${name} `
           + `(average P(English) ${found.p_english.toFixed(2)}). Change the direction, or confirm to translate as is.`;
         $("dir-warning").hidden = false;
+        setBusy(false);
         return;
       }
     }
     $("dir-warning").hidden = true;
-    const sent = direction();
-    const sentMode = mode();
-    setBusy(true, sentMode);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS[sentMode]);
     const still = setTimeout(() => {

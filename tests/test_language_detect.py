@@ -63,6 +63,15 @@ def test_api_model_missing_is_503():
     assert response.status_code == 503
 
 
+def test_api_model_missing_names_no_server_path(caplog):
+    with caplog.at_level("WARNING", logger="app.api.routes"):
+        response = client.post("/api/detect-language", json={"text": "hello", "lang": "klingon"})
+
+    assert response.json() == {"detail": "Language detection is not available for 'klingon'"}
+    assert "/" not in response.json()["detail"]
+    assert any("klingon" in r.getMessage() for r in caplog.records)  # the details go to the server log
+
+
 def test_api_rejects_path_like_lang():
     response = client.post("/api/detect-language", json={"text": "hello", "lang": "../x"})
     assert response.status_code == 422
