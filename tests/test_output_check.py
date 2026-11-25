@@ -1,6 +1,9 @@
 """Output check for English -> target RAG translations (app.controller.output_check): offline."""
 
+import pytest
+
 from app.controller import output_check
+from app.controller.output_check import tag_unknown_words
 from app.models.schemas import GrammarRule, Lexeme, WordLookup
 
 
@@ -93,3 +96,17 @@ def test_hyphens_next_to_known_affixes_or_inside_retrieved_words_are_removed():
     assert join_affix_hyphens("lus tse-khend-ots.", rules, words) == "lus tsekhendots."
     assert join_affix_hyphens("Ge-lub akhu", rules, words) == "Gelub akhu"  # splits a retrieved word
     assert join_affix_hyphens("ab-cd x-y", rules, words) == "ab-cd x-y"  # no affix: left alone
+
+
+@pytest.mark.parametrize("text, unknown, expected", [
+    ("kid khipkhe", ["pizza"], "kid khipkhe [UNK:pizza]"),                     # dropped, no punctuation
+    ("Kid khipkhe!", ["pizza"], "Kid khipkhe [UNK:pizza]!"),                    # dropped, before the final mark
+    ("kid khipkhe pizza.", ["pizza"], "kid khipkhe [UNK:pizza]."),              # left in English: wrapped
+    ("kid khipkhe Pizza.", ["pizza"], "kid khipkhe [UNK:pizza]."),              # any case
+    ("kid khipkhe [unk:Pizza].", ["pizza"], "kid khipkhe [unk:Pizza]."),        # already tagged, any case
+    ("kid pizzas.", ["pizza"], "kid pizzas [UNK:pizza]."),                      # only whole words are wrapped
+    ("kid.", ["red", "pizza"], "kid [UNK:red] [UNK:pizza]."),                   # several, in order
+    ("kid khipkhe.", [], "kid khipkhe."),                                       # nothing unknown
+])
+def test_tag_unknown_words(text, unknown, expected) -> None:
+    assert tag_unknown_words(text, unknown) == expected

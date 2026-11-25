@@ -121,7 +121,7 @@ def test_full_flow_returns_translation_words_and_rules(pipeline) -> None:
     llm = FakeLLM(GOOD_REPLY)
     result = _route(llm)
 
-    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert result.translated_text == "Kigch al mba gelub akhu [UNK:blue]."
     assert result.direction == "en_to_target" and not result.is_fallback
     assert result.words_used == ["kigch", "al", "gelub", "akhu"]
     assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE"]
@@ -261,7 +261,7 @@ def test_bad_json_then_good_json_succeeds(pipeline) -> None:
     llm = FakeLLM('{"translation": ', GOOD_REPLY)
     result = _route(llm)
 
-    assert len(llm.calls) == 2 and result.translated_text == "Kigch al mba gelub akhu."
+    assert len(llm.calls) == 2 and result.translated_text == "Kigch al mba gelub akhu [UNK:blue]."
 
 
 def test_logging_failure_warns_and_still_returns_result(pipeline, monkeypatch, caplog) -> None:
@@ -271,7 +271,7 @@ def test_logging_failure_warns_and_still_returns_result(pipeline, monkeypatch, c
     monkeypatch.setattr(router.analytics_service, "log_translation", broken_log)
     result = _route(FakeLLM(GOOD_REPLY))
 
-    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert result.translated_text == "Kigch al mba gelub akhu [UNK:blue]."
     assert "fact_translation not written" in caplog.text
 
 
@@ -555,7 +555,7 @@ def test_lookups_do_not_change_the_ids_or_unknown_words(pipeline) -> None:
     assert result.words_used == ["kigch", "al", "gelub", "akhu"]
     assert result.unknown_words == ["blue"]
     assert result.rules_used == ["TYPOLOGY", "VERB.FUTURE"]
-    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert result.translated_text == "Kigch al mba gelub akhu [UNK:blue]."
 
 
 def test_rules_carry_readable_text_and_their_source(pipeline, monkeypatch) -> None:
@@ -690,7 +690,7 @@ def test_full_mode_sends_the_whole_context_without_retrieval(full, no_retrieval)
     result = _route(llm, mode="full")
 
     assert not result.is_fallback and result.mode == "full"
-    assert result.translated_text == "Kigch al mba gelub akhu."
+    assert result.translated_text == "Kigch al mba gelub akhu [UNK:blue]."
     user = llm.calls[0][1].content
     assert user.startswith(FULL_CONTEXT) and user.endswith(SENTENCE)
     assert full["rendered"] == [("yopowi", "text")]
@@ -881,7 +881,7 @@ def test_output_check_retry_is_off_by_default_and_asks_once_when_on(pipeline, mo
     result = _route(on)
     assert len(on.calls) == 2
     assert "zzz" in on.calls[1][-1].content and "buy" in on.calls[1][-1].content
-    assert result.translated_text == "Kigch al mba gelub akhu." and result.unverified_words == []
+    assert result.translated_text == "Kigch al mba gelub akhu [UNK:blue]." and result.unverified_words == []
     assert result.unverified_words == [] and result.missing_words == []
 
 
@@ -976,3 +976,32 @@ def test_no_timings_when_the_request_fails_before_the_llm(pipeline, monkeypatch)
     monkeypatch.setattr(router.db, "connect", no_db)
 
     assert _route(FakeLLM()).timings_ms is None
+
+
+# --- Nov 23 demo: every unknown word is tagged [UNK:word] in the English -> target translation ---------------
+
+def _unk_tags(text: str) -> list[str]:
+    return [m.casefold() for m in re.findall(r"\[UNK:([^\]]*)\]", text, flags=re.IGNORECASE)]
+
+
+def test_unknown_word_the_model_dropped_is_put_back_as_unk(pipeline) -> None:
+    # GOOD_REPLY lists "blue" as unknown but leaves it out of the translation (what the demo showed).
+    result = _route(FakeLLM(GOOD_REPLY))
+
+    assert result.unknown_words == ["blue"]
+    assert _unk_tags(result.translated_text) == ["blue"]
+
+
+def test_unknown_word_left_in_english_is_wrapped_as_unk(pipeline) -> None:
+    reply = '{"translation": "Kigch al mba gelub blue akhu.", "unknown_words": ["blue"], "notes": ""}'
+    result = _route(FakeLLM(reply))
+
+    assert _unk_tags(result.translated_text) == ["blue"]
+    assert "blue" not in re.sub(r"\[UNK:[^\]]*\]", "", result.translated_text, flags=re.IGNORECASE).casefold()
+
+
+def test_unknown_word_already_tagged_is_not_tagged_twice(pipeline) -> None:
+    reply = '{"translation": "Kigch al mba gelub [UNK:blue] akhu.", "unknown_words": ["blue"], "notes": ""}'
+    result = _route(FakeLLM(reply))
+
+    assert result.translated_text == "Kigch al mba gelub [UNK:blue] akhu."

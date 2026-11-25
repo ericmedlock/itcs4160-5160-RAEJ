@@ -87,6 +87,29 @@ def join_affix_hyphens(text: str, rules: list[GrammarRule], words: list[Lexeme])
     return re.sub(r"\S+", lambda m: join(m.group()) if "-" in m.group() else m.group(), text)
 
 
+def tag_unknown_words(text: str, unknown_words: list[str]) -> str:
+    """Make sure every unknown word appears in the translation as [UNK:word]; the prompt asks for it,
+    but the model sometimes drops the tag. A word already tagged is left alone, a word left in English
+    is wrapped, and a dropped word is added before the final punctuation."""
+    tagged = {tag[5:-1].strip().casefold() for tag in UNK_TAG.findall(text)}
+    for word in unknown_words:
+        if not word.strip() or word.strip().casefold() in tagged:
+            continue
+        tagged.add(word.strip().casefold())
+        tag = f"[UNK:{word.strip()}]"
+        bare = re.compile(rf"(?<![\w]){re.escape(word.strip())}(?![\w])", re.IGNORECASE)
+        parts = re.split(rf"({UNK_TAG.pattern})", text, flags=re.IGNORECASE)  # odd items are tags
+        for i in range(0, len(parts), 2):
+            if bare.search(parts[i]):
+                parts[i] = bare.sub(tag, parts[i], count=1)
+                text = "".join(parts)
+                break
+        else:
+            body, end = re.match(r"(.*?)([.!?…]*)\s*$", text, flags=re.DOTALL).groups()
+            text = f"{body.rstrip()} {tag}{end}".lstrip()
+    return text
+
+
 def tokens(text: str, letters=()) -> list[str]:
     """The translation's words: [UNK:..] tags removed, split on whitespace and hyphens, edge punctuation
     stripped (is_punctuation), lower-cased; numbers dropped."""

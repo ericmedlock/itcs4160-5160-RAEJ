@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from langchain_core.messages import AIMessage, HumanMessage
 
 from app.controller import fallback
-from app.controller.output_check import check_output, join_affix_hyphens
+from app.controller.output_check import check_output, join_affix_hyphens, tag_unknown_words
 from app.llm.base import LLMClient, LLMError
 from app.llm.client import get_llm_client
 from app.models.schemas import GrammarRule, Lexeme, RuleGiven, TranslationResult, WordUsed
@@ -237,4 +237,6 @@ def translate(
     used["model_flagged"] = [w for w in _merge_unique(flagged) if w.casefold() not in
                              {m.casefold() for m in used["lookup_misses"]}]
     used["unknown_words"] = _merge_unique(used["lookup_misses"], used["model_flagged"])
+    if direction == "en_to_target":  # Yopowi -> English misses are often stems the model does translate
+        parsed["translation"] = tag_unknown_words(parsed["translation"], used["unknown_words"])
     return run(TranslationResult(translated_text=parsed["translation"], direction=direction, **used))
