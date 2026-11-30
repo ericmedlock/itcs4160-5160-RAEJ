@@ -114,8 +114,10 @@ DOCKER_EMBED_BASE_URL=http://host.docker.internal:1234/v1
 # LMSTUDIO_API_KEY=...
 ```
 
-Keep the `POSTGRES_*` lines (`POSTGRES_HOST=localhost` is right: inside Docker it is replaced).
-`.env.example` documents every other setting. `.env` is git-ignored; never commit it.
+Keep the `POSTGRES_*` lines. `POSTGRES_HOST` is unset in `.env.example`: host-run
+app/scripts default to `localhost`, while the Compose app defaults to the `postgres`
+service. Set `POSTGRES_HOST` in `.env` to use another database host. `.env` is
+git-ignored; never commit it.
 
 **If port 8000 or 5432 is already in use:** change the left-hand port in `docker-compose.yml`
 (e.g. `"5433:5432"` or `"8001:8000"`). For a new Postgres port also set `POSTGRES_PORT=5433` in `.env`:

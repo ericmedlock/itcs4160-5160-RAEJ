@@ -14,7 +14,7 @@
 # Settings: python-app reads .env (LLM_*, EMBED_*, SIMILARITY_THRESHOLD, ...).
 # Inside the container "localhost" is the container itself, so two settings
 # are replaced there:
-#   POSTGRES_HOST  -> postgres (the service below)
+#   POSTGRES_HOST  -> .env value, defaulting to postgres (the service below)
 #   LLM_BASE_URL   -> DOCKER_LLM_BASE_URL,   default http://host.docker.internal:11434/v1
 #   EMBED_BASE_URL -> DOCKER_EMBED_BASE_URL, default http://host.docker.internal:11434/v1
 # (Ollama on the host). Scripts run on the host, such as db/load_db.sh, keep
@@ -68,7 +68,7 @@ services:
     # `environment` below overrides the ones that differ inside the container.
     env_file: .env
     environment:
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
