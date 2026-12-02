@@ -287,7 +287,7 @@ from prototype work that weren't made by code in this repo.
 | `db/raej_demo_seed.sql` | Older `pg_dump` (schema, dictionary, supplement, derivations, grammar; no embeddings). It does **not** have the team conventions; run `db/load_db.sh` after it to add them and the embeddings |
 | `app/Dockerfile` | Python 3.14 slim image; installs the spaCy English model (`en_core_web_sm`) and runs `uvicorn app.main:app` |
 | `.dockerignore` | Keeps `.env`, `.venv`, `data/` and `evaluation/results/` out of the image |
-| `setup.sh` | Starts the stack, loads the seed if needed and checks `/health` (no LLM, conventions or vectors: run `db/load_db.sh` after it). The full setup is README.md section 4 |
+| `setup.sh` | Starts the stack, loads the seed if needed and checks `/health` (no LLM, conventions or vectors: run `db/load_db.sh` after it). The full setup is README.md section 6.3 |
 | `setup_sh.bak` | Previous EC2/venv bootstrap script, kept for reference (deprecated) |
 | `.env.example` | Lists every env var; copy it to `.env` (git-ignored): `POSTGRES_*`, `LLM_*`, `EMBED_*`, `SIMILARITY_THRESHOLD`, `PROMPT_GRAMMAR_FORMAT` |
 
@@ -296,12 +296,12 @@ from prototype work that weren't made by code in this repo.
 (calibration files in `evaluation/results/`).
 
 The full step-by-step setup (Ollama, `.env`, Docker or your own Postgres) is
-in [README.md](README.md) section 4.
+in [README.md](README.md) section 6.3.
 
 ## 10. Commands
 
 ```bash
-# Docker (see README.md section 4):
+# Docker (see README.md section 6.3):
 cp .env.example .env                      # then edit it
 docker compose up -d --build              # postgres + python-app
 db/load_db.sh                             # bring the database up to date (--check to preview)
@@ -340,6 +340,6 @@ data/gold_set.json gold test set (25 sentences)
 evaluation/        run_eval and report scripts, OOV probes, saved results
 tests/             one test file per area
 build_gold.py      draft gold-set builder
-docs/, project_docs/, Claude outputs/   course reports, diagrams, ERD, ingestion spec, Jira export (reference only)
+docs/, presentation/, project_docs/, Claude outputs/   diagrams, schema, sprint reports, poster, course sheets, ERD, ingestion spec, Jira export (reference only)
 LangChain_Example/ standalone RAG example (not imported by app)
 ```
